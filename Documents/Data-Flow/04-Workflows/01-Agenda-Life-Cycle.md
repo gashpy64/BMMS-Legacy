@@ -107,7 +107,7 @@ flowchart TB
 | Database | User | Refusal Reason 11, 15 or 29 | Nothing is saved; no alert, no mail |
 | Database | Manager | Alert row on route M | One unread row for every active Manager of the department except the creator |
 | Manager | Database | Approve or Reject | At AC only; the meeting date and the open agenda are checked (step 52, M6a) |
-| Database | Other Managers | Alert rows marked handled | See the Alerts workflow |
+| Database | Other Managers | Alert rows marked handled | See 04-Alerts.md |
 | Database | Controller | Alert on route C | The active Controllers get it |
 | Database | Controller | Alert after a Manager approved | The active Controllers and the creator get a new row; after a Manager rejected only the creator gets one |
 | Database | Manager | Second decision refused, Reason 14 | The first decision locks the item (the lock on the item is taken first) |
@@ -256,6 +256,7 @@ Differs from the UD1c/UD1b requirement: UD1c (owner answer 6) adds the other Man
   Dashboard page refuses the Controller's Approve and Reject after the meeting date as well.
 - Corrected: the row on who may approve at AC now also names a user with no department mapping rows (the home department counts).
 - Notation: the refusal arrow of the first diagram is dashed, as 00-Notation.md says.
+- WF2e2 consistency pass: the pointer "See the Alerts workflow" now names the file 04-Alerts.md; the status codes and names (AC, AMA, AMR, ACA, ACR, AF) were checked against the Agenda_Status rows of the reset seed and the other five files, and the Reason numbers against MeetingChangeReason, no other change.
 
 ## Drawn from
 
