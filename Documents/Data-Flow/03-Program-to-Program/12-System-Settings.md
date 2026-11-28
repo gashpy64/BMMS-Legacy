@@ -3,32 +3,107 @@
 - Title: Program to Program: System Settings
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: GM1a (step 56: one paragraph under "Tables read and written"); UD1b (step 53: the setting "Department without an active Manager" is read by the route of a new item); user-ud1a
-- Commit: 32c619d
-- Last updated by: GM1a, based on 32c619d (the one paragraph; the rest was last updated by UD1b, based on db1d641)
+- Applies to: WF2e3 (the cards "Agenda", "Organisation details" and "Organisation logo" written: sections "The Agenda card", "The Organisation details card", "The Organisation logo card"; "Scope", "Programs involved", "Refusal paths", "Where each rule lives", "Tables read and written" and "Drawn from" extended; closes DA-G-014); GM1a (step 56: one paragraph under "Tables read and written"); UD1b (step 53: the setting "Department without an active Manager" is read by the route of a new item); user-ud1a
+- Commit: dcc4cf8
+- Last updated by: WF2e3, based on dcc4cf8 (the three cards and the extended tables; the card "Department without an active Manager" and the GM1a paragraph were last updated by GM1a, based on 32c619d, and UD1b, based on db1d641, and are kept as they were)
 - Status: Draft
-- Verified against: for GM1a: Database/README.md (section Step GM1a), Database/BMMS-Fix-GovernanceLog-Step56.sql (the Reason lines of spr_SetDepartmentManagerRule and spr_SetAppSetting); for UD1b: BMMS/Master/SystemSettings.aspx and .aspx.cs (the card, LoadDeptRule, btnSaveDeptRule_Click), BMMSBAL/Utilities.cs (DeptNoManagerAction), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_AgendaRoute), Database/README.md (section Step UD1b)
-- To confirm: feature area written only for the setting DeptNoManagerAction (WF2e3); the other settings of the page (the agenda lock option, the organisation details) are not written yet
+- Verified against: for WF2e3: BMMS/Master/SystemSettings.aspx and .aspx.cs (all handlers and loaders), BMMSBAL/Utilities.cs (App settings region), BMMSBAL/OrganisationDetails.cs (the whole class), BMMSBAL/MeetingMgr.cs (MeetingChangeResult.RefusalMessage, AgendaFinalizedMessage), BMMSDAL/UtilitiesDB.cs (the calls), BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, the users of OrganisationDetails.Current (Grep); the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_GetAppSetting, spr_SetAppSetting, spr_SetOrganisationSettings, spr_GetOrganisationSettings, spr_RecordOrganisationLogo, spr_SetDepartmentManagerRule, fn_AgendaChangeRefusal and its callers); Database/BMMS-Fix-MeetingLocks-Step16.sql, BMMS-Fix-OrganisationSettings-Step19.sql, BMMS-Fix-GovernanceLog-Step56.sql (searched: it does not replace spr_SetOrganisationSettings or spr_RecordOrganisationLogo); Documents/System-Manual/06-Configuration-and-Settings.md (sections "Database settings rows" and "System Settings page"); for GM1a: Database/README.md (section Step GM1a), Database/BMMS-Fix-GovernanceLog-Step56.sql (the Reason lines of spr_SetDepartmentManagerRule and spr_SetAppSetting); for UD1b: BMMS/Master/SystemSettings.aspx and .aspx.cs (the card, LoadDeptRule, btnSaveDeptRule_Click), BMMSBAL/Utilities.cs (DeptNoManagerAction), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_AgendaRoute), Database/README.md (section Step UD1b)
+- To confirm: nothing open
+- Change record (WF2e3): the three other cards written; the Scope line and the CONFIRM line that the other settings were not written removed. The text of the card "Department without an active Manager" and the GM1a paragraph are unchanged. Corrected in the Programs table: the page row now names all four cards. WF2e3 correction (consistency pass): the section "Main flow" repeated the From/To table of the card "Department without an active Manager"; it is now a short overview of the four cards with a pointer to their sections (the table is in the card section); the System-Manual links are in one form. WF2e3: security review Low fixes: the Agenda option values are written as on and off (the validation rule keeps its literal values).
 
 ## Scope
 
-This file covers the setting DeptNoManagerAction, shown on the System Settings page as the card "Department without an active
-Manager". Until step 52 it was only stored. Since step UD1b (database step 53) fn_AgendaRoute reads it when a User saves a new
-agenda item whose department has no active Manager: Refused (the default) or Sent to the Controller.
+This file covers the System Settings page (menu Admin, System Settings) with its four cards: "Agenda" (the setting
+AgendaControllerBypass), "Department without an active Manager" (the setting DeptNoManagerAction), "Organisation details" (twelve
+settings saved together) and "Organisation logo" (a file kept by the application, with an audit row). The list of settings, their
+lengths and their texts is in `System-Manual/06-Configuration-and-Settings.md, sections "Database settings rows" and "System Settings page"`;
+it is not repeated here.
 
-[[CONFIRM: the other settings of the page are not written yet (WF2e3)]]
+The card "Department without an active Manager": until step 52 it was only stored. Since step UD1b (database step 53) fn_AgendaRoute
+reads it when a User saves a new agenda item whose department has no active Manager: Refused (the default) or Sent to the
+Controller.
+
+Who can use the page: Admin only. PageAccess.xml lists Master/SystemSettings.aspx for the role admin; the menu shows System Settings in
+the Admin menu. The page itself has no RequireRole call; every procedure of the page reads the acting user and refuses a role other
+than Admin (Reason 4) or a missing or inactive user (Reason 8) before anything is changed.
 
 ## Programs involved
 
 | Program | Kind | Part in the flow |
 |---|---|---|
-| Master/SystemSettings.aspx(.cs) | Page | The card with the choices "Refused (default)" and "Sent to the Controller"; `LoadDeptRule`, `btnSaveDeptRule_Click` |
-| Utilities.GetAppSetting, Utilities.SetDepartmentManagerRule | BAL | Read and save the setting |
+| Master/SystemSettings.aspx(.cs) | Page | The four cards: "Agenda" (`LoadSettings`, `btnSave_Click`), "Department without an active Manager" with the choices "Refused (default)" and "Sent to the Controller" (`LoadDeptRule`, `btnSaveDeptRule_Click`), "Organisation details" (`LoadOrganisation`, `btnSaveOrganisation_Click`), "Organisation logo" (`LoadLogo`, `btnUploadLogo_Click`, `btnRemoveLogo_Click`) |
+| Utilities.GetAppSetting, Utilities.SetAppSetting, Utilities.SetDepartmentManagerRule | BAL | Read and save the two single settings |
+| OrganisationDetails | BAL | Reads (`GetSettings`, `Current`), saves (`Save`), checks and stores the logo (`PrepareLogo`, `UploadLogo`, `RemoveLogo`), formats the text printed on the output |
+| spr_GetAppSetting | Procedure | One setting with its last change taken from Audit_Trail_Master |
+| spr_SetAppSetting | Procedure | Saves AgendaControllerBypass (Admin only), writes the audit row and the governance log row |
 | spr_SetDepartmentManagerRule | Procedure | Saves the value (Admin only) and writes the audit row |
+| spr_GetOrganisationSettings | Procedure | The twelve settings in a fixed order, each with its last change |
+| spr_SetOrganisationSettings | Procedure | Saves the twelve settings together (Admin only) and writes the audit rows |
+| spr_RecordOrganisationLogo | Procedure | Writes the audit row of a logo upload or removal (Admin only) |
+| fn_AgendaChangeRefusal | Inline table function | Reads AgendaControllerBypass for the agenda lock after finalisation |
 | fn_AgendaRoute | Inline table function | Reads the value when the department has no active Manager |
 | spr_AddEditAgenda, spr_GetAgendaCreationMailId | Procedures | Read the route; refuse with Reason 29 or save with RouteNote 'N' |
 
-## Main flow
+## The Agenda card
+
+The card has one choice, "Controller can add, edit and delete agenda items after the agenda is finalized", with the help text
+"Applies until the minutes are finalized. Default: on." and the line "Last changed by [name] on [date and time]." The line is the
+newest Audit_Trail_Master row of the key AgendaControllerBypass, read by spr_GetAppSetting; no row, no line. With no row in
+App_Setting the page shows the choice ticked and the procedures read it as on.
+
+```mermaid
+sequenceDiagram
+    participant A as Admin
+    participant P as SystemSettings.aspx.cs
+    participant S as spr_SetAppSetting
+    participant T as App_Setting, Audit_Trail_Master, Governance_Change_Log
+    participant F as fn_AgendaChangeRefusal
+
+    A->>P: ticks or clears the choice, Save
+    P->>S: AgendaControllerBypass, on or off, acting user
+    S->>T: the role of the acting user
+    alt user missing or inactive (Reason 8), role not Admin (Reason 4), setting or value not valid (Reason 3)
+        S-->>P: Result 0 and the Reason
+        P-->>A: the refusal text
+    else accepted
+        S->>T: the new value (inserted when there was no row)
+        S->>T: when the value changed, one audit row and one governance row (type ST), same transaction
+        S-->>P: Result 1
+        P-->>A: "Successfully updated."
+    end
+    P->>P: reloads the choice and the Last changed line (spr_GetAppSetting)
+    F->>T: reads the value for a Controller's change after finalisation
+```
+
+| From | To | Data | Notes |
+|---|---|---|---|
+| Admin | SystemSettings.aspx | The choice and Save | The Cancel button goes to the Dashboard |
+| SystemSettings.aspx | spr_SetAppSetting | The code AgendaControllerBypass, on (ticked) or off, the signed-in user id | Through Utilities.SetAppSetting and UtilitiesDB |
+| spr_SetAppSetting | App_Setting | The value | Insert when the row is missing, else update |
+| spr_SetAppSetting | Audit_Trail_Master | One row: Audit_Table App_Setting, Key_Field SettingCode, Key_Value AgendaControllerBypass, Field_Name SettingValue, the old and new value, Update_By the acting user | Only when the value changed |
+| spr_SetAppSetting | Governance_Change_Log | One row of type ST (setting changed) | Same transaction, only when the value changed; read on the Governance Matrix (15-Governance-Matrix.md) |
+| App_Setting | fn_AgendaChangeRefusal | The value, read as on when there is no row | See below |
+
+What it controls: fn_AgendaChangeRefusal is asked by spr_AddEditAgendaByController, spr_DeleteAgendaByAgendaId and
+spr_UpdateSubjectNoByAgendaId (bypass allowed) and by spr_AddEditAgenda and spr_AddEditAgendaByManager (bypass not allowed), and read for
+the page by spr_GetAgendaLockByMeetingId. When the meeting's minutes are finalized or confirmed it answers Reason 1. When the agenda is
+Open it allows the change. Once the agenda is finalized it allows a Controller's add, edit, delete and Subject No change only when the
+setting is on; with the setting off a Controller gets Reason 5 with the detail BypassOff, whose message adds "Controller changes after
+finalization are switched off in System Settings." to "The agenda for this meeting is finalized, so agenda items can no longer be
+added, changed or deleted." A Manager's or a User's save gets Reason 5 with the detail Finalized whatever the setting says. The
+Governance Matrix also reads the value as it was on a day (fn_SettingOn). Agenda Entry and Finalisation are in
+04-Agenda-Entry-and-Routing.md and 06-Finalisation-and-Mail.md.
+
+| Reason | Raised by | Meaning | Message the page shows |
+|---|---|---|---|
+| 8 | spr_SetAppSetting | The acting user is missing or inactive | "Your session is no longer valid. Please log in again." |
+| 4 | spr_SetAppSetting | The role is not Admin | "Only an Admin can change system settings." |
+| 3 | spr_SetAppSetting | The setting is not AgendaControllerBypass, or the value is not '0' or '1' | "The value is not valid." |
+
+## The Department without an active Manager card
+
+This card is also described in the sections Refusal paths, Where each rule lives and Tables read and written below
+(unchanged since steps UD1b and GM1a).
 
 ```mermaid
 sequenceDiagram
@@ -62,12 +137,160 @@ sequenceDiagram
 | App_Setting | fn_AgendaRoute | DeptNoManagerAction | Any value other than 'controller' reads as 'refuse'; read only when the Reporting Person is not an active Controller and the department has no active Manager other than the creator |
 | fn_AgendaRoute | the new item | Route R (refuse) or C with RouteNote 'N' | R: Reason 29; C: the save message and the Created mail add "Sent to the Controller: the department had no active Manager." |
 
+## The Organisation details card
+
+Twelve text boxes under the heading "Organisation details (printed on notices, minutes, reports and certificates)", and one button,
+"Save organisation details". The settings, their lengths and their kinds of characters are in `System-Manual/06-Configuration-and-Settings.md, sections "Database settings rows" and "System Settings page"`. An empty field
+is left out of the printed output. When the page loads with an empty Organisation name it shows the notice "Organisation details are not set.
+Notices, minutes, reports and certificates print no organisation name or address until you fill them in below."
+
+```mermaid
+sequenceDiagram
+    participant A as Admin
+    participant P as SystemSettings.aspx.cs
+    participant O as OrganisationDetails.Save
+    participant S as spr_SetOrganisationSettings
+    participant T as App_Setting, Audit_Trail_Master
+    participant G as spr_GetOrganisationSettings
+    participant X as Notices, minutes, reports, certificates, mail headers
+
+    A->>P: Save organisation details
+    P->>O: the twelve trimmed values, acting user
+    O->>S: the values in the fixed order
+    S->>T: the role of the acting user
+    alt user missing or inactive (Reason 8), role not Admin (Reason 4)
+        S-->>O: Result 0 and the Reason
+    else a value not valid (Reason 3, the code of the first value in order)
+        S-->>O: Result 0, nothing saved
+    else all twelve valid
+        S->>T: one audit row for each value that changed
+        S->>T: update the changed values, insert a missing row
+        S-->>O: Result 1
+    end
+    O-->>P: the result, and the request's copy is dropped
+    P-->>A: "Organisation details saved." or the refusal text
+    G->>T: the twelve values and the last change of each
+    G-->>X: OrganisationDetails.Current, read once per request
+```
+
+| From | To | Data | Notes |
+|---|---|---|---|
+| Admin | SystemSettings.aspx | The twelve values | Trimmed by the page |
+| SystemSettings.aspx | OrganisationDetails.Save | The values in the order of OrganisationDetails.SettingCodes, the signed-in user id | |
+| OrganisationDetails.Save | spr_SetOrganisationSettings | The twelve values, the acting user | One call; all twelve are saved or none, in one transaction |
+| spr_SetOrganisationSettings | Audit_Trail_Master | One row for each value that differs from the stored one (Key_Value the setting code) | Written before the update, in the same transaction; none when nothing differs |
+| spr_SetOrganisationSettings | App_Setting | The changed values | A row removed by hand is inserted again |
+| spr_GetOrganisationSettings | SystemSettings.aspx | Seq, SettingCode, SettingValue, LastChangedOn, LastChangedBy | The page shows the newest change of the twelve as "Last changed by [name] on [date and time]." |
+| spr_GetOrganisationSettings | OrganisationDetails.Current | The twelve values | One read for each request, kept in the request; `Save` drops it |
+| OrganisationDetails | Notices, minutes, reports, certificates, mail headers | The name, short name, term, sign-off, office label and address lines, phone, fax, e-mail | PDF headers and the sitting-fee certificate (PDF_Reports, PDFUtilities, PdfFonts), the HTML reports and the Followup report pages (Reports, FollowupActionTaken), the notice and Followup mail header (MailHeaderRowHtml), the Agenda Approval and Notice PDFs. An empty term reads "Company"; an empty sign-off reads the name |
+
+| Reason | Raised by | Meaning | Message the page shows |
+|---|---|---|---|
+| 8 | spr_SetOrganisationSettings | The acting user is missing or inactive | "Your session is no longer valid. Please log in again." |
+| 4 | spr_SetOrganisationSettings | The role is not Admin | "Only an Admin can change system settings." |
+| 3 | spr_SetOrganisationSettings | The first value in the fixed order that is too long, holds a control character or a character the database code page cannot hold, or has the wrong kind of characters (letters and spaces for the term, digits for the PIN code, the phone and fax characters, one e-mail address) | "Not saved: [field label with its limit] is not valid. Line breaks and characters outside Windows-1252 are not allowed." The typed values stay in the boxes |
+
+The save writes Audit_Trail_Master rows only. It writes no Governance_Change_Log row: the procedure was not replaced by step 56, and
+the log's setting rows are for the two settings above (type ST).
+
+## The Organisation logo card
+
+Heading "Organisation logo (printed at the top of PDFs and reports)". It shows the current logo, or "No logo is set: printed output
+shows the organisation name in its place.", a file chooser and the buttons "Upload logo" and "Remove logo" (a confirm box "Remove the
+organisation logo?"). The help text says "PNG, JPEG or GIF, at most 500 KB and 1000 x 300 pixels. It is stored as a PNG."
+
+The logo is a file, not a database row: ~/Files/Branding/report-logo.png (a fixed name). The database holds only the audit row.
+
+```mermaid
+sequenceDiagram
+    participant A as Admin
+    participant P as SystemSettings.aspx.cs
+    participant O as OrganisationDetails
+    participant S as spr_RecordOrganisationLogo
+    participant T as Audit_Trail_Master
+    participant F as report-logo.png
+
+    A->>P: Upload logo (a file)
+    alt no file chosen
+        P-->>A: "Choose an image file first."
+    else a file
+        P->>O: the bytes, acting user
+        O->>O: PrepareLogo checks the bytes
+        alt the checks fail
+            O-->>P: the refusal text, nothing recorded
+        else the checks pass
+            O->>S: "Upload", the file detail, acting user
+            S->>T: the role of the acting user
+            alt Reason 8 or 4
+                S-->>O: Result 0
+                O-->>P: the refusal text, no file written
+            else accepted
+                S->>T: one audit row
+                S-->>O: Result 1
+                O->>F: the PNG is written to a temporary file, then put in place
+                O-->>P: "Logo saved ([detail])."
+            end
+        end
+    end
+    A->>P: Remove logo
+    P->>O: acting user
+    alt no logo file
+        O-->>P: "No logo is set."
+    else a logo
+        O->>S: "Remove", acting user
+        S->>T: one audit row (Result 1)
+        O->>F: the file is deleted
+        O-->>P: "Logo removed."
+    end
+    P-->>A: the message, the card shows the new state
+```
+
+| From | To | Data | Notes |
+|---|---|---|---|
+| Admin | SystemSettings.aspx | The image file, or Remove | Only the bytes are used: the file name and the type the browser sends are ignored |
+| SystemSettings.aspx | OrganisationDetails.UploadLogo, RemoveLogo | The bytes, the signed-in user id | |
+| OrganisationDetails.PrepareLogo | the bytes | The checks | At most 500 KB; a PNG, JPEG or GIF that decodes as such; its own structure complete (chunks and checksums of a PNG, markers of a JPEG, blocks of a GIF); at most 1000 x 300 pixels; re-drawn and stored as a PNG |
+| OrganisationDetails | spr_RecordOrganisationLogo | "Upload" with the file detail (for example "PNG 600 x 120, 18 KB"), or "Remove" | The audit row is written first |
+| spr_RecordOrganisationLogo | Audit_Trail_Master | One UP row: Audit_Table App_Setting, Key_Value OrganisationLogo, Field_Name LogoFile, New_Value "Uploaded: [file detail]" or "Removed" | No Governance_Change_Log row |
+| OrganisationDetails | report-logo.png | The PNG written (a temporary file replaced into place), or the file deleted | Only after Result 1 |
+| report-logo.png | Printed output | The logo | PDFs and HTML reports show it when the file exists (ReportBannerHtml, PDF headers) |
+
+The refusal texts of the checks, as the code has them: "Choose an image file first.", "The logo is larger than 500 KB.", "The logo
+must be a PNG, JPEG or GIF image.", "The file is not a valid image (it is damaged or incomplete).", "The file is not a valid image.", "The
+logo must be at most 1000 x 300 pixels (this one is [width] x [height])." The procedure's refusals show "Your session is no longer
+valid. Please log in again." (Reason 8), "Only an Admin can change system settings." (Reason 4) and "Record Not Saved" (any other Reason,
+for example Reason 3 for an action other than Upload or Remove). A refusal shows in the warning style, a success in the success style.
+
+## Main flow
+
+The page has four cards and each card is saved by its own button and its own procedure; there is no common save. Each procedure checks the acting user first (Reason 8, then Reason 4) and writes only what its card holds.
+
+```mermaid
+flowchart TB
+    A(["Admin on System Settings"])
+    C1["Agenda card: spr_SetAppSetting"]
+    C2["Department without an active Manager card: spr_SetDepartmentManagerRule"]
+    C3["Organisation details card: spr_SetOrganisationSettings"]
+    C4["Organisation logo card: spr_RecordOrganisationLogo"]
+    A --> C1
+    A --> C2
+    A --> C3
+    A --> C4
+```
+
+The flow, the messages and the tables of each card are in the sections "The Agenda card", "The Department without an active Manager card", "The Organisation details card" and "The Organisation logo card" above.
+
 ## Refusal paths
 
 | Reason | Raised by | Meaning | Message the page shows |
 |---|---|---|---|
 | 29 | spr_AddEditAgenda | A new item of a User whose department has no active Manager, with the setting on Refused | "Not saved: the department [department name] has no active Manager. Ask the Admin to nominate a Manager for the department." (on Agenda Entry) |
 | 4, 8 | spr_SetDepartmentManagerRule | Only an Admin may save; an invalid acting user | "Not saved: only an Admin can change system settings." / the acting-user message (SystemSettings.aspx.cs) |
+| 3 | spr_SetDepartmentManagerRule | The value is not 'refuse' or 'controller' | "Not saved: the value is not valid." |
+| 8, 4, 3 | spr_SetAppSetting | See "The Agenda card" | "Your session is no longer valid. Please log in again.", "Only an Admin can change system settings.", "The value is not valid." |
+| 8, 4, 3 | spr_SetOrganisationSettings | See "The Organisation details card" | The texts of that card |
+| 8, 4, 3 | spr_RecordOrganisationLogo | See "The Organisation logo card" | The texts of that card |
+| none | The page, PageAccessModule | A role other than Admin | The "Access denied" page (HTTP 403) before the page runs |
 
 ## Where each rule lives
 
@@ -76,6 +299,15 @@ sequenceDiagram
 | The two values and the default refuse | `LoadDeptRule`, `btnSaveDeptRule_Click` | spr_SetDepartmentManagerRule; fn_AgendaRoute |
 | What each value does to a new item | `CheckNewItemRoute` (Agenda.aspx.cs) | fn_AgendaRoute, spr_AddEditAgenda |
 | The card text | SystemSettings.aspx | none |
+| Admin only for the page | PageAccess.xml and the menu; no RequireRole on the page | The Reason 8 and 4 check of each of the four procedures |
+| The Agenda option, on or off, default on | `LoadSettings`, `btnSave_Click` | spr_SetAppSetting; fn_AgendaChangeRefusal (no row reads as on) |
+| The twelve values, their lengths and characters | The text boxes' MaxLength, `FieldLabel` | spr_SetOrganisationSettings (the checks and the first invalid code) |
+| All twelve saved or none | none | spr_SetOrganisationSettings (one transaction) |
+| The logo size, type, structure and dimensions | OrganisationDetails.PrepareLogo | none |
+| The logo is stored as a PNG with a fixed name | OrganisationDetails.UploadLogo | none |
+| The audit row comes before the file is written or deleted | OrganisationDetails.UploadLogo, RemoveLogo | spr_RecordOrganisationLogo |
+| The text printed from the twelve values (empty fields left out, the term defaults to "Company") | OrganisationDetails (the formatting members) | spr_GetOrganisationSettings |
+| The last change line of each card | `LoadSettings`, `LoadDeptRule`, `LoadOrganisation` | spr_GetAppSetting, spr_GetOrganisationSettings (the newest Audit_Trail_Master row) |
 
 ## Tables read and written
 
@@ -83,6 +315,13 @@ sequenceDiagram
 |---|---|---|
 | spr_SetDepartmentManagerRule | App_Setting (the acting-user check is not described here) | App_Setting, Audit_Trail_Master |
 | fn_AgendaRoute | App_Setting, Users, Roles, Department, and fn_DepartmentManagers | none |
+| spr_GetAppSetting | App_Setting, Audit_Trail_Master, Users | none |
+| spr_SetAppSetting | Users, Roles, App_Setting | App_Setting, Audit_Trail_Master, Governance_Change_Log (through spr_WriteGovernanceChange) |
+| fn_AgendaChangeRefusal | Users, Roles, Meeting, App_Setting | none |
+| spr_GetOrganisationSettings | App_Setting, Audit_Trail_Master, Users | none |
+| spr_SetOrganisationSettings | Users, Roles, App_Setting | App_Setting, Audit_Trail_Master |
+| spr_RecordOrganisationLogo | Users, Roles | Audit_Trail_Master |
+| OrganisationDetails.UploadLogo, RemoveLogo | none | The file ~/Files/Branding/report-logo.png |
 
 Since step GM1a (database step 56) spr_SetDepartmentManagerRule, like spr_SetAppSetting, also writes one row of change type ST (setting
 changed) into Governance_Change_Log when the value changed, in the same transaction; a save that changes nothing writes no row. The
@@ -91,6 +330,10 @@ and the audit row are unchanged.
 
 ## Drawn from
 
-BMMS/Master/SystemSettings.aspx (the card) and .aspx.cs (LoadDeptRule, btnSaveDeptRule_Click), BMMSBAL/Utilities.cs,
-Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_AgendaRoute), Database/README.md (section Step UD1b).
-
+BMMS/Master/SystemSettings.aspx (the cards) and .aspx.cs (LoadSettings, btnSave_Click, LoadDeptRule, btnSaveDeptRule_Click,
+LoadOrganisation, btnSaveOrganisation_Click, FieldLabel, LoadLogo, btnUploadLogo_Click, btnRemoveLogo_Click), BMMSBAL/Utilities.cs,
+BMMSBAL/OrganisationDetails.cs, BMMSBAL/MeetingMgr.cs (MeetingChangeResult.RefusalMessage, AgendaFinalizedMessage),
+Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_AgendaRoute), Database/BMMS-Fix-MeetingLocks-Step16.sql and the catalog text of
+spr_SetAppSetting, spr_GetAppSetting and fn_AgendaChangeRefusal, Database/BMMS-Fix-OrganisationSettings-Step19.sql and the catalog texts of
+spr_SetOrganisationSettings, spr_GetOrganisationSettings and spr_RecordOrganisationLogo (step 57 text), Database/BMMS-Fix-GovernanceLog-Step56.sql,
+Database/README.md (section Step UD1b), `System-Manual/06-Configuration-and-Settings.md, sections "Database settings rows" and "System Settings page"`.
