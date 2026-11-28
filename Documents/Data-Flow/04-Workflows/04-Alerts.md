@@ -3,20 +3,27 @@
 - Title: Workflow: Alerts
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2e1 (the new section "Alerts written when an agenda item is entered or updated": the recipients of each save procedure, the alert rows made unread again, the Update mail, Delete; the decision row of step 54 corrected; the row "Whether an edited item alerts again" completed); IU1 (step 55): two rows of the first decision points table (who gets the meeting and committee alert and mail, who gets an action item row at finalisation); UD1c (step 54): one decision row of the section "Alerts of the Managers of a department" (a Manager's new item alerts the other Managers of its department); UD1b (step 53): the new section "Alerts of the Managers of a department: created, handled, closed" and two changed decision rows; MR1 (step 52): two rows of the decision points of the section "Approval from the Dashboard"; UN6c2b (step 45): the Unread alerts card and the note that the filters do not apply to the Alerts card; UN6c2a (step 44): the section "Approval from the Dashboard: My approvals and Approve or Reject"; UN6c1 (step 43): how an alert is listed, read, removed and counted; the rest not written yet
-- Commit: 31c81ab
-- Last updated by: WF2e1, based on 31c81ab
+- Applies to: WF2e4 (the new section "Alerts written by every action": the creation of every alert type, which action writes which alert to whom; the four existing flowcharts now run top-down, the fourth split in two; the introduction points to the new section); WF2e1 (the new section "Alerts written when an agenda item is entered or updated": the recipients of each save procedure, the alert rows made unread again, the Update mail, Delete; the decision row of step 54 corrected; the row "Whether an edited item alerts again" completed); IU1 (step 55): two rows of the first decision points table (who gets the meeting and committee alert and mail, who gets an action item row at finalisation); UD1c (step 54): one decision row of the section "Alerts of the Managers of a department" (a Manager's new item alerts the other Managers of its department); UD1b (step 53): the new section "Alerts of the Managers of a department: created, handled, closed" and two changed decision rows; MR1 (step 52): two rows of the decision points of the section "Approval from the Dashboard"; UN6c2b (step 45): the Unread alerts card and the note that the filters do not apply to the Alerts card; UN6c2a (step 44): the section "Approval from the Dashboard: My approvals and Approve or Reject"; UN6c1 (step 43): how an alert is listed, read, removed and counted; the rest not written yet
+- Commit: fc7320a
+- Last updated by: WF2e4, based on fc7320a (earlier: WF2e1, based on 31c81ab)
 - Status: Draft
-- Verified against: for WF2e1: BMMS/Master/Agenda.aspx.cs (btnSave_Click, grvAgenda_RowCommand, GenerateUpdateMail), BMMSBAL/AgendaMgr.cs, the BMMS_Test catalog of step 57 (modules spr_AddEditAgenda, spr_AddEditAgendaByManager, spr_AddEditAgendaByController, spr_SetManagerAlertRows, fn_DepartmentManagers, fn_DashboardAlerts, spr_GetAgendaUpdateMailId, spr_DeleteAgendaByAgendaId; foreign keys), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (the Alert_User_Map insert of spr_AddEditAgendaByManager, line 1927; fn_DashboardAlerts, line 608), Database/BMMS-Fix-ManagerScope-Step54.sql (the same insert, line 690), Database/BMMS-Fix-ResetDatabase-Seeds.sql (lines 109-110, the Roles insert at line 228; no Users row read) and Database/BMMS-Fix-GovernanceLog-Step56.sql (the Roles insert, line 2639), Documents/Data-Flow/03-Program-to-Program/04-Agenda-Entry-and-Routing.md; for IU1: Database/BMMS-Fix-InactiveUsers-Step55.sql (fn_FunctionalUsers and its readers, by Database/README.md), BMMS-Test-InactiveUsers-Step55.sql (the parts named in the README), Database/README.md (section Step IU1); for UD1c: Database/BMMS-Fix-ManagerScope-Step54.sql (the comment block of spr_AddEditAgendaByManager; the alert insert itself read at WF2e1), Database/README.md (section Step UD1c, owner answer 6); for UD1b: Database/BMMS-Fix-DepartmentApprovers-Step53.sql (the functions and procedures named in the section's "Drawn from"), BMMS/Master/User.aspx.cs and BMMSBAL/UserMgr.cs (diff), Database/README.md (section Step UD1b), Tests/packs/two-approvers/README.md; for MR1: Database/README.md (section Step MR1), BMMSBAL/UserMgr.cs and MeetingMgr.cs (diff); the Fix script was not read line by line; for UN6c2b: BMMS/DashBoard/DashBoard.aspx and .aspx.cs (the note of the Alerts card, SetUnreadAlerts in LoadAlertGRV), BMMS/UserControl/MeetingSummary.ascx.cs (SetUnreadAlerts, SetCount), Database/README.md (section Step UN6c2b); for UN6c2a: BMMS/DashBoard/DashBoard.aspx.cs (LoadApprovals, lnkApproval_Click, BindAgendaDetails, btnApprove_Click, btnReject_Click), Database/BMMS-Fix-AgendaWaitingFor-Step44.sql (read in full), Database/README.md (section Step UN6c2a, Known items), the tester run of 2026-11-14 and the owner's tests as given; for UN6c1: BMMS/DashBoard/DashBoard.aspx.cs (alert region, lnkSource_Click, Remove), BMMS/MasterPage/Main.Master.cs
+- Verified against: for WF2e4: the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_UpdateAgendaByAgendaId, spr_AddEditAgenda, spr_AddEditAgendaByManager and spr_AddEditAgendaByController (alert type lines), spr_AddEditMeeting, spr_AddEditCommittee, spr_AgendaFinalizeByMeetingId, spr_MinutesFinalizeByMeetingId, spr_UpdateMinutes, spr_UpdateAlertByMeetingId, spr_RerouteWaitingAgendas, spr_GetAlertMailId, spr_GetAgendaUpdateMailId, spr_GetMeetingCommitteeMailId, fn_FunctionalUsers, the Alert_Type rows in spr_sys_ResetDatabase, foreign-keys.txt, constraints.txt), Database/BMMS-Fix-ResetDatabase-Seeds.sql (the Alert_Type insert, line 137), Database/BMMS-Fix-AgendaRouting-Step20.sql (the one call of spr_RerouteWaitingAgendas, line 766), BMMS/Master/AgendaFinalization.aspx.cs (btnFinalize_Click, RejectAgenda), BMMS/Master/MinutesUpdate.aspx.cs (the call of AlertMgr.UpdateAlertByMeetingId, line 609), BMMS/Master/Meeting.aspx.cs and Committee.aspx.cs (btnSave_Click), a search of every .cs file for the callers of the alert procedures, System-Manual/07-Mail.md; for WF2e1: BMMS/Master/Agenda.aspx.cs (btnSave_Click, grvAgenda_RowCommand, GenerateUpdateMail), BMMSBAL/AgendaMgr.cs, the BMMS_Test catalog of step 57 (modules spr_AddEditAgenda, spr_AddEditAgendaByManager, spr_AddEditAgendaByController, spr_SetManagerAlertRows, fn_DepartmentManagers, fn_DashboardAlerts, spr_GetAgendaUpdateMailId, spr_DeleteAgendaByAgendaId; foreign keys), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (the Alert_User_Map insert of spr_AddEditAgendaByManager, line 1927; fn_DashboardAlerts, line 608), Database/BMMS-Fix-ManagerScope-Step54.sql (the same insert, line 690), Database/BMMS-Fix-ResetDatabase-Seeds.sql (lines 109-110, the Roles insert at line 228; no Users row read) and Database/BMMS-Fix-GovernanceLog-Step56.sql (the Roles insert, line 2639), Documents/Data-Flow/03-Program-to-Program/04-Agenda-Entry-and-Routing.md; for IU1: Database/BMMS-Fix-InactiveUsers-Step55.sql (fn_FunctionalUsers and its readers, by Database/README.md), BMMS-Test-InactiveUsers-Step55.sql (the parts named in the README), Database/README.md (section Step IU1); for UD1c: Database/BMMS-Fix-ManagerScope-Step54.sql (the comment block of spr_AddEditAgendaByManager; the alert insert itself read at WF2e1), Database/README.md (section Step UD1c, owner answer 6); for UD1b: Database/BMMS-Fix-DepartmentApprovers-Step53.sql (the functions and procedures named in the section's "Drawn from"), BMMS/Master/User.aspx.cs and BMMSBAL/UserMgr.cs (diff), Database/README.md (section Step UD1b), Tests/packs/two-approvers/README.md; for MR1: Database/README.md (section Step MR1), BMMSBAL/UserMgr.cs and MeetingMgr.cs (diff); the Fix script was not read line by line; for UN6c2b: BMMS/DashBoard/DashBoard.aspx and .aspx.cs (the note of the Alerts card, SetUnreadAlerts in LoadAlertGRV), BMMS/UserControl/MeetingSummary.ascx.cs (SetUnreadAlerts, SetCount), Database/README.md (section Step UN6c2b); for UN6c2a: BMMS/DashBoard/DashBoard.aspx.cs (LoadApprovals, lnkApproval_Click, BindAgendaDetails, btnApprove_Click, btnReject_Click), Database/BMMS-Fix-AgendaWaitingFor-Step44.sql (read in full), Database/README.md (section Step UN6c2a, Known items), the tester run of 2026-11-14 and the owner's tests as given; for UN6c1: BMMS/DashBoard/DashBoard.aspx.cs (alert region, lnkSource_Click, Remove), BMMS/MasterPage/Main.Master.cs
   (alert count), Database/BMMS-Fix-DashboardAlerts-Step43.sql (fn_DashboardAlerts, spr_GetDashboardAlerts, spr_GetAlertCount,
   spr_RemoveAlertForUser, the two mail procedures), Database/README.md (section Step UN6c1), the owner's test result as given
-- To confirm: the creation of alerts for the other agenda steps (Approve, Reject, finalisation), for meetings, committees and minutes is not drawn here (WF2e4; the recipients of meeting, committee and action item rows are in the decision points above); owner decision pending, not a verification point: the alert recipients of a Manager's new item (the line "Differs from the UD1c/UD1b requirement" in the decision row "Who is alerted when a Manager enters a new item")
-- Change record: WF2e1, based on 31c81ab. Corrected: (1) the decision row "Who is alerted when a Manager enters a new item (step 54)" said "besides the step 53 recipients, the other active Managers of the item's department" from the comment block of spr_AddEditAgendaByManager; the Alert_User_Map statement was read and the row now states the recipients as the code has them, per save procedure, with the one line that says where they differ from the UD1c and UD1b requirement; (2) the row "Whether an edited item alerts again" said an edit shows the alert unread again: it does so only when a saved field changed, and not for the person who saved, rows marked as handled and rows of inactive users (read from the three save procedures). Added: the section "Alerts written when an agenda item is entered or updated" and the sentence in the introduction that points to it. The rest is kept.
+- To confirm: nothing open for the flow; owner decision pending, not a verification point: the alert recipients of a Manager's new item (the line "Differs from the UD1c/UD1b requirement" in the decision row "Who is alerted when a Manager enters a new item"; the step 54 recipient line stays as written in WF2e1)
+- Change record: WF2e4, based on fc7320a. Corrected: nothing in the earlier text was wrong. Changed: the four flowcharts say `flowchart TB` where they said `LR`, with the same nodes and edges; the fourth (agenda item entered or updated, 16 nodes in five lanes) is split in two diagrams, one for a new item and one for an Update and a Delete, with the same node ids; the "To confirm" line that said the creation of the other alerts was not drawn is replaced by the new section. Added: the section "Alerts written by every action" and a sentence in the introduction. The rest is kept. Consistency pass (WF2e4): the alert type codes had no meaning at first use; a paragraph in the introduction now gives them (as in 14-Mail-Sending.md and 01-Agenda-Life-Cycle.md); the recipients of each alert and mail were compared with 14-Mail-Sending.md and 02-Level1-Modules.md and agree. Earlier, WF2e1, based on 31c81ab. Corrected: (1) the decision row "Who is alerted when a Manager enters a new item (step 54)" said "besides the step 53 recipients, the other active Managers of the item's department" from the comment block of spr_AddEditAgendaByManager; the Alert_User_Map statement was read and the row now states the recipients as the code has them, per save procedure, with the one line that says where they differ from the UD1c and UD1b requirement; (2) the row "Whether an edited item alerts again" said an edit shows the alert unread again: it does so only when a saved field changed, and not for the person who saved, rows marked as handled and rows of inactive users (read from the three save procedures). Added: the section "Alerts written when an agenda item is entered or updated" and the sentence in the introduction that points to it. The rest is kept.
 This workflow follows an alert after it exists: who sees it, how it is read, removed and counted. The writing
 of alerts (an agenda item entered, approved or rejected, a meeting or a committee saved) is done by the save
 procedures of the other areas and is described in their files. For an agenda item that is entered or updated it is drawn in the
 section "Alerts written when an agenda item is entered or updated" below (the program-to-program file is
-[Agenda Entry and Routing](../03-Program-to-Program/04-Agenda-Entry-and-Routing.md)).
+[Agenda Entry and Routing](../03-Program-to-Program/04-Agenda-Entry-and-Routing.md)). The creation of every alert type, with the
+action that writes it and the people it goes to, is gathered in the section "Alerts written by every action" at the end.
+
+The alert type codes used below: for an agenda item AC Agenda Creation (waits for the Managers of the department), AMA Manager
+Approved (waits for the Controller), AMR Manager Rejected, ACA Controller Approved, ACR Controller Rejected, AF Agenda Finalized
+(never written); MC Meeting Created, MU Meeting Updated, CC Committee Created, CU Committee Updated; MF Minutes Finalized (never
+written). The same codes are the status codes of an agenda item in [01 Agenda Life Cycle](01-Agenda-Life-Cycle.md); the mails that go with
+the alerts are in [14 Mail Sending](../03-Program-to-Program/14-Mail-Sending.md).
 
 Since step 45 (UN6c2b) the Dashboard also shows the unread count as the "Unread alerts" summary card (for the
 Controller, Management, Manager and User). It is the unread count of the Alerts card's own list (the rule of the
@@ -38,7 +45,7 @@ do not apply."
 ## Workflow diagram
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph Recipient
         r1(["Opens the Dashboard"])
         r2{"Which link?"}
@@ -122,7 +129,7 @@ Secretariat and the Admin see items and alerts but are never offered Approve or 
 ### Workflow diagram
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph Controller
         c1(["Opens My approvals (items at AMA)"])
         c2{"Open the item"}
@@ -210,7 +217,7 @@ are written and changed in the database; each Manager sees only his own row.
 ### Workflow diagram
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph User
         u1(["Saves a new item"])
     end
@@ -299,30 +306,23 @@ the decision points of this section. The program-to-program view is
 
 ### Workflow diagram
 
+Diagram 1: a new item.
+
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph User
         u1(["Saves a new item"])
-        u2(["Updates an item"])
     end
     subgraph Manager
         m1(["Saves a new item in his department"])
-        m2(["Updates an item"])
     end
     subgraph Controller
         c1(["Saves a new item"])
-        c2(["Updates an item"])
-        c3(["Deletes an item"])
     end
     subgraph Database
         d1["spr_AddEditAgenda: route M gives the department's Managers rows, route C the Controllers"]
         d2["spr_AddEditAgendaByManager: rows for RoleId 2, the home department and the Managers of the department"]
         d3["spr_AddEditAgendaByController: rows for the users of the home department"]
-        d4{"A saved field changed?"}
-        d5["Rows unread and shown again, except the person who saved, handled rows and inactive users"]
-        d6["Alert left as it is, no mail"]
-        d7["Update mail to the users of the refreshed alert"]
-        d8["Alert removed with the item, its rows go with it"]
     end
     subgraph Recipient
         r1(["Sees the alert under Unread, or not: the Manager role does not see AMA and AMR"])
@@ -334,6 +334,33 @@ flowchart LR
     d1 --> r1
     d2 --> r1
     d3 --> r1
+```
+
+Diagram 2: an Update and a Delete.
+
+```mermaid
+flowchart TB
+    subgraph User
+        u2(["Updates an item"])
+    end
+    subgraph Manager
+        m2(["Updates an item"])
+    end
+    subgraph Controller
+        c2(["Updates an item"])
+        c3(["Deletes an item"])
+    end
+    subgraph Database
+        d4{"A saved field changed?"}
+        d5["Rows unread and shown again, except the person who saved, handled rows and inactive users"]
+        d6["Alert left as it is, no mail"]
+        d7["Update mail to the users of the refreshed alert"]
+        d8["Alert removed with the item, its rows go with it"]
+    end
+    subgraph Recipient
+        r1(["Sees the alert under Unread, or not: the Manager role does not see AMA and AMR"])
+    end
+
     u2 --> d4
     m2 --> d4
     c2 --> d4
@@ -369,6 +396,154 @@ flowchart LR
 Drawn from (WF2e1): BMMS/Master/Agenda.aspx.cs (btnSave_Click, grvAgenda_RowCommand, GenerateUpdateMail), the BMMS_Test catalog of step 57 (spr_AddEditAgenda,
 spr_AddEditAgendaByManager, spr_AddEditAgendaByController, spr_SetManagerAlertRows, spr_GetAgendaUpdateMailId, spr_DeleteAgendaByAgendaId,
 fn_DashboardAlerts, the foreign keys of Alert_User_Map), Documents/Data-Flow/03-Program-to-Program/04-Agenda-Entry-and-Routing.md.
+
+## Alerts written by every action (step WF2e4)
+
+An alert is one row of Alert_Master (the event, with its type code) and one row of Alert_User_Map for each person it goes to. Eleven
+types are seeded by Reset Database (table Alert_Type): CC, CU, MC, MU, AC, AMA, AMR, ACA, ACR, AF and MF. Nine are written by the
+procedures below. AF (Agenda Finalized) and MF (Minutes Finalized) are seeded, but no procedure of the database writes them: the
+finalisation of an agenda and of minutes writes no alert. The action items of the minutes are not alerts: they are rows of
+ActionItem_User_Map, shown on the Action Items card. The agenda part is described in more detail in
+[01 Agenda Life Cycle](01-Agenda-Life-Cycle.md) ("Who is alerted and who is mailed"), the meeting part in
+[02 Meeting Life Cycle](02-Meeting-Life-Cycle.md) ("Mails and alerts per stage"), the minutes part in
+[03 Minutes Life Cycle](03-Minutes-Life-Cycle.md); the mails that go with the alerts in
+[14 Mail Sending](../03-Program-to-Program/14-Mail-Sending.md). This section lists every type once.
+
+### Lanes
+
+- User: saves or updates an agenda item (alert types AC or AMA).
+- Manager: saves a new item (AMA), approves or rejects an item at AC (AMA, AMR).
+- Controller: saves a new item (ACA), approves at AMA or rejects at AC or AMA (ACA, ACR), finalises the agenda (each pending item is
+  rejected, ACR), updates minutes, finalises minutes, and, as the Admin does, saves meetings and committees (MC, MU, CC, CU).
+- Admin: saves meetings and committees (the same procedures as the Controller). The Admin role is never given an alert row.
+- Database: writes the alert and the rows in the procedure that saves the change.
+- Recipient: a person who gets a row; who sees it is decided by the filters of the first decision point above.
+
+### Workflow diagram 1: agenda alerts
+
+```mermaid
+flowchart TB
+    subgraph User
+        u1(["Saves a new item"])
+    end
+    subgraph Manager
+        m1(["Saves a new item"])
+        m2(["Approves or rejects at AC"])
+    end
+    subgraph Controller
+        c1(["Saves a new item"])
+        c2(["Approves at AMA, or rejects at AC or AMA"])
+        c3(["Finalizes the agenda"])
+    end
+    subgraph Database
+        d1["spr_AddEditAgenda: new alert, type AC on route M, type AMA on route C"]
+        d2["spr_AddEditAgendaByManager: new alert, type AMA"]
+        d3["spr_AddEditAgendaByController: new alert, type ACA"]
+        d4["spr_UpdateAgendaByAgendaId, Manager: the alert changes to AMA or AMR"]
+        d5["spr_UpdateAgendaByAgendaId, Controller: the alert changes to ACA or ACR"]
+        d6["Each pending item is rejected as above: type ACR. The finalize itself writes no alert"]
+    end
+    subgraph Recipient
+        r1(["Gets an unread row"])
+    end
+
+    u1 --> d1
+    m1 --> d2
+    c1 --> d3
+    m2 --> d4
+    c2 --> d5
+    c3 -->|"one rejection for each pending item"| d6
+    d6 --> d5
+    d1 -->|"route M: Managers of the department. Route C: the Controllers"| r1
+    d2 -->|"RoleId 2, home department, Managers of the department"| r1
+    d3 -->|"users of the home department"| r1
+    d4 -->|"AMA: Controllers and the creator. AMR: the creator"| r1
+    d5 -->|"the creator, and every unmarked row again"| r1
+```
+
+### Workflow diagram 2: meeting, committee and minutes
+
+```mermaid
+flowchart TB
+    subgraph Controller_and_Admin["Controller and Admin"]
+        a1(["Saves or updates a meeting"])
+        a2(["Saves or updates a committee"])
+    end
+    subgraph Controller
+        c1(["Saves minutes: a Followup decision"])
+        c2(["Finalizes the minutes"])
+        c3(["Finalizes the agenda"])
+    end
+    subgraph Database
+        d1["spr_AddEditMeeting: a new alert each time, type MC or MU"]
+        d2["spr_AddEditCommittee: a new alert each time, type CC or CU"]
+        d3["spr_UpdateMinutes: an action item row for the item's creator"]
+        d4["spr_UpdateAlertByMeetingId: the agenda alert rows of the meeting no longer shown"]
+        d5["spr_MinutesFinalizeByMeetingId: action item rows for the functional users, no alert"]
+        d6["spr_AgendaFinalizeByMeetingId: no alert"]
+    end
+    subgraph Recipient
+        r1(["Gets an alert row: the Alerts card"])
+        r2(["Gets an action item row: the Action Items card"])
+    end
+
+    a1 --> d1
+    a2 --> d2
+    d1 -->|"fn_FunctionalUsers, not the person who saved"| r1
+    d2 -->|"fn_FunctionalUsers, not the person who saved"| r1
+    c1 --> d3
+    c1 --> d4
+    d3 -->|"the creator, or the Controllers when the creator is inactive"| r2
+    c2 --> d5
+    d5 -->|"fn_FunctionalUsers, one row for each action item"| r2
+    c3 --> d6
+```
+
+### From, to, data
+
+| From | To | Data | Notes |
+|---|---|---|---|
+| User | spr_AddEditAgenda | A new item | Type AC on route M, one unread row for every active Manager of the item's department other than the creator (spr_SetManagerAlertRows); type AMA on route C, one row for each active Controller; refused (no alert): Reason 11, 29 or 15 |
+| Manager | spr_AddEditAgendaByManager | A new item | Type AMA; the rows by the decision point "Who is alerted when a Manager enters a new item" above (owner decision pending) |
+| Controller | spr_AddEditAgendaByController | A new item | Type ACA; rows for the users whose home department is the item's department |
+| Manager | spr_UpdateAgendaByAgendaId | Approve or Reject at AC | The one alert of the item changes type (AMA or AMR); no new Alert_Master row. The other Managers' rows are marked handled; every unmarked row is set unread; new rows: for AMA the active users of RoleId 2 and the creator, for AMR the creator only; the deciding Manager's row is marked read |
+| Controller | spr_UpdateAgendaByAgendaId | Approve at AMA, Reject at AC or AMA | The alert changes type (ACA or ACR); the creator's row is deleted and written again unread while he is active, not the system account and not of the Admin role; every unmarked row is set unread; the deciding Controller's row is marked read |
+| Controller | spr_UpdateAgendaByAgendaId (once for each pending item) | Agenda Finalize | Type ACR for each item at AC or AMA; spr_AgendaFinalizeByMeetingId writes no alert. A meeting without items rejects nothing and alerts nobody |
+| Controller, Admin | spr_AddEditMeeting | Save or Update | Type MC on Save, MU on an Update the checks accept; a new alert each time, also for an Update that changes nothing; rows for fn_FunctionalUsers other than the person who saved |
+| Controller, Admin | spr_AddEditCommittee | Save or Update | Type CC on Save, CU on Update; a new alert each time; the same recipients |
+| Controller | spr_UpdateMinutes | Save minutes, decision Followup | An action item row (not an alert) for the creator of the agenda item when active and not the system account; when the creator is inactive or the system account, a row for each active Controller; an item that already has an action item gets its Directions updated and its rows set read |
+| Controller | spr_UpdateAlertByMeetingId | After each saved minutes row | The agenda alert rows of every item of the meeting get StatusId 0: they are no longer shown. Nothing is written for anybody else |
+| Controller | spr_MinutesFinalizeByMeetingId | Finalize Minutes | Action item rows (not alerts) for fn_FunctionalUsers, one for each action item of the meeting the user has none for; no MF alert |
+| spr_UpdateAgendaByAgendaId | the mail | Mail code AMA, AMR, ACA or ACR | The recipients of the mail are read from the same rows ([14 Mail Sending](../03-Program-to-Program/14-Mail-Sending.md)) |
+
+One alert type has no writer of its own in the pages: spr_RerouteWaitingAgendas moved items waiting at AC to AMA once, when database
+step 20 was installed (type AMA, rows for the active Controllers that had none); no .cs file calls it.
+
+### Decision points
+
+| Decision | Who | Rule | Where it lives |
+|---|---|---|---|
+| Which type a new agenda item gets | Database | By the role that saves it and the route: User route M AC, User route C AMA, Manager AMA, Controller ACA | spr_AddEditAgenda, spr_AddEditAgendaByManager, spr_AddEditAgendaByController |
+| Whether a decision writes a new alert | Database | No: an approval or rejection changes the type of the item's one alert and writes or renews rows | spr_UpdateAgendaByAgendaId |
+| Whether a meeting or committee Update writes a new alert | Database | Yes, each Update adds an alert of type MU or CU with its rows, whether or not a field changed (unlike an agenda Update, which writes no new alert and only makes the existing rows unread again) | spr_AddEditMeeting, spr_AddEditCommittee |
+| Who gets a meeting or committee alert | Database | The users of fn_FunctionalUsers other than the person who saved (active, not the system account, not the Admin role) | fn_FunctionalUsers |
+| Whether the finalisation of the agenda or of the minutes writes an alert | Database | No. The agenda finalisation rejects each pending item as a Controller rejection (ACR); the minutes finalisation writes action item rows | spr_AgendaFinalizeByMeetingId, spr_MinutesFinalizeByMeetingId |
+| Whether a refused change writes an alert | Database | No: the refusals (for example Reason 14, 28 or 12 of a decision) come before any write | spr_UpdateAgendaByAgendaId, the save procedures |
+| Whether action items are alerts | Database | No: they are rows of ActionItem_User_Map, read by the Action Items card | spr_UpdateMinutes, spr_MinutesFinalizeByMeetingId |
+| Whether a minutes save ends the agenda alerts of the meeting | Database | Yes: after each saved row the agenda alert rows of the meeting's items are no longer shown | spr_UpdateAlertByMeetingId |
+| Who is never given an alert row | Database | The Admin role, the protected system account and inactive users, in every alert procedure above. The creator's action item row of spr_UpdateMinutes (not an alert) names only "active" and "not the system account" | the procedures above |
+
+Code findings of this section. (1) The type AMA is written for three different situations: a Manager's approval, a Manager's own new
+item, and a User's item sent straight to the Controllers; the seed describes it as "Agenda Manager Approved". (2) The types AF and MF
+are seeded and never written. (3) The recipients of a Manager's new item differ from the UD1c and UD1b requirement, as recorded in
+the decision point "Who is alerted when a Manager enters a new item" (owner decision pending).
+
+Drawn from (WF2e4): the catalog of BMMS_Test at step 57 (spr_UpdateAgendaByAgendaId, spr_AddEditAgenda, spr_AddEditAgendaByManager,
+spr_AddEditAgendaByController, spr_AddEditMeeting, spr_AddEditCommittee, spr_AgendaFinalizeByMeetingId, spr_MinutesFinalizeByMeetingId,
+spr_UpdateMinutes, spr_UpdateAlertByMeetingId, spr_RerouteWaitingAgendas, fn_FunctionalUsers, the Alert_Type rows of spr_sys_ResetDatabase,
+the foreign keys and the check constraints of Alert_User_Map), BMMS/Master/AgendaFinalization.aspx.cs (btnFinalize_Click, RejectAgenda),
+MinutesUpdate.aspx.cs (the call of AlertMgr.UpdateAlertByMeetingId), Meeting.aspx.cs, Committee.aspx.cs, BMMS/XML/PageAccess.xml (who
+may open Meeting, Committee and the minutes pages), Database/BMMS-Fix-AgendaRouting-Step20.sql (the call of spr_RerouteWaitingAgendas).
 
 ## Drawn from
 
