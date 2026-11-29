@@ -3,11 +3,11 @@
 - Title: Program to Program: Audit Trail
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2f (Tables read and written: the reads of the two login procedures); WF2e3 (the whole file written: the four audit tables, who writes and reads each, the Audit Trail page, the governance change log pointer, the list of actions that write no audit row; closes DA-G-013); user-ud1a
-- Commit: 3cd5e12
-- Last updated by: WF2f, based on 3cd5e12 (one table row split in two); WF2e3, based on dcc4cf8
+- Applies to: WF2g (the new section "Backup Database"; Programs involved, "The other audit tables" and Tables read and written for the backup); WF2f (Tables read and written: the reads of the two login procedures); WF2e3 (the whole file written: the four audit tables, who writes and reads each, the Audit Trail page, the governance change log pointer, the list of actions that write no audit row; closes DA-G-013); user-ud1a
+- Commit: 553677c
+- Last updated by: WF2g, based on 553677c (the Backup Database section and three tables); WF2f, based on 3cd5e12 (one table row split in two); WF2e3, based on dcc4cf8
 - Status: Draft
-- Verified against: for WF2f: the module texts of spr_RecordLoginByUserId and spr_AddEditAuditTrialLogin in the catalog export of BMMS_Test of 2026-11-29 at 3cd5e12, Documents/Data-Flow/03-Program-to-Program/01-Login-and-Session.md (the table of tables, line 333); for WF2e3: BMMS/Report/AuditTrail.aspx and .aspx.cs, BMMS/Master/BackupDatabase.aspx.cs (btnBackupDatabase_Click, BindSqlBackup), BMMS/Default.aspx.cs (RecordLogin call), Logout.aspx.cs and Global.asax.cs (Session_End), BMMS/PageAccessModule.cs (RequireRole, EndSession), BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMSBAL/AuditTrail_Mgr.cs, Mail_Mgr.cs (SendWebEmail), Common.cs (SaveSendMail), Utilities.cs (AddEditAuditTrialLogin), UserMgr.cs (RecordLogin, WithUserDisplayName, AddUserDisplayColumn), BMMSDAL/AuditTrail_DB.cs, AgendaDB.cs, ActionItemDB.cs, MinutesDB.cs, UserDB.cs, UtilitiesDB.cs; the catalog of BMMS_Test at step 57 (catalog-20261128-3172059), searched in all 252 module texts for the four audit tables and for Action_Item_Status_History and spr_WriteGovernanceChange; read in full: spr_GetAuditTrailMasterByUserId, spr_UpdateAgendaShortText, spr_UpdateMinutes (to the due date part), spr_SetAppSetting, spr_SetDepartmentManagerRule, spr_SetOrganisationSettings, spr_RecordOrganisationLogo, spr_RerouteWaitingAgendas (the insert), the audit inserts of spr_AddEditAgenda, spr_AddEditAgendaByController and spr_UpdateAgendaByAgendaId, the audit part of spr_sys_ResetDatabase; Documents/System-Manual/04-Database.md (sections "Audit trail" and "The audit tables"), 08-Security.md ("Audit trail"), and the Data-Flow files 04 to 08 as pointers only
+- Verified against: for WF2g: BMMS/Master/BackupDatabase.aspx and .aspx.cs (read in full), BMMSBAL/Sql_Backup_Mgr.cs (read in full), BMMSDAL/AuditTrail_DB.cs (the two backup calls), BMMSBAL/Utilities.cs (GetLocalIPAddress, lines 337 to 349), BMMS/Web.config (lines 66 to 75, requestFiltering hiddenSegments, segment SqlBackup), the text of spr_AddEditAuditTrailSqlBackup and spr_GetAuditTrailSqlBackup on BMMS_Test (as read by the main session), Database/BMMS-Fix-GovernanceLog-Step56.sql (the user delete check, as quoted in the requirement), Database/README.md (Known items); for WF2f: the module texts of spr_RecordLoginByUserId and spr_AddEditAuditTrialLogin in the catalog export of BMMS_Test of 2026-11-29 at 3cd5e12, Documents/Data-Flow/03-Program-to-Program/01-Login-and-Session.md (the table of tables, line 333); for WF2e3: BMMS/Report/AuditTrail.aspx and .aspx.cs, BMMS/Master/BackupDatabase.aspx.cs (btnBackupDatabase_Click, BindSqlBackup), BMMS/Default.aspx.cs (RecordLogin call), Logout.aspx.cs and Global.asax.cs (Session_End), BMMS/PageAccessModule.cs (RequireRole, EndSession), BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMSBAL/AuditTrail_Mgr.cs, Mail_Mgr.cs (SendWebEmail), Common.cs (SaveSendMail), Utilities.cs (AddEditAuditTrialLogin), UserMgr.cs (RecordLogin, WithUserDisplayName, AddUserDisplayColumn), BMMSDAL/AuditTrail_DB.cs, AgendaDB.cs, ActionItemDB.cs, MinutesDB.cs, UserDB.cs, UtilitiesDB.cs; the catalog of BMMS_Test at step 57 (catalog-20261128-3172059), searched in all 252 module texts for the four audit tables and for Action_Item_Status_History and spr_WriteGovernanceChange; read in full: spr_GetAuditTrailMasterByUserId, spr_UpdateAgendaShortText, spr_UpdateMinutes (to the due date part), spr_SetAppSetting, spr_SetDepartmentManagerRule, spr_SetOrganisationSettings, spr_RecordOrganisationLogo, spr_RerouteWaitingAgendas (the insert), the audit inserts of spr_AddEditAgenda, spr_AddEditAgendaByController and spr_UpdateAgendaByAgendaId, the audit part of spr_sys_ResetDatabase; Documents/System-Manual/04-Database.md (sections "Audit trail" and "The audit tables"), 08-Security.md ("Audit trail"), and the Data-Flow files 04 to 08 as pointers only
 - To confirm: nothing open
 - Change record (WF2e3): WF2e3 correction (consistency pass): the Reset Database row names the system account as Update_By instead of a number; the System-Manual links are in one form; one sentence in Scope points to the list of actions that write no audit row, which agrees with 01, 02, 03, 12 and 13. The file written. Corrected against the earlier drafts of this step's brief: the Followup Submit (spr_SaveFollowupConfirmed) writes Confirm history rows in Action_Item_Status_History, and the Action Text save writes no history row either; the comment changes of the decisions are audited, only those made on Agenda Entry are not (see "Actions that write no audit row").
 
@@ -35,7 +35,10 @@ The actions of User Master, Reset Password, Change Password and the master lists
 | The writers of Audit_Trail_Master | Procedures | See "Which actions write Audit_Trail_Master" |
 | spr_RecordLoginByUserId, spr_AddEditAuditTrialLogin | Procedures | Write Audit_Trial_Login |
 | spr_SaveSendMail | Procedure | Writes Audit_Trail_SendMail (called by Common.SaveSendMail from Mail_Mgr.SendWebEmail) |
-| spr_AddEditAuditTrailSqlBackup, spr_GetAuditTrailSqlBackup | Procedures | Write and read Audit_Trail_SqlBackup (Backup Database page) |
+| Master/BackupDatabase.aspx(.cs) | Page | The Backup Database button and the list of earlier backups; Admin only |
+| Sql_Backup_Mgr | BAL | BackupDatabase: the T-SQL BACKUP DATABASE of the connected database into the .bak file |
+| spr_AddEditAuditTrailSqlBackup | Procedure | Writes one Audit_Trail_SqlBackup row (called through AuditTrail_Mgr and AuditTrail_DB) |
+| spr_GetAuditTrailSqlBackup | Procedure | Reads Audit_Trail_SqlBackup with Users, newest first; writes nothing |
 | spr_WriteGovernanceChange, spr_WriteGovernanceUserChanges | Procedures | Write Governance_Change_Log (15-Governance-Matrix.md) |
 
 ## Main flow
@@ -106,7 +109,7 @@ The System Settings rows and the logo row are in 12-System-Settings.md. The agen
 |---|---|---|---|
 | Audit_Trial_Login | spr_RecordLoginByUserId (Default.aspx.cs, a successful sign-in: every earlier row of the user is set to closed, then one open row is inserted); spr_AddEditAuditTrialLogin (Logout.aspx.cs and Global.asax.cs Session_End: closes the user's open rows and sets the logout time) | No page. spr_DeleteUserByUserId looks for rows of the user | A session the page access module ends (PageAccessModule EndSession) is closed by Session_End like a normal sign-out. Sign-in and session are in 01-Login-and-Session.md |
 | Audit_Trail_SendMail | spr_SaveSendMail, called by Common.SaveSendMail from Mail_Mgr.SendWebEmail after the mail was handed to the mail server (To, subject, body, attachment path, time, the signed-in user as sender) | No page. spr_DeleteUserByUserId looks for rows of the user | 14-Mail-Sending.md |
-| Audit_Trail_SqlBackup | spr_AddEditAuditTrailSqlBackup, called by BackupDatabase.aspx.cs after the backup file is written (file name, user, time, IP address, server URL) | BackupDatabase.aspx.cs (BindSqlBackup, spr_GetAuditTrailSqlBackup) and spr_DeleteUserByUserId | The Backup Database page is Admin only |
+| Audit_Trail_SqlBackup | spr_AddEditAuditTrailSqlBackup, called by BackupDatabase.aspx.cs after the backup returned (file name, user, server URL, IP address; the time is set by the procedure) | BackupDatabase.aspx.cs (BindSqlBackup, spr_GetAuditTrailSqlBackup) and spr_DeleteUserByUserId | The Backup Database page is Admin only. The row is written only after the backup returned. The IP address is the web server's own address (the last address of the web server's own host name), not the browser's. See "Backup Database" below |
 
 The Audit Trail page reads Audit_Trail_Master only. None of the four tables has a purge procedure; Reset Database empties all four
 (Audit_Trail_Master gets its one row after the reset).
@@ -119,6 +122,46 @@ spr_SetDepartmentManagerRule) write one row of the kind of change (role, home de
 activated, deactivated, deleted, setting changed) in the same transaction, only when something changed. The log is read on the
 Governance Matrix page by the Admin and the Controller, not on the Audit Trail page. The change types, the writing rule and the
 reading are in 15-Governance-Matrix.md; the System Settings rows (type ST) are in 12-System-Settings.md.
+
+## Backup Database
+
+The page Master/BackupDatabase.aspx (menu Admin) writes a backup of the connected database and one Audit_Trail_SqlBackup row. The file is
+written into Files/SqlBackup under the site folder, as "SqlBakup-" followed by the date and time (yyyy-MM-dd-HH-mm-ss) and ".bak".
+
+```mermaid
+sequenceDiagram
+    participant A as Admin
+    participant P as BackupDatabase.aspx.cs
+    participant B as Sql_Backup_Mgr
+    participant Q as SQL Server
+    participant F as the .bak file
+    participant W as spr_AddEditAuditTrailSqlBackup
+    participant R as spr_GetAuditTrailSqlBackup
+
+    A->>P: Backup Database, and OK to the question
+    P->>P: RequireRole admin (role read from the database)
+    P->>B: the full path of the new .bak file
+    B->>B: creates the folder when it is missing
+    B->>Q: BACKUP DATABASE of the connected database, TO DISK the path, WITH INIT and CHECKSUM
+    Q->>F: SQL Server writes the file
+    Q-->>B: done (timeout 600 seconds)
+    P->>W: file name, user id, IP address, server URL
+    W-->>P: one row inserted
+    P->>R: the list is read again
+    R-->>P: the rows, newest first, with the user
+    P-->>A: the list (Backup File Name, Backup By, Backup Date Time, User IP Address)
+```
+
+| From | To | Data | Notes |
+|---|---|---|---|
+| Admin | BackupDatabase.aspx | The button "Backup Database" | The browser asks "Are you sure to Create Database Backup?" first. The page is Admin only: RequireRole admin in Page_Load and again in the click |
+| BackupDatabase.aspx.cs | Sql_Backup_Mgr | The path of the new file | File name "SqlBakup-" + yyyy-MM-dd-HH-mm-ss + ".bak" in Files/SqlBackup under the site folder |
+| Sql_Backup_Mgr | SQL Server | BACKUP DATABASE [the connected database] TO DISK = path WITH INIT, CHECKSUM, NAME = N'BMMS Archive' | Plain T-SQL, not a procedure; the folder is created when missing; timeout 600 seconds. SQL Server's service account writes the .bak file, so the folder must be writable by that account |
+| BackupDatabase.aspx.cs | AuditTrail_Mgr and AuditTrail_DB | File name, User_Id from the session, User_IP_Address, Server_Url | The IP address is Utilities.GetLocalIPAddress: the last address of the web server's own host name, not the browser's address. The server URL is the page's absolute address |
+| AuditTrail_DB | spr_AddEditAuditTrailSqlBackup | The four values | Reads nothing; inserts one Audit_Trail_SqlBackup row (Backup_File_Name, User_Id, Backup_Date_Time = the time of the insert, User_IP_Address, Server_Url) |
+| BackupDatabase.aspx.cs | spr_GetAuditTrailSqlBackup | none | Reads Audit_Trail_SqlBackup with Users (UserName, LoginName), newest first; writes nothing. UserMgr.AddUserDisplayColumn makes the "Backup By" text. Done on the first load too; a header click sorts the rows kept in ViewState |
+
+The click has no error handling: when the backup fails, no audit row is written (the audit call comes after the backup call). This is a Known item of Database/README.md, with the one that the backups lie under the site folder (the folder is a hidden segment in Web.config, step 26).
 
 ## Refusal paths
 
@@ -152,7 +195,9 @@ The procedure has no Reason: it returns rows only.
 | spr_RecordLoginByUserId | Users (the login name); it does not read Audit_Trial_Login | Audit_Trial_Login |
 | spr_AddEditAuditTrialLogin | none | Audit_Trial_Login |
 | spr_SaveSendMail | none | Audit_Trail_SendMail |
-| spr_AddEditAuditTrailSqlBackup, spr_GetAuditTrailSqlBackup | Audit_Trail_SqlBackup, Users | Audit_Trail_SqlBackup |
+| Sql_Backup_Mgr.BackupDatabase (T-SQL BACKUP DATABASE, not a procedure) | the whole connected database | the .bak file in Files/SqlBackup under the site folder; no BMMS table |
+| spr_AddEditAuditTrailSqlBackup | none | Audit_Trail_SqlBackup (one row) |
+| spr_GetAuditTrailSqlBackup | Audit_Trail_SqlBackup, Users | none |
 | spr_DeleteUserByUserId | all four audit tables (a user with a row cannot be deleted) | none |
 | spr_sys_ResetDatabase | none | empties the four tables; writes its own row |
 
@@ -179,6 +224,10 @@ module texts finds an insert into Audit_Trail_Master only in the writers listed 
 
 A Backup Database writes Audit_Trail_SqlBackup, not Audit_Trail_Master. The sign-in and sign-out write Audit_Trial_Login.
 
+## Change record (WF2g)
+
+- Backup Database: the new section "Backup Database" (sequence diagram and From/To/Data table); Programs involved: BackupDatabase.aspx(.cs) and Sql_Backup_Mgr added, the procedure row split into the writer and the reader; "The other audit tables": the row is written only after the backup returned, the IP address is the web server's own, the time is set by the procedure; Tables read and written: the combined row is split in three (the T-SQL backup, the writer, the reader), as the login row was in WF2f. The closing sentence of "Backup Database" adds that the folder is a hidden segment in Web.config (step 26).
+
 ## Change record (WF2f)
 
 - Tables read and written: the row of spr_RecordLoginByUserId and spr_AddEditAuditTrialLogin is split. Audit_Trial_Login is written only: spr_RecordLoginByUserId reads Users (the login name), spr_AddEditAuditTrialLogin reads nothing. This now agrees with 01-Login-and-Session.
@@ -187,7 +236,7 @@ A Backup Database writes Audit_Trail_SqlBackup, not Audit_Trail_Master. The sign
 
 BMMS/Report/AuditTrail.aspx and .aspx.cs (Page_Load, BindUsers, LoadAuditTrail, the grid columns), BMMSBAL/AuditTrail_Mgr.cs,
 BMMSDAL/AuditTrail_DB.cs, BMMS/PageAccessModule.cs, BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx,
-BMMS/Master/BackupDatabase.aspx.cs, BMMS/Default.aspx.cs, Logout.aspx.cs, Global.asax.cs, BMMSBAL/Mail_Mgr.cs and Common.cs,
+BMMS/Master/BackupDatabase.aspx(.cs), BMMSBAL/Sql_Backup_Mgr.cs, BMMSBAL/Utilities.cs (GetLocalIPAddress), BMMS/Default.aspx.cs, Logout.aspx.cs, Global.asax.cs, BMMSBAL/Mail_Mgr.cs and Common.cs,
 BMMSDAL/ActionItemDB.cs and AgendaDB.cs (the procedure names), the catalog texts of the procedures named in the tables,
 `System-Manual/04-Database.md, sections "Audit trail" and "The audit tables"`, `System-Manual/08-Security.md, section "Audit trail"`. The earlier Data-Flow
 files 04 to 08 were used as pointers only.
