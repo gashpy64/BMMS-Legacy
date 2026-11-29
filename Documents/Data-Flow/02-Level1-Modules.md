@@ -3,13 +3,14 @@
 - Title: Data-Flow Level 1 Modules
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2e4 (the whole file: the modules diagrams, Flows, the process-by-table matrix of all modules, the summary by table); UD1c (step 54: the User_Department cell of the Manager's Agenda Entry row, now in the Agenda tables); UD1b (step 53: the rows of the matrix that the step changed, kept and re-checked); user-ud1a
-- Commit: fc7320a
-- Last updated by: WF2e4, based on fc7320a
+- Applies to: WF2f (the matrix: the new rows of spr_GetConfirmedFollowupMinutes (step 58) and spr_GetManagerItemCreationMailId (step 59), the User_Role read of spr_AddEditAgendaByController in its Through column, the User_Role line of the summary by table); WF2e4 (the whole file: the modules diagrams, Flows, the process-by-table matrix of all modules, the summary by table); UD1c (step 54: the User_Department cell of the Manager's Agenda Entry row, now in the Agenda tables); UD1b (step 53: the rows of the matrix that the step changed, kept and re-checked); user-ud1a
+- Commit: 3cd5e12
+- Last updated by: WF2f, based on 3cd5e12 (the three matrix changes named in Applies to); WF2e4, based on fc7320a
 - Status: Draft
-- Verified against: the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: the text of every procedure and function named in the matrix, the INSERT, UPDATE and DELETE statements of all 252 modules, the FROM and JOIN lines of the tables Alert_Type, Agenda_Status, State_Master, SysCodeSetting, Audit_Trail_SendMail, Audit_Trail_SqlBackup, Audit_Trial_Login, Governance_Change_Log, Decision_Type, Subject_Type, Designation, Action_Item_Status_History, Member_Type and Meeting_Member, and the full rows of spr_DeleteUserByUserId, spr_sys_ResetDatabase, spr_AddEditUser, spr_UpdateAgendaByAgendaId, fn_AgendaWaitingFor, spr_AddEditMeeting, spr_DeleteMeetingByMeetingId, spr_GetAlertMailId, spr_GetDashboardApprovals, spr_GetMeetingEditLockByMeetingId, spr_GetNextAgendaNo, spr_UpdateAttendance, fn_WorkflowState and fn_FunctionalUsers); the "Tables read and written" sections of Data-Flow/03-Program-to-Program/01 to 15; BMMSBAL/Mail_Mgr.cs and BMMS/Master/SMTPServerConfig.aspx.cs (who calls the SMTP settings procedures); for UD1b: Database/BMMS-Fix-DepartmentApprovers-Step53.sql, System-Manual/04-Database (the Step 53 section), Database/README.md (section Step UD1b)
+- Verified against: for WF2f: the module texts of spr_GetConfirmedFollowupMinutes, spr_GetManagerItemCreationMailId and spr_AddEditAgendaByController in the catalog export of BMMS_Test of 2026-11-29 at 3cd5e12 (step 59); the rest as before: the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: the text of every procedure and function named in the matrix, the INSERT, UPDATE and DELETE statements of all 252 modules, the FROM and JOIN lines of the tables Alert_Type, Agenda_Status, State_Master, SysCodeSetting, Audit_Trail_SendMail, Audit_Trail_SqlBackup, Audit_Trial_Login, Governance_Change_Log, Decision_Type, Subject_Type, Designation, Action_Item_Status_History, Member_Type and Meeting_Member, and the full rows of spr_DeleteUserByUserId, spr_sys_ResetDatabase, spr_AddEditUser, spr_UpdateAgendaByAgendaId, fn_AgendaWaitingFor, spr_AddEditMeeting, spr_DeleteMeetingByMeetingId, spr_GetAlertMailId, spr_GetDashboardApprovals, spr_GetMeetingEditLockByMeetingId, spr_GetNextAgendaNo, spr_UpdateAttendance, fn_WorkflowState and fn_FunctionalUsers); the "Tables read and written" sections of Data-Flow/03-Program-to-Program/01 to 15; BMMSBAL/Mail_Mgr.cs and BMMS/Master/SMTPServerConfig.aspx.cs (who calls the SMTP settings procedures); for UD1b: Database/BMMS-Fix-DepartmentApprovers-Step53.sql, System-Manual/04-Database (the Step 53 section), Database/README.md (section Step UD1b)
 - To confirm: the R cells of the tables Users, Roles, Meeting, Agenda, Minutes, Alert_Master, Alert_User_Map, User_Department, Department, Committee, Committee_Member, Member, Attendance, App_Setting, Action_Item, ActionItem_User_Map, Audit_Trail_Master and User_Role, and the cells marked as reached through another object, come from the scratch script's list of table hits that are not in comments (see the change record); they were confirmed in the catalog text for the objects named in "Verified against" and not line by line for every other object. Reading the remaining rows in full would settle it
 - Change record (WF2e4): the file was a skeleton with the matrix of step UD1b only. The two modules diagrams, the Flows tables, the matrix of all modules and the summary by table are written. The UD1b matrix was split into the module tables and re-checked against the step 57 catalog. Corrected, with the old cell and the new one: Agenda Entry by a User (spr_AddEditAgenda): Agenda, Alert_Master and Alert_User_Map were W, they are RW (each is read before it is written). Agenda Entry by a Manager (spr_AddEditAgendaByManager) and by the Controller (spr_AddEditAgendaByController): Agenda and Alert_Master were W, they are RW; for the Manager also Alert_User_Map W is now RW; App_Setting was blank, it is read through fn_AgendaChangeRefusal. Approval (spr_UpdateAgendaByAgendaId): Agenda and Alert_Master were W, they are RW. Meeting save (spr_AddEditMeeting): Meeting was W, it is RW. System Settings, Department without an active Manager (spr_SetDepartmentManagerRule): App_Setting was W, it is RW; Users and Roles were blank, they are read (the acting-user check). The User_Department and App_Setting cells that said R now say (R) with the function through which the read happens. The statement "a blank cell means nothing was read for this step" is replaced by the notation below. The CONFIRM about the long save procedures is narrowed (To confirm above) instead of closed. The summary of the P2P files' "Tables read and written" sections disagrees with the catalog in the places listed in the record of the step (the other files are not changed). Consistency pass (WF2e4): the row of spr_GetActiveUserList (the Bcc of a Manager's or the Controller's new item, in 14-Mail-Sending.md) was missing from Notices and mail and is added (Department, Roles and Users read through View_Users); the introduction of that module now says that all recipient procedures and the two SMTP settings procedures are in 14 (it said that some were in no file yet); the save of the SMTP settings (spr_UpdateSMTPMaster, SMTP Configuration page) is drawn in diagram 1 and listed in its Flows table; the path of the catalog module files in "Drawn from" is written with a forward slash in a code span (a backslash path was read as raw TeX by the export)
+- Change record (WF2f): two rows are added, each cell read in the step 58 and step 59 text of the procedure: spr_GetConfirmedFollowupMinutes (step 58) in the two Minutes and Followup tables (Minutes R, Agenda R; Action_Item R, Roles R, Users R) and spr_GetManagerItemCreationMailId (step 59) in Notices and mail (Roles R, Users R). The row of spr_AddEditAgendaByController names User_Role in its Through column (fn_UserRoleOn, since step 59: the table has no User_Role column), and the User_Role line of "Summary by table" adds Agenda (through). The rest of the matrix is still the step 57 reading; the cells of the other procedures were not re-read against the step 59 export.
 
 ## Level 1 diagram
 
@@ -284,7 +285,7 @@ Alerts, audit, settings and people:
 | Object | Alert_Master | Alert_User_Map | Audit_Trail_Master | App_Setting | Roles | Users | User_Department | Through |
 |---|---|---|---|---|---|---|---|---|
 | spr_AddEditAgenda | RW | RW | W | (R) | R | R | (R) | fn_AgendaChangeRefusal (App_Setting), fn_AgendaRoute then fn_DepartmentManagers (User_Department) |
-| spr_AddEditAgendaByController | RW | RW | W | (R) | R | R | (R) | fn_AgendaChangeRefusal (App_Setting), fn_DepartmentManagers (User_Department) |
+| spr_AddEditAgendaByController | RW | RW | W | (R) | R | R | (R) | fn_AgendaChangeRefusal (App_Setting), fn_DepartmentManagers (User_Department), fn_UserRoleOn (User_Role, since step 59) |
 | spr_AddEditAgendaByManager | RW | RW | W | (R) | R | R | (R) | fn_AgendaChangeRefusal (App_Setting), fn_DepartmentManagers (User_Department) |
 | spr_DeleteAgendaByAgendaId | W |  |  | (R) | (R) | (R) |  | fn_AgendaChangeRefusal; Alert_User_Map rows go with the alert row (see P2P/04) |
 | spr_GetAgendaByMeetingIdDeptId |  |  |  |  | (R) | R | (R) | fn_ManagerDepartments then fn_DepartmentManagers |
@@ -359,6 +360,7 @@ Minutes and meeting tables:
 | spr_CheckMinutesByMeetingId | R |  | R |  |  |  |  |  |  |  |
 | spr_CheckMinutesConfirmByMeetingId |  | R |  |  |  |  |  |  |  |  |
 | spr_CheckMinutesFinalizeByMeetingId |  | R |  |  |  |  |  |  |  |  |
+| spr_GetConfirmedFollowupMinutes | R |  | R |  |  |  |  |  |  |  |
 | spr_GetFollowupList | (R) | (R) | (R) | (R) | (R) | (R) | (R) |  |  | View_Action_Item |
 | spr_GetMinutesByMeetingId | (R) | (R) | (R) | (R) | (R) | (R) |  |  |  | View_Minute |
 | spr_GetMinutesByMeetingIdAgendaId | (R) | (R) | (R) | (R) | (R) | (R) |  |  |  | View_Minute |
@@ -372,6 +374,7 @@ Action items, audit, alerts and people:
 
 | Object | Action_Item | ActionItem_User_Map | Action_Item_Status_History | Audit_Trail_Master | Alert_Master | Alert_User_Map | Roles | Users | Through |
 |---|---|---|---|---|---|---|---|---|---|
+| spr_GetConfirmedFollowupMinutes | R |  |  |  |  |  | R | R |  |
 | spr_GetFollowupList | (R) |  | R |  |  |  | R | R | View_Action_Item (Action_Item) |
 | spr_MinutesFinalizeByMeetingId | RW | RW |  |  |  |  | (R) | (R) | fn_FunctionalUsers |
 | spr_ReopenFollowup | RW |  | W |  |  |  | R | R |  |
@@ -392,6 +395,7 @@ The recipient procedures of all mails are here. spr_GetAgendaCreationMailId, spr
 | spr_GetAgendaUpdateMailId |  | R | R |  |  |  | R | R |  |  |  |
 | spr_GetActiveUserList |  |  |  |  | (R) |  | (R) | (R) |  |  | View_Users (Designation too) |
 | spr_GetAlertMailId | R | R | R |  |  | (R) | R | R |  |  | fn_DepartmentManagers |
+| spr_GetManagerItemCreationMailId |  |  |  |  |  |  | R | R |  |  |  |
 | spr_GetMeetingCommitteeMailId |  |  |  |  |  |  | R | R |  |  |  |
 | spr_GetResetPasswordMail |  |  |  |  |  |  | (R) | R |  |  | fn_UserChangeRefusal |
 | spr_SaveSendMail |  |  |  |  |  |  |  |  | W |  |  |
@@ -603,7 +607,7 @@ One row per table. The modules are those of the tables above; "through" marks a 
 | Subject_Type | Masters, Reset Database | Login and users (the delete check), Agenda, Minutes and Followup (through), Reports (through) |
 | SysCodeSetting | Reset Database | Reports |
 | User_Department | Login and users, Reset Database | Login and users, Masters, Agenda (through), Approval (through), Notices and mail (through), Dashboard and alerts, Reports (through), Governance |
-| User_Role | Login and users, Reset Database | Login and users, Governance |
+| User_Role | Login and users, Reset Database | Login and users, Agenda (through), Governance |
 | Users | Login and users, Reset Database | Every module |
 
 ## Drawn from

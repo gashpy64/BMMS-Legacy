@@ -3,11 +3,11 @@
 - Title: Program to Program: Audit Trail
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2e3 (the whole file written: the four audit tables, who writes and reads each, the Audit Trail page, the governance change log pointer, the list of actions that write no audit row; closes DA-G-013); user-ud1a
-- Commit: dcc4cf8
-- Last updated by: WF2e3, based on dcc4cf8
+- Applies to: WF2f (Tables read and written: the reads of the two login procedures); WF2e3 (the whole file written: the four audit tables, who writes and reads each, the Audit Trail page, the governance change log pointer, the list of actions that write no audit row; closes DA-G-013); user-ud1a
+- Commit: 3cd5e12
+- Last updated by: WF2f, based on 3cd5e12 (one table row split in two); WF2e3, based on dcc4cf8
 - Status: Draft
-- Verified against: for WF2e3: BMMS/Report/AuditTrail.aspx and .aspx.cs, BMMS/Master/BackupDatabase.aspx.cs (btnBackupDatabase_Click, BindSqlBackup), BMMS/Default.aspx.cs (RecordLogin call), Logout.aspx.cs and Global.asax.cs (Session_End), BMMS/PageAccessModule.cs (RequireRole, EndSession), BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMSBAL/AuditTrail_Mgr.cs, Mail_Mgr.cs (SendWebEmail), Common.cs (SaveSendMail), Utilities.cs (AddEditAuditTrialLogin), UserMgr.cs (RecordLogin, WithUserDisplayName, AddUserDisplayColumn), BMMSDAL/AuditTrail_DB.cs, AgendaDB.cs, ActionItemDB.cs, MinutesDB.cs, UserDB.cs, UtilitiesDB.cs; the catalog of BMMS_Test at step 57 (catalog-20261128-3172059), searched in all 252 module texts for the four audit tables and for Action_Item_Status_History and spr_WriteGovernanceChange; read in full: spr_GetAuditTrailMasterByUserId, spr_UpdateAgendaShortText, spr_UpdateMinutes (to the due date part), spr_SetAppSetting, spr_SetDepartmentManagerRule, spr_SetOrganisationSettings, spr_RecordOrganisationLogo, spr_RerouteWaitingAgendas (the insert), the audit inserts of spr_AddEditAgenda, spr_AddEditAgendaByController and spr_UpdateAgendaByAgendaId, the audit part of spr_sys_ResetDatabase; Documents/System-Manual/04-Database.md (sections "Audit trail" and "The audit tables"), 08-Security.md ("Audit trail"), and the Data-Flow files 04 to 08 as pointers only
+- Verified against: for WF2f: the module texts of spr_RecordLoginByUserId and spr_AddEditAuditTrialLogin in the catalog export of BMMS_Test of 2026-11-29 at 3cd5e12, Documents/Data-Flow/03-Program-to-Program/01-Login-and-Session.md (the table of tables, line 333); for WF2e3: BMMS/Report/AuditTrail.aspx and .aspx.cs, BMMS/Master/BackupDatabase.aspx.cs (btnBackupDatabase_Click, BindSqlBackup), BMMS/Default.aspx.cs (RecordLogin call), Logout.aspx.cs and Global.asax.cs (Session_End), BMMS/PageAccessModule.cs (RequireRole, EndSession), BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMSBAL/AuditTrail_Mgr.cs, Mail_Mgr.cs (SendWebEmail), Common.cs (SaveSendMail), Utilities.cs (AddEditAuditTrialLogin), UserMgr.cs (RecordLogin, WithUserDisplayName, AddUserDisplayColumn), BMMSDAL/AuditTrail_DB.cs, AgendaDB.cs, ActionItemDB.cs, MinutesDB.cs, UserDB.cs, UtilitiesDB.cs; the catalog of BMMS_Test at step 57 (catalog-20261128-3172059), searched in all 252 module texts for the four audit tables and for Action_Item_Status_History and spr_WriteGovernanceChange; read in full: spr_GetAuditTrailMasterByUserId, spr_UpdateAgendaShortText, spr_UpdateMinutes (to the due date part), spr_SetAppSetting, spr_SetDepartmentManagerRule, spr_SetOrganisationSettings, spr_RecordOrganisationLogo, spr_RerouteWaitingAgendas (the insert), the audit inserts of spr_AddEditAgenda, spr_AddEditAgendaByController and spr_UpdateAgendaByAgendaId, the audit part of spr_sys_ResetDatabase; Documents/System-Manual/04-Database.md (sections "Audit trail" and "The audit tables"), 08-Security.md ("Audit trail"), and the Data-Flow files 04 to 08 as pointers only
 - To confirm: nothing open
 - Change record (WF2e3): WF2e3 correction (consistency pass): the Reset Database row names the system account as Update_By instead of a number; the System-Manual links are in one form; one sentence in Scope points to the list of actions that write no audit row, which agrees with 01, 02, 03, 12 and 13. The file written. Corrected against the earlier drafts of this step's brief: the Followup Submit (spr_SaveFollowupConfirmed) writes Confirm history rows in Action_Item_Status_History, and the Action Text save writes no history row either; the comment changes of the decisions are audited, only those made on Agenda Entry are not (see "Actions that write no audit row").
 
@@ -149,7 +149,8 @@ The procedure has no Reason: it returns rows only.
 | spr_GetAuditTrailMasterByUserId | Audit_Trail_Master, Users (the login name) | none |
 | The writers of Audit_Trail_Master (table above) | the table each reads for its own work | Audit_Trail_Master |
 | spr_GetAppSetting, spr_GetOrganisationSettings | Audit_Trail_Master (the last change of a setting: the newest App_Setting row of the key) | none |
-| spr_RecordLoginByUserId, spr_AddEditAuditTrialLogin | Audit_Trial_Login (and Users for the login name) | Audit_Trial_Login |
+| spr_RecordLoginByUserId | Users (the login name); it does not read Audit_Trial_Login | Audit_Trial_Login |
+| spr_AddEditAuditTrialLogin | none | Audit_Trial_Login |
 | spr_SaveSendMail | none | Audit_Trail_SendMail |
 | spr_AddEditAuditTrailSqlBackup, spr_GetAuditTrailSqlBackup | Audit_Trail_SqlBackup, Users | Audit_Trail_SqlBackup |
 | spr_DeleteUserByUserId | all four audit tables (a user with a row cannot be deleted) | none |
@@ -177,6 +178,10 @@ module texts finds an insert into Audit_Trail_Master only in the writers listed 
 | The password change and the password reset | spr_ResetPasswordByUserId | nothing |
 
 A Backup Database writes Audit_Trail_SqlBackup, not Audit_Trail_Master. The sign-in and sign-out write Audit_Trial_Login.
+
+## Change record (WF2f)
+
+- Tables read and written: the row of spr_RecordLoginByUserId and spr_AddEditAuditTrialLogin is split. Audit_Trial_Login is written only: spr_RecordLoginByUserId reads Users (the login name), spr_AddEditAuditTrialLogin reads nothing. This now agrees with 01-Login-and-Session.
 
 ## Drawn from
 

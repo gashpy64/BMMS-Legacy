@@ -3,11 +3,11 @@
 - Title: Overview and Architecture
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: AZ1 (section "Third-party components"); RA1b (step 41)
-- Commit: 00838ed
-- Last updated by: AZ1, based on 00838ed (the third-party components, Office and Word, the origin of the DLLs, the licences)
+- Applies to: WF2f (style only: one diagram changed from flowchart LR to flowchart TB, nothing else); AZ1 (section "Third-party components"); RA1b (step 41)
+- Commit: 3cd5e12
+- Last updated by: WF2f, based on 3cd5e12 (the diagram direction only); AZ1, based on 00838ed (the third-party components, Office and Word, the origin of the DLLs, the licences)
 - Status: Draft
-- Verified against: for AZ1: git diff HEAD (BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSBAL/WordUtilities.cs, the deleted BMMSBAL/DocToString.cs, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1 and Known items), the build and owner results as given; before: BMMS.sln, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSDAL/BMMSDAL.csproj,
+- Verified against: for WF2f: the diagram header line only (style change, the text of the chapter was not re-verified); for AZ1: git diff HEAD (BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSBAL/WordUtilities.cs, the deleted BMMSBAL/DocToString.cs, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1 and Known items), the build and owner results as given; before: BMMS.sln, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSDAL/BMMSDAL.csproj,
   BMMS/Web.config (structure), BMMS/Global.asax.cs, BMMS/PageAccessModule.cs,
   BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMS/Default.aspx.cs,
   BMMS/Master/Department.aspx(.cs), BMMSDAL/CommonDB.cs, BMMSDAL/ConnectDB.cs,
@@ -77,7 +77,7 @@ use), so the pages reach the database only through the BAL.
 BMMSBAL is compiled with C# language version 7.3 (`LangVersion` in BMMSBAL.csproj).
 
 ```mermaid
-flowchart LR
+flowchart TB
     P[BMMS web application]
     B[BMMSBAL business layer]
     D[BMMSDAL data layer]

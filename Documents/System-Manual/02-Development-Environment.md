@@ -3,11 +3,11 @@
 - Title: Development Environment
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2c (documentation part 1: the Database row of "Tools and versions" from the catalog of 2026-11-28; the branch list and the base commit in "Getting the source", the link to the Azure redeploy in "After a database is restored"); HK1 (the section "Connection settings": the two files, the switch, -Show, the -Force backup, the check after a switch, the relink after a restore; the list of files git does not hold); AZ1 (the output folders, the MSBuild row of "The tester: what the development machine needs", the list of files a new working copy lacks, "Building without touching bin and obj"); UD1c (the Database BMMS_Quality row of "The tester: what the development machine needs": eleven qa_ accounts, qa_manager4 and the pack manager-scope); UD1b (the Database BMMS_Quality row of "The tester: what the development machine needs": the account qa_manager3 and the pack two-approvers); DA1 (the doc-auditor row of "The agents", the section "The doc-auditor and its guard", the section "The audit catalog"); UN6e (the SQL Server row and the App_Data row of "The tester: what the development machine needs"); UN6b (the memory reading in "The tester: what the development machine needs"); the rest WF3a2
-- Commit: 3172059
-- Last updated by: WF2c, based on 3172059; HK1, based on b3f4407 (Connection settings and the list of files git does not hold); AZ1, based on 00838ed
+- Applies to: WF2f (style only: three diagrams changed from flowchart LR to flowchart TB, nothing else); WF2c (documentation part 1: the Database row of "Tools and versions" from the catalog of 2026-11-28; the branch list and the base commit in "Getting the source", the link to the Azure redeploy in "After a database is restored"); HK1 (the section "Connection settings": the two files, the switch, -Show, the -Force backup, the check after a switch, the relink after a restore; the list of files git does not hold); AZ1 (the output folders, the MSBuild row of "The tester: what the development machine needs", the list of files a new working copy lacks, "Building without touching bin and obj"); UD1c (the Database BMMS_Quality row of "The tester: what the development machine needs": eleven qa_ accounts, qa_manager4 and the pack manager-scope); UD1b (the Database BMMS_Quality row of "The tester: what the development machine needs": the account qa_manager3 and the pack two-approvers); DA1 (the doc-auditor row of "The agents", the section "The doc-auditor and its guard", the section "The audit catalog"); UN6e (the SQL Server row and the App_Data row of "The tester: what the development machine needs"); UN6b (the memory reading in "The tester: what the development machine needs"); the rest WF3a2
+- Commit: 3cd5e12
+- Last updated by: WF2f, based on 3cd5e12 (the diagram direction only); WF2c, based on 3172059; HK1, based on b3f4407 (Connection settings and the list of files git does not hold); AZ1, based on 00838ed
 - Status: Draft
-- Verified against: for step WF2c: catalog.txt of the BMMS_Test export of 2026-11-28 at 3172059 (product version, edition, compatibility level; the Database row of "Tools and versions"), git for-each-ref on the working copy at 3172059 (branches, remote-tracking branches and tags), the audit DA-20261119-5f8c4fe (Gap-Register.md DA-G-042, Drift-Register.md), Chapter 03 "Redeploying the Azure copy from a local copy"; for step HK1: git diff HEAD (.gitignore), Tools/Switch-Db.ps1 and BMMS/connectionStrings.Azure.config.example (read in full), BMMS/connectionStrings.config.example (the parts table, from the earlier text), Database/README.md (section Step HK1 and Known items O1 and O2), the build, tester and owner results as given; for step AZ1: git diff HEAD (.gitignore, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, Tests/_runner/Tester.Common.ps1, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1), the build and owner results as given; for step UD1c: Tests/README.md, Tests/_runner/Tester.Common.ps1 and Setup-Quality.ps1, Tests/credentials.json.example (diff), Tests/fixture/BMMS-Quality-Fixture.sql and BMMS-Quality-Fixture-Check.sql (diff), Tests/packs/manager-scope/README.md; for step UD1b: Tests/README.md, Tests/_runner/Tester.Common.ps1 and Setup-Quality.ps1, Tests/credentials.json.example (diff), Tests/packs/two-approvers/README.md; for step DA1: .claude/agents/doc-auditor.md, .claude/hooks/doc-auditor-guard.ps1 (header comment and the lines that name the write pattern and the Grep extension list; not read line by line), Documents/_build/Export-Catalog.ps1 (parameters, the output-folder rule, the fingerprint), Documents/Audit/README.md, CLAUDE.md (diff); for step UN6e: Tests/README.md (diff: the Server and Site lines), Database/README.md (section Step UN6e, Tester); for step UN6b: Tests/_runner/Tester.Common.ps1 (diff: Get-QaMemory, QaMemoryWarnMB),
+- Verified against: for WF2f: the three diagram header lines only (style change, the text of the chapter was not re-verified); for step WF2c: catalog.txt of the BMMS_Test export of 2026-11-28 at 3172059 (product version, edition, compatibility level; the Database row of "Tools and versions"), git for-each-ref on the working copy at 3172059 (branches, remote-tracking branches and tags), the audit DA-20261119-5f8c4fe (Gap-Register.md DA-G-042, Drift-Register.md), Chapter 03 "Redeploying the Azure copy from a local copy"; for step HK1: git diff HEAD (.gitignore), Tools/Switch-Db.ps1 and BMMS/connectionStrings.Azure.config.example (read in full), BMMS/connectionStrings.config.example (the parts table, from the earlier text), Database/README.md (section Step HK1 and Known items O1 and O2), the build, tester and owner results as given; for step AZ1: git diff HEAD (.gitignore, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, Tests/_runner/Tester.Common.ps1, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1), the build and owner results as given; for step UD1c: Tests/README.md, Tests/_runner/Tester.Common.ps1 and Setup-Quality.ps1, Tests/credentials.json.example (diff), Tests/fixture/BMMS-Quality-Fixture.sql and BMMS-Quality-Fixture-Check.sql (diff), Tests/packs/manager-scope/README.md; for step UD1b: Tests/README.md, Tests/_runner/Tester.Common.ps1 and Setup-Quality.ps1, Tests/credentials.json.example (diff), Tests/packs/two-approvers/README.md; for step DA1: .claude/agents/doc-auditor.md, .claude/hooks/doc-auditor-guard.ps1 (header comment and the lines that name the write pattern and the Grep extension list; not read line by line), Documents/_build/Export-Catalog.ps1 (parameters, the output-folder rule, the fingerprint), Documents/Audit/README.md, CLAUDE.md (diff); for step UN6e: Tests/README.md (diff: the Server and Site lines), Database/README.md (section Step UN6e, Tester); for step UN6b: Tests/_runner/Tester.Common.ps1 (diff: Get-QaMemory, QaMemoryWarnMB),
   Run-Tests.ps1 (diff, preflight), Tests/README.md (diff, the memory warning row); for the development workflow (steps 1, 5, 6, 7 and 9) and the agents: CLAUDE.md (diff),
   .claude/agents/tester.md; for the section "The tester: what the development machine needs": Tests/package.json,
   Tests/README.md, Tests/_runner/Tester.Common.ps1 and Run-Tests.ps1 (tool lookup), Tests/lib/run.js,
@@ -232,7 +232,7 @@ The script refuses, prints "REFUSED" and "Nothing was changed." and ends with ex
 Called with no parameter, or with `-Show` together with `-Target` or `-Force`, it prints the usage line and ends with exit code 2.
 
 ```mermaid
-flowchart LR
+flowchart TB
     L[connectionStrings.Local.config]
     A[connectionStrings.Azure.config]
     S[Switch-Db.ps1]
@@ -294,7 +294,7 @@ Method:
 2. The compile must end with 0 errors. Nothing is written under `bin` or `obj`.
 
 ```mermaid
-flowchart LR
+flowchart TB
     S[Source in the repository]
     C[Roslyn compile]
     O[Scratch folder outside the repository]
@@ -361,7 +361,7 @@ CLAUDE.md sets the workflow for every step. In short:
 8. Nobody but the owner commits, tags or pushes.
 
 ```mermaid
-flowchart LR
+flowchart TB
     A[Plan approved by owner]
     B[Build and build checks]
     C[Three reviews]

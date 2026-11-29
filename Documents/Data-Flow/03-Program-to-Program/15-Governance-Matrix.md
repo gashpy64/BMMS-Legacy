@@ -3,11 +3,11 @@
 - Title: Program to Program: Governance Matrix and change log
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: GM1a (step 56: the page Report/GovernanceMatrix.aspx, the read procedures, the change log and the procedures that write it)
-- Commit: 32c619d
-- Last updated by: GM1a, based on 32c619d
+- Applies to: WF2f (Tables read and written: the four read rows list the direct reads and then the reads through called functions); GM1a (step 56: the page Report/GovernanceMatrix.aspx, the read procedures, the change log and the procedures that write it)
+- Commit: 3cd5e12
+- Last updated by: WF2f, based on 3cd5e12 (the four read rows of "Tables read and written"); GM1a, based on 32c619d
 - Status: Draft
-- Verified against: BMMS/Report/GovernanceMatrix.aspx and .aspx.cs (read in full), BMMSBAL/GovernanceMgr.cs (read in full), BMMSDAL/GovernanceDB.cs (the method and procedure names), BMMS/PageAccessModule.cs (RolesForPage), BMMS/Master/Department.aspx.cs, BMMSBAL/DepartmentMgr.cs and BMMSDAL/DepartmentDB.cs (diff), Database/BMMS-Fix-GovernanceLog-Step56.sql (the table, fn_GovernanceRefusal and the five read procedures read; the log writers and the dated functions read at their comment blocks only), Database/README.md (section Step GM1a)
+- Verified against: for WF2f: the module texts of spr_GetGovernanceMatrix, spr_GetGovernanceSettings, spr_GetGovernanceDepartments, spr_GetGovernanceChangeLog and spr_GetGovernanceLogUsers in the catalog export of BMMS_Test of 2026-11-29 at 3cd5e12 (the direct reads), and Documents/Data-Flow/02-Level1-Modules.md (the Governance matrix, rows 543 to 558, for the reads through functions); before: BMMS/Report/GovernanceMatrix.aspx and .aspx.cs (read in full), BMMSBAL/GovernanceMgr.cs (read in full), BMMSDAL/GovernanceDB.cs (the method and procedure names), BMMS/PageAccessModule.cs (RolesForPage), BMMS/Master/Department.aspx.cs, BMMSBAL/DepartmentMgr.cs and BMMSDAL/DepartmentDB.cs (diff), Database/BMMS-Fix-GovernanceLog-Step56.sql (the table, fn_GovernanceRefusal and the five read procedures read; the log writers and the dated functions read at their comment blocks only), Database/README.md (section Step GM1a)
 - To confirm: the rows the seven replaced procedures write into Governance_Change_Log are described from the comment blocks of the Fix script and Database/README.md, not from the full procedure texts; the tables each replaced procedure reads are not listed here (they are the ones it read before step 56)
 
 ## Scope
@@ -150,11 +150,15 @@ to try again." or "The change log could not be loaded. Reload the page to try ag
 
 | Object | Reads | Writes |
 |---|---|---|
-| spr_GetGovernanceMatrix | Through fn_GovernanceMatrixPeople and fn_GovernanceRoleHolders: Users, Roles, User_Role, User_Department, Department, Governance_Change_Log (earlier days), App_Setting | none |
-| spr_GetGovernanceSettings | App_Setting (today), Governance_Change_Log through fn_SettingOn (earlier days), User_Role (history start) | none |
-| spr_GetGovernanceDepartments | Department, Governance_Change_Log through fn_DepartmentActiveOn | none |
-| spr_GetGovernanceChangeLog, spr_GetGovernanceLogUsers | Governance_Change_Log, Users | none |
+| spr_GetGovernanceMatrix | Direct: Users. Through functions: fn_GovernanceRefusal (Roles, Users; then fn_GovernanceHistoryStart: App_Setting, Audit_Trail_Master, User_Role); fn_GovernanceMatrixPeople and what it calls (Department, Roles, Users, and through fn_AgendaRoute App_Setting, through fn_GovernanceHistoryStart Audit_Trail_Master, through fn_ReportingPersonOn Governance_Change_Log, through fn_AgendaRoute then fn_DepartmentManagers User_Department, through fn_DepartmentManagersOn then fn_UserRoleOn User_Role); fn_GovernanceRoleHolders (Roles, Users, and through fn_UserRoleOn User_Role) | none |
+| spr_GetGovernanceSettings | Direct: App_Setting (today). Through functions: fn_GovernanceHistoryStart (Audit_Trail_Master, User_Role), fn_SettingOn (Governance_Change_Log, earlier days), fn_GovernanceRefusal (Roles, Users) | none |
+| spr_GetGovernanceDepartments | Direct: Department. Through functions: fn_DepartmentActiveOn (Governance_Change_Log), fn_GovernanceRefusal (Roles, Users; then fn_GovernanceHistoryStart: App_Setting, Audit_Trail_Master, User_Role) | none |
+| spr_GetGovernanceChangeLog, spr_GetGovernanceLogUsers | Direct: Governance_Change_Log, Users. Through functions: fn_GovernanceRefusal (Roles), and fn_GovernanceRefusal then fn_GovernanceHistoryStart (App_Setting, Audit_Trail_Master, User_Role) | none |
 | The six replaced procedures | The tables they read before step 56 | Their own tables as before, and Governance_Change_Log (with Audit_Trail_Master as before) |
+
+## Change record (WF2f)
+
+- Tables read and written: the rows of spr_GetGovernanceMatrix, spr_GetGovernanceSettings, spr_GetGovernanceDepartments, spr_GetGovernanceChangeLog and spr_GetGovernanceLogUsers now list the direct reads, then the reads through called functions by name, as the matrix rows of 02-Level1-Modules do. The earlier rows named some tables as direct reads that the procedures read only through functions (for example User_Role, Governance_Change_Log).
 
 ## Drawn from
 
