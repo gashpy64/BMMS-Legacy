@@ -211,7 +211,9 @@ $script:DocMarkdownFormat = 'markdown-yaml_metadata_block'
 # Returns a list of problem texts (empty when the file passes). Runs pandoc locally; no network.
 function Test-DocAst([string]$PandocPath, [string]$File, [hashtable]$ImageRoots) {
     $problems = [System.Collections.Generic.List[string]]::new()
-    if (-not $ImageRoots) { $ImageRoots = @{ 'images' = [IO.Path]::GetDirectoryName($File) } }
+    # Each prefix maps to the folder its pictures are in (step WF2d1: images/ is the folder images next to the
+    # document; before, the prefix was looked up in the document's own folder, so a picture in images/ was not found).
+    if (-not $ImageRoots) { $ImageRoots = @{ 'images' = (Join-Path ([IO.Path]::GetDirectoryName($File)) 'images') } }
     $json = & $PandocPath -f $script:DocMarkdownFormat -t json -- $File 2>&1 | Out-String
     if ($LASTEXITCODE -ne 0) { $problems.Add("pandoc could not read the file: $($json.Trim())"); return , $problems }
     $ast = $json | ConvertFrom-Json -Depth 200 -AsHashtable

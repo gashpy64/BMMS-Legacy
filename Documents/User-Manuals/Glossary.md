@@ -23,7 +23,7 @@ the meetings, the minutes, the follow-up and the reports) and has all of the fun
 | Manager | Enters agenda items, approves or rejects the agenda items of their departments that wait for a Manager (never their own), and uses the Reports menu. |
 | Controller | Approves or rejects agenda items after the Manager, or items sent straight to the Controllers. Uses Agenda Entry, Agenda Finalize, Update Minutes, Finalize Minutes, Minutes Confirmation, Followup and the reports. The Minutes report shows the Controller every meeting that has minutes, in every minutes status, each marked Draft (not finalised), Finalised or Confirmed. The Master menu shows Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag and Attendance. A Controller has no Admin menu, cannot open User Master, the code masters, Reset Password, Backup Database or Audit Trail, and changes only their own password. |
 | Admin | Is the only role that uses User Master, Department, Designation, Member Type, Subject Type and Decision Type (Master menu), and the Admin menu (Reset Password, Backup Database, SMTP Configuration, System Settings, Audit Trail, Reset Database). Views agenda items on the dashboard but does not approve them. The menu has no Home link for Admin; the dashboard opens after sign-in. |
-| MD Secretariat | Opens the Followup screen to read it only: a line says the role cannot change the followups, the Status column is text without a drop-down, there is no Submit or Reopen button and the Action Text button reads "View". Views agenda items on the dashboard but does not approve them. The menu has no Home link for MD Secretariat; the dashboard opens after sign-in. |
+| MD Secretariat | Opens the Followup page to read it only: a line says the role cannot change the followups, the Status column is text without a drop-down, there is no Submit or Reopen button and the Action Text button reads "View". Views agenda items on the dashboard but does not approve them. The menu has no Home link for MD Secretariat; the dashboard opens after sign-in. |
 | Management | Views agenda items on the dashboard but does not approve them. Has a Reports menu with Minutes, Followup and Followup Summary only: the Minutes report in every minutes status and the follow-up reports for all committees in the list, each marked with its minutes status. Has no Minutes Extract. |
 
 ## Terms
@@ -42,12 +42,23 @@ a Controller decides. The Approve and Reject buttons appear on the
 dashboard only for the person who decides the item at that moment. Each decision sends a mail;
 if the mail cannot be sent, the decision is still saved and the screen says so.
 
-**Handled alert** - An alert of a Manager about an agenda item that another Manager of the department
-decided, that the Manager can no longer decide because he stopped being a Manager of the department, or
-that the Controller moved to another department. It is listed under All on the Dashboard only, in grey,
-with a line such as "Handled by [Name (login)] on [dd-MMM-yyyy]", "No longer Manager of the department
-([dd-MMM-yyyy])" or "Item moved to another department ([dd-MMM-yyyy])". It is never counted as unread and
-never becomes unread again.
+**Handled alert** - An alert of a Manager about an agenda item that the Manager can no longer decide: another
+Manager of the department decided it, the Manager stopped being a Manager of the department, or the Controller
+moved the item to another department. It is listed under All on the Dashboard only, in grey, with a line such as
+"Handled by [Name (login)] on [dd-MMM-yyyy]", "No longer Manager of the department ([dd-MMM-yyyy])" or "Item moved
+to another department ([dd-MMM-yyyy])". It is never counted as unread. A "Handled by" alert never comes back. The
+other two come back as an ordinary, unread alert when the person is a Manager of the department again while the
+item still waits for a Manager, or when the Controller moves the item back to the department.
+
+**New item by another Manager** - An alert type shown to the other Managers of a department when a Manager enters a
+new item for it. The alert is read-only: the item waits for the Controller, so the Agenda Alert panel has no Approve
+and no Reject, only Close and "Remove from my list". The Manager who entered the item does not get this alert. After
+the Controller decides, the alert reads "Controller Approved" or "Controller Rejected".
+
+**Remove from my list** - A button in the panel that opens from an alert on the Dashboard. It takes the alert off
+your own list; other people keep theirs, and the agenda item is not changed. If the item is edited later, the alert
+comes back, unread. It also works on a handled alert. The panel does not show the button when it shows Approve and
+Reject.
 
 **Sent to the Controller** - What happens to a new item of a User when its department has no active
 Manager and the Admin has chosen "Sent to the Controller" in System Settings. The item is saved and goes to
@@ -112,6 +123,17 @@ minutes and then confirms them.
 
 **Followup** - A decision in the minutes that someone must act on, with a due date, and the
 screen where its progress is recorded. Followup Summary is a report on them.
+
+**Followup confirmed** - The state of a followup after the Controller has set its Status to Confirmed on the Followup
+page. A confirmed followup is final: its action text cannot be changed, and on Update Minutes the Decision of its row
+is greyed out, with the words "Followup confirmed" under it. The Action Items card never lists it. The Controller can
+make it Pending again with Reopen.
+
+**Reopen** - The button on the Followup page with which the Controller makes a confirmed followup Pending again. BMMS
+asks for a reason (it must be filled in, at most 500 characters) and records who reopened the followup, when and why.
+Afterwards the action text can be changed again, the followup can be confirmed again, and on Update Minutes the
+Decision of its row can be changed again. The Action Items card shows an orange "Reopened" label beside the due date
+of such an item.
 
 **Dashboard** - The screen you see after you sign in. It lists the agenda items and alerts that
 concern you. The first time you sign in, BMMS asks you to change your password before it shows

@@ -79,7 +79,7 @@ choice in the drop-downs cannot be used it says "The counts cannot be shown for 
 MD Secretariat has no cards, so a line under the lists, "In progress: Items not yet approved or rejected.", gives
 the meaning of the column.
 
-[Screenshot: Dashboard, the three summary cards above the Meetings card - supplied by Gashpy Software]
+[Screenshot: Dashboard, the three summary cards above the Meetings card (file controller-dashboard-summary-cards.png) - supplied by Gashpy Software]
 
 ### My approvals and Waiting for me
 
@@ -177,20 +177,22 @@ cannot find the alert in your list it says "This alert is not in your list."
 Handled alerts (Managers): when one Manager of a department approves or rejects an item, the alerts of the other
 Managers of the department about that item are handled. A handled alert is listed under All only, in grey, with a line
 under the alert type: "Handled by [Name (login)] on [dd-MMM-yyyy]". Two other lines mark an alert that is closed for a
-Manager: "No longer Manager of the department ([dd-MMM-yyyy])", when he stopped being a Manager of the department (his
-role, department or status was changed) while the item was waiting, and "Item moved to another department
-([dd-MMM-yyyy])", when the Controller moved the item to another department. A handled alert is never counted as unread,
-in the header or in the Unread alerts card, and never becomes unread again; if the Controller moves the item back, the
-alerts of the first department's Managers become live again. "Remove from my list" works on a handled alert, and the
-Agenda Alert panel opened from it shows the same line. A new Manager, a Manager who is activated again, or a Manager
-who is given another department gets the alerts of the items of his departments that are waiting for a Manager.
+Manager: "No longer Manager of the department ([dd-MMM-yyyy])", when the Manager stopped being a Manager of the
+department (the role, department or status was changed) while the item was waiting, and "Item moved to another
+department ([dd-MMM-yyyy])", when the Controller moved the item to another department. A handled alert is never counted
+as unread, in the header or in the Unread alerts card. A "Handled by" alert never becomes live again. The other two do:
+if the Controller moves the item back, or if the person becomes a Manager of the department again while the item still
+waits for a Manager, the alert is listed again as an ordinary, unread alert. "Remove from my list" works on a handled
+alert, and the Agenda Alert panel opened from it shows the same line. A new Manager, a Manager who is activated again,
+or a Manager who is given another department gets the alerts of the items of the Manager's departments that are
+waiting for a Manager.
 
 New item by another Manager (Managers): when a Manager enters a new item, every other active Manager of the item's
-department gets an unread alert "New item by another Manager". The Manager who entered the item gets no such alert. The
-Agenda Alert panel opened from it is read-only, with no Approve and no Reject, because the item waits for the Controller.
-After the Controller approves or rejects the item, the alert reads "Controller Approved" or "Controller Rejected", unread.
-The "has been Created" mail of a Manager's new item goes to that Manager, with his Reporting Person and the Controllers
-by blind copy.
+department gets an unread alert "New item by another Manager". The Manager who entered the item gets no such alert.
+The Agenda Alert panel opened from it is read-only, with no Approve and no Reject, because the item waits for the
+Controller. After the Controller approves or rejects the item, the alert reads "Controller Approved" or "Controller
+Rejected", unread. The "has been Created" mail of a Manager's new item goes to that Manager, with the Manager's
+Reporting Person and the Controllers by blind copy.
 
 The header shows "Alerts (n)", the number of alerts you have not read. The number changes by itself after
 you press Approve, Reject or "Remove from my list", after you open an alert and when you click Recent, Unread
@@ -203,9 +205,9 @@ active. Sign in again."
 
 The Admin has no functional alerts: the card says "No alerts." and the header reads "Alerts (0)". BMMS no longer
 writes alerts about agenda items, approvals, meetings or committees for the Admin role. The
-Admin also receives no mail about agenda items, meetings or committees. The Controller does not see the
-alerts of the Controller's own decisions (approved or rejected), and the Manager does not see the alerts of
-the Manager's own decisions.
+Admin also receives no mail about agenda items, meetings or committees. Once a Controller has approved or rejected an
+item, its alert leaves the list of every Controller. A Manager does not see the alerts of Manager decisions (Manager
+Approved, Manager Rejected), except the handled alerts described above and "New item by another Manager".
 
 The mail of a saved meeting or committee ("has been Created", "has been Updated") goes to the same people as
 the alert of it: every active user except the person who saved and the Admin role. The person who saved
@@ -250,7 +252,7 @@ that the Controller has reopened carries an orange "Reopened" label; when its da
 Under the action text, the Action Item Details panel shows one line of the Followup status, in small grey text:
 "Reopened by [name (login)] on [date and time]: [reason]" for a reopened item, "Confirmed by [name (login)] on
 [date and time]" for a confirmed one, or "Confirmed (before history)" for one confirmed before BMMS kept this
-record. These are the same words as on the Followup screen. A long reason wraps onto more lines. An item that is
+record. These are the same words as on the Followup page. A long reason wraps onto more lines. An item that is
 not confirmed and was never reopened has no line.
 
 If an item was confirmed after your card was read, or after you opened the panel, the item cannot be changed, for
@@ -275,13 +277,13 @@ from 1241 pixels wide they stand side by side. On a window narrower than 960 pix
 card scrolls sideways inside the card, and the first column (Meeting) stays in view. No column is hidden, and the
 page itself never scrolls sideways.
 
-[Screenshot: Dashboard, Meetings card and Alerts card - supplied by Gashpy Software]
-[Screenshot: Dashboard, My approvals panel above the Meetings card with the Waiting for me column - supplied by Gashpy Software]
-[Screenshot: Dashboard, Action Items card with an Overdue item - supplied by Gashpy Software]
-[Screenshot: Dashboard, Action Items card, Due date column with Overdue and Reopened - supplied by Gashpy Software]
-[Screenshot: Dashboard, Action Item Details panel with the status line under the action text - supplied by Gashpy Software]
-[Screenshot: Dashboard, Action Item Details panel of a confirmed item, read-only with Close - supplied by Gashpy Software]
-[Screenshot: Dashboard, the message "This followup is confirmed and can no longer be changed. Nothing was saved." in the panel - supplied by Gashpy Software]
+[Screenshot: Dashboard, Meetings card and Alerts card (file controller-dashboard-meetings-alerts.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard, My approvals panel above the Meetings card with the Waiting for me column (file controller-dashboard-my-approvals-waiting.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard, Action Items card with an Overdue item (file controller-dashboard-action-items-overdue.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard, Action Items card, Due date column with Overdue and Reopened (file controller-dashboard-action-items-reopened.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard, Action Item Details panel with the status line under the action text (file controller-dashboard-action-item-status-line.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard, Action Item Details panel of a confirmed item, read-only with Close (file controller-dashboard-action-item-confirmed.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard, the message "This followup is confirmed and can no longer be changed. Nothing was saved." in the panel (file controller-dashboard-action-item-confirmed-refused.png) - supplied by Gashpy Software]
 
 ## MD Secretariat and Management
 
@@ -309,7 +311,7 @@ The Confirmed Status choice on the Followup report has three options: Both, Conf
 the list on screen (View) each item has a "Followup status" column. It shows "Pending" or "Confirmed",
 and under it a line that says who confirmed or reopened the item: "Confirmed by [name] ([login]) on
 [date and time]" or "Reopened by [name] ([login]) on [date and time]: [reason]", the same texts as the
-Followup screen. An item confirmed before BMMS kept this history shows "Confirmed (before history)"; the
+Followup page. An item confirmed before BMMS kept this history shows "Confirmed (before history)"; the
 name of a user whose account is no longer active is marked, and a user who cannot be found shows as
 "an unknown user". In the Followup Summary the column shows the word only. The generated Followup report
 has a "FOLLOWUP STATUS" block under each item's action taken, and the printed Followup Summary has a
@@ -318,9 +320,9 @@ status column. If you are not allowed to see a report you see "You are not allow
 and if your session has ended "Your session is no longer valid. Please log in again."; no rows are
 shown, and the same applies to Export.
 
-[Screenshot: Followup as Management, the list with the Followup status and Minutes status columns - supplied by Gashpy Software]
-[Screenshot: Followup Summary, the list with the Followup status column - supplied by Gashpy Software]
-[Screenshot: Followup report, an item with the FOLLOWUP STATUS block - supplied by Gashpy Software]
+[Screenshot: Followup as Management, the list with the Followup status and Minutes status columns (file management-report-followup-status-columns.png) - supplied by Gashpy Software]
+[Screenshot: Followup Summary, the list with the Followup status column (file controller-report-followup-summary-status.png) - supplied by Gashpy Software]
+[Screenshot: Followup report, an item with the FOLLOWUP STATUS block (file controller-report-followup-status-block.png) - supplied by Gashpy Software]
 
 If the committee has no meeting with minutes, the Minutes report says "No meetings with minutes for
 this committee." If your session has ended you see "Your session is no longer valid. Please log in
@@ -330,8 +332,8 @@ You have no Minutes Extract, no agenda reports and no other report. If you open 
 its address, BMMS shows "Access denied". The Manager and every other role see finalised and
 confirmed minutes only.
 
-MD Secretariat opens the Followup screen to read it, and views agenda items on the dashboard without approving
-them. On the Followup screen MD Secretariat cannot change anything: the line "You can read the followups. Your
+MD Secretariat opens the Followup page to read it, and views agenda items on the dashboard without approving
+them. On the Followup page MD Secretariat cannot change anything: the line "You can read the followups. Your
 role cannot change them." stands above the list, the Status column shows "Pending" or "Confirmed" as text (no
 drop-down), there is no Submit button and no Reopen button, and each row has the button "View" in place of "Edit" in
 the Action Text column. "View" opens the panel ":: View Action Text", which shows the text to read, with the same
@@ -340,11 +342,11 @@ and time]"), and a row that was reopened shows "Reopened by [name (login)] on [d
 Controller changes, confirms and reopens followups. A confirmed followup is final: it cannot be changed until the
 Controller reopens it with a reason.
 
-[Screenshot: Followup as MD Secretariat, the read-only line, the list with View buttons and the Status column - supplied by Gashpy Software]
-[Screenshot: Followup as MD Secretariat, the panel ":: View Action Text" with Close - supplied by Gashpy Software]
-[Screenshot: Dashboard, Action Item Details panel as Management, read-only line and Close - supplied by Gashpy Software]
-[Screenshot: Dashboard, Action Item Details panel as the Controller with Submit and Cancel - supplied by Gashpy Software]
-[Screenshot: Dashboard, the message "The action text was saved." after Submit - supplied by Gashpy Software]
+[Screenshot: Followup as MD Secretariat, the read-only line, the list with View buttons and the Status column (file mdsecretariat-followup-read-only.png) - supplied by Gashpy Software]
+[Screenshot: Followup as MD Secretariat, the panel ":: View Action Text" with Close (file mdsecretariat-followup-view-action-text.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard, Action Item Details panel as Management, read-only line and Close (file management-dashboard-action-item-read-only.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard, Action Item Details panel as the Controller with Submit and Cancel (file controller-dashboard-action-item-submit.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard, the message "The action text was saved." after Submit (file controller-dashboard-action-text-saved.png) - supplied by Gashpy Software]
 
 On the Dashboard, the Meetings card of both roles has a Committee drop-down and the title "Meetings".
 Both roles see the counts (Items, Approved, Rejected, In progress) over every item, to read only. Management has the
@@ -357,7 +359,7 @@ changed."). MD
 Secretariat has no Action Items card. The Committee drop-down narrows the Meetings card, and for Management the
 summary cards and the Action Items card.
 
-[[CONFIRM: what MD Secretariat does beyond reading the Followup screen and the dashboard]]
+[[CONFIRM: what MD Secretariat does beyond reading the Followup page and the dashboard]]
 
 ## From meeting to minutes
 

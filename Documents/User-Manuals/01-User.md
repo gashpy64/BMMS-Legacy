@@ -120,8 +120,8 @@ My approvals card); your Alerts and Action Items cards do not follow any choice 
 The Meetings card takes three parts of four of the width of the page, with the Alerts card beside it. On a window
 1240 pixels wide or narrower the cards stack one under the other; from 1241 pixels wide they stand side by side.
 
-[Screenshot: Dashboard as the User - supplied by Gashpy Software]
-[Screenshot: Dashboard as the User, Alerts card and Action Items card with an Overdue item - supplied by Gashpy Software]
+[Screenshot: Dashboard as the User (file user-dashboard.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard as the User, Alerts card and Action Items card with an Overdue item (file user-dashboard-alerts-action-items-overdue.png) - supplied by Gashpy Software]
 
 [[CONFIRM: the other screens are not written yet]]
 
@@ -136,13 +136,68 @@ Where your new agenda item goes depends on its department, not only on the perso
 - If the person you report to is an active Controller, the item goes straight to the Controllers.
 - Otherwise, if the department of the item has an active Manager, the item waits for the Managers of that department.
   Every one of them gets an alert and the "has been Created" mail, and any one of them may approve or reject it.
-- Otherwise the Admin's System Settings decide ("Department without an active Manager"): either your item is not saved
-  (see "Common problems"), or it is saved and sent to the Controller. In that case BMMS says "Successfully Saved. Sent to
-  the Controller: the department had no active Manager." The "has been Created" mail adds the same line.
+- Otherwise the Admin's System Settings decide ("Department without an active Manager"): either your item is not
+  saved (see "Common problems"), or it is saved and sent to the Controller. In that case BMMS says "Successfully
+  Saved. Sent to the Controller: the department had no active Manager." The "has been Created" mail adds the same
+  line.
 
-You receive the "has been Created" mail for your own item as before.
+You get no alert for an item you enter yourself. You receive the "has been Created" mail for your own item: it is
+addressed to you, and the people who must decide on the item (the Managers of the department, or the Controllers when
+the item goes straight to them) receive it by blind copy.
 
-[[CONFIRM: the rest of this section (the other alerts and mails a User receives) is not written yet]]
+How an alert reads: on the Dashboard each alert is a link, for example "Agenda ([no])", with a smaller line under it:
+"[alert type] | [committee] | [department] | by [name]". A part with nothing to show is left out: an alert about a
+meeting or a committee has no department. The alert types you can meet are Manager Approved, Manager Rejected,
+Controller Approved, Controller Rejected, Creation and Updated (the last two are for meetings and committees).
+
+Alerts you receive:
+
+- When the Manager of the department approves or rejects your item, you get an alert of the type "Manager Approved"
+  (the item now waits for the Controller) or "Manager Rejected", unread.
+- When the Controller approves or rejects your item, the same alert reads "Controller Approved" or "Controller
+  Rejected", unread. If the Controller finalises the agenda while your item is still waiting, the Controller rejects
+  the item, and you get "Controller Rejected" and a mail for it.
+- When someone else changes an item you have an alert about (for example the Controller changes an item you entered,
+  after the Manager approved it), the alert comes back unread. It does not come back when you save the change
+  yourself, or when the saved item is the same as before.
+- When a Manager or the Controller enters a new item for your home department, you get an alert about it, even though
+  you did not enter it. It reads "Manager Approved" for a Manager's item (a Manager's new item is saved as approved
+  by that Manager and waits for the Controller) and "Controller Approved" for an item the Controller entered. You get
+  no mail at that time. When the Controller later approves or rejects the Manager's item, you get the alert
+  "Controller Approved" or "Controller Rejected" and the mail of that decision, as for your own items.
+- When the Controller or the Admin creates or changes a meeting or a committee, you get an alert of the type
+  "Creation" or "Updated". Its link reads "Meeting ([committee code]-[meeting no])" or "Committee ([code])". The
+  person who saved gets no alert.
+- When the Controller saves the minutes of a meeting (Update Minutes, Save minutes), the alerts about the agenda items
+  of that meeting leave your Alerts card, also under All. Finalising the agenda does not remove them.
+
+Action items are not alerts. They are listed on the Action Items card, not on the Alerts card. A Followup decision in
+the minutes gives an action item to the person who entered the agenda item (to the active Controllers when that
+person is not active). When the Controller finalises the minutes of a meeting, the action items of the meeting are
+given to every active user except the Admin role. Being given an action item does not decide what you see: the
+Action Items card shows what your role and department allow (see "Dashboard" under "Screens").
+
+Mails you receive (an agenda, meeting or committee mail is addressed to the person who acted, and you receive it by
+blind copy; a person without a mail address gets the alert and no mail):
+
+- "Agenda ([no]) has been approved by Manager" or "has been rejected by Manager": when you entered the item.
+- "Agenda ([no]) has been approved by Controller" or "has been rejected by Controller": when you have an alert about
+  the item (you entered it, or it is an item of your home department that a Manager or the Controller entered).
+- "Agenda ([no]) has been rejected by Controller on agenda finalized": one for each item that was still waiting when
+  the Controller finalised the agenda, when you have an alert about it.
+- "Agenda ([no]) has been Updated": when someone else changes an item you have an alert about and a saved field
+  changed.
+- "Meeting ([no]) has been Created" or "has been Updated", and "Committee ([code]) has been Created" or "has been
+  Updated": when the Controller or the Admin saves a meeting or a committee.
+- "Your password has been reset to default password": when the Admin resets your password and your account is active.
+
+BMMS sends no mail for minutes, attendance or an action item that is overdue.
+
+What to do: click the link of an alert to read it. For an item, the Agenda Alert panel opens. Only the Controller and
+the Manager approve items, so for you the panel is read-only, with the buttons Close and "Remove from my list". For a
+meeting or a committee, the panel ":: Meeting Alert" or ":: Committee Alert" shows the details, with the same two
+buttons. Opening an alert marks it read. "Remove from my list" takes the alert off your list only; if the item is
+changed later, the alert comes back, unread. If the item no longer exists, BMMS says "This item no longer exists."
 
 ## Common problems
 

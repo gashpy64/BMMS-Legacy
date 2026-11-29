@@ -209,7 +209,7 @@ try {
         # images/ next to the document or img/ in the work folder, no raw block, no metadata.
         $checkMd = Join-Path $work "$name.check.md"
         [IO.File]::WriteAllText($checkMd, $sb.ToString(), [Text.Encoding]::ASCII)
-        $roots = @{ 'images' = [IO.Path]::GetDirectoryName($it.Full); 'img' = (Join-Path $work 'img') }
+        $roots = @{ 'images' = (Join-Path ([IO.Path]::GetDirectoryName($it.Full)) 'images'); 'img' = (Join-Path $work 'img') }   # step WF2d1
         $joined = Test-DocAst -PandocPath $pandocPath -File $checkMd -ImageRoots $roots
         if ($joined.Count -gt 0) { throw "$($it.Rel): the text to export failed the check: $($joined -join '; ')" }
 

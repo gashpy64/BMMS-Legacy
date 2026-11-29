@@ -37,7 +37,7 @@ and Followup Summary show no minutes status for you, but they show the followup 
 - In the list on screen (View) each item has a "Followup status" column. It shows "Pending" or "Confirmed",
   and under it a line that says who confirmed or reopened the item: "Confirmed by [name] ([login]) on
   [date and time]" (for example 17-Nov-2026 14:05) or "Reopened by [name] ([login]) on [date and time]:
-  [reason]". These are the same texts as on the Followup screen. A followup that was confirmed before BMMS
+  [reason]". These are the same texts as on the Followup page. A followup that was confirmed before BMMS
   kept this history shows "Confirmed (before history)". The name of a user whose account is no longer active is
   marked, and a user who cannot be found shows as "an unknown user". A Pending item that was never reopened
   shows the word only.
@@ -47,16 +47,16 @@ and Followup Summary show no minutes status for you, but they show the followup 
 - The rows, their filters and their order are as before; items that tie on every other key are listed by agenda
   number, then by action item.
 - The Followup and Followup Summary pages open from the Reports menu. The breadcrumb reads "Reports / Followup" or
-  "Reports / Followup Summary", the page title is the same, and the browser tab is named after the menu item. The filter is
-  in a box headed "Filter", one row for each choice, with labels that have no colon. The red * marks the required
-  fields inside the label: Meeting Date From (for the date range) and Committee Name. Under the rows are the buttons View
-  (the main button), Generate and Cancel. They work as before.
+  "Reports / Followup Summary", the page title is the same, and the browser tab is named after the menu item. The
+  filter is in a box headed "Filter", one row for each choice, with labels that have no colon. The red * marks the
+  required fields inside the label: Meeting Date From (for the date range) and Committee Name. Under the rows are the
+  buttons View (the main button), Generate and Cancel. They work as before.
 - If you are not allowed to see a report you see "You are not allowed to see this report.", and if your session has
   ended "Your session is no longer valid. Please log in again."; no rows are shown, and the same applies to Export.
 
-[Screenshot: Followup report as the Controller, the list with the Followup status column - supplied by Gashpy Software]
-[Screenshot: Followup Summary as the Controller, the list with the Followup status column - supplied by Gashpy Software]
-[Screenshot: Followup report, an item with the FOLLOWUP STATUS block, confirmed and reopened - supplied by Gashpy Software]
+[Screenshot: Followup report as the Controller, the list with the Followup status column (file controller-report-followup-status-column.png) - supplied by Gashpy Software]
+[Screenshot: Followup Summary as the Controller, the list with the Followup status column (file controller-report-followup-summary-status.png) - supplied by Gashpy Software]
+[Screenshot: Followup report, an item with the FOLLOWUP STATUS block, confirmed and reopened (file controller-report-followup-status-block.png) - supplied by Gashpy Software]
 
 The Reports menu also has "Followup by Department", after Followup Summary. It is for you only: a
 Manager who opens it gets "Access denied". It lists the subjects that have a follow-up item, for one
@@ -81,8 +81,8 @@ you choose is applied when the list is made, and the rows are listed by subject 
 If you are not allowed to see the report you see "You are not allowed to see this report.", and if your session
 has ended "Your session is no longer valid. Please log in again."; no rows are shown.
 
-[Screenshot: Followup by Department, the list with the Followup status column - supplied by Gashpy Software]
-[Screenshot: Followup by Department, the printed report with the status under the subject - supplied by Gashpy Software]
+[Screenshot: Followup by Department, the list with the Followup status column (file controller-report-followup-by-department-list-status.png) - supplied by Gashpy Software]
+[Screenshot: Followup by Department, the printed report with the status under the subject (file controller-report-followup-by-department-print.png) - supplied by Gashpy Software]
 
 Export to Pdf cannot print Tamil or Hindi text. If the report holds such text, use Export to Word or
 Print instead.
@@ -200,8 +200,9 @@ Unread lists only the alerts you have not read. All lists every alert that is no
 The card shows 10 alerts to a page. The "Alert" column holds the link, with the alert type, committee,
 department and the person ("by [Name]") on a smaller line under it; rest the pointer on the name to see
 the login ID. Where the person is not known the line ends with "by -". The "Date" column holds the date
-of the event (the day of a decision, or of an edit) and, under it, the time. You do not see the alerts of
-your own decisions. The card says "No alerts." when there is nothing to list. The header shows "Alerts (n)",
+of the event (the day of a decision, or of an edit) and, under it, the time. Once a Controller has approved or
+rejected an item, its alert leaves the list of every Controller, yours too. The card says "No alerts." when there is
+nothing to list. The header shows "Alerts (n)",
 the alerts you have not read; it changes after you press Approve, Reject or "Remove from my list", open an
 alert or click one of the three links. If BMMS cannot read the number, the header shows "Alerts" without a
 number. "Remove from my list" in an alert's panel removes the alert from your list only; if the item is
@@ -228,15 +229,15 @@ saved. Try again." or "The server is busy and the action text could not be saved
 moment, then try again.", or "The text is too long. Shorten it or attach the document as a file." Press Submit
 again. If your account is not active BMMS says "Your account is not active. Nothing was saved. Sign in again."
 
-The card never lists a confirmed followup. A pending item that you reopened on the Followup screen has an orange
+The card never lists a confirmed followup. A pending item that you reopened on the Followup page has an orange
 "Reopened" label in the Due date column, after "Overdue" when its date has also passed. Under the action text the
 panel shows one grey line: "Reopened by [name (login)] on [date and time]: [reason]", "Confirmed by [name (login)] on
-[date and time]" or "Confirmed (before history)", the same words as on the Followup screen; a long reason wraps. If
+[date and time]" or "Confirmed (before history)", the same words as on the Followup page; a long reason wraps. If
 an item was confirmed after the card was read or after you opened the panel, the panel shows the text to read, the
 line "This followup is confirmed and can no longer be changed." and Close only. If you press Submit on such an item,
 BMMS says "This followup is confirmed and can no longer be changed. Nothing was saved." inside the panel, which stays
 open to read with the saved text and the status line. To change a confirmed followup, reopen it on the Followup
-screen first.
+page first.
 
 The Committee drop-down narrows the Meetings card, the first two summary cards, My approvals and the Action Items
 card. The Alerts card is your own list for every committee; it says "Your own alerts, for every committee. The
@@ -246,10 +247,10 @@ The Agenda Alert panel and the Action Item Details panel fit a narrow window: be
 labels sit above the fields. On a window 1240 pixels wide or narrower the cards stack one under the other; from
 1241 pixels wide the Meetings card and the Alerts card stand side by side.
 
-[Screenshot: Dashboard as the Controller - supplied by Gashpy Software]
-[Screenshot: Dashboard as the Controller, the three summary cards and the Committee drop-down - supplied by Gashpy Software]
-[Screenshot: Dashboard as the Controller, My approvals card with items waiting and the Waiting for me column - supplied by Gashpy Software]
-[Screenshot: Agenda Alert panel as the Controller, item of a meeting whose date has passed, message above the buttons - supplied by Gashpy Software]
+[Screenshot: Dashboard as the Controller (file controller-dashboard.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard as the Controller, the three summary cards and the Committee drop-down (file controller-dashboard-summary-cards.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard as the Controller, My approvals card with items waiting and the Waiting for me column (file controller-dashboard-my-approvals-waiting.png) - supplied by Gashpy Software]
+[Screenshot: Agenda Alert panel as the Controller, item of a meeting whose date has passed, message above the buttons (file controller-agenda-alert-panel-date-passed.png) - supplied by Gashpy Software]
 
 ### Followup
 
@@ -323,12 +324,12 @@ Messages and what to do:
 - "The confirmations could not be saved. Nothing was saved. Try again." or "The server is busy and the
   confirmations could not be saved. Nothing was saved. Wait a moment, then try again.": press Submit again.
 
-[Screenshot: Followup as the Controller, the filter box "Find followups" - supplied by Gashpy Software]
-[Screenshot: Followup as the Controller, the list with the Status drop-downs, a confirmed row and Submit - supplied by Gashpy Software]
-[Screenshot: Followup as the Controller, the panel ":: Edit Action Text" - supplied by Gashpy Software]
-[Screenshot: Followup as the Controller, the panel ":: View Action Text" of a confirmed followup - supplied by Gashpy Software]
-[Screenshot: Followup as the Controller, the panel ":: Reopen Followup" - supplied by Gashpy Software]
-[Screenshot: Followup as the Controller, a reopened row with its Reopened by line - supplied by Gashpy Software]
+[Screenshot: Followup as the Controller, the filter box "Find followups" (file controller-followup-filter-box.png) - supplied by Gashpy Software]
+[Screenshot: Followup as the Controller, the list with the Status drop-downs, a confirmed row and Submit (file controller-followup-list-status.png) - supplied by Gashpy Software]
+[Screenshot: Followup as the Controller, the panel ":: Edit Action Text" (file controller-followup-edit-action-text.png) - supplied by Gashpy Software]
+[Screenshot: Followup as the Controller, the panel ":: View Action Text" of a confirmed followup (file controller-followup-view-action-text-confirmed.png) - supplied by Gashpy Software]
+[Screenshot: Followup as the Controller, the panel ":: Reopen Followup" (file controller-followup-reopen-panel.png) - supplied by Gashpy Software]
+[Screenshot: Followup as the Controller, a reopened row with its Reopened by line (file controller-followup-reopened-row.png) - supplied by Gashpy Software]
 
 ### Governance Matrix
 
@@ -423,10 +424,10 @@ Notes: for an earlier date the matrix applies the rules installed now, as the no
 held each role on that date. If you reload the screen after Show, the browser may ask whether to send the form again;
 a fresh visit starts from the defaults.
 
-[Screenshot: Governance Matrix as the Controller (Reports menu), the Matrix view for today - supplied by Gashpy Software]
-[Screenshot: Governance Matrix, an earlier date with its notes - supplied by Gashpy Software]
-[Screenshot: Governance Matrix, the Change log view - supplied by Gashpy Software]
-[Screenshot: Governance Matrix, the print preview - supplied by Gashpy Software]
+[Screenshot: Governance Matrix as the Controller (Reports menu), the Matrix view for today (file controller-governance-matrix-today.png) - supplied by Gashpy Software]
+[Screenshot: Governance Matrix, an earlier date with its notes (file controller-governance-matrix-earlier-date.png) - supplied by Gashpy Software]
+[Screenshot: Governance Matrix, the Change log view (file controller-governance-matrix-change-log.png) - supplied by Gashpy Software]
+[Screenshot: Governance Matrix, the print preview (file controller-governance-matrix-print-preview.png) - supplied by Gashpy Software]
 
 ### Agenda Finalize
 
@@ -515,18 +516,21 @@ Messages and what to do:
 - "This committee has no meeting with its agenda still to finalize.": every meeting of the committee has its agenda
   finalized already. Choose another committee.
 
-[Screenshot: Agenda Finalize as the Controller, a meeting chosen with the Pending Agenda Details list and the question after Finalize - supplied by Gashpy Software]
+[Screenshot: Agenda Finalize as the Controller, a meeting chosen with the Pending Agenda Details list and the question after Finalize (file controller-agenda-finalize-confirm.png) - supplied by Gashpy Software]
 
 ### Update Minutes
 
-Purpose: to record the decision of each item of a meeting, its due date and its short text, before you finalize the minutes.
+Purpose: to record the decision of each item of a meeting, its due date and its short text, before you finalize the
+minutes.
 
 Open it from the Minutes menu, item Update Minutes. The breadcrumb reads "Minutes / Update Minutes".
 
 Fields and buttons:
 
-- Committee Name and Meeting No, and the button Update Minutes, which opens the items of the meeting in a card headed "Decisions".
-- Each row has a Decision drop-down, a Due Date (for a Followup decision only), an Agenda Short Text and an Actual Resolution.
+- Committee Name and Meeting No, and the button Update Minutes, which opens the items of the meeting in a card headed
+  "Decisions".
+- Each row has a Decision drop-down, a Due Date (for a Followup decision only), an Agenda Short Text and an Actual
+  Resolution.
 - The button Save minutes saves every row of the list at once. There is also a Cancel button.
 
 Steps:
@@ -537,31 +541,36 @@ Steps:
 
 A confirmed followup keeps its decision:
 
-- When the followup of an item has been confirmed on the Followup screen, the Decision drop-down of that row is greyed out and cannot be
-  changed. The words "Followup confirmed" show under it, and the tip "Followup confirmed. Reopen it on the Followup page to change the
-  decision." shows when you point at it.
-- You can still change the Directions, the Actual Resolution, the Due Date and the Short Text of that row and save them. Saving does not
-  change the confirmed followup.
-- To change the decision, open the Followup screen, press Reopen on that followup, and come back to Update Minutes and open the list again. After the Reopen the
-  Decision drop-down of the row can be changed again.
+- When the followup of an item has been confirmed on the Followup page, the Decision drop-down of that row is greyed
+  out and cannot be changed. The words "Followup confirmed" show under it, and the tip "Followup confirmed. Reopen it
+  on the Followup page to change the decision." shows when you point at it.
+- You can still change the Directions, the Actual Resolution, the Due Date and the Short Text of that row and save
+  them. Saving does not change the confirmed followup.
+- To change the decision, open the Followup page, press Reopen on that followup, and come back to Update Minutes and
+  open the list again. After the Reopen the Decision drop-down of the row can be changed again.
 
 Messages and what to do:
 
-- "Nothing was saved: the followup of agenda [no] is confirmed. Reopen it on the Followup page first, then change the decision.": you
-  changed the decision of an item whose followup was confirmed (for example another Controller confirmed it after you opened the list).
-  Nothing in the list was saved. Reopen the followup on the Followup screen, then change the decision and press Save minutes again.
-- "Nothing was saved: the followups of agenda [no], [no] are confirmed. Reopen them on the Followup page first, then change the decision.":
-  the same, for several items.
-- Any other message that stops Save minutes (for example a due date before the meeting date) is followed by "Nothing was saved." Even the
-  rows before the one that was refused were not saved. What you typed stays on the screen: correct it and press Save minutes again.
+- "Nothing was saved: the followup of agenda [no] is confirmed. Reopen it on the Followup page first, then change the
+  decision.": you changed the decision of an item whose followup was confirmed (for example another Controller
+  confirmed it after you opened the list). Nothing in the list was saved. Reopen the followup on the Followup page,
+  then change the decision and press Save minutes again.
+- "Nothing was saved: the followups of agenda [no], [no] are confirmed. Reopen them on the Followup page first, then
+  change the decision.": the same, for several items.
+- Any other message that stops Save minutes (for example a due date before the meeting date) is followed by "Nothing
+  was saved." Even the rows before the one that was refused were not saved. What you typed stays on the screen:
+  correct it and press Save minutes again.
 - "Your session is no longer valid. Please log in again.": sign in again. The list is not shown.
 - "You are not allowed to update the minutes.": your role may not update minutes. The list is not shown.
 
 Notes:
 
-- The Short Text, Directions and Actual Resolution panels of a row save that one item at a time; a refusal there is shown as before.
+- The Short Text, Directions and Actual Resolution panels of a row save that one item at a time; a refusal there is
+  shown as before.
+- When Save minutes succeeds, the alerts about the agenda items of the meeting leave the Alerts card of every person
+  (see "Alerts and mails you receive").
 
-[Screenshot: Update Minutes as the Controller, a row with the Decision greyed out, "Followup confirmed" under it - supplied by Gashpy Software]
+![Update Minutes as the Controller, a row with the Decision greyed out, "Followup confirmed" under it](images/controller-update-minutes-confirmed-decision.png)
 
 ### Finalize Minutes
 
@@ -626,8 +635,8 @@ Messages and what to do:
 - "This committee has no meeting with minutes still to finalize.": every meeting of the committee has its minutes
   finalized or confirmed already. Choose another committee.
 
-[Screenshot: Finalize Minutes as the Controller, a meeting chosen with the Minutes Items list - supplied by Gashpy Software]
-[Screenshot: Finalize Minutes, a committee with no meeting to finalize and its message - supplied by Gashpy Software]
+[Screenshot: Finalize Minutes as the Controller, a meeting chosen with the Minutes Items list (file controller-finalize-minutes-items.png) - supplied by Gashpy Software]
+[Screenshot: Finalize Minutes, a committee with no meeting to finalize and its message (file controller-finalize-minutes-no-meeting.png) - supplied by Gashpy Software]
 
 ### Minutes Confirmation
 
@@ -652,7 +661,7 @@ Steps:
    last meeting waiting for confirmation, only the message shows. If BMMS cannot confirm, the meeting stays chosen and the
    list shows it again.
 
-[Screenshot: Minutes Confirmation as the Controller, a meeting chosen with the Minutes Items list - supplied by Gashpy Software]
+[Screenshot: Minutes Confirmation as the Controller, a meeting chosen with the Minutes Items list (file controller-minutes-confirmation-items.png) - supplied by Gashpy Software]
 
 [[CONFIRM: the other screens are not written yet]]
 
@@ -662,42 +671,101 @@ Steps:
 
 ## Alerts and mails you receive
 
-- When a User's new item goes straight to the Controllers (the person the User reports to is an active Controller, or the
-  User's department has no active Manager and the Admin's System Settings send such items to the Controller), every
-  active Controller gets an alert and the "has been Created" mail. When the reason is that the department had no active
-  Manager, the mail says "Sent to the Controller: the department had no active Manager."
+How an alert reads: on the Dashboard each alert is a link, for example "Agenda ([no])", with a smaller line under it:
+"[alert type] | [committee] | [department] | by [name]". A part with nothing to show is left out: an alert about a
+meeting or a committee has no department. The alert types you can meet are Manager Approved, Creation and Updated (the
+last two are for meetings and committees). You never see Controller Approved or Controller Rejected: once a Controller
+has approved or rejected an item, its alert leaves the list of every Controller. The Admin gets no alert and no mail
+about agenda items, meetings or committees.
+
+Alerts:
+
+- When a User's new item goes straight to the Controllers (the person the User reports to is an active Controller, or
+  the User's department has no active Manager and the Admin's System Settings send such items to the Controller),
+  every active Controller gets an alert and the "has been Created" mail. The alert reads "Manager Approved" although no
+  Manager approved the item: BMMS uses that type for every item that waits for a Controller. When the reason is that
+  the department had no active Manager, the mail says "Sent to the Controller: the department had no active Manager."
 - When the department has no active Manager and the System Settings say such items are refused, the User's item is not
   saved and nobody receives an alert or a mail.
-- When a Manager of the item's department approves or rejects an item, you receive the mail of the decision as before.
-  The Managers of the department who did not decide have their alerts of the item handled, and get no later mail of it.
+- When a Manager of the item's department approves an item, every active Controller gets an unread alert "Manager
+  Approved" and the mail "Agenda ([no]) has been approved by Manager". When a Manager rejects an item, the Controllers
+  get neither: the alert goes to the person who entered the item, and the mail to that person and the other Managers of
+  the department. The Managers of the department who did not decide have their alerts of the item handled, and get no
+  later mail of it.
+- When you enter a new item, it is saved as approved by you. The Users and Managers whose home department is the item's
+  department get an alert "Controller Approved" about it. You get no alert for it. The "has been Created" mail goes
+  to you, and your Reporting Person gets it by blind copy.
 - When you edit an item that waits for the Manager and move it to another department, the Managers of the new
   department get an alert of it, and the alerts of the Managers of the old department show "Item moved to another
-  department ([dd-MMM-yyyy])" under All. If you move the item back, those alerts become live again.
-- When a Manager enters a new item, it is saved as approved by him and waits for you. The "has been Created" mail
-  goes to that Manager, and you and the other active Controllers get it by blind copy, with his Reporting Person (each
-  address once). You also get an alert of the item. The other Managers of the item's department get the alert "New item
-  by another Manager" (they cannot approve or reject it; they open it read-only). When you approve or reject the item,
-  those Managers and the Manager who entered it get the alert of your decision and its mail, as for any item. If you
-  move the item to another department, the other Managers of the old department are told "Item moved to another
-  department ([dd-MMM-yyyy])" and the other Managers of the new department get "New item by another Manager".
-- The Admin gets no alert and no mail about agenda items, meetings or committees. Your own rules for approving are
-  unchanged.
-- When you save a meeting or a committee (Create or Update), BMMS sends a "has been Created" or "has been Updated" mail. It is
-  sent to you, and to the same people who get the alert of that meeting or committee: every active user except you and the
-  Admin role. A person without a mail address still gets the alert, and no mail. The Committee mail is sent too, as the
-  Meeting mail always was.
+  department ([dd-MMM-yyyy])" under All, except for a Manager of both departments, whose alert stays live. If you move
+  the item back, those alerts become live again.
+- When a Manager enters a new item, it is saved as approved by that Manager and waits for you. The "has been Created"
+  mail goes to that Manager, and you and the other active Controllers get it by blind copy, with the Manager's
+  Reporting Person (each address once). You also get an alert of the item, of the type "Manager Approved". The Users
+  whose home department is the item's department get the same alert. The other Managers of the item's department
+  (home department or not) get the alert "New item by another Manager" (they cannot approve or reject it; they open
+  it read-only).
+  When you approve or reject the item, those Managers and the Manager who entered it get the alert of your decision
+  and its mail, as for any item. If you move the item to another department, the other Managers of the old department
+  are told "Item moved to another department ([dd-MMM-yyyy])" (except a Manager of both departments) and the other
+  Managers of the new department get "New item by another Manager".
+- When you approve or reject an item, the person who entered it gets the alert of your decision, unread ("Controller
+  Approved" or "Controller Rejected"), and so does every other person with a live alert of the item. Your own rules for
+  approving are unchanged.
+- When you finalise the agenda of a meeting (Agenda Finalize), each item that is still waiting is rejected by you. The
+  person who entered it and the other people with a live alert of it get the alert "Controller Rejected" and the mail
+  "Agenda ([no]) has been rejected by Controller on agenda finalized". The mail is addressed to you.
+- When someone changes an item and a saved field changed, the people with a live alert of the item get the alert back
+  unread, except the person who saved. They also get the mail "Agenda ([no]) has been Updated", addressed to the
+  person who saved. You do not get it for an item whose alert has been decided by a Controller.
+- When you save a meeting or a committee (Create or Update), BMMS sends a "has been Created" or "has been Updated"
+  mail. It is sent to you, and to the same people who get the alert of that meeting or committee: every active user
+  except you and the Admin role. The alert has the type "Creation" or "Updated" and its link reads "Meeting
+  ([committee code]-[meeting no])" or "Committee ([code])". You get such an alert when another Controller or the Admin
+  saves a meeting or a committee. A person without a mail address still gets the alert, and no mail. The Committee mail
+  is sent too, as the Meeting mail always was.
 - After you save a meeting or a committee, the screen can say:
   - "Successfully Saved": the item is saved and the mail was sent.
-  - "The meeting was saved. No mail was sent because there were no recipients." (for a committee: "The committee was saved.
-    No mail was sent because there were no recipients."): the item is saved, in green. Nobody had a mail address to send to,
-    so no mail was sent at all.
-  - "The meeting was saved, but the mail could not be sent. The error is in the error log." (for a committee: "The committee
-    was saved, but the mail could not be sent. The error is in the error log."): the item is saved. The mail was not sent.
-- When you finalise the minutes of a meeting, the action items are given to every active user except the Admin role. A user who
-  is made active later does not get the action items of minutes finalised before. Action items already given to an Admin, or to
-  a user who is now inactive, are kept and shown to nobody. You still see every action item that is not confirmed.
+  - "The meeting was saved. No mail was sent because there were no recipients." (for a committee: "The committee was
+    saved. No mail was sent because there were no recipients."): the item is saved, in green. Nobody had a mail
+    address to send to, so no mail was sent at all.
+  - "The meeting was saved, but the mail could not be sent. The error is in the error log." (for a committee: "The
+    committee was saved, but the mail could not be sent. The error is in the error log."): the item is saved. The
+    mail was not sent.
+- When you save the minutes of a meeting (Update Minutes, Save minutes), the alerts about the agenda items of that
+  meeting leave the Alerts card of every person, also under All. Finalising the agenda does not remove them.
 
-[[CONFIRM: the rest of this section (the other alerts and mails a Controller receives) is not written yet]]
+Action items are not alerts. They are listed on the Action Items card, not on the Alerts card. When you save a
+Followup decision in Update Minutes, the action item is given to the person who entered the agenda item (to the
+active Controllers when that person is not active). When you finalise the minutes of a meeting, the action items are
+given to every active user except the Admin role. A user who is made active later does not get the action items of
+minutes finalised before. Action items already given to an Admin, or to a user who is now inactive, are kept and shown
+to nobody. Being given an action item does not decide what you see: you still see every action item that is not
+confirmed.
+
+Mails (an agenda, meeting or committee mail is addressed to the person who acted, and the other people receive it by
+blind copy; a person without a mail address gets the alert and no mail):
+
+- "Agenda ([no]) has been Created": for a User's item that goes straight to the Controllers, and for a Manager's new
+  item (you receive it by blind copy).
+- "Agenda ([no]) has been approved by Manager": every active Controller receives it by blind copy.
+- "Agenda ([no]) has been approved by Controller" or "has been rejected by Controller": addressed to the Controller
+  who decided; the people with a live alert of the item receive it by blind copy.
+- "Agenda ([no]) has been rejected by Controller on agenda finalized": one for each item rejected at Agenda Finalize,
+  addressed to the Controller who finalised the agenda.
+- "Agenda ([no]) has been Updated", "Meeting ([no]) has been Created" or "has been Updated", and "Committee ([code])
+  has been Created" or "has been Updated", as described above.
+- "Your password has been reset to default password": when the Admin resets your password and your account is active.
+
+BMMS sends no mail for minutes, attendance or an action item that is overdue.
+
+What to do: click the link of an alert to read it. For an item, the Agenda Alert panel opens. Approve and Reject are
+shown only for an item that waits for your approval, when the agenda is open and the meeting date has not passed;
+then the panel has Close as well. For any other item the panel is read-only, with the buttons Close and "Remove from my
+list". For a meeting or a committee, the panel ":: Meeting Alert" or ":: Committee Alert" shows the details, with the
+same two buttons. Opening an alert marks it read. "Remove from my list" takes the alert off your list only; if the
+item is changed later, the alert comes back, unread. If the item no longer exists, BMMS says "This item no longer
+exists."
 
 ## Common problems
 

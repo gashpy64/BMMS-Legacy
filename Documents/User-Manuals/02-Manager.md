@@ -140,8 +140,9 @@ Unread lists only the alerts you have not read. All lists every alert that is no
 The card shows 10 alerts to a page. The "Alert" column holds the link, with the alert type, committee,
 department and the person ("by [Name]") on a smaller line under it; rest the pointer on the name to see
 the login ID. Where the person is not known the line ends with "by -". The "Date" column holds the date
-of the event (the day of a decision, or of an edit) and, under it, the time. You do not see the alerts of
-your own decisions. The card says "No alerts." when there is nothing to list. The header shows "Alerts (n)",
+of the event (the day of a decision, or of an edit) and, under it, the time. You do not see the alerts of Manager
+decisions (Manager Approved, Manager Rejected), except the handled alerts and "New item by another Manager" (see
+below). The card says "No alerts." when there is nothing to list. The header shows "Alerts (n)",
 the alerts you have not read; it changes after you press Approve, Reject or "Remove from my list", open an
 alert or click one of the three links. If BMMS cannot read the number, the header shows "Alerts" without a
 number. "Remove from my list" in an alert's panel removes the alert from your list only; if the item is
@@ -156,10 +157,11 @@ the alert type line it says "Handled by [Name (login)] on [dd-MMM-yyyy]", with t
 decided and the day. Two other lines can stand there: "No longer Manager of the department ([dd-MMM-yyyy])", when you
 stopped being a Manager of that department while the item was waiting, and "Item moved to another department
 ([dd-MMM-yyyy])", when the Controller moved the item to another department. The date in the Date column is the day
-it was handled. A handled alert is never counted in the header "Alerts (n)" or in the Unread alerts card, and it
-never becomes unread again. You can still open it: the Agenda Alert panel shows the same line and no Approve or
-Reject. "Remove from my list" works on it as on any alert. If the Controller moves the item back to your department,
-the alert becomes live again, unread.
+it was handled. A handled alert is never counted in the header "Alerts (n)" or in the Unread alerts card. You can
+still open it: the Agenda Alert panel shows the same line and no Approve or Reject. "Remove from my list" works on it
+as on any alert. A "Handled by" alert never becomes live again. The other two can: if the Controller moves the item
+back to your department, or if you become a Manager of the department again while the item still waits for a
+Manager, the alert is listed again as an ordinary, unread alert.
 
 New item by another Manager: when another Manager of your department enters a new item, you get an unread alert of
 the type "New item by another Manager". It is listed under Recent, Unread and All and counted in the header
@@ -167,8 +169,8 @@ the type "New item by another Manager". It is listed under Recent, Unread and Al
 there are no Approve and Reject buttons, because the item waits for the Controller, not for a Manager. You can press
 Close, or "Remove from my list" to take the alert off your list. If the item is edited later, the alert comes back,
 unread. After the Controller approves or rejects the item, the same alert reads "Controller Approved" or "Controller
-Rejected", unread. The Manager who entered the item gets no "New item by another Manager" alert for it; he gets the
-alert of the Controller's decision.
+Rejected", unread. The Manager who entered the item gets no "New item by another Manager" alert for it; that Manager
+gets the alert of the Controller's decision.
 
 Action Items card: the newest meeting is first. It has a "Due date" column; when the date is before today
 and the item is not complied with or confirmed, a red "Overdue" label stands beside it. The links Show All |
@@ -208,14 +210,16 @@ The Agenda Alert panel and the Action Item Details panel fit a narrow window: be
 labels sit above the fields. On a window 1240 pixels wide or narrower the cards stack one under the other; from
 1241 pixels wide the Meetings card and the Alerts card stand side by side.
 
-[Screenshot: Dashboard as a Manager with two departments - supplied by Gashpy Software]
-[Screenshot: Dashboard as a Manager, the three summary cards and the Committee and Department drop-downs - supplied by Gashpy Software]
-[Screenshot: Dashboard as a Manager, My approvals card with items waiting and the Waiting for me column - supplied by Gashpy Software]
-[Screenshot: Agenda Alert panel as a Manager, item of a meeting whose date has passed, message above the buttons - supplied by Gashpy Software]
-[Screenshot: Dashboard as a Manager, Alerts card under All with greyed handled alerts and their lines - supplied by Gashpy Software]
-[Screenshot: Agenda Alert panel as a Manager, opened from a handled alert, the line "Handled by" and no Approve or Reject - supplied by Gashpy Software]
-[Screenshot: Dashboard as a Manager, Alerts card with an unread "New item by another Manager" alert - supplied by Gashpy Software]
-[Screenshot: Agenda Alert panel as a Manager, opened from a "New item by another Manager" alert, read-only with Close and Remove from my list, no Approve or Reject - supplied by Gashpy Software]
+[Screenshot: Dashboard as a Manager with two departments (file manager-dashboard-two-departments.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard as a Manager, the three summary cards and the Committee and Department drop-downs (file manager-dashboard-summary-cards.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard as a Manager, My approvals card with items waiting and the Waiting for me column (file manager-dashboard-my-approvals-waiting.png) - supplied by Gashpy Software]
+[Screenshot: Agenda Alert panel as a Manager, item of a meeting whose date has passed, message above the buttons (file manager-agenda-alert-panel-date-passed.png) - supplied by Gashpy Software]
+[Screenshot: Dashboard as a Manager, Alerts card under All with greyed handled alerts and their lines (file manager-dashboard-alerts-handled.png) - supplied by Gashpy Software]
+[Screenshot: Agenda Alert panel as a Manager, opened from a handled alert, the line "Handled by" and no Approve or Reject (file manager-agenda-alert-panel-handled.png) - supplied by Gashpy Software]
+
+![Dashboard as a Manager, Alerts card with an unread "New item by another Manager" alert](images/manager-dashboard-alert-new-item-by-another-manager.png)
+
+![Agenda Alert panel as a Manager, opened from a "New item by another Manager" alert, read-only with Close and Remove from my list, no Approve or Reject](images/manager-agenda-alert-panel-new-item-by-another-manager.png)
 
 ### Agenda Entry (your departments)
 
@@ -259,8 +263,8 @@ Messages and what to do:
   read, so Add is disabled. Reload the page; if it stays, ask the Admin.
 - "Your session is no longer valid. Please log in again.": sign in again.
 
-[Screenshot: Agenda Entry as a Manager of two departments, the Department drop-down open - supplied by Gashpy Software]
-[Screenshot: Agenda Entry as a Manager, the Add form with the Department drop-down - supplied by Gashpy Software]
+[Screenshot: Agenda Entry as a Manager of two departments, the Department drop-down open (file manager-agenda-entry-department-dropdown.png) - supplied by Gashpy Software]
+[Screenshot: Agenda Entry as a Manager, the Add form with the Department drop-down (file manager-agenda-entry-add-form.png) - supplied by Gashpy Software]
 
 ### Reports (Agenda Summary, Agenda Details, Minutes, Minutes Extract)
 
@@ -287,7 +291,7 @@ Messages and what to do:
 - When your departments cannot be read when the page opens, the page shows one of the two messages above and View and
   Generate are disabled. Reload the page; if it stays, ask the Admin.
 
-[Screenshot: Reports, Agenda Summary as a Manager of two departments, the Department drop-down - supplied by Gashpy Software]
+[Screenshot: Reports, Agenda Summary as a Manager of two departments, the Department drop-down (file manager-report-agenda-summary-department.png) - supplied by Gashpy Software]
 
 [[CONFIRM: the other screens are not written yet]]
 
@@ -300,46 +304,96 @@ Messages and what to do:
 Approval of items is shared by all the active Managers of a department. The Reporting Person of the person who entered
 the item does not decide, and the Admin does not approve items.
 
+How an alert reads: on the Dashboard each alert is a link, for example "Agenda ([no])", with a smaller line under it:
+"[alert type] | [committee] | [department] | by [name]". A part with nothing to show is left out: an alert about a
+meeting or a committee has no department. The alert types you can meet are Creation (a User's new item that waits
+for a Manager, or a meeting or a committee that was created), Controller Approved, Controller Rejected, New item by
+another Manager and Updated (a meeting or a committee that was changed). You do not see the alerts of type Manager
+Approved and Manager Rejected, except the handled ones.
+
 Alerts:
 
 - When a User enters a new item for your department and it waits for a Manager, every active Manager of the
-  department gets an unread alert. You do not get an alert for an item you entered yourself.
+  department gets an unread alert of the type "Creation". You do not get an alert for an item you entered yourself.
 - When you are made a Manager, a department is added to you, or your account is activated again, you get the
   alerts of the items of your departments that are waiting for a Manager (only items of meetings whose agenda is
   open and whose date is today or later).
 - When one Manager decides an item, the alerts of the other Managers of the department are handled (see "Handled
   alerts" above): they stay in the All list, in grey, with "Handled by [Name (login)] on [dd-MMM-yyyy]".
+- When you approve an item, the Controllers and the person who entered the item get an unread alert "Manager
+  Approved", and the item waits for the Controller. When you reject an item, the person who entered it gets an unread
+  alert "Manager Rejected". You do not see these two alerts yourself.
 - When you enter a new item as a Manager, the other active Managers of the item's department get an unread alert of the
   type "New item by another Manager", also those whose home department is another one. You get no alert for your own
   item; you get one when the Controller approves or rejects it. When another Manager enters a new item for your
   department, you get this alert: see "New item by another Manager" above.
-- When the Controller approves or rejects such an item, your alert reads "Controller Approved" or "Controller
-  Rejected", unread, and you get the mail of that decision.
-- When the Controller moves such an item to another department, the alerts of the old department's Managers show "Item
-  moved to another department ([dd-MMM-yyyy])" and the other Managers of the new department get the alert "New item by
-  another Manager".
+- When the Controller approves or rejects an item that you decided or entered, your alert reads "Controller
+  Approved" or "Controller Rejected", unread, and you get the mail of that decision. A Manager whose alert of the item
+  was handled gets neither.
+- When the Controller enters a new item for a department that is your home department, you get an alert "Controller
+  Approved" about it (the Controller's item is saved as approved by the Controller), and no mail.
+- When the Controller finalises the agenda of a meeting, each item that is still waiting is rejected by the Controller.
+  Where you have a live alert of such an item, it reads "Controller Rejected", unread, and you get the mail
+  "Agenda ([no]) has been rejected by Controller on agenda finalized".
+- When someone else changes an item that waits for a Manager and you have a live alert of it, the alert comes back
+  unread. It does not come back when you save the change yourself, or when the saved item is the same as before.
+- When the Controller or the Admin creates or changes a meeting or a committee, you get an alert of the type
+  "Creation" or "Updated". Its link reads "Meeting ([committee code]-[meeting no])" or "Committee ([code])". The person
+  who saved gets no alert.
+- When the Controller saves the minutes of a meeting (Update Minutes, Save minutes), the alerts about the agenda items
+  of that meeting leave your Alerts card, also under All. Finalising the agenda does not remove them.
 - When you stop being a Manager of a department (the Admin changes your role, takes the department away or deactivates
   you), your waiting alerts of that department show "No longer Manager of the department ([dd-MMM-yyyy])". The Admin is
   told how many were closed and that the other Managers of the department still have them.
-- When the Controller moves an item that waits at the Manager step to another department, the alerts of the old
-  department's Managers show "Item moved to another department ([dd-MMM-yyyy])".
+- When the Controller moves an item to another department (the Controller edits the item in Agenda Entry), what you
+  see depends on where the item was. The difference is who may decide it afterwards.
+  - (i) The item waits at the Manager step (a User's item that no Manager has decided): the alerts of the old
+    department's Managers show "Item moved to another department ([dd-MMM-yyyy])", except for a Manager who is also a
+    Manager of the new department, whose alert stays live. The active Managers of the new department get an ordinary
+    unread alert of the type "Creation", and any one of them may approve or reject the item. If the Controller moves
+    the item back, those alerts become live again.
+  - (ii) The item is a Manager's new item (it waits for the Controller): the other Managers of the old department get
+    the same line "Item moved to another department ([dd-MMM-yyyy])" (except a Manager of both departments), and the
+    other Managers of the new department get the alert "New item by another Manager". That alert is read-only: no
+    Manager decides this item, the Controller does.
 
-Mails:
+Action items are not alerts. They are listed on the Action Items card, not on the Alerts card. A Followup decision in
+the minutes gives an action item to the person who entered the agenda item (to the active Controllers when that
+person is not active). When the Controller finalises the minutes of a meeting, the action items of the meeting are
+given to every active user except the Admin role. Being given an action item does not decide what you see: the
+Action Items card shows the items of your departments (see "Action Items card" under "Dashboard").
 
-- When a User enters a new item that waits for a Manager, the "has been Created" mail goes to every active Manager of the
-  department. If the department had no active Manager and the Admin has set System Settings to send such items to the
-  Controller, the mail goes to the Controllers instead and says "Sent to the Controller: the department had no active
-  Manager."
+Mails (an agenda, meeting or committee mail is addressed to the person who acted, and you receive it by blind copy; a
+person without a mail address gets the alert and no mail):
+
+- When a User enters a new item that waits for a Manager, the "has been Created" mail goes to every active Manager of
+  the department. If the department had no active Manager and the Admin has set System Settings to send such items
+  to the Controller, the mail goes to the Controllers instead and says "Sent to the Controller: the department had
+  no active Manager."
 - When you enter a new item as a Manager, the "has been Created" mail goes to you; your Reporting Person and the
-  Controllers get it by blind copy, each address once. The other Managers of the department get the alert, not this mail.
-  If BMMS cannot read the Controllers' addresses, the item is saved and the page says "The agenda item was saved, but the
-  mail could not be sent. The error is in the error log."
-- When you edit an item that another Manager of your department entered, or he edits yours, you get no "has been
+  Controllers get it by blind copy, each address once. The other Managers of the department get the alert, not this
+  mail. If BMMS cannot read the Controllers' addresses, the item is saved and the page says "The agenda item was
+  saved, but the mail could not be sent. The error is in the error log."
+- When another Manager of your department approves or rejects an item, you also get the mail of that decision
+  ("Agenda ([no]) has been approved by Manager" or "has been rejected by Manager").
+- When the Controller approves or rejects an item that you decided or entered, you get "Agenda ([no]) has been
+  approved by Controller" or "has been rejected by Controller". After one Manager has decided, the Managers whose
+  alerts were handled get no later mail about that item.
+- When someone else changes an item that waits for a Manager, you get "Agenda ([no]) has been Updated". When you
+  edit an item that another Manager of your department entered, or that Manager edits yours, you get no "has been
   Updated" mail for it while it waits for the Controller.
-- When another Manager of your department approves or rejects an item, you also get the mail of that decision.
-- After one Manager has decided, the Managers whose alerts were handled get no later mail about that item.
+- When the Controller or the Admin saves a meeting or a committee: "Meeting ([no]) has been Created" or "has been
+  Updated", and "Committee ([code]) has been Created" or "has been Updated".
+- When the Admin resets your password and your account is active: "Your password has been reset to default password".
 
-[[CONFIRM: the rest of this section (the other alerts and mails a Manager receives) is not written yet]]
+BMMS sends no mail for minutes, attendance or an action item that is overdue.
+
+What to do: click the link of an alert to read it. For an item, the Agenda Alert panel opens. Approve and Reject are
+shown only when the item waits for your approval, the agenda is open and the meeting date has not passed. Otherwise
+the panel is read-only, with the buttons Close and "Remove from my list". For a meeting or a committee, the panel
+":: Meeting Alert" or ":: Committee Alert" shows the details, with the same two buttons. Opening an alert marks it
+read. "Remove from my list" takes the alert off your list only; if the item is changed later, the alert comes back,
+unread. If the item no longer exists, BMMS says "This item no longer exists."
 
 ## Common problems
 

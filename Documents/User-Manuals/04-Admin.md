@@ -67,7 +67,7 @@ The Meetings card takes three parts of four of the width of the page, with the A
 pixels wide they stand side by side. On a window narrower than 960 pixels a list wider than its card scrolls
 sideways inside the card with the Meeting column kept in view; the page itself never scrolls sideways.
 
-[Screenshot: Dashboard as the Admin - supplied by Gashpy Software]
+[Screenshot: Dashboard as the Admin (file admin-dashboard.png) - supplied by Gashpy Software]
 
 ### User Master (Managers and their departments)
 
@@ -115,8 +115,8 @@ Messages and what to do:
   department mappings were closed too, the message reads "Saved. Their department mappings were closed today:
   [departments]." and then the same sentence.
 
-[Screenshot: User Master, the message after a Manager's department was removed, alerts closed - supplied by Gashpy Software]
-[Screenshot: User Master, the Reporting Person list with an entry marked (not allowed now) and the refusal message - supplied by Gashpy Software]
+[Screenshot: User Master, the message after a Manager's department was removed, alerts closed (file admin-user-master-department-removed.png) - supplied by Gashpy Software]
+[Screenshot: User Master, the Reporting Person list with an entry marked (not allowed now) and the refusal message (file admin-user-master-reporting-person.png) - supplied by Gashpy Software]
 
 ### System Settings (Department without an active Manager)
 
@@ -142,7 +142,7 @@ Messages and what to do:
   item is saved, goes to the Controllers, and the User's message and the "has been Created" mail add "Sent to the
   Controller: the department had no active Manager."
 
-[Screenshot: System Settings, the card Department without an active Manager - supplied by Gashpy Software]
+[Screenshot: System Settings, the card Department without an active Manager (file admin-system-settings-dept-rule.png) - supplied by Gashpy Software]
 
 ### Reset Password
 
@@ -168,7 +168,7 @@ Messages and what to do:
 
 The mail goes to the address stored for the user. You cannot change it on this screen.
 
-[Screenshot: Reset Password, an inactive user chosen and the message after Reset Password - supplied by Gashpy Software]
+[Screenshot: Reset Password, an inactive user chosen and the message after Reset Password (file admin-reset-password-inactive-user.png) - supplied by Gashpy Software]
 
 ### Department Master (saving a department)
 
@@ -279,10 +279,10 @@ Notes: a user who made a recorded change cannot be deleted afterwards. For an ea
 installed now, as the notes on the screen say; it shows who held each role on that date. If you reload the screen after
 Show, the browser may ask whether to send the form again; a fresh visit starts from the defaults.
 
-[Screenshot: Governance Matrix as the Admin (Admin menu), the Matrix view for today - supplied by Gashpy Software]
-[Screenshot: Governance Matrix, an earlier date with its notes - supplied by Gashpy Software]
-[Screenshot: Governance Matrix, the Change log view - supplied by Gashpy Software]
-[Screenshot: Governance Matrix, the print preview - supplied by Gashpy Software]
+[Screenshot: Governance Matrix as the Admin (Admin menu), the Matrix view for today (file admin-governance-matrix-today.png) - supplied by Gashpy Software]
+[Screenshot: Governance Matrix, an earlier date with its notes (file controller-governance-matrix-earlier-date.png) - supplied by Gashpy Software]
+[Screenshot: Governance Matrix, the Change log view (file controller-governance-matrix-change-log.png) - supplied by Gashpy Software]
+[Screenshot: Governance Matrix, the print preview (file controller-governance-matrix-print-preview.png) - supplied by Gashpy Software]
 
 [[CONFIRM: the other screens are not written yet]]
 
