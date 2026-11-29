@@ -404,6 +404,27 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region GetManagerItemCreationMailId
+        // Step UD1d (BMMS-Fix-ManagerNewItem-Step59.sql): the active Controllers' addresses for the Bcc of the "has been
+        // Created" mail of a Manager's new item. Reason 0 when allowed; 8 or 4 when refused (then the list is empty).
+        public static List<string> GetManagerItemCreationMailId(int ActingUserId, out int Reason)
+        {
+            DataTable dt = AgendaDB.GetManagerItemCreationMailId(ActingUserId, out Reason);
+
+            List<string> mailIds = new List<string>();
+            if (Reason == 0 && dt != null)
+            {
+                foreach (DataRow row in dt.Rows)
+                {
+                    string emailId = row["EmailId"].ToString().Trim();
+                    if (emailId != string.Empty)
+                        mailIds.Add(emailId);
+                }
+            }
+            return mailIds;
+        }
+        #endregion
+
         #region DeleteAgendaByAgendaId
         public static MeetingChangeResult DeleteAgendaByAgendaId(int AgendaId, int ActingUserId)
         {

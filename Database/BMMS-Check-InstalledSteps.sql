@@ -258,6 +258,17 @@
    spr_UpdateMinutes: step 58 reads Partly (1 of 2); run step 58 again
    (after steps 38 and 47). After BMMS-Rollback-ConfirmedDecision-Step58.sql
    it reads Missing.
+   Step 59 (step UD1d) replaces spr_AddEditAgendaByManager (step 54),
+   spr_AddEditAgendaByController and fn_DashboardAlerts (step 53) and
+   spr_sys_ResetDatabase (step 56), which keep the markers of their earlier
+   steps, so those still read Installed, and adds
+   spr_GetManagerItemCreationMailId; a sixth marker is the column
+   Alert_User_Map.RowAlertTypeCode with its check and key and the alert type
+   AMN: 6 markers. Re-running an earlier step that holds one of the four
+   replaced objects brings back an older text: step 59 reads Partly; run
+   step 59 again (after step 58). After
+   BMMS-Rollback-ManagerNewItem-Step59.sql it reads Partly, 1 of 6 (the
+   column and the alert type stay).
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -689,6 +700,18 @@ INSERT INTO @M
 SELECT 58, o.Name + ' (ConfirmedDecision-Step58)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') LIKE '%ConfirmedDecision-Step58%' THEN 1 ELSE 0 END
 FROM (VALUES ('spr_UpdateMinutes'), ('spr_GetConfirmedFollowupMinutes')) o(Name);
 
+-- 59. BMMS-Fix-ManagerNewItem-Step59.sql, installed after step 58 (four replaced, one new; the column and the alert type)
+INSERT INTO @M
+SELECT 59, o.Name + ' (ManagerNewItem-Step59)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') LIKE '%ManagerNewItem-Step59%' THEN 1 ELSE 0 END
+FROM (VALUES ('spr_AddEditAgendaByManager'), ('spr_AddEditAgendaByController'), ('fn_DashboardAlerts'), ('spr_sys_ResetDatabase'),
+             ('spr_GetManagerItemCreationMailId')) o(Name);
+INSERT INTO @M VALUES
+(59, 'Alert_User_Map.RowAlertTypeCode, its check and key, and the alert type AMN (ManagerNewItem-Step59)',
+ CASE WHEN COL_LENGTH('dbo.Alert_User_Map', 'RowAlertTypeCode') IS NOT NULL
+           AND OBJECT_ID('dbo.CK_Alert_User_Map_RowAlertTypeCode', 'C') IS NOT NULL
+           AND OBJECT_ID('dbo.FK_Alert_User_Map_RowAlertType', 'F') IS NOT NULL
+           AND EXISTS (SELECT 1 FROM dbo.Alert_Type WHERE AlertTypeCode = 'AMN') THEN 1 ELSE 0 END);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -748,6 +771,7 @@ INSERT INTO @Steps VALUES
 (56, 'BMMS-Fix-GovernanceLog-Step56.sql', 'step 2, 3, 6, 10, 13, 16, 18, 21, 29 or 30 was re-run after step 56, or step 56 was rolled back (1 of 27: the table stays): see the README of step 56'),
 (57, 'BMMS-Fix-DatabaseLocal-Step57.sql', 'step 19, 21 or 40 was re-run, or step 40 was rolled back, after step 57: run step 57 again (after step 56)'),
 (58, 'BMMS-Fix-ConfirmedDecision-Step58.sql', 'step 6, 16, 17, 18, 23, 31 or 38 was re-run after step 58 (1 of 2): run step 58 again (after steps 38 and 47)'),
+(59, 'BMMS-Fix-ManagerNewItem-Step59.sql', 'an earlier step that holds one of its four replaced objects was re-run, or step 59 was rolled back (1 of 6: the column and the alert type stay): run step 59 again (after step 58)'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

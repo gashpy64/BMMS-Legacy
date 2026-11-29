@@ -51,6 +51,8 @@ DECLARE @T TABLE (TestNo INT IDENTITY(1,1), Test VARCHAR(220), Expected VARCHAR(
 DECLARE @S53 INT = CASE WHEN OBJECT_ID('dbo.fn_DepartmentManagers', 'IF') IS NOT NULL THEN 1 ELSE 0 END;
 -- Step 55 (step IU1): no new action item row for the Admin role at a finalisation; the value that differs reads [step 55: ...]
 DECLARE @S55 INT = CASE WHEN OBJECT_ID('dbo.fn_FunctionalUsers', 'IF') IS NOT NULL THEN 1 ELSE 0 END;
+-- Step 59 (step UD1d): a Manager's new item gives its creator no alert row; the value that differs reads [step 59: ...]
+DECLARE @S59 INT = CASE WHEN OBJECT_ID('dbo.spr_GetManagerItemCreationMailId', 'P') IS NOT NULL THEN 1 ELSE 0 END;
 DECLARE @R TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000),
                   Txt AS ('Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(3))
                           + CASE WHEN ReasonDetail <> '' THEN ', ' + CAST(ReasonDetail AS VARCHAR(200)) ELSE '' END));
@@ -309,7 +311,8 @@ BEGIN TRY
     INSERT INTO @T SELECT 'Agenda by Manager: saved', 'Result 1, Reason 0', Txt FROM @R;
     SET @AgM = (SELECT TOP 1 AgendaId FROM Agenda WHERE MeetingId = @Mt AND CreatedBy = @MgrA ORDER BY AgendaId DESC);
     SET @A = (SELECT TOP 1 AlertId FROM Alert_Master WHERE SourceType = 'Agenda' AND SourceTypeId = @AgM ORDER BY AlertId DESC);
-    INSERT INTO @T SELECT 'Agenda by Manager AMA: active test users (6) / inactive test users', '6 0',
+    INSERT INTO @T SELECT 'Agenda by Manager AMA: active test users (6) / inactive test users' + CASE WHEN @S59 = 1 THEN ' [step 59: 5, not the creator]' ELSE '' END,
+           CASE WHEN @S59 = 1 THEN '5 0' ELSE '6 0' END,
            CAST((SELECT COUNT(*) FROM Alert_User_Map m JOIN @TU t ON t.UserId = m.UserId JOIN Users u ON u.UserId = m.UserId WHERE m.AlertId = @A AND u.AccountStatus = 1) AS VARCHAR(12)) + ' '
          + CAST((SELECT COUNT(*) FROM Alert_User_Map m JOIN @TU t ON t.UserId = m.UserId JOIN Users u ON u.UserId = m.UserId WHERE m.AlertId = @A AND u.AccountStatus <> 1) AS VARCHAR(12));
     INSERT INTO @T SELECT 'Agenda by Manager AMA: active Controllers mapped / inactive users anywhere', CAST(@ActiveCtrls AS VARCHAR(12)) + ' 0',

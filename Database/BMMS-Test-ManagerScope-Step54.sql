@@ -620,8 +620,10 @@ BEGIN TRY
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC #ZZ54_Item 'Save', 0, @MB, @DB, @Com, @MFut, N'ZZ54 new of MB in B';
     SET @iNew = (SELECT AgendaId FROM Agenda WHERE MeetingId = @MFut AND ShortText = N'ZZ54 new of MB in B');
-    INSERT INTO @T SELECT 'Answer 6: MB''s new item in B alerts the made-up Controller, MB and UB (home B) and M2 (a Manager of B, home A); not MA, MC, UA or the Admin',
-           'Result 1, Reason 0; zz54ctl zz54m2 zz54mb zz54ub',
+    INSERT INTO @T SELECT 'Answer 6: MB''s new item in B alerts the made-up Controller, MB and UB (home B) and M2 (a Manager of B, home A); not MA, MC, UA or the Admin'
+           + CASE WHEN OBJECT_ID('dbo.spr_GetManagerItemCreationMailId', 'P') IS NOT NULL THEN ' [step 59: not MB, the creator]' ELSE '' END,
+           CASE WHEN OBJECT_ID('dbo.spr_GetManagerItemCreationMailId', 'P') IS NOT NULL THEN 'Result 1, Reason 0; zz54ctl zz54m2 zz54ub'
+                ELSE 'Result 1, Reason 0; zz54ctl zz54m2 zz54mb zz54ub' END,
            ISNULL((SELECT Txt FROM @R), '-') + '; '
          + ISNULL(STUFF((SELECT ' ' + u.LoginName FROM Alert_User_Map m JOIN Alert_Master am ON am.AlertId = m.AlertId JOIN Users u ON u.UserId = m.UserId
                          WHERE am.SourceType = 'Agenda' AND am.SourceTypeId = @iNew AND u.LoginName LIKE 'zz54%' ORDER BY u.LoginName FOR XML PATH('')), 1, 1, ''), '-');

@@ -185,6 +185,13 @@ alerts of the first department's Managers become live again. "Remove from my lis
 Agenda Alert panel opened from it shows the same line. A new Manager, a Manager who is activated again, or a Manager
 who is given another department gets the alerts of the items of his departments that are waiting for a Manager.
 
+New item by another Manager (Managers): when a Manager enters a new item, every other active Manager of the item's
+department gets an unread alert "New item by another Manager". The Manager who entered the item gets no such alert. The
+Agenda Alert panel opened from it is read-only, with no Approve and no Reject, because the item waits for the Controller.
+After the Controller approves or rejects the item, the alert reads "Controller Approved" or "Controller Rejected", unread.
+The "has been Created" mail of a Manager's new item goes to that Manager, with his Reporting Person and the Controllers
+by blind copy.
+
 The header shows "Alerts (n)", the number of alerts you have not read. The number changes by itself after
 you press Approve, Reject or "Remove from my list", after you open an alert and when you click Recent, Unread
 or All. If BMMS cannot read the number, the header shows "Alerts" without a number.

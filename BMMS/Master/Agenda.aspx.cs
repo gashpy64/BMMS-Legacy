@@ -1232,6 +1232,20 @@ namespace BMMS.Master
                             Bcc += (Bcc == string.Empty ? "" : ", ") + emailId;
                     }
                 }
+                else if (roleCode == "manager")
+                {
+                    // Step UD1d (BMMS-Fix-ManagerNewItem-Step59.sql): a Manager's new item waits for the Controller: the
+                    // Bcc is his Reporting Person (above) and the active Controllers, each address once (also not the To)
+                    int reason;
+                    System.Collections.Generic.List<string> controllerMailIds = AgendaMgr.GetManagerItemCreationMailId(int.Parse(Session["UserId"].ToString()), out reason);
+                    if (reason != 0)
+                    {
+                        // The item is saved; the page says the mail was not sent
+                        Utilities.WriteErrorLog(className, "GenerateMail", "spr_GetManagerItemCreationMailId refused, Reason " + reason);
+                        return "Error";
+                    }
+                    Bcc = AgendaMail.AddressListOnce(ToMailId, Bcc, controllerMailIds);
+                }
 
                 string Subject = "Agenda (" + txtAgendaNo.Text.Trim() + ") has been Created";
                 // Step ML2b: the detail rows shared by every agenda mail (Subject No only when it has a value)

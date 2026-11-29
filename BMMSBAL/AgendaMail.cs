@@ -10,6 +10,37 @@ namespace BMMSBAL
     /// </summary>
     public static class AgendaMail
     {
+        #region AddressListOnce
+        /// <summary>
+        /// Step UD1d: a Bcc list, separated by ", ": the addresses already in Bcc, then each address of More, every
+        /// address once (compared trimmed, case ignored) and none that is the To address. Mail_Mgr still skips and logs
+        /// an address that is not valid (step ML2c).
+        /// </summary>
+        public static string AddressListOnce(string To, string Bcc, System.Collections.Generic.IEnumerable<string> More)
+        {
+            System.Collections.Generic.List<string> seen = new System.Collections.Generic.List<string>();
+            string toKey = Trimmed(To).ToLowerInvariant();
+            string list = string.Empty;
+
+            System.Collections.Generic.List<string> all = new System.Collections.Generic.List<string>();
+            foreach (string part in (Bcc ?? string.Empty).Split(','))
+                all.Add(part);
+            if (More != null)
+                all.AddRange(More);
+
+            foreach (string address in all)
+            {
+                string value = Trimmed(address);
+                string key = value.ToLowerInvariant();
+                if (value == string.Empty || key == toKey || seen.Contains(key))
+                    continue;
+                seen.Add(key);
+                list += (list == string.Empty ? "" : ", ") + value;
+            }
+            return list;
+        }
+        #endregion
+
         #region DetailRows
         /// <summary>
         /// The detail rows of an agenda mail, without the table tags: Agenda No, Subject No (only when it has a

@@ -673,6 +673,13 @@ Steps:
 - When you edit an item that waits for the Manager and move it to another department, the Managers of the new
   department get an alert of it, and the alerts of the Managers of the old department show "Item moved to another
   department ([dd-MMM-yyyy])" under All. If you move the item back, those alerts become live again.
+- When a Manager enters a new item, it is saved as approved by him and waits for you. The "has been Created" mail
+  goes to that Manager, and you and the other active Controllers get it by blind copy, with his Reporting Person (each
+  address once). You also get an alert of the item. The other Managers of the item's department get the alert "New item
+  by another Manager" (they cannot approve or reject it; they open it read-only). When you approve or reject the item,
+  those Managers and the Manager who entered it get the alert of your decision and its mail, as for any item. If you
+  move the item to another department, the other Managers of the old department are told "Item moved to another
+  department ([dd-MMM-yyyy])" and the other Managers of the new department get "New item by another Manager".
 - The Admin gets no alert and no mail about agenda items, meetings or committees. Your own rules for approving are
   unchanged.
 - When you save a meeting or a committee (Create or Update), BMMS sends a "has been Created" or "has been Updated" mail. It is

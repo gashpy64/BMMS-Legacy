@@ -355,6 +355,29 @@ namespace BMMSDAL
         }
         #endregion
 
+        #region GetManagerItemCreationMailId
+        // Step UD1d (BMMS-Fix-ManagerNewItem-Step59.sql): the Controllers' addresses for the Bcc of the "has been Created" mail
+        // of a Manager's new item (the active Controllers other than the system account, with an address; one column
+        // EmailId), read with the acting user. Reason 8 (missing or inactive) or 4 (a role other than Manager, or the
+        // system account), then no rows; 0 when allowed.
+        public static DataTable GetManagerItemCreationMailId(int ActingUserId, out int Reason)
+        {
+            SqlParameter result = new SqlParameter("@Result", SqlDbType.Int);
+            result.Direction = ParameterDirection.Output;
+            SqlParameter reason = new SqlParameter("@Reason", SqlDbType.Int);
+            reason.Direction = ParameterDirection.Output;
+
+            SqlParameter[] parameter = new SqlParameter[3];
+            parameter[0] = new SqlParameter("@ActingUserId", ActingUserId);
+            parameter[1] = result;
+            parameter[2] = reason;
+
+            DataTable dt = CommonDB.GetDataTable("spr_GetManagerItemCreationMailId", parameter);
+            Reason = MinutesDB.RefusalReason(result, reason);
+            return dt;
+        }
+        #endregion
+
         #region AddEditAgenda
         public static DataTable AddEditAgenda(AgendaDAL AgendaDAL, int ActingUserId)
         {
