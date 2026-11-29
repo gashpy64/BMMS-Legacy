@@ -517,6 +517,52 @@ Messages and what to do:
 
 [Screenshot: Agenda Finalize as the Controller, a meeting chosen with the Pending Agenda Details list and the question after Finalize - supplied by Gashpy Software]
 
+### Update Minutes
+
+Purpose: to record the decision of each item of a meeting, its due date and its short text, before you finalize the minutes.
+
+Open it from the Minutes menu, item Update Minutes. The breadcrumb reads "Minutes / Update Minutes".
+
+Fields and buttons:
+
+- Committee Name and Meeting No, and the button Update Minutes, which opens the items of the meeting in a card headed "Decisions".
+- Each row has a Decision drop-down, a Due Date (for a Followup decision only), an Agenda Short Text and an Actual Resolution.
+- The button Save minutes saves every row of the list at once. There is also a Cancel button.
+
+Steps:
+
+1. Choose Committee Name and Meeting No, and press Update Minutes.
+2. Set the Decision (and, for a Followup, the Due Date) of each row, and change the Short Text where you need to.
+3. Press Save minutes. BMMS saves all the rows or none of them. On success it shows "Successfully Saved".
+
+A confirmed followup keeps its decision:
+
+- When the followup of an item has been confirmed on the Followup screen, the Decision drop-down of that row is greyed out and cannot be
+  changed. The words "Followup confirmed" show under it, and the tip "Followup confirmed. Reopen it on the Followup page to change the
+  decision." shows when you point at it.
+- You can still change the Directions, the Actual Resolution, the Due Date and the Short Text of that row and save them. Saving does not
+  change the confirmed followup.
+- To change the decision, open the Followup screen, press Reopen on that followup, and come back to Update Minutes and open the list again. After the Reopen the
+  Decision drop-down of the row can be changed again.
+
+Messages and what to do:
+
+- "Nothing was saved: the followup of agenda [no] is confirmed. Reopen it on the Followup page first, then change the decision.": you
+  changed the decision of an item whose followup was confirmed (for example another Controller confirmed it after you opened the list).
+  Nothing in the list was saved. Reopen the followup on the Followup screen, then change the decision and press Save minutes again.
+- "Nothing was saved: the followups of agenda [no], [no] are confirmed. Reopen them on the Followup page first, then change the decision.":
+  the same, for several items.
+- Any other message that stops Save minutes (for example a due date before the meeting date) is followed by "Nothing was saved." Even the
+  rows before the one that was refused were not saved. What you typed stays on the screen: correct it and press Save minutes again.
+- "Your session is no longer valid. Please log in again.": sign in again. The list is not shown.
+- "You are not allowed to update the minutes.": your role may not update minutes. The list is not shown.
+
+Notes:
+
+- The Short Text, Directions and Actual Resolution panels of a row save that one item at a time; a refusal there is shown as before.
+
+[Screenshot: Update Minutes as the Controller, a row with the Decision greyed out, "Followup confirmed" under it - supplied by Gashpy Software]
+
 ### Finalize Minutes
 
 Purpose: to finalize the minutes of a meeting. Before you press Finalize you can read the items of the meeting in a list.

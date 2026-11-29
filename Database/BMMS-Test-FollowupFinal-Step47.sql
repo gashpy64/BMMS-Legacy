@@ -51,6 +51,11 @@
    mapping and history tables are unchanged and every identity counter is
    put back.
 
+   Step 58 (step FU3) replaced spr_UpdateMinutes: with its marker
+   ConfirmedDecision-Step58 installed, the confirmed K 18 is first refused
+   when its decision leaves Followup (one more check, Reason 35), then
+   reopened, and the delete check runs as before.
+
    Step 49 (step FU2b) replaced spr_GetFollowupList (AgendaNo before
    ActionItemId in its order) and spr_ReopenFollowup (one list of blank
    characters; the blank reason of this script is still blank). With step 49
@@ -879,9 +884,24 @@ BEGIN TRY
            CAST(@Sv AS VARCHAR(12)) + '; '
          + CAST((SELECT COUNT(*) FROM Action_Item_Status_History WHERE ActionItemId IN (@I17, @I18, @I19, @I20)) AS VARCHAR(12));
 
-    -- spr_UpdateMinutes: the decision of K 18 is no longer Followup, so its action item is deleted (step 38 text)
-    DELETE FROM @Res;
+    -- Since step 58 (ConfirmedDecision-Step58, step FU3): the decision of the confirmed K 18 cannot leave Followup
+    -- (Reason 35; the item and its history row kept); K 18 is reopened, then the check below runs as before
     SET @N = (SELECT MinutesId FROM @Item WHERE K = 18);
+    IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateMinutes')), '') LIKE '%ConfirmedDecision-Step58%')
+    BEGIN
+        DELETE FROM @Res;
+        INSERT INTO @Res EXEC dbo.spr_UpdateMinutes @Code = 'All', @MinutesId = @N, @DecisionTypeId = @Other, @Directions = N'ZZ47', @ActualResolution = N'ZZ47',
+             @ShortText = N'ZZ47 item 18', @CreatedBy = @Ctl, @UpdatedBy = @Ctl;
+        INSERT INTO @T SELECT 'SINCE STEP 58: spr_UpdateMinutes, confirmed K 18 changed away from Followup: Result Reason; the action item and its history rows', '0 35; 1 1',
+               ISNULL((SELECT TOP 1 CAST(Result AS VARCHAR(12)) + ' ' + CAST(Reason AS VARCHAR(12)) FROM @Res), '-') + '; '
+             + CAST((SELECT COUNT(*) FROM Action_Item WHERE ActionItemId = @I18) AS VARCHAR(12)) + ' '
+             + CAST((SELECT COUNT(*) FROM Action_Item_Status_History WHERE ActionItemId = @I18) AS VARCHAR(12));
+        EXEC dbo.spr_ReopenFollowup @ActingUserId = @Ctl, @ActionItemId = @I18, @ReopenReason = N'ZZ47 reopen before the decision change',
+             @Result = @R OUTPUT, @Reason = @Rs OUTPUT;
+    END
+
+    -- spr_UpdateMinutes: the decision of K 18 is no longer Followup, so its action item is deleted (step 38 text; since step 58 after the Reopen above)
+    DELETE FROM @Res;
     INSERT INTO @Res EXEC dbo.spr_UpdateMinutes @Code = 'All', @MinutesId = @N, @DecisionTypeId = @Other, @Directions = N'ZZ47', @ActualResolution = N'ZZ47',
          @ShortText = N'ZZ47 item 18', @CreatedBy = @Ctl, @UpdatedBy = @Ctl;
     INSERT INTO @T SELECT 'spr_UpdateMinutes, decision no longer Followup (K 18): Result; the action item and its history rows', '1; 0 0',

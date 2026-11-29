@@ -109,6 +109,8 @@ namespace BMMSBAL
                     return MeetingChangeReason.DepartmentHasNoManagerMessage(ReasonDetail);
                 case MeetingChangeReason.NotManagerOfDepartment:
                     return MeetingChangeReason.NotManagerOfDepartmentMessage;   // step UD1c
+                case MeetingChangeReason.ConfirmedFollowupDecision:
+                    return MeetingChangeReason.ConfirmedFollowupDecisionMessage(new System.Collections.Generic.List<string> { ReasonDetail });   // step FU3
                 default:
                     return "Record Not Saved";
             }
@@ -143,6 +145,35 @@ namespace BMMSBAL
         public const int DecisionAfterMeetingDate = 28; // step 52 (MR1): a Manager's approve or reject after the meeting date (database server date)
         public const int DepartmentHasNoManager = 29;   // step 53 (UD1b): a new item's department has no active Manager and the setting says refuse; ReasonDetail the department
         public const int NotManagerOfDepartment = 30;   // step 54 (UD1c): a Manager's new item or Update outside his departments (fn_ManagerDepartments)
+        public const int ConfirmedFollowupDecision = 35; // step 58 (FU3): Update Minutes, a decision changed away from Followup while the followup is confirmed; ReasonDetail the agenda number
+
+        /// <summary>Step FU3 (BMMS-Fix-ConfirmedDecision-Step58.sql): Update Minutes refused because the followup of these
+        /// agenda items is confirmed; the whole Submit saved nothing. Agenda numbers HTML-encoded.</summary>
+        public static string ConfirmedFollowupDecisionMessage(System.Collections.Generic.List<string> agendaNos)
+        {
+            string list = string.Empty;
+            int count = 0;
+            if (agendaNos != null)
+            {
+                foreach (string agendaNo in agendaNos)
+                {
+                    if (string.IsNullOrEmpty(agendaNo))
+                        continue;
+                    list += (count == 0 ? "" : ", ") + System.Web.HttpUtility.HtmlEncode(agendaNo);
+                    count++;
+                }
+            }
+
+            if (count > 1)
+                return "Nothing was saved: the followups of agenda " + list + " are confirmed. Reopen them on the Followup page first, then change the decision.";
+            if (count == 1)
+                return "Nothing was saved: the followup of agenda " + list + " is confirmed. Reopen it on the Followup page first, then change the decision.";
+            return "Nothing was saved: the followup of this agenda item is confirmed. Reopen it on the Followup page first, then change the decision.";
+        }
+
+        /// <summary>Step FU3: the tooltip of the disabled Decision drop-down of a minute whose followup is confirmed.</summary>
+        public const string ConfirmedFollowupDecisionTooltip =
+            "Followup confirmed. Reopen it on the Followup page to change the decision.";
 
         /// <summary>Step UD1c (BMMS-Fix-ManagerScope-Step54.sql): a Manager's new item in a department of which he is not an
         /// active Manager (or that is inactive), or an Update of an item of such a department that he did not enter.
@@ -171,7 +202,7 @@ namespace BMMSBAL
         /// MeetingDate is the date as text (dd-MMM-yyyy); empty when it is not known.</summary>
         public static string DueDateBeforeMeetingDateMessage(string MeetingDate)
         {
-            // Step UN6a1: no "Nothing was saved" here: Update Minutes says which rows were saved before the refusal
+            // Step UN6a1: no "Nothing was saved" here: Update Minutes adds it (step FU3: a refused Submit saves no row)
             return string.IsNullOrEmpty(MeetingDate)
                 ? "The due date cannot be before the meeting date."
                 : "The due date cannot be before the meeting date (" + System.Web.HttpUtility.HtmlEncode(MeetingDate) + ").";

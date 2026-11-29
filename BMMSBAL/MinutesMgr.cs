@@ -194,6 +194,11 @@ namespace BMMSBAL
         #region UpdateMinutes
         public static MeetingChangeResult UpdateMinutes(MinutesBAL myMinutesBAL)
         {
+            return MeetingChangeResult.FromTable(MinutesDB.UpdateMinutes(ToDal(myMinutesBAL)));
+        }
+
+        private static MinutesDAL ToDal(MinutesBAL myMinutesBAL)
+        {
             MinutesDAL myMinutesDAL = new MinutesDAL();
 
             myMinutesDAL.Code = myMinutesBAL.Code;
@@ -207,7 +212,59 @@ namespace BMMSBAL
             myMinutesDAL.CreatedBy = myMinutesBAL.CreatedBy;
             myMinutesDAL.UpdatedBy = myMinutesBAL.UpdatedBy;
 
-            return MeetingChangeResult.FromTable(MinutesDB.UpdateMinutes(myMinutesDAL));
+            return myMinutesDAL;
+        }
+
+        // Step FU3 (BMMS-Fix-ConfirmedDecision-Step58.sql): Save minutes (Code All) of every row in one transaction; any
+        // refusal saves nothing. The result says whether the rows were saved and, when not, the first refusal and every
+        // row refused because its followup is confirmed (Reason 35; the agenda numbers, from ReasonDetail).
+        public static MinutesSaveAllResult UpdateMinutesAll(List<MinutesBAL> Rows)
+        {
+            List<MinutesDAL> rows = new List<MinutesDAL>();
+            foreach (MinutesBAL row in Rows)
+                rows.Add(ToDal(row));
+
+            MinutesSaveAllResult saveResult = new MinutesSaveAllResult();
+            saveResult.Saved = true;
+
+            foreach (DataTable dt in MinutesDB.UpdateMinutesAll(rows, MeetingChangeReason.ConfirmedFollowupDecision))
+            {
+                MeetingChangeResult result = MeetingChangeResult.FromTable(dt);
+                if (result.Result == 1)
+                    continue;
+
+                saveResult.Saved = false;
+                if (result.Reason == MeetingChangeReason.ConfirmedFollowupDecision)
+                    saveResult.ConfirmedAgendaNos.Add(result.ReasonDetail);
+                else if (saveResult.OtherRefusal == null)
+                    saveResult.OtherRefusal = result;
+            }
+
+            return saveResult;
+        }
+
+        // Step FU3: the message of a Submit that saved nothing (HTML-encoded; shown in the message box as HTML)
+        public static string SaveAllRefusalMessage(MinutesSaveAllResult SaveResult)
+        {
+            if (SaveResult.OtherRefusal != null)
+                return SaveResult.OtherRefusal.RefusalMessage() + " Nothing was saved.";
+
+            return MeetingChangeReason.ConfirmedFollowupDecisionMessage(SaveResult.ConfirmedAgendaNos);
+        }
+
+        // Step FU3: the minutes of the meeting whose followup is confirmed (MinutesId, AgendaNo), read with the acting user;
+        // Reason 8 or 4 when refused (no rows), 0 when allowed
+        public static DataTable GetConfirmedFollowupMinutes(int ActingUserId, int MeetingId, out int Reason)
+        {
+            return MinutesDB.GetConfirmedFollowupMinutes(ActingUserId, MeetingId, out Reason);
+        }
+
+        // Step FU3: the text when the confirmed followups cannot be read (Reason 8 or 4)
+        public static string ConfirmedFollowupRefusedMessage(int Reason)
+        {
+            if (Reason == MeetingChangeReason.ActingUserInvalid)
+                return "Your session is no longer valid. Please log in again.";
+            return "You are not allowed to update the minutes.";
         }
 
         // Step UN6a1: true when the database has step 38 (spr_UpdateMinutes takes @DueDate); the page then sends the
@@ -218,6 +275,16 @@ namespace BMMSBAL
         }
         #endregion
 
+    }
+    #endregion
+
+    #region MinutesSaveAllResult
+    // Step FU3: the outcome of MinutesMgr.UpdateMinutesAll (Save minutes of every row in one transaction)
+    public class MinutesSaveAllResult
+    {
+        public bool Saved;                                   // true: every row saved and committed
+        public MeetingChangeResult OtherRefusal;             // the first refusal other than Reason 35, or null
+        public List<string> ConfirmedAgendaNos = new List<string>();   // the rows refused with Reason 35 (agenda numbers)
     }
     #endregion
 

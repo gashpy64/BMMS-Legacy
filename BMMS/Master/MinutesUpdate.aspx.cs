@@ -164,7 +164,8 @@ namespace BMMS.Master
                             MsgDisplay(MeetingChangeReason.AgendaNotFinalizedMessage);
                         else if (!state.AttendanceRecorded)
                             MsgDisplay(MeetingChangeReason.AttendanceNotRecordedMessage);
-                        else
+                        // Step FU3: the confirmed followups first; a refusal (Reason 8 or 4) shows its message, no list
+                        else if (LoadConfirmedFollowups(MeetingId))
                         {
                             pnlViewMinute.Visible = true;
                             grvMinutes.DataSource = MinutesMgr.GetMinutesByMeetingId(MeetingId, -1, -1);
@@ -183,6 +184,10 @@ namespace BMMS.Master
                         string MeetingChairman = dtMeetingChairman.Rows[0]["MeetingChairman"].ToString();
                         if (MeetingChairman != string.Empty)
                         {
+                            // Step FU3: the confirmed followups first; a refusal (Reason 8 or 4) shows its message, no list
+                            if (!LoadConfirmedFollowups(MeetingId))
+                                return;
+
                             pnlViewMinute.Visible = true;
 
                             DataTable dtMinutes = new DataTable();
@@ -210,6 +215,31 @@ namespace BMMS.Master
                     Utilities.GoToErrPage(className, "btnUpdateMinutes_Click", ex);
                 }
             }
+        }
+        #endregion
+
+        #region LoadConfirmedFollowups
+        // Step FU3 (BMMS-Fix-ConfirmedDecision-Step58.sql): the minutes of the meeting whose followup is confirmed, read
+        // before the grid is bound; RowDataBound disables their Decision drop-down. Read with the acting user: on a refusal
+        // (Reason 8 or 4) the message is shown and false is returned (the list is not shown).
+        private System.Collections.Generic.HashSet<int> confirmedMinutesIds = new System.Collections.Generic.HashSet<int>();
+
+        private bool LoadConfirmedFollowups(int MeetingId)
+        {
+            int reason;
+            DataTable dtConfirmed = MinutesMgr.GetConfirmedFollowupMinutes(int.Parse(Session["UserId"].ToString()), MeetingId, out reason);
+
+            confirmedMinutesIds.Clear();
+            if (reason != 0)
+            {
+                pnlViewMinute.Visible = false;
+                MsgDisplay(MinutesMgr.ConfirmedFollowupRefusedMessage(reason));
+                return false;
+            }
+
+            foreach (DataRow dr in dtConfirmed.Rows)
+                confirmedMinutesIds.Add(Convert.ToInt32(dr["MinutesId"]));
+            return true;
         }
         #endregion
 
@@ -289,6 +319,29 @@ namespace BMMS.Master
                     object dueDate = drv == null || !drv.Row.Table.Columns.Contains("DueDate") ? null : drv["DueDate"];
                     txtDueDate.Text = dueDate == null || dueDate == DBNull.Value ? string.Empty : Convert.ToDateTime(dueDate).ToString("dd-MMM-yyyy");
                     SetDueDateBox(e.Row, lblDecisionTypeId.Text.Trim() == FollowupDecisionTypeId);
+
+                    // Step FU3: a confirmed followup keeps its decision: the drop-down is disabled (greyed by bmms-workbench.css,
+                    // select[disabled]) with the tooltip, also on its cell (a disabled select may show no tooltip). It keeps its
+                    // value through ViewState, so Submit sends Followup; the procedure refuses a change anyway (Reason 35).
+                    Label lblMinutesId = (Label)e.Row.FindControl("lblMinutesId");
+                    int minutesId;
+                    if (lblMinutesId != null && int.TryParse(lblMinutesId.Text, out minutesId) && confirmedMinutesIds.Contains(minutesId))
+                    {
+                        ddlDecisionType.Enabled = false;
+                        ddlDecisionType.ToolTip = MeetingChangeReason.ConfirmedFollowupDecisionTooltip;
+                        TableCell cell = ddlDecisionType.Parent as TableCell;
+                        if (cell != null)
+                            cell.ToolTip = MeetingChangeReason.ConfirmedFollowupDecisionTooltip;
+
+                        // A visible reason too (keyboard and touch users see no tooltip), in the muted hint style of the
+                        // Followup page; the drop-down names it for screen readers. Both kept through ViewState.
+                        Label lblConfirmedHint = (Label)e.Row.FindControl("lblConfirmedHint");
+                        if (lblConfirmedHint != null)
+                        {
+                            lblConfirmedHint.Visible = true;
+                            ddlDecisionType.Attributes["aria-describedby"] = lblConfirmedHint.ClientID;
+                        }
+                    }
 
                 }
             }
@@ -564,8 +617,10 @@ namespace BMMS.Master
                 }
             }
 
-            // Step UN6a1: the agenda numbers saved so far, for the message of a refusal later in the loop
-            System.Collections.Generic.List<string> savedAgendaNos = new System.Collections.Generic.List<string>();
+            // Step FU3 (BMMS-Fix-ConfirmedDecision-Step58.sql): every row is saved in ONE transaction; any refusal (a
+            // confirmed followup changed away from Followup, Reason 35, included) saves nothing. The grid is not bound again,
+            // so after a refusal every value typed stays on screen (the controls keep their posted values) for a resubmit.
+            System.Collections.Generic.List<MinutesBAL> rows = new System.Collections.Generic.List<MinutesBAL>();
 
             foreach (GridViewRow gr in grvMinutes.Rows)
             {
@@ -591,45 +646,32 @@ namespace BMMS.Master
                     myMinutesBAL.ActualResolution = "";
                     myMinutesBAL.UpdatedBy = int.Parse(Session["UserId"].ToString());
 
-                    MeetingChangeResult result = MinutesMgr.UpdateMinutes(myMinutesBAL);
+                    rows.Add(myMinutesBAL);
+                }
+            }
 
-                    string agendaNo = ((Label)gr.FindControl("lblAgendaNo")).Text.Trim();
+            if (rows.Count > 0)
+            {
+                MinutesSaveAllResult saveResult = MinutesMgr.UpdateMinutesAll(rows);
 
-                    if (result.Result != 1)
-                    {
-                        // Confirmed in another tab (Reason 7), a due date before the meeting date (Reason 22) or any
-                        // other refusal: each row is saved on its own, so say which rows were already saved (step UN6a1)
-                        strMsg = result.RefusalMessage() + " " + SavedRowsText(savedAgendaNos, agendaNo);
-                        break;
-                    }
-
-                    savedAgendaNos.Add(agendaNo);
-
+                if (saveResult.Saved)
+                {
+                    // Step FU3: the alerts once, after the commit (they were refreshed after every row)
                     int MeetingId = Convert.ToInt16(ddlMeeting.SelectedValue.ToString());
                     AlertMgr.UpdateAlertByMeetingId(MeetingId);
 
                     strMsg = "Successfully Saved";
                 }
+                else
+                {
+                    // Confirmed in another tab (Reason 7), a due date before the meeting date (Reason 22), a confirmed
+                    // followup changed away (Reason 35) or any other refusal: nothing of the Submit was saved
+                    strMsg = MinutesMgr.SaveAllRefusalMessage(saveResult);
+                }
             }
             MsgDisplay(strMsg, strMsg == "Successfully Saved" ? MessageKind.Success : MessageKind.Warning);
             ScriptManager.RegisterStartupScript(this, this.GetType(), "scroll", "window.scrollTo(0,0);", true);
             ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
-        }
-        #endregion
-
-        #region SavedRowsText
-        // Step UN6a1: after a refusal on the row of RefusedAgendaNo: "Nothing was saved." on the first row, otherwise
-        // "Saved: agenda A, B. Not saved: agenda C and the rows after it." (HTML-encoded)
-        private static string SavedRowsText(System.Collections.Generic.List<string> SavedAgendaNos, string RefusedAgendaNo)
-        {
-            if (SavedAgendaNos.Count == 0)
-                return "Nothing was saved.";
-
-            string saved = string.Empty;
-            foreach (string agendaNo in SavedAgendaNos)
-                saved += (saved == string.Empty ? "" : ", ") + HttpUtility.HtmlEncode(agendaNo);
-
-            return "Saved: agenda " + saved + ". Not saved: agenda " + HttpUtility.HtmlEncode(RefusedAgendaNo) + " and the rows after it.";
         }
         #endregion
 

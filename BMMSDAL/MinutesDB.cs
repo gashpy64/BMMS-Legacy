@@ -288,6 +288,60 @@ namespace BMMSDAL
         #region UpdateMinutes
         public static DataTable UpdateMinutes(MinutesDAL myMinutesDAL)
         {
+            // One row: Result, Reason, ReasonDetail; refused once the minutes are confirmed (BMMS-Fix-MeetingLocks-Step16.sql)
+            return CommonDB.GetDataTable("spr_UpdateMinutes", UpdateMinutesParameters(myMinutesDAL));
+        }
+
+        // Step FU3 (BMMS-Fix-ConfirmedDecision-Step58.sql): Save minutes of every row of Update Minutes in ONE transaction.
+        // The rows are saved in order; a row refused with ContinueAfterReason (35, a confirmed followup) is noted and the
+        // rows after it are still tried, inside the same transaction, so that every such row can be named; any other
+        // refusal stops at that row. The transaction is committed only when every row was saved (Result 1), otherwise it
+        // is rolled back: nothing of the Submit is written. An error rolls back and is thrown on (logged as before).
+        // Returns the result table of each row tried, in order.
+        public static List<DataTable> UpdateMinutesAll(List<MinutesDAL> Rows, int ContinueAfterReason)
+        {
+            List<DataTable> results = new List<DataTable>();
+            bool allSaved = true;
+
+            using (SqlConnection conn = CommonDB.OpenConnection())
+            using (SqlTransaction tran = conn.BeginTransaction())
+            {
+                try
+                {
+                    foreach (MinutesDAL row in Rows)
+                    {
+                        DataTable dt = CommonDB.GetDataTable(tran, "spr_UpdateMinutes", UpdateMinutesParameters(row));
+                        results.Add(dt);
+
+                        int result = dt.Rows.Count > 0 && dt.Columns.Contains("Result") ? Convert.ToInt32(dt.Rows[0]["Result"]) : 0;
+                        int reason = dt.Rows.Count > 0 && dt.Columns.Contains("Reason") ? Convert.ToInt32(dt.Rows[0]["Reason"]) : 0;
+
+                        if (result != 1)
+                        {
+                            allSaved = false;
+                            if (reason != ContinueAfterReason)
+                                break;
+                        }
+                    }
+
+                    if (allSaved)
+                        tran.Commit();
+                    else
+                        tran.Rollback();
+                }
+                catch
+                {
+                    // the procedure may already have rolled the transaction back; a second rollback must not hide the error
+                    try { if (tran.Connection != null) tran.Rollback(); } catch (Exception) { }
+                    throw;
+                }
+            }
+
+            return results;
+        }
+
+        private static SqlParameter[] UpdateMinutesParameters(MinutesDAL myMinutesDAL)
+        {
             // Step UN6a1: @DueDate only when the caller asks for it and the procedure has it (HasDueDateParameter);
             // without it the procedure keeps the stored due date, and without step 38 the call still works
             SqlParameter[] parameter = new SqlParameter[myMinutesDAL.SendDueDate ? 9 : 8];
@@ -308,8 +362,30 @@ namespace BMMSDAL
                 parameter[8].Value = myMinutesDAL.DueDate.HasValue ? (object)myMinutesDAL.DueDate.Value.Date : DBNull.Value;
             }
 
-            // One row: Result, Reason, ReasonDetail; refused once the minutes are confirmed (BMMS-Fix-MeetingLocks-Step16.sql)
-            return CommonDB.GetDataTable("spr_UpdateMinutes", parameter);
+            return parameter;
+        }
+        #endregion
+
+        #region GetConfirmedFollowupMinutes
+        // Step FU3 (BMMS-Fix-ConfirmedDecision-Step58.sql): the minutes of a meeting whose action item is confirmed
+        // (MinutesId, AgendaNo), read with the acting user. Reason 8 (missing, inactive or the system account) or 4 (a role
+        // other than Controller), then no rows; 0 when allowed.
+        public static DataTable GetConfirmedFollowupMinutes(int ActingUserId, int MeetingId, out int Reason)
+        {
+            SqlParameter result = new SqlParameter("@Result", SqlDbType.Int);
+            result.Direction = ParameterDirection.Output;
+            SqlParameter reason = new SqlParameter("@Reason", SqlDbType.Int);
+            reason.Direction = ParameterDirection.Output;
+
+            SqlParameter[] parameter = new SqlParameter[4];
+            parameter[0] = new SqlParameter("@ActingUserId", ActingUserId);
+            parameter[1] = new SqlParameter("@MeetingId", MeetingId);
+            parameter[2] = result;
+            parameter[3] = reason;
+
+            DataTable dt = CommonDB.GetDataTable("spr_GetConfirmedFollowupMinutes", parameter);
+            Reason = RefusalReason(result, reason);
+            return dt;
         }
         #endregion
 

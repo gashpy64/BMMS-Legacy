@@ -251,6 +251,13 @@
    reference to master.dbo.spt_values: step 57 reads Partly; run step 57
    again (after step 56). After BMMS-Rollback-DatabaseLocal-Step57.sql it
    reads Missing.
+   Step 58 (step FU3) replaces spr_UpdateMinutes (step 38), which keeps the
+   markers of steps 6 (FK #5), 16, 17, 18, 23, 31 and 38, so those still read
+   Installed, and adds spr_GetConfirmedFollowupMinutes: 2 markers. Re-running
+   step 6, 16, 17, 18, 23, 31 or 38 after step 58 brings back an older
+   spr_UpdateMinutes: step 58 reads Partly (1 of 2); run step 58 again
+   (after steps 38 and 47). After BMMS-Rollback-ConfirmedDecision-Step58.sql
+   it reads Missing.
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -677,6 +684,11 @@ INSERT INTO @M VALUES
                               AND d.referenced_schema_name = 'n'
                               AND d.referenced_entity_name = 'value')) THEN 0 ELSE 1 END);
 
+-- 58. BMMS-Fix-ConfirmedDecision-Step58.sql, installed after steps 38 and 47 (one replaced, one new)
+INSERT INTO @M
+SELECT 58, o.Name + ' (ConfirmedDecision-Step58)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') LIKE '%ConfirmedDecision-Step58%' THEN 1 ELSE 0 END
+FROM (VALUES ('spr_UpdateMinutes'), ('spr_GetConfirmedFollowupMinutes')) o(Name);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -715,7 +727,7 @@ INSERT INTO @Steps VALUES
 (35, 'BMMS-Fix-CommentAuthor-Step35.sql', 'step 16, 17, 18, 20 or 31 was re-run: run step 35 again, then steps 36 and 37'),
 (36, 'BMMS-Fix-AlertRefresh-Step36.sql', 'step 16, 17, 18, 20, 31 or 35 was re-run after step 36: run step 36 again, then step 37 (steps in order: 35 before 36)'),
 (37, 'BMMS-Fix-UpdateMail-Step37.sql', 'step 16, 17, 18, 20, 31, 35 or 36 was re-run after step 37: run step 37 again (steps in order: 36 before 37)'),
-(38, 'BMMS-Fix-MinutesDueDate-Step38.sql', 'the first step 38 text (1 of 2), or step 6, 16, 17, 18, 23 or 31 was re-run after step 38: run step 38 again'),
+(38, 'BMMS-Fix-MinutesDueDate-Step38.sql', 'the first step 38 text (1 of 2), or step 6, 16, 17, 18, 23 or 31 was re-run after step 38: run step 38 again (then step 58)'),
 (39, 'BMMS-Fix-UserHistory-Step39.sql', 'step 2, 3, 6, 10, 13, 18, 21, 29 or 30 was re-run after step 39, or step 39 was rolled back (3 of 11: the tables and the setting stay): run step 39 again, as the last step'),
 (40, 'BMMS-Fix-RoleAccess-Step40.sql', 'step 13, 14, 18 or 21 was re-run after step 40: run step 40 again (after step 39)'),
 (41, 'BMMS-Fix-ReportAccess-Step41.sql', 'a procedure is missing: run step 41 again (after step 40)'),
@@ -735,6 +747,7 @@ INSERT INTO @Steps VALUES
 (55, 'BMMS-Fix-InactiveUsers-Step55.sql', 'step 8, 15, 16, 17, 18 or 21 was re-run after step 55 (3 to 5 of 6): see the README of step 55'),
 (56, 'BMMS-Fix-GovernanceLog-Step56.sql', 'step 2, 3, 6, 10, 13, 16, 18, 21, 29 or 30 was re-run after step 56, or step 56 was rolled back (1 of 27: the table stays): see the README of step 56'),
 (57, 'BMMS-Fix-DatabaseLocal-Step57.sql', 'step 19, 21 or 40 was re-run, or step 40 was rolled back, after step 57: run step 57 again (after step 56)'),
+(58, 'BMMS-Fix-ConfirmedDecision-Step58.sql', 'step 6, 16, 17, 18, 23, 31 or 38 was re-run after step 58 (1 of 2): run step 58 again (after steps 38 and 47)'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,
