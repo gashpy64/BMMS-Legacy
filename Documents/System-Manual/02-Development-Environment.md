@@ -3,11 +3,11 @@
 - Title: Development Environment
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2f (style only: three diagrams changed from flowchart LR to flowchart TB, nothing else); WF2c (documentation part 1: the Database row of "Tools and versions" from the catalog of 2026-11-28; the branch list and the base commit in "Getting the source", the link to the Azure redeploy in "After a database is restored"); HK1 (the section "Connection settings": the two files, the switch, -Show, the -Force backup, the check after a switch, the relink after a restore; the list of files git does not hold); AZ1 (the output folders, the MSBuild row of "The tester: what the development machine needs", the list of files a new working copy lacks, "Building without touching bin and obj"); UD1c (the Database BMMS_Quality row of "The tester: what the development machine needs": eleven qa_ accounts, qa_manager4 and the pack manager-scope); UD1b (the Database BMMS_Quality row of "The tester: what the development machine needs": the account qa_manager3 and the pack two-approvers); DA1 (the doc-auditor row of "The agents", the section "The doc-auditor and its guard", the section "The audit catalog"); UN6e (the SQL Server row and the App_Data row of "The tester: what the development machine needs"); UN6b (the memory reading in "The tester: what the development machine needs"); the rest WF3a2
-- Commit: 3cd5e12
-- Last updated by: WF2f, based on 3cd5e12 (the diagram direction only); WF2c, based on 3172059; HK1, based on b3f4407 (Connection settings and the list of files git does not hold); AZ1, based on 00838ed
+- Applies to: DEMO1 (the Demo target in "Switching between Local and Azure" and its diagram, the list of files git does not hold, "Check after a switch", the new section "The demo database BMMS_Demo (step DEMO1)"); WF2f (style only: three diagrams changed from flowchart LR to flowchart TB, nothing else); WF2c (documentation part 1: the Database row of "Tools and versions" from the catalog of 2026-11-28; the branch list and the base commit in "Getting the source", the link to the Azure redeploy in "After a database is restored"); HK1 (the section "Connection settings": the two files, the switch, -Show, the -Force backup, the check after a switch, the relink after a restore; the list of files git does not hold); AZ1 (the output folders, the MSBuild row of "The tester: what the development machine needs", the list of files a new working copy lacks, "Building without touching bin and obj"); UD1c (the Database BMMS_Quality row of "The tester: what the development machine needs": eleven qa_ accounts, qa_manager4 and the pack manager-scope); UD1b (the Database BMMS_Quality row of "The tester: what the development machine needs": the account qa_manager3 and the pack two-approvers); DA1 (the doc-auditor row of "The agents", the section "The doc-auditor and its guard", the section "The audit catalog"); UN6e (the SQL Server row and the App_Data row of "The tester: what the development machine needs"); UN6b (the memory reading in "The tester: what the development machine needs"); the rest WF3a2
+- Commit: 6ae9bcd
+- Last updated by: DEMO1, based on 6ae9bcd (the Demo target of Switch-Db.ps1 and the section on BMMS_Demo); WF2f, based on 3cd5e12 (the diagram direction only); WF2c, based on 3172059; HK1, based on b3f4407 (Connection settings and the list of files git does not hold); AZ1, based on 00838ed
 - Status: Draft
-- Verified against: for WF2f: the three diagram header lines only (style change, the text of the chapter was not re-verified); for step WF2c: catalog.txt of the BMMS_Test export of 2026-11-28 at 3172059 (product version, edition, compatibility level; the Database row of "Tools and versions"), git for-each-ref on the working copy at 3172059 (branches, remote-tracking branches and tags), the audit DA-20261119-5f8c4fe (Gap-Register.md DA-G-042, Drift-Register.md), Chapter 03 "Redeploying the Azure copy from a local copy"; for step HK1: git diff HEAD (.gitignore), Tools/Switch-Db.ps1 and BMMS/connectionStrings.Azure.config.example (read in full), BMMS/connectionStrings.config.example (the parts table, from the earlier text), Database/README.md (section Step HK1 and Known items O1 and O2), the build, tester and owner results as given; for step AZ1: git diff HEAD (.gitignore, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, Tests/_runner/Tester.Common.ps1, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1), the build and owner results as given; for step UD1c: Tests/README.md, Tests/_runner/Tester.Common.ps1 and Setup-Quality.ps1, Tests/credentials.json.example (diff), Tests/fixture/BMMS-Quality-Fixture.sql and BMMS-Quality-Fixture-Check.sql (diff), Tests/packs/manager-scope/README.md; for step UD1b: Tests/README.md, Tests/_runner/Tester.Common.ps1 and Setup-Quality.ps1, Tests/credentials.json.example (diff), Tests/packs/two-approvers/README.md; for step DA1: .claude/agents/doc-auditor.md, .claude/hooks/doc-auditor-guard.ps1 (header comment and the lines that name the write pattern and the Grep extension list; not read line by line), Documents/_build/Export-Catalog.ps1 (parameters, the output-folder rule, the fingerprint), Documents/Audit/README.md, CLAUDE.md (diff); for step UN6e: Tests/README.md (diff: the Server and Site lines), Database/README.md (section Step UN6e, Tester); for step UN6b: Tests/_runner/Tester.Common.ps1 (diff: Get-QaMemory, QaMemoryWarnMB),
+- Verified against: for DEMO1: git diff of Tools/Switch-Db.ps1 (read in full: the Demo target, the two keyword checks, the Demo refusals, -Show), Tools/Demo/README.md (read in full) and Tools/Demo/BMMS-Demo-Data.sql (the guards named in Database/README.md, not read line by line), Database/README.md (section DEMO1 and its Known items), the owner's browser test of 2026-11-30 as given; for WF2f: the three diagram header lines only (style change, the text of the chapter was not re-verified); for step WF2c: catalog.txt of the BMMS_Test export of 2026-11-28 at 3172059 (product version, edition, compatibility level; the Database row of "Tools and versions"), git for-each-ref on the working copy at 3172059 (branches, remote-tracking branches and tags), the audit DA-20261119-5f8c4fe (Gap-Register.md DA-G-042, Drift-Register.md), Chapter 03 "Redeploying the Azure copy from a local copy"; for step HK1: git diff HEAD (.gitignore), Tools/Switch-Db.ps1 and BMMS/connectionStrings.Azure.config.example (read in full), BMMS/connectionStrings.config.example (the parts table, from the earlier text), Database/README.md (section Step HK1 and Known items O1 and O2), the build, tester and owner results as given; for step AZ1: git diff HEAD (.gitignore, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, Tests/_runner/Tester.Common.ps1, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1), the build and owner results as given; for step UD1c: Tests/README.md, Tests/_runner/Tester.Common.ps1 and Setup-Quality.ps1, Tests/credentials.json.example (diff), Tests/fixture/BMMS-Quality-Fixture.sql and BMMS-Quality-Fixture-Check.sql (diff), Tests/packs/manager-scope/README.md; for step UD1b: Tests/README.md, Tests/_runner/Tester.Common.ps1 and Setup-Quality.ps1, Tests/credentials.json.example (diff), Tests/packs/two-approvers/README.md; for step DA1: .claude/agents/doc-auditor.md, .claude/hooks/doc-auditor-guard.ps1 (header comment and the lines that name the write pattern and the Grep extension list; not read line by line), Documents/_build/Export-Catalog.ps1 (parameters, the output-folder rule, the fingerprint), Documents/Audit/README.md, CLAUDE.md (diff); for step UN6e: Tests/README.md (diff: the Server and Site lines), Database/README.md (section Step UN6e, Tester); for step UN6b: Tests/_runner/Tester.Common.ps1 (diff: Get-QaMemory, QaMemoryWarnMB),
   Run-Tests.ps1 (diff, preflight), Tests/README.md (diff, the memory warning row); for the development workflow (steps 1, 5, 6, 7 and 9) and the agents: CLAUDE.md (diff),
   .claude/agents/tester.md; for the section "The tester: what the development machine needs": Tests/package.json,
   Tests/README.md, Tests/_runner/Tester.Common.ps1 and Run-Tests.ps1 (tool lookup), Tests/lib/run.js,
@@ -138,7 +138,7 @@ Files that git does not hold and a new working copy therefore lacks (`.gitignore
 
 - `BMMS/connectionStrings.config` (the connection string; see the next section) and, since step HK1,
   every other copy of it in BMMS/: `BMMS/connectionStrings*.config` (`.Local`, `.Azure`, " - Copy" and the
-  `connectionStrings.Force-backup.config` of the switch script) and hand copies with another suffix
+  `.Demo` (step DEMO1, below) and the `connectionStrings.Force-backup.config` of the switch script) and hand copies with another suffix
   (`BMMS/connectionStrings*.config.*`, for example `.old`, `.orig`, `.txt`). The two files that end in `.example`
   stay tracked;
 - `BMMS/Properties/PublishProfiles/` (Visual Studio publish profiles, which can hold a server and a user name) and the
@@ -170,6 +170,8 @@ the file `BMMS/connectionStrings.config` next to Web.config. That file is in `.g
 
 Since step HK1 a developer who works against two databases (the Local one and the Azure one)
 keeps two source files and lets a script copy the one he needs over `connectionStrings.config`.
+Since step DEMO1 there is a third, optional target, Demo, for the photo session of the user-manual
+screenshots (below, "The demo database BMMS_Demo").
 
 #### Making the two source files (once per machine)
 
@@ -212,22 +214,31 @@ powershell -ExecutionPolicy Bypass -File <repo>\Tools\Switch-Db.ps1 -Show
 powershell -ExecutionPolicy Bypass -File <repo>\Tools\Switch-Db.ps1 -Target Local
 powershell -ExecutionPolicy Bypass -File <repo>\Tools\Switch-Db.ps1 -Target Azure
 powershell -ExecutionPolicy Bypass -File <repo>\Tools\Switch-Db.ps1 -Target Azure -Force
+powershell -ExecutionPolicy Bypass -File <repo>\Tools\Switch-Db.ps1 -Target Demo
 ```
 
 | Command | What it does |
 |---|---|
-| `-Target Local` or `-Target Azure` | Copies `BMMS\connectionStrings.<Target>.config` over `BMMS\connectionStrings.config`, then prints Target, Server and Database read from the copied file. It never prints the user name, the password or the whole connection string. When the current file already is that file it says so and copies nothing. After a copy a running site restarts by itself (the section is read from a file named in Web.config) and signed-in users must sign in again |
-| `-Show` | Prints the current Target (Local, Azure or unknown), Server and Database, and changes nothing. It takes no `-Target` or `-Force` |
-| `-Force` | Only with `-Target`. Needed only when the current `connectionStrings.config` matches neither the Local nor the Azure file (see the refusals). The script first saves the current file as `BMMS\connectionStrings.Force-backup.config` (an older backup is replaced; git ignores it), then copies |
+| `-Target Local`, `-Target Azure` or `-Target Demo` | Copies `BMMS\connectionStrings.<Target>.config` over `BMMS\connectionStrings.config`, then prints Target, Server and Database read from the copied file. It never prints the user name, the password or the whole connection string. When the current file already is that file it says so and copies nothing. After a copy a running site restarts by itself (the section is read from a file named in Web.config) and signed-in users must sign in again |
+| `-Show` | Prints the current Target (Local, Azure, Demo or unknown), Server and Database, and changes nothing. It takes no `-Target` or `-Force` |
+| `-Force` | Only with `-Target`. Needed only when the current `connectionStrings.config` matches none of the Local, Azure and Demo files (see the refusals). The script first saves the current file as `BMMS\connectionStrings.Force-backup.config` (an older backup is replaced; git ignores it), then copies |
 
 The script refuses, prints "REFUSED" and "Nothing was changed." and ends with exit code 1, when:
 
-- the source file `connectionStrings.Local.config` or `connectionStrings.Azure.config` is missing (the message names the
-  example to copy);
+- the source file `connectionStrings.Local.config`, `connectionStrings.Azure.config` or `connectionStrings.Demo.config` is
+  missing (the message names the example to copy; for Demo it says to copy the Local file and change only the database to
+  BMMS_Demo);
 - the source file is not XML, or has no `ConnectionString` entry under `connectionStrings`;
-- the current `connectionStrings.config` matches neither source file, so a copy could lose a hand edit. Save it first by
-  copying it to `connectionStrings.Local.config` or `connectionStrings.Azure.config`, or run again with `-Force`; the
-  backup `connectionStrings.Force-backup.config` then holds the replaced file. The backup is never used as a source file.
+- (step DEMO1) the source file names the server, or the database, twice under two names (for example `database` and
+  `initial catalog`; the server synonyms are `server`, `data source`, `address`, `addr` and `network address`): SqlClient takes
+  the last one, so the file is refused and what the script prints is what the site opens. This applies to every source file;
+- (step DEMO1) with `-Target Demo`: the Demo file names a database other than BMMS_Demo, or a server other than the server of
+  `connectionStrings.Local.config` (the two texts are compared as written, case ignored), or the Local file is missing or unreadable, so
+  its server cannot be checked. `-Force` does not skip these checks;
+- the current `connectionStrings.config` matches none of the Local, Azure and Demo files, so a copy could lose a hand edit.
+  Save it first by copying it to `connectionStrings.Local.config` or `connectionStrings.Azure.config`, or run again with
+  `-Force`; the backup `connectionStrings.Force-backup.config` then holds the replaced file. The backup is never used as a
+  source file.
 
 Called with no parameter, or with `-Show` together with `-Target` or `-Force`, it prints the usage line and ends with exit code 2.
 
@@ -235,26 +246,29 @@ Called with no parameter, or with `-Show` together with `-Target` or `-Force`, i
 flowchart TB
     L[connectionStrings.Local.config]
     A[connectionStrings.Azure.config]
+    D[connectionStrings.Demo.config]
     S[Switch-Db.ps1]
     C[connectionStrings.config]
     B[connectionStrings.Force-backup.config]
     L -->|source| S
     A -->|source| S
+    D -->|"source, checked against Local"| S
     S -->|copy| C
     S -->|"saved first, only with -Force"| B
 ```
 
 | From | To | Data | Notes |
 |---|---|---|---|
-| connectionStrings.Local.config, connectionStrings.Azure.config | Switch-Db.ps1 | The chosen file, read for its server and database | Both files are made by hand from the examples and are ignored by git |
+| connectionStrings.Local.config, connectionStrings.Azure.config, connectionStrings.Demo.config | Switch-Db.ps1 | The chosen file, read for its server and database | The files are made by hand (Local and Azure from the examples, Demo from the Local file) and are ignored by git. For Demo the database must be BMMS_Demo and the server that of the Local file |
 | Switch-Db.ps1 | connectionStrings.config | A copy of the chosen file | Only when the current file is a known one, or with -Force |
 | Switch-Db.ps1 | connectionStrings.Force-backup.config | The replaced file | Only with -Force on an unknown file |
 
-Drawn from: Tools/Switch-Db.ps1, Database/README.md (section Step HK1).
+Drawn from: Tools/Switch-Db.ps1, Database/README.md (sections Step HK1 and DEMO1).
 
 ##### Check after a switch
 
-Both the Local and the Azure database are named BMMS_Test, so the name alone cannot tell them apart. After a switch:
+Both the Local and the Azure database are named BMMS_Test, so the name alone cannot tell them apart; the Demo database is
+named BMMS_Demo, and `-Show` then says Target Demo. After a switch:
 
 1. Run `-Show` and read the Server line (the Local server or the Azure server) and the Database line.
 2. Sign in as Admin (or Controller): the footer shows "Database: [name]". It confirms the database name only; the Server
@@ -270,6 +284,44 @@ ALTER USER bmms_app WITH LOGIN = bmms_app
 
 The same statement is part of redeploying the Azure copy of BMMS_Test from a local copy: see
 03-Deployment-and-Installation, "Redeploying the Azure copy from a local copy".
+
+##### The demo database BMMS_Demo (step DEMO1)
+
+BMMS_Demo is a database for one purpose: the screenshots of the user manuals (Documents/README.md, "Shot list (all
+screenshots)"). It holds an invented company, Sample Industries Ltd., with invented departments, committees and eleven
+people, so that no picture shows a real name, a test login or a test text. It is a tool, not an installed step: it has no
+Fix, Rollback or Test script, no marker, and no row in `BMMS-Check-InstalledSteps.sql`, and it changes no product code.
+The owner guide, with every command, is `Tools/Demo/README.md`; this section only says what it is.
+
+- How it is built (guide, section 2). A COPY_ONLY backup of BMMS_Test is restored as BMMS_Demo (a COPY_ONLY backup changes
+  nothing in BMMS_Test and leaves its backup chain alone); the application's reset procedure, `spr_sys_ResetDatabase`, is run
+  in BMMS_Demo (it must end with Result 1; `ALTER USER bmms_app WITH LOGIN = bmms_app` comes first, as after every restore,
+  see "After a database is restored"); then `Tools/Demo/BMMS-Demo-Data.sql` fills it. The backup file is a full copy of
+  BMMS_Test with its real organisation details, so it is deleted after a good restore. A rebuild is the same three parts; the
+  restore replaces the old BMMS_Demo and only that database.
+- What the data script refuses. It runs only when `DB_NAME()` is exactly BMMS_Demo and the database is exactly as the reset
+  left it, and it refuses a second run ("demo data is already present"). It runs in one transaction and any refusal rolls
+  everything back. It sends no mail (the reset sets the mail server to localhost, port 25); the guide asks for a mail catcher
+  on that port during the session.
+- What is not real. The past meetings are run through the whole workflow on the build date and then dated back, so their
+  items, approvals, alerts and audit rows carry the build date, and only the meeting dates and the due dates are the planned
+  past dates. Dates such as "overdue" and "date passed" are relative to the build date: the guide says to take the pictures
+  within 5 days of it, and that any retake after the four data-changing shots needs a rebuild.
+- Sign-in. The demo accounts keep the application's default password and the first sign-in asks for a new one; the guide
+  tells the owner to choose one demo password and keep it in a password manager. No password is written in any file. The
+  logins and names are in the guide, section 4.
+- How the site is pointed at it. `Tools/Switch-Db.ps1 -Target Demo` copies `BMMS\connectionStrings.Demo.config` over
+  `BMMS\connectionStrings.config`; `-Target Local` points it back. The Demo file is made once by hand: copy
+  `connectionStrings.Local.config` and change only `database=BMMS_Test` to `database=BMMS_Demo`. It holds a password, so it
+  is never committed (the `.gitignore` line `/BMMS/connectionStrings*.config` of step HK1 covers it). The refusals are listed
+  above.
+- What it is never used for. Pictures are never taken on BMMS_Quality (the tester's baseline), BMMS_Test or the real BMMS,
+  and BMMS_Demo is used for nothing else: the tester and the Test scripts of the steps do not use it (the tester uses
+  BMMS_Quality only; Test scripts run on BMMS_Test only, CLAUDE.md). The BMMS_Test and BMMS_Quality figures were the same
+  before and after the build of the step (Database/README.md, section DEMO1).
+
+Open points on the tool (Low, Database/README.md, "Known items for later steps"): a Demo file with `AttachDbFilename` or
+`Failover Partner` is not refused; the server texts are compared as written (case ignored), so "." and "(local)" count as different.
 
 ##### Visual Studio and the publish profile
 
