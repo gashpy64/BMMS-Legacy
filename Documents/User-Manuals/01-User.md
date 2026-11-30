@@ -120,8 +120,9 @@ My approvals card); your Alerts and Action Items cards do not follow any choice 
 The Meetings card takes three parts of four of the width of the page, with the Alerts card beside it. On a window
 1240 pixels wide or narrower the cards stack one under the other; from 1241 pixels wide they stand side by side.
 
-[Screenshot: Dashboard as the User (file user-dashboard.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard as the User, Alerts card and Action Items card with an Overdue item (file user-dashboard-alerts-action-items-overdue.png) - supplied by Gashpy Software]
+![Dashboard as the User](images/user-dashboard.png)
+
+![Dashboard as the User, Alerts card and Action Items card with an Overdue item](images/user-dashboard-alerts-action-items-overdue.png)
 
 [[CONFIRM: the other screens are not written yet]]
 
@@ -157,6 +158,8 @@ Alerts you receive:
 - When the Controller approves or rejects your item, the same alert reads "Controller Approved" or "Controller
   Rejected", unread. If the Controller finalises the agenda while your item is still waiting, the Controller rejects
   the item, and you get "Controller Rejected" and a mail for it.
+- What you do with "Manager Rejected" or "Controller Rejected": open the alert to read the decision and the comment. If
+  the item is still needed, enter a new item or ask the person who rejected it.
 - When someone else changes an item you have an alert about (for example the Controller changes an item you entered,
   after the Manager approved it), the alert comes back unread. It does not come back when you save the change
   yourself, or when the saved item is the same as before.

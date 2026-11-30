@@ -79,7 +79,7 @@ choice in the drop-downs cannot be used it says "The counts cannot be shown for 
 MD Secretariat has no cards, so a line under the lists, "In progress: Items not yet approved or rejected.", gives
 the meaning of the column.
 
-[Screenshot: Dashboard, the three summary cards above the Meetings card (file controller-dashboard-summary-cards.png) - supplied by Gashpy Software]
+![Dashboard, the three summary cards above the Meetings card](images/controller-dashboard-summary-cards.png)
 
 ### My approvals and Waiting for me
 
@@ -89,8 +89,8 @@ the heading shows "My approvals (-)" with a dash instead of the number; a screen
 available".) The heading keeps its number when you open or close an alert or an action item. It lists those items, the newest meeting first, 10 to a page,
 with the columns Item (the agenda number as a link, and the short text under it), Committee, Meeting (the meeting
 number and its date) and Department. The Controller sees the items that wait for the Controller: the items that a
-Manager has approved, and the items that went straight to the Controllers. The Manager sees the items of his
-departments that wait for a Manager, except the items he entered himself. A Manager sees only the items he may approve.
+Manager has approved, and the items that went straight to the Controllers. The Manager sees the items of their
+departments that wait for a Manager, except the items they entered themselves. A Manager sees only the items they may approve.
 
 Who approves an item at the Manager step: every active Manager of the item's department, and never the person who
 entered it. Where a new item of a User goes is decided in this order. If the person the User reports to (the Reporting
@@ -103,16 +103,15 @@ Manager") decide: the item is refused with "Not saved: the department [departmen
 Admin to nominate a Manager for the department.", or it is saved and sent to the Controller, and the message and the
 "has been Created" mail add "Sent to the Controller: the department had no active Manager." If no Controller is active,
 an item that would go to the Controllers is refused. Items entered by a Manager or by the Controller keep their route.
-The Controller's own rules for approving are unchanged, and a Manager's decision after the meeting date is still
-refused.
+A Manager's approve or reject after the meeting date is refused.
 
-A Manager's departments are the departments of which he is an active Manager. The same departments apply on every screen
+A Manager's departments are the departments of which they are an active Manager. The same departments apply on every screen
 where a Manager chooses a department: Agenda Entry (the Department drop-down of the list and of a new item, and Edit of
 a colleague's item), the Dashboard, and the reports Agenda Summary, Agenda Details, Minutes and Minutes Extract (the
-Department drop-down "All my departments", then his departments). A Manager is refused an item or a report of a
-department that is not his. A User has his own department only; the Controller has every department. When the Admin
+Department drop-down "All my departments", then their departments). A Manager is refused an item or a report of a
+department that is not theirs. A User has their own department only; the Controller has every department. When the Admin
 chooses the Reporting Person of a person in User Master, the list holds the active Controllers and the active Managers
-of the person's department, never the person himself.
+of the person's department, never the person themselves.
 
 The panel follows the Committee drop-down, and the Manager's Department drop-down. It lists only items of a meeting
 whose agenda is open and whose date has not passed. When nothing waits for you it says "Nothing is waiting for
@@ -212,7 +211,7 @@ Approved, Manager Rejected), except the handled alerts described above and "New 
 The mail of a saved meeting or committee ("has been Created", "has been Updated") goes to the same people as
 the alert of it: every active user except the person who saved and the Admin role. The person who saved
 receives the mail too. A person without a mail address still gets the alert, and no mail. An inactive user gets
-neither. The committee mail is now sent as well, in the same way as the meeting mail. After the save the screen says
+neither. After the save the screen says
 "Successfully Saved"; or, when nobody had a mail address to send to, in green: "The meeting was saved. No mail was
 sent because there were no recipients." (for a committee: "The committee was saved. No mail was sent because there
 were no recipients."); or, when the mail failed, "The meeting was saved, but the mail could not be sent. The error is
@@ -277,13 +276,19 @@ from 1241 pixels wide they stand side by side. On a window narrower than 960 pix
 card scrolls sideways inside the card, and the first column (Meeting) stays in view. No column is hidden, and the
 page itself never scrolls sideways.
 
-[Screenshot: Dashboard, Meetings card and Alerts card (file controller-dashboard-meetings-alerts.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard, My approvals panel above the Meetings card with the Waiting for me column (file controller-dashboard-my-approvals-waiting.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard, Action Items card with an Overdue item (file controller-dashboard-action-items-overdue.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard, Action Items card, Due date column with Overdue and Reopened (file controller-dashboard-action-items-reopened.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard, Action Item Details panel with the status line under the action text (file controller-dashboard-action-item-status-line.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard, Action Item Details panel of a confirmed item, read-only with Close (file controller-dashboard-action-item-confirmed.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard, the message "This followup is confirmed and can no longer be changed. Nothing was saved." in the panel (file controller-dashboard-action-item-confirmed-refused.png) - supplied by Gashpy Software]
+![Dashboard, Meetings card and Alerts card](images/controller-dashboard-meetings-alerts.png)
+
+![Dashboard, My approvals panel above the Meetings card with the Waiting for me column](images/controller-dashboard-my-approvals-waiting.png)
+
+![Dashboard, Action Items card with an Overdue item](images/controller-dashboard-action-items-overdue.png)
+
+![Dashboard, Action Items card, Due date column with Overdue and Reopened](images/controller-dashboard-action-items-reopened.png)
+
+![Dashboard, Action Item Details panel with the status line under the action text](images/controller-dashboard-action-item-status-line.png)
+
+![Dashboard, Action Item Details panel of a confirmed item, read-only with Close](images/controller-dashboard-action-item-confirmed.png)
+
+![Dashboard, the message "This followup is confirmed and can no longer be changed. Nothing was saved." in the panel](images/controller-dashboard-action-item-confirmed-refused.png)
 
 ## MD Secretariat and Management
 
@@ -320,9 +325,11 @@ status column. If you are not allowed to see a report you see "You are not allow
 and if your session has ended "Your session is no longer valid. Please log in again."; no rows are
 shown, and the same applies to Export.
 
-[Screenshot: Followup as Management, the list with the Followup status and Minutes status columns (file management-report-followup-status-columns.png) - supplied by Gashpy Software]
-[Screenshot: Followup Summary, the list with the Followup status column (file controller-report-followup-summary-status.png) - supplied by Gashpy Software]
-[Screenshot: Followup report, an item with the FOLLOWUP STATUS block (file controller-report-followup-status-block.png) - supplied by Gashpy Software]
+![Followup as Management, the list with the Followup status and Minutes status columns](images/management-report-followup-status-columns.png)
+
+![Followup Summary, the list with the Followup status column](images/controller-report-followup-summary-status.png)
+
+![Followup report, an item with the FOLLOWUP STATUS block](images/controller-report-followup-status-block.png)
 
 If the committee has no meeting with minutes, the Minutes report says "No meetings with minutes for
 this committee." If your session has ended you see "Your session is no longer valid. Please log in
@@ -337,16 +344,21 @@ them. On the Followup page MD Secretariat cannot change anything: the line "You 
 role cannot change them." stands above the list, the Status column shows "Pending" or "Confirmed" as text (no
 drop-down), there is no Submit button and no Reopen button, and each row has the button "View" in place of "Edit" in
 the Action Text column. "View" opens the panel ":: View Action Text", which shows the text to read, with the same
-line and the button Close. A confirmed row shows who confirmed it and when ("Confirmed by [name (login)] on [date
+line and the button Close. The button "View" in the Actual Resolution column opens the panel ":: View Minute Actual
+Resolution", which shows the resolution as read-only text, with the button Cancel. A confirmed row shows who confirmed it and when ("Confirmed by [name (login)] on [date
 and time]"), and a row that was reopened shows "Reopened by [name (login)] on [date and time]: [reason]". Only the
 Controller changes, confirms and reopens followups. A confirmed followup is final: it cannot be changed until the
 Controller reopens it with a reason.
 
-[Screenshot: Followup as MD Secretariat, the read-only line, the list with View buttons and the Status column (file mdsecretariat-followup-read-only.png) - supplied by Gashpy Software]
-[Screenshot: Followup as MD Secretariat, the panel ":: View Action Text" with Close (file mdsecretariat-followup-view-action-text.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard, Action Item Details panel as Management, read-only line and Close (file management-dashboard-action-item-read-only.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard, Action Item Details panel as the Controller with Submit and Cancel (file controller-dashboard-action-item-submit.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard, the message "The action text was saved." after Submit (file controller-dashboard-action-text-saved.png) - supplied by Gashpy Software]
+![Followup as MD Secretariat, the read-only line, the list with View buttons and the Status column](images/mdsecretariat-followup-read-only.png)
+
+![Followup as MD Secretariat, the panel ":: View Action Text" with Close](images/mdsecretariat-followup-view-action-text.png)
+
+![Dashboard, Action Item Details panel as Management, read-only line and Close](images/management-dashboard-action-item-read-only.png)
+
+![Dashboard, Action Item Details panel as the Controller with Submit and Cancel](images/controller-dashboard-action-item-submit.png)
+
+![Dashboard, the message "The action text was saved." after Submit](images/controller-dashboard-action-text-saved.png)
 
 On the Dashboard, the Meetings card of both roles has a Committee drop-down and the title "Meetings".
 Both roles see the counts (Items, Approved, Rejected, In progress) over every item, to read only. Management has the

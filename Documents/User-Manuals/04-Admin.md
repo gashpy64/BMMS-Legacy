@@ -67,7 +67,7 @@ The Meetings card takes three parts of four of the width of the page, with the A
 pixels wide they stand side by side. On a window narrower than 960 pixels a list wider than its card scrolls
 sideways inside the card with the Meeting column kept in view; the page itself never scrolls sideways.
 
-[Screenshot: Dashboard as the Admin (file admin-dashboard.png) - supplied by Gashpy Software]
+![Dashboard as the Admin](images/admin-dashboard.png)
 
 ### User Master (Managers and their departments)
 
@@ -75,7 +75,7 @@ Only the part about Managers is written here. The rest of User Master is not des
 
 Purpose: you nominate the Managers of each department. Any active Manager of an agenda item's department may approve or
 reject the item while it waits for a Manager (never the person who entered it). The Reporting Person of the person who
-entered the item no longer decides; the Reporting Person still shows where a page or a mail names him. A department with
+entered the item no longer decides; the Reporting Person still shows where a page or a mail names that person. A department with
 no active Manager cannot send a new item of a User to a Manager: see System Settings below.
 
 Steps:
@@ -85,10 +85,10 @@ Steps:
    a Manager, on a meeting whose agenda is still open and whose date is today or later. Activating a Manager again does
    the same.
 2. To change a Manager's role, to remove a department from a Manager, or to deactivate a Manager, use the same screen.
-   BMMS stops you only when no other Manager of the department could decide an item that is waiting for him.
+   BMMS stops you only when no other Manager of the department could decide an item that is waiting for that Manager.
 
 3. To choose the Reporting Person of a person, set the Department first. The Reporting Person list then holds the active
-   Controllers and the active Managers of that department, never the person himself; "- Select -" is always allowed. When
+   Controllers and the active Managers of that department, never the person themselves; "- Select -" is always allowed. When
    you change the Department, the Reporting Person is set to "- Select -" and you choose again. A Reporting Person who is
    saved already but is no longer one of the list (for example a Manager who left the department) is shown with
    " (not allowed now)" after the name; the Reporting Person drop-down can be changed for every role then. You cannot save
@@ -108,15 +108,17 @@ Messages and what to do:
   Manager of [department] ([n] item(s) of the department waiting): give the department another active Manager first.").
   The last line is "Nothing was changed." Give the department another active Manager, or ask the Controller to finalize
   the agenda, then try again.
-- "Saved. [n] waiting approval alert(s) of [departments] were closed; the other Managers of the department still have
-  them.": the change was saved. The Manager's own waiting alerts of the department he left were closed (they stay in his
-  All list as "No longer Manager of the department ([dd-MMM-yyyy])"); the other Managers of the department still have
-  theirs and can decide the items. After a Deactivate the message starts "User deactivated." instead of "Saved.". When
+- "Saved. [n] waiting approval alerts of [departments] were closed; the other Managers of the department still have
+  them." (for one alert: "Saved. 1 waiting approval alert of [department] was closed; the other Managers of the
+  department still have it."): the change was saved. The Manager's own waiting alerts of the department they left were
+  closed (they stay in their All list as "No longer Manager of the department ([dd-MMM-yyyy])"); the other Managers of
+  the department still have theirs and can decide the items. After a Deactivate the message starts "User deactivated." instead of "Saved.". When
   department mappings were closed too, the message reads "Saved. Their department mappings were closed today:
   [departments]." and then the same sentence.
 
-[Screenshot: User Master, the message after a Manager's department was removed, alerts closed (file admin-user-master-department-removed.png) - supplied by Gashpy Software]
-[Screenshot: User Master, the Reporting Person list with an entry marked (not allowed now) and the refusal message (file admin-user-master-reporting-person.png) - supplied by Gashpy Software]
+![User Master, the message after a Manager's department was removed, alerts closed](images/admin-user-master-department-removed.png)
+
+![User Master, the Reporting Person list with an entry marked (not allowed now) and the refusal message](images/admin-user-master-reporting-person.png)
 
 ### System Settings (Department without an active Manager)
 
@@ -142,14 +144,14 @@ Messages and what to do:
   item is saved, goes to the Controllers, and the User's message and the "has been Created" mail add "Sent to the
   Controller: the department had no active Manager."
 
-[Screenshot: System Settings, the card Department without an active Manager (file admin-system-settings-dept-rule.png) - supplied by Gashpy Software]
+![System Settings, the card Department without an active Manager](images/admin-system-settings-dept-rule.png)
 
 ### Reset Password
 
 Purpose: sets the password of a user back to the default password and tells the user by mail. Only you use this screen.
 
 Fields and buttons: the heading ":: Reset Password"; the drop-down "User :" and the button "Reset Password". The drop-down
-lists the active and the inactive users by name and login; an inactive user is marked "(inactive)". When you choose a user, his details are shown under the drop-down and the button appears.
+lists the active and the inactive users by name and login; an inactive user is marked "(inactive)". When you choose a user, their details are shown under the drop-down and the button appears.
 
 Steps:
 
@@ -168,7 +170,7 @@ Messages and what to do:
 
 The mail goes to the address stored for the user. You cannot change it on this screen.
 
-[Screenshot: Reset Password, an inactive user chosen and the message after Reset Password (file admin-reset-password-inactive-user.png) - supplied by Gashpy Software]
+![Reset Password, an inactive user chosen and the message after Reset Password](images/admin-reset-password-inactive-user.png)
 
 ### Department Master (saving a department)
 
@@ -279,10 +281,13 @@ Notes: a user who made a recorded change cannot be deleted afterwards. For an ea
 installed now, as the notes on the screen say; it shows who held each role on that date. If you reload the screen after
 Show, the browser may ask whether to send the form again; a fresh visit starts from the defaults.
 
-[Screenshot: Governance Matrix as the Admin (Admin menu), the Matrix view for today (file admin-governance-matrix-today.png) - supplied by Gashpy Software]
-[Screenshot: Governance Matrix, an earlier date with its notes (file controller-governance-matrix-earlier-date.png) - supplied by Gashpy Software]
-[Screenshot: Governance Matrix, the Change log view (file controller-governance-matrix-change-log.png) - supplied by Gashpy Software]
-[Screenshot: Governance Matrix, the print preview (file controller-governance-matrix-print-preview.png) - supplied by Gashpy Software]
+![Governance Matrix as the Admin (Admin menu), the Matrix view for today](images/admin-governance-matrix-today.png)
+
+![Governance Matrix, an earlier date with its notes](images/controller-governance-matrix-earlier-date.png)
+
+![Governance Matrix, the Change log view](images/controller-governance-matrix-change-log.png)
+
+![Governance Matrix, the print preview](images/controller-governance-matrix-print-preview.png)
 
 [[CONFIRM: the other screens are not written yet]]
 

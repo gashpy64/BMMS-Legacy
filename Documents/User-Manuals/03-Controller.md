@@ -54,9 +54,11 @@ and Followup Summary show no minutes status for you, but they show the followup 
 - If you are not allowed to see a report you see "You are not allowed to see this report.", and if your session has
   ended "Your session is no longer valid. Please log in again."; no rows are shown, and the same applies to Export.
 
-[Screenshot: Followup report as the Controller, the list with the Followup status column (file controller-report-followup-status-column.png) - supplied by Gashpy Software]
-[Screenshot: Followup Summary as the Controller, the list with the Followup status column (file controller-report-followup-summary-status.png) - supplied by Gashpy Software]
-[Screenshot: Followup report, an item with the FOLLOWUP STATUS block, confirmed and reopened (file controller-report-followup-status-block.png) - supplied by Gashpy Software]
+![Followup report as the Controller, the list with the Followup status column](images/controller-report-followup-status-column.png)
+
+![Followup Summary as the Controller, the list with the Followup status column](images/controller-report-followup-summary-status.png)
+
+![Followup report, an item with the FOLLOWUP STATUS block, confirmed and reopened](images/controller-report-followup-status-block.png)
 
 The Reports menu also has "Followup by Department", after Followup Summary. It is for you only: a
 Manager who opens it gets "Access denied". It lists the subjects that have a follow-up item, for one
@@ -81,8 +83,9 @@ you choose is applied when the list is made, and the rows are listed by subject 
 If you are not allowed to see the report you see "You are not allowed to see this report.", and if your session
 has ended "Your session is no longer valid. Please log in again."; no rows are shown.
 
-[Screenshot: Followup by Department, the list with the Followup status column (file controller-report-followup-by-department-list-status.png) - supplied by Gashpy Software]
-[Screenshot: Followup by Department, the printed report with the status under the subject (file controller-report-followup-by-department-print.png) - supplied by Gashpy Software]
+![Followup by Department, the list with the Followup status column](images/controller-report-followup-by-department-list-status.png)
+
+![Followup by Department, the printed report with the status under the subject](images/controller-report-followup-by-department-print.png)
 
 Export to Pdf cannot print Tamil or Hindi text. If the report holds such text, use Export to Word or
 Print instead.
@@ -247,10 +250,13 @@ The Agenda Alert panel and the Action Item Details panel fit a narrow window: be
 labels sit above the fields. On a window 1240 pixels wide or narrower the cards stack one under the other; from
 1241 pixels wide the Meetings card and the Alerts card stand side by side.
 
-[Screenshot: Dashboard as the Controller (file controller-dashboard.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard as the Controller, the three summary cards and the Committee drop-down (file controller-dashboard-summary-cards.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard as the Controller, My approvals card with items waiting and the Waiting for me column (file controller-dashboard-my-approvals-waiting.png) - supplied by Gashpy Software]
-[Screenshot: Agenda Alert panel as the Controller, item of a meeting whose date has passed, message above the buttons (file controller-agenda-alert-panel-date-passed.png) - supplied by Gashpy Software]
+![Dashboard as the Controller](images/controller-dashboard.png)
+
+![Dashboard as the Controller, the three summary cards and the Committee drop-down](images/controller-dashboard-summary-cards.png)
+
+![Dashboard as the Controller, My approvals card with items waiting and the Waiting for me column](images/controller-dashboard-my-approvals-waiting.png)
+
+![Agenda Alert panel as the Controller, item of a meeting whose date has passed, message above the buttons](images/controller-agenda-alert-panel-date-passed.png)
 
 ### Followup
 
@@ -324,12 +330,17 @@ Messages and what to do:
 - "The confirmations could not be saved. Nothing was saved. Try again." or "The server is busy and the
   confirmations could not be saved. Nothing was saved. Wait a moment, then try again.": press Submit again.
 
-[Screenshot: Followup as the Controller, the filter box "Find followups" (file controller-followup-filter-box.png) - supplied by Gashpy Software]
-[Screenshot: Followup as the Controller, the list with the Status drop-downs, a confirmed row and Submit (file controller-followup-list-status.png) - supplied by Gashpy Software]
-[Screenshot: Followup as the Controller, the panel ":: Edit Action Text" (file controller-followup-edit-action-text.png) - supplied by Gashpy Software]
-[Screenshot: Followup as the Controller, the panel ":: View Action Text" of a confirmed followup (file controller-followup-view-action-text-confirmed.png) - supplied by Gashpy Software]
-[Screenshot: Followup as the Controller, the panel ":: Reopen Followup" (file controller-followup-reopen-panel.png) - supplied by Gashpy Software]
-[Screenshot: Followup as the Controller, a reopened row with its Reopened by line (file controller-followup-reopened-row.png) - supplied by Gashpy Software]
+![Followup as the Controller, the filter box "Find followups"](images/controller-followup-filter-box.png)
+
+![Followup as the Controller, the list with the Status drop-downs, a confirmed row and Submit](images/controller-followup-list-status.png)
+
+![Followup as the Controller, the panel ":: Edit Action Text"](images/controller-followup-edit-action-text.png)
+
+![Followup as the Controller, the panel ":: View Action Text" of a confirmed followup](images/controller-followup-view-action-text-confirmed.png)
+
+![Followup as the Controller, the panel ":: Reopen Followup"](images/controller-followup-reopen-panel.png)
+
+![Followup as the Controller, a reopened row with its Reopened by line](images/controller-followup-reopened-row.png)
 
 ### Governance Matrix
 
@@ -424,10 +435,13 @@ Notes: for an earlier date the matrix applies the rules installed now, as the no
 held each role on that date. If you reload the screen after Show, the browser may ask whether to send the form again;
 a fresh visit starts from the defaults.
 
-[Screenshot: Governance Matrix as the Controller (Reports menu), the Matrix view for today (file controller-governance-matrix-today.png) - supplied by Gashpy Software]
-[Screenshot: Governance Matrix, an earlier date with its notes (file controller-governance-matrix-earlier-date.png) - supplied by Gashpy Software]
-[Screenshot: Governance Matrix, the Change log view (file controller-governance-matrix-change-log.png) - supplied by Gashpy Software]
-[Screenshot: Governance Matrix, the print preview (file controller-governance-matrix-print-preview.png) - supplied by Gashpy Software]
+![Governance Matrix as the Controller (Reports menu), the Matrix view for today](images/controller-governance-matrix-today.png)
+
+![Governance Matrix, an earlier date with its notes](images/controller-governance-matrix-earlier-date.png)
+
+![Governance Matrix, the Change log view](images/controller-governance-matrix-change-log.png)
+
+![Governance Matrix, the print preview](images/controller-governance-matrix-print-preview.png)
 
 ### Agenda Finalize
 
@@ -516,7 +530,7 @@ Messages and what to do:
 - "This committee has no meeting with its agenda still to finalize.": every meeting of the committee has its agenda
   finalized already. Choose another committee.
 
-[Screenshot: Agenda Finalize as the Controller, a meeting chosen with the Pending Agenda Details list and the question after Finalize (file controller-agenda-finalize-confirm.png) - supplied by Gashpy Software]
+![Agenda Finalize as the Controller, a meeting chosen with the Pending Agenda Details list](images/controller-agenda-finalize-confirm.png)
 
 ### Update Minutes
 
@@ -635,8 +649,9 @@ Messages and what to do:
 - "This committee has no meeting with minutes still to finalize.": every meeting of the committee has its minutes
   finalized or confirmed already. Choose another committee.
 
-[Screenshot: Finalize Minutes as the Controller, a meeting chosen with the Minutes Items list (file controller-finalize-minutes-items.png) - supplied by Gashpy Software]
-[Screenshot: Finalize Minutes, a committee with no meeting to finalize and its message (file controller-finalize-minutes-no-meeting.png) - supplied by Gashpy Software]
+![Finalize Minutes as the Controller, a meeting chosen with the Minutes Items list](images/controller-finalize-minutes-items.png)
+
+![Finalize Minutes, a committee with no meeting to finalize and its message](images/controller-finalize-minutes-no-meeting.png)
 
 ### Minutes Confirmation
 
@@ -661,7 +676,7 @@ Steps:
    last meeting waiting for confirmation, only the message shows. If BMMS cannot confirm, the meeting stays chosen and the
    list shows it again.
 
-[Screenshot: Minutes Confirmation as the Controller, a meeting chosen with the Minutes Items list (file controller-minutes-confirmation-items.png) - supplied by Gashpy Software]
+![Minutes Confirmation as the Controller, a meeting chosen with the Minutes Items list](images/controller-minutes-confirmation-items.png)
 
 [[CONFIRM: the other screens are not written yet]]
 
@@ -692,8 +707,8 @@ Alerts:
   get neither: the alert goes to the person who entered the item, and the mail to that person and the other Managers of
   the department. The Managers of the department who did not decide have their alerts of the item handled, and get no
   later mail of it.
-- When you enter a new item, it is saved as approved by you. The Users and Managers whose home department is the item's
-  department get an alert "Controller Approved" about it. You get no alert for it. The "has been Created" mail goes
+- When you enter a new item, it is saved as approved by you. Everyone whose home department is the item's
+  department gets an alert "Controller Approved" about it, except the Admin. You get no alert for it. The "has been Created" mail goes
   to you, and your Reporting Person gets it by blind copy.
 - When you edit an item that waits for the Manager and move it to another department, the Managers of the new
   department get an alert of it, and the alerts of the Managers of the old department show "Item moved to another
@@ -710,8 +725,7 @@ Alerts:
   are told "Item moved to another department ([dd-MMM-yyyy])" (except a Manager of both departments) and the other
   Managers of the new department get "New item by another Manager".
 - When you approve or reject an item, the person who entered it gets the alert of your decision, unread ("Controller
-  Approved" or "Controller Rejected"), and so does every other person with a live alert of the item. Your own rules for
-  approving are unchanged.
+  Approved" or "Controller Rejected"), and so does every other person with a live alert of the item.
 - When you finalise the agenda of a meeting (Agenda Finalize), each item that is still waiting is rejected by you. The
   person who entered it and the other people with a live alert of it get the alert "Controller Rejected" and the mail
   "Agenda ([no]) has been rejected by Controller on agenda finalized". The mail is addressed to you.
@@ -722,8 +736,7 @@ Alerts:
   mail. It is sent to you, and to the same people who get the alert of that meeting or committee: every active user
   except you and the Admin role. The alert has the type "Creation" or "Updated" and its link reads "Meeting
   ([committee code]-[meeting no])" or "Committee ([code])". You get such an alert when another Controller or the Admin
-  saves a meeting or a committee. A person without a mail address still gets the alert, and no mail. The Committee mail
-  is sent too, as the Meeting mail always was.
+  saves a meeting or a committee. A person without a mail address still gets the alert, and no mail.
 - After you save a meeting or a committee, the screen can say:
   - "Successfully Saved": the item is saved and the mail was sent.
   - "The meeting was saved. No mail was sent because there were no recipients." (for a committee: "The committee was

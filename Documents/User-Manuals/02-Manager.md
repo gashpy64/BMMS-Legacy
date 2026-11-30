@@ -170,7 +170,8 @@ there are no Approve and Reject buttons, because the item waits for the Controll
 Close, or "Remove from my list" to take the alert off your list. If the item is edited later, the alert comes back,
 unread. After the Controller approves or rejects the item, the same alert reads "Controller Approved" or "Controller
 Rejected", unread. The Manager who entered the item gets no "New item by another Manager" alert for it; that Manager
-gets the alert of the Controller's decision.
+gets the alert of the Controller's decision. If you are no longer a Manager of the department, a "New item by another
+Manager" alert of that department that you already have stays on your list until you read it or remove it from your list.
 
 Action Items card: the newest meeting is first. It has a "Due date" column; when the date is before today
 and the item is not complied with or confirmed, a red "Overdue" label stands beside it. The links Show All |
@@ -210,12 +211,17 @@ The Agenda Alert panel and the Action Item Details panel fit a narrow window: be
 labels sit above the fields. On a window 1240 pixels wide or narrower the cards stack one under the other; from
 1241 pixels wide the Meetings card and the Alerts card stand side by side.
 
-[Screenshot: Dashboard as a Manager with two departments (file manager-dashboard-two-departments.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard as a Manager, the three summary cards and the Committee and Department drop-downs (file manager-dashboard-summary-cards.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard as a Manager, My approvals card with items waiting and the Waiting for me column (file manager-dashboard-my-approvals-waiting.png) - supplied by Gashpy Software]
-[Screenshot: Agenda Alert panel as a Manager, item of a meeting whose date has passed, message above the buttons (file manager-agenda-alert-panel-date-passed.png) - supplied by Gashpy Software]
-[Screenshot: Dashboard as a Manager, Alerts card under All with greyed handled alerts and their lines (file manager-dashboard-alerts-handled.png) - supplied by Gashpy Software]
-[Screenshot: Agenda Alert panel as a Manager, opened from a handled alert, the line "Handled by" and no Approve or Reject (file manager-agenda-alert-panel-handled.png) - supplied by Gashpy Software]
+![Dashboard as a Manager with two departments](images/manager-dashboard-two-departments.png)
+
+![Dashboard as a Manager, the three summary cards and the Committee and Department drop-downs](images/manager-dashboard-summary-cards.png)
+
+![Dashboard as a Manager, My approvals card with items waiting and the Waiting for me column](images/manager-dashboard-my-approvals-waiting.png)
+
+![Agenda Alert panel as a Manager, item of a meeting whose date has passed, message above the buttons](images/manager-agenda-alert-panel-date-passed.png)
+
+![Dashboard as a Manager, Alerts card under All with greyed handled alerts and their lines](images/manager-dashboard-alerts-handled.png)
+
+![Agenda Alert panel as a Manager, opened from a handled alert, the line "Handled by" and no Approve or Reject](images/manager-agenda-alert-panel-handled.png)
 
 ![Dashboard as a Manager, Alerts card with an unread "New item by another Manager" alert](images/manager-dashboard-alert-new-item-by-another-manager.png)
 
@@ -240,13 +246,13 @@ Fields and buttons in the strip above the list:
 
 The card above the list says "Items of your departments and the items you entered." The list shows the items of the
 department you chose (with "All my departments", the items of all your departments) and the items you entered
-yourself, with the columns Entered by and Department. When you choose one department, the list shows the items of that
+yourself, with the columns Entered by and Department Name. When you choose one department, the list shows the items of that
 department only; items you entered in your other departments are not listed until you choose "All my departments".
 
 Steps:
 
 1. To see one department, choose it in Department. The list is read again.
-2. To change an item of a colleague, click Edit in its row and then Update. This works for an item of any of your
+2. To change an item of a colleague, click the pencil (Edit) icon in its row and then Update. This works for an item of any of your
    departments, also an inactive one, and for the items you entered. Update never changes the item's department, its
    status or who entered it.
 3. To enter a new item, choose the Committee and the Meeting and click Add. If you are an active Manager of several
@@ -263,8 +269,9 @@ Messages and what to do:
   read, so Add is disabled. Reload the page; if it stays, ask the Admin.
 - "Your session is no longer valid. Please log in again.": sign in again.
 
-[Screenshot: Agenda Entry as a Manager of two departments, the Department drop-down open (file manager-agenda-entry-department-dropdown.png) - supplied by Gashpy Software]
-[Screenshot: Agenda Entry as a Manager, the Add form with the Department drop-down (file manager-agenda-entry-add-form.png) - supplied by Gashpy Software]
+![Agenda Entry as a Manager of two departments, the Department drop-down open](images/manager-agenda-entry-department-dropdown.png)
+
+![Agenda Entry as a Manager, the Add form with the Department drop-down](images/manager-agenda-entry-add-form.png)
 
 ### Reports (Agenda Summary, Agenda Details, Minutes, Minutes Extract)
 
@@ -291,7 +298,7 @@ Messages and what to do:
 - When your departments cannot be read when the page opens, the page shows one of the two messages above and View and
   Generate are disabled. Reload the page; if it stays, ask the Admin.
 
-[Screenshot: Reports, Agenda Summary as a Manager of two departments, the Department drop-down (file manager-report-agenda-summary-department.png) - supplied by Gashpy Software]
+![Reports, Agenda Summary as a Manager of two departments, the Department drop-down](images/manager-report-agenda-summary-department.png)
 
 [[CONFIRM: the other screens are not written yet]]
 
@@ -329,7 +336,8 @@ Alerts:
   department, you get this alert: see "New item by another Manager" above.
 - When the Controller approves or rejects an item that you decided or entered, your alert reads "Controller
   Approved" or "Controller Rejected", unread, and you get the mail of that decision. A Manager whose alert of the item
-  was handled gets neither.
+  was handled gets neither. What you do with a "Controller Rejected" alert: open it to read the decision and the
+  comment. If the item is still needed, enter a new item or ask the Controller.
 - When the Controller enters a new item for a department that is your home department, you get an alert "Controller
   Approved" about it (the Controller's item is saved as approved by the Controller), and no mail.
 - When the Controller finalises the agenda of a meeting, each item that is still waiting is rejected by the Controller.
