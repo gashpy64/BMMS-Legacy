@@ -433,11 +433,11 @@ flowchart TB
    meeting on Meeting Master, and tags the members of the meeting on Meeting - Member Tag / UnTag (Master menu). The
    Dashboard shows the meeting as "Open for submission".
 
-   The mail of a saved meeting or committee ("has been Created", "has been Updated") goes to the same people as
-   the alert of it: every active user except the person who saved and the Admin role. The person who saved
-   receives the mail too. A person without a mail address still gets the alert, and no mail. An inactive user gets
-   neither. After the save the screen says
-   "Successfully Saved"; or, when nobody had a mail address to send to, in green: "The meeting was saved. No mail was
+   The mail of a saved meeting or committee ("has been Created", "has been Updated") goes to the person who
+   saved, and by blind copy to every other active user who is not the Admin role and has a mail address. The alert
+   of it goes to the same other users, also to those without a mail address. An inactive user gets neither. After
+   the save the screen says "Successfully Saved" (an address that is not valid is skipped without a message); or,
+   when no other user has a mail address, so that no mail is sent at all, not even to the person who saved, in green: "The meeting was saved. No mail was
    sent because there were no recipients." (for a committee: "The committee was saved. No mail was sent because there
    were no recipients."); or, when the mail failed, "The meeting was saved, but the mail could not be sent. The error is
    in the error log." (for a committee: "The committee was saved, but the mail could not be sent. The error is in the

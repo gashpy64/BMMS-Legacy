@@ -175,9 +175,114 @@ sideways inside the card with the Meeting column kept in view; the page itself n
 
 ![Dashboard as the Admin](images/admin-dashboard.png)
 
-### User Master (Managers and their departments)
+### User Master
 
-Only the part about Managers is written here. The rest of User Master is not described yet.
+Purpose: to keep the people who sign in to BMMS. You add a user, change the details of a user, make a user inactive or
+active again, and delete a user. For a Manager you also choose the departments the Manager decides for (see "Managers
+and their departments" below).
+
+Who sees it: only you, the Admin.
+
+Open it from the Master menu, item User Master. The breadcrumb reads "Master / User Master".
+
+Fields and buttons:
+
+- The card "Users" shows the list. Add opens an empty form. The columns are S.No., User Name, Department Name,
+  Designation Name, Email Id, Role Name, Login / User ID and Status. Each row has Edit, Deactivate (Activate for an
+  inactive user) and Delete. Click a column heading to sort the list. An inactive user is shown greyed. For a Manager
+  with several departments, Department Name lists the home department first, marked "(primary)", then the others, for
+  example "Operations (primary), Finance".
+- A button that is greyed cannot be used for that person. Hold the pointer on it: it says "You cannot edit this user",
+  "You cannot delete this user", "You cannot deactivate this user" or "You cannot activate this user". The protected
+  system account is shown greyed, with "(System account)" after its Status, and its buttons say "Protected system
+  account". You cannot edit, deactivate or delete it.
+- The card "User details" is the form, in two groups. A star (*) marks a box you must fill in.
+  - Profile: User Name *; Department * (the box reads "Home department" when the Role is Manager); Departments managed
+    (only when the Role is Manager, see below); Role * (Admin, Controller, Manager, User, Management or MD
+    Secretariat); Designation * (the active designations); Reporting Person (see "Managers and their departments");
+    Email Id * (letters, digits and the signs . @ _ - only, at most 50 characters).
+  - Login: User ID * (no space, no full stop and no semicolon; at most 12 characters (the standard setting)); Password *
+    and Confirm Password * (only when you add a user; they are not shown when you edit one). Under Password the line
+    "Strength:" shows Poor, Weak, Good, Strong or Excellent as you type. It is a guide only. The password follows the
+    rules under "Password rules" in "Signing in and your password". It has at least 7 characters; the boxes take at
+    most 12 (the standard setting). It also needs an upper-case letter, a lower-case letter, a number and a special
+    character. You cannot copy, cut or paste in the
+    two password boxes. A note under them reads "Password length minimum of 6 characters in length. The password should
+    contain combination of UpperCase, LowerCase, Number and Special Character."
+- When the Role is Manager, "Departments managed" lists the active departments, each with a tick box. The home
+  department is always ticked and greyed (hold the pointer on it: "Home department: change it above to untick"). A note
+  under the list reads "The home department is always one of them and is the primary one." When you change the
+  Department, the earlier home department stays ticked until you untick it. A department the Manager has that is
+  inactive now is added to the list with " (inactive)" after its name. For an inactive user the note reads "This user is
+  inactive: the departments managed can be changed after Activate."
+- The form has the buttons Save and Cancel. When you edit a user, the first button reads Update.
+
+Steps:
+
+1. To add a user, press Add, fill in the boxes and press Save.
+2. To change a user, press Edit on the row, change the boxes and press Update. You cannot change the User ID or the
+   password here: to give a user a new password, use Reset Password. The Role box is greyed when BMMS does not allow a
+   change of role for that person (for example your own account, or the last active Admin or Controller).
+3. To make a user inactive, press Deactivate on the row. BMMS asks "Deactivate [login]? They will no longer be able to
+   log in. Their history is kept." When the person is the Reporting Person of active users, the question goes on: "They
+   are the reporting person for [n] active user(s); those users keep them as manager, and new agenda items from those
+   who are not Managers or Controllers will be refused until they get an active manager." Press OK. To make the user
+   active again, press Activate: BMMS asks "Activate [login]? They will be able to log in again."
+4. To delete a user, press Delete on the row and answer OK to "Are you sure you want to delete this Record?". A user
+   with history cannot be deleted: deactivate the user instead.
+5. Cancel closes the form without saving.
+
+After Save, Update, Deactivate, Activate or Delete the list is shown again with the message above it.
+
+Messages and what to do:
+
+- "Successfully Saved": the user was saved. After a change that closes alerts or department mappings of a Manager, the
+  message starts with "Saved." instead: see "Managers and their departments" below.
+- "Record Not Saved": the user was not saved. Try again.
+- "User Name is required field", "Department Name is required field", "Role Name is required field", "Designation Name
+  is required field", "EmailId is required field", "LoginName is required field", "Password is required field" and
+  "Confirm Password is required field": fill in the box that the message names. The form stays open.
+- "Invalid E-Mail Id": the Email Id is not an address such as user@example.com. Correct it.
+- "The password should contain combination of UpperCase, LowerCase, Number and Special Character", "Password &
+  Confirm Password must be same": see "Password rules" and "Messages and what to do" under "Signing in and your
+  password". The form stays open.
+- "Password length minimum of 6 characters in length": use a longer password (at least 7 characters). The form stays
+  open.
+- "Duplicate Login User Id not allowed": another user has this User ID. Choose another.
+- "User activated" and "User deactivated": the status was changed. After a deactivation of a Manager the message may go
+  on with the alerts that were closed: see "Managers and their departments" below.
+- "Activated. Not restored (department inactive): [departments]": the user is active again, but the department named is
+  inactive, so it was not given back.
+- "Not activated: [department] is inactive. Reactivate it or change the user's department first.": the user stays
+  inactive. Make the department active on Department Master, or choose another Department for the user.
+- "Record Deleted Successfully": the user was deleted.
+- "You cannot delete, deactivate or change the role of your own account.": use another Admin account.
+- "This is the last active Admin. It cannot be deleted, deactivated or given another role." and "This is the last
+  active Controller. It cannot be deleted, deactivated or given another role.": BMMS keeps one active Admin and one
+  active Controller. Make another user an Admin or a Controller first.
+- "This user cannot be deleted: these users have them as reporting person, or were created or last updated by them:
+  [names].": the user is still named for other users. Deactivate the user instead.
+- "This user cannot be deleted because they have history: [history].": deactivate the user instead.
+- "This user cannot be deleted because other data still refers to them. The details were written to the error log.": the
+  user is in use. Deactivate the user instead. The details are kept in the error log, which your organisation's BMMS
+  support can read.
+- "You cannot delete this record, because it has references.": the user is in use. Deactivate the user instead.
+- "Not saved: the home department must be one of the departments managed. Nothing was changed.": tick the home
+  department again.
+- "Not saved: only a Manager can have more than one department. Nothing was changed.": check the Role and the
+  Departments managed, then save again.
+- "Not saved: a department you ticked is no longer active. Reload the page and try again. Nothing was changed." and "Not
+  saved: a department you ticked no longer exists. Reload the page and try again. Nothing was changed.": reload the
+  page, then do the change again.
+- "Not saved: the departments sent were not valid. Reload the page and try again. Nothing was changed.": reload the
+  page, then do the change again.
+- "You are not allowed to [action]. Only an Admin can change other users' accounts.": your account is no longer an
+  Admin. Sign in again.
+- "This is the protected system account. It cannot be edited, deactivated, deleted, or have its role or Login ID
+  changed, and only the account itself can change its password (Change Password).": the account is kept as it is.
+- "Your session is no longer valid. Please log in again.": sign in again.
+
+#### Managers and their departments
 
 Purpose: you nominate the Managers of each department. Any active Manager of an agenda item's department may approve or
 reject the item while it waits for a Manager (never the person who entered it). The Reporting Person of the person who
@@ -226,7 +331,45 @@ Messages and what to do:
 
 ![User Master, the Reporting Person list with an entry marked (not allowed now) and the refusal message](images/admin-user-master-reporting-person.png)
 
-### System Settings (Department without an active Manager)
+### System Settings
+
+Purpose: the settings that apply to the whole of BMMS. The screen has four cards, one under the other: "Agenda",
+"Department without an active Manager", "Organisation details (printed on notices, minutes, reports and certificates)"
+and "Organisation logo (printed at the top of PDFs and reports)". Each card has its own buttons: saving one card does
+not save the others.
+
+Who sees it: only you, the Admin.
+
+Open it from the Admin menu, item System Settings. The breadcrumb reads "Utilities / System Settings".
+
+While no organisation name is set, a message at the top reads "Organisation details are not set. Notices, minutes,
+reports and certificates print no organisation name or address until you fill them in below."
+
+#### Agenda
+
+Purpose: tells BMMS whether the Controller may still add, edit and delete agenda items after the agenda of a meeting is
+finalized.
+
+Fields and buttons: the card "Agenda" has the tick box "Controller can add, edit and delete agenda items after the
+agenda is finalized", with the note "Applies until the minutes are finalized. Default: on." and, once the box has been
+saved, "Last changed by [name] on [dd-MMM-yyyy HH:mm]." The card has the buttons Save and Cancel. Cancel opens the
+Dashboard without saving.
+
+Steps: tick or untick the box and press Save.
+
+When the box is ticked (the default), the Controller can still add, change and delete agenda items after Agenda
+Finalize, until the minutes of the meeting are finalized. When it is not ticked, BMMS refuses them with "The agenda for
+this meeting is finalized, so agenda items can no longer be added, changed or deleted. Controller changes after
+finalization are switched off in System Settings." The Governance Matrix shows the setting as "Controller changes the
+agenda after finalisation" ("Allowed" or "Not allowed").
+
+Messages and what to do:
+
+- "Successfully updated.": the setting was saved.
+- "Only an Admin can change system settings." and "The value is not valid.": the setting was not saved.
+- "Your session is no longer valid. Please log in again.": sign in again.
+
+#### Department without an active Manager
 
 Purpose: tells BMMS what to do with a new agenda item entered by a User when the item's department has no active Manager.
 It applies only to the items of a User whose Reporting Person is not an active Controller; items entered by a Manager or the
@@ -251,6 +394,74 @@ Messages and what to do:
   Controller: the department had no active Manager."
 
 ![System Settings, the card Department without an active Manager](images/admin-system-settings-dept-rule.png)
+
+#### Organisation details
+
+Purpose: the name and the address of your organisation. BMMS prints them on notices, minutes, reports and certificates,
+and uses the names in the headers of its mails.
+
+Fields and buttons: the card "Organisation details (printed on notices, minutes, reports and certificates)" says "An
+empty field is left out of the printed output. Letters, digits and the usual punctuation (Windows-1252 characters)
+only." It has these boxes, each with a short hint on the screen:
+
+- Organisation name: the legal name, at most 150 characters.
+- Short name: used in mail headers; when it is empty, the organisation name is used. At most 100 characters.
+- Organisation term: as in "the Company's Board"; letters only; when it is empty, "Company" is used. At most 30
+  characters.
+- Certificate sign-off: the text after "For" on a certificate; when it is empty, the organisation name is used. At most
+  150 characters.
+- Office label: for example Regd. & Admin. Office. At most 60 characters.
+- Office address line 1: the street. At most 100 characters.
+- Office address line 2: the locality. At most 100 characters.
+- City: at most 60 characters. It is also the place line of the agenda summary.
+- PIN code: digits, spaces and hyphens, at most 12 characters.
+- Phone: for the footer of a certificate; digits, spaces and the signs + - ( ) / , at most 60 characters.
+- Fax: the same signs, at most 60 characters.
+- E-mail: for the footer of a certificate; one address, at most 100 characters.
+
+The button "Save organisation details" saves all the boxes together, or none. Under the card, once they have been saved,
+"Last changed by [name] on [dd-MMM-yyyy HH:mm]."
+
+Steps: fill in the boxes and press "Save organisation details".
+
+Messages and what to do:
+
+- "Organisation details saved.": the details were saved.
+- "Not saved: [box and its limit] is not valid. Line breaks and characters outside Windows-1252 are not allowed.": for
+  example "Not saved: Organisation name (at most 150 characters) is not valid. ...". Nothing was saved. What you typed
+  stays in the boxes: correct the box that the message names and press the button again.
+- "Only an Admin can change system settings.": nothing was saved.
+- "Your session is no longer valid. Please log in again.": sign in again.
+
+#### Organisation logo
+
+Purpose: the logo that BMMS prints at the top of PDFs and reports.
+
+Fields and buttons: the card "Organisation logo (printed at the top of PDFs and reports)" shows "Current logo": the logo
+itself, or, when none is set, the text "No logo is set: printed output shows the organisation name in its place." Under
+"New logo" you choose an image file from your computer. A note says "PNG, JPEG or GIF, at most 500 KB and 1000 x 300
+pixels. It is stored as a PNG." The buttons are "Upload logo" and "Remove logo". "Remove logo" is greyed while no logo
+is set.
+
+Steps:
+
+1. To set or replace the logo, choose the file under "New logo" and press "Upload logo".
+2. To take the logo away, press "Remove logo" and answer OK to "Remove the organisation logo?".
+
+Messages and what to do:
+
+- "Logo saved ([file type] [width] x [height], [size] KB).": the logo was saved. It replaces the logo before.
+- "Logo removed.": the logo was removed.
+- "Choose an image file first.": you pressed "Upload logo" without choosing a file.
+- "The logo is larger than 500 KB.": choose a smaller file.
+- "The logo must be a PNG, JPEG or GIF image.": choose a file of one of those types.
+- "The logo must be at most 1000 x 300 pixels (this one is [width] x [height]).": make the image smaller.
+- "The file is not a valid image (it is damaged or incomplete)." and "The file is not a valid image.": choose another
+  file.
+- "No logo is set.": there is no logo to remove.
+- "Only an Admin can change system settings." and "Your session is no longer valid. Please log in again.": nothing was
+  saved. Sign in again as an Admin.
+- "Record Not Saved": nothing was saved. Try again.
 
 ### Reset Password
 
@@ -278,9 +489,59 @@ The mail goes to the address stored for the user. You cannot change it on this s
 
 ![Reset Password, an inactive user chosen and the message after Reset Password](images/admin-reset-password-inactive-user.png)
 
-### Department Master (saving a department)
+### Department Master
 
-Only the part that changed is described here. When you save a department BMMS now checks your account first. If your
+Purpose: to keep the departments. Every user belongs to a department, and Managers decide for the departments they
+manage. You add a department, change a department, or delete a department.
+
+Who sees it: only you, the Admin.
+
+Open it from the Master menu, item Department Master. The breadcrumb reads "Master / Department Master".
+
+Fields and buttons:
+
+- The card "Departments" shows the list. Add opens an empty form. The columns are S.No., Department Code, Department
+  Name, Display Order and Status. Each row has Edit and Delete. Click a column heading to sort the list. The list shows
+  10 departments on a page, with page links under it. When there is no department, the list says "No such records
+  found".
+- The card "Department details" is the form. A star (*) marks a box you must fill in:
+  - Department Code: BMMS fills it in; you cannot change it.
+  - Department Name *.
+  - Display Order No *: digits only, at most 3.
+  - Status: Active or InActive. It is greyed when you add a department and open when you edit one.
+- The form has the buttons Save and Cancel. When you edit a department, the first button reads Update.
+
+Steps:
+
+1. To add a department, press Add, fill in the boxes and press Save.
+2. To change a department, press Edit on its row, change the boxes and press Update.
+3. To delete a department, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+4. Cancel closes the form without saving.
+
+After Save, Update or Delete the list is shown again with the message above it.
+
+Messages and what to do:
+
+- "Department Name is required field" and "Display Order is required field": fill in the box that the message names.
+  The form stays open.
+- "Duplicate Department not allowed": another department has this name (capital letters make no difference). Choose
+  another name.
+- "Record Deleted Successfully": the department was deleted.
+- "This department cannot be deleted: it is mapped to [names]. Remove it from them in User Master first, or make it
+  inactive.": some users still have the department. Remove it from them in User Master, or change the Status of the
+  department to InActive.
+- "This department cannot be deleted: it is used in the department history of users. Make it inactive instead.": change
+  the Status of the department to InActive.
+- "You cannot delete this record, because it has references.": the department is in use. Make it inactive instead.
+- The messages of a save are in "Saving a department" below.
+
+Notes: the other screens offer only the active departments.
+
+[Screenshot: Department Master, the list of the departments (file admin-department-master-list.png) - supplied by Gashpy Software]
+
+#### Saving a department
+
+When you save a department BMMS checks your account first. If your
 account is not active, or you are not an Admin, nothing is saved.
 
 Messages and what to do:
@@ -395,7 +656,717 @@ Show, the browser may ask whether to send the form again; a fresh visit starts f
 
 ![Governance Matrix, the print preview](images/controller-governance-matrix-print-preview.png)
 
-[[CONFIRM: the other screens are not written yet]]
+### Member Master
+
+Purpose: to keep the list of members, the people you tag to committees and to meetings. You add a member, change the
+details of a member, or delete a member.
+
+Who sees it: the Controller and the Admin.
+
+Open it from the Master menu, item Member Master. The breadcrumb reads "Master / Member Master".
+
+Fields and buttons:
+
+- The card "Members" shows the list. Add opens an empty form. The columns are S.No., Member Code, Member Name,
+  Designation, Email Id and Date of Join. Each row has Edit and Delete. Click a column heading to sort the list. When
+  there is no member, the list says "No Members Found".
+- The card "Member details" is the form. A star (*) marks a box you must fill in. It has four groups:
+  - Personal: Member Code (BMMS fills it in; you cannot change it), Member Name *, Sex * ("- Select -", Male or
+    Female), Designation * (the active designations), Date of Birth *, Date of Join * and Email Id *.
+  - Address: Address1, Address2, Address3, City, State and Pin Code.
+  - Documents: Photo Path and Resume Path. Each is a box to choose a file from your computer.
+  - Directorship and status: DIN No, Date of Relieving and Status * (Active or InActive). When you add a member the
+    Status is Active and greyed; when you edit a member you can change it.
+- You cannot type in the three date boxes (Date of Birth, Date of Join and Date of Relieving). Press the small
+  calendar picture beside the box and choose the date. The date is written as dd-MMM-yyyy, for example 25-Nov-2026.
+- The form has the buttons Save and Cancel. When you edit a member, the first button reads Update.
+
+Steps:
+
+1. To add a member, press Add, fill in the boxes and press Save.
+2. To change a member, press Edit on its row, change the boxes and press Update. If you choose no new file under Photo
+   Path or Resume Path, the file saved before stays.
+3. To delete a member, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+4. Cancel closes the form without saving.
+
+After Save, Update or Delete the list is shown again with the message above it.
+
+Messages and what to do:
+
+- "Successfully Saved": the member was saved.
+- "Record Not Saved": the member was not saved. Try again.
+- "Member name is required field", "Sex is required field", "Designation name is required field", "Date of birth is
+  required field", "Date of join is required field" and "Email id is required field": fill in the box that the message
+  names. The form stays open.
+- "Invalid E-Mail Id": the Email Id is not an address such as user@example.com. Correct it.
+- "Date of Birth should not be greater than current date": choose an earlier Date of Birth.
+- "Date of Join should not be greater than current date", "Date of Join should be greater than Date of Birth" and
+  "Date of Relieving should be greater than Date of Join": choose another date. The form stays open.
+- "Record Deleted Successfully": the member was deleted.
+- "You cannot delete this record, because it has references.": the member is in use, so it cannot be deleted.
+
+Notes: tag a member to a committee on Committee Member Tag / UnTag, and to a meeting on Meeting - Member Tag / UnTag.
+
+[Screenshot: Member Master, the member form opened with Edit (file controller-member-master-form.png) - supplied by Gashpy Software]
+
+### Committee Master
+
+Purpose: to keep the committees whose meetings BMMS handles. You add a committee, change a committee, or delete a
+committee. A meeting can be added for a committee only after members are tagged to it (see "Committee Member Tag /
+UnTag").
+
+Who sees it: the Controller and the Admin.
+
+Open it from the Master menu, item Committee Master. The breadcrumb reads "Master / Committee Master".
+
+Fields and buttons:
+
+- The card "Committees" shows the list. Add opens an empty form. The columns are S.No., Committee Code, Committee
+  Name, Incorporation Date, Cessation Date and Status. Each row has Edit and Delete. Click a column heading to sort the
+  list. When there is no committee, the list says "No such records found".
+- The card "Committee details" is the form. A star (*) marks a box you must fill in:
+  - Committee Code: BMMS fills it in; you cannot change it.
+  - Committee Name *.
+  - Is Board *: a tick box.
+  - Incorporation Date *: press the small calendar picture and choose the date (dd-MMM-yyyy).
+  - Meeting Start No *: digits only, at most 5. BMMS puts 1 in the box when you add a committee. Once the committee
+    has a meeting, the box is greyed when you edit the committee.
+  - Committee Color Code: a colour written like #FFFFFF. The button "..." opens a colour chooser. You may leave the box
+    as it is.
+  - Cessation Date: the same calendar picture. It is greyed when you add a committee and open when you edit one.
+  - Status *: shows Active or InActive. It is greyed: you cannot change it on this screen.
+- The form has the buttons Save and Cancel. When you edit a committee, the first button reads Update.
+
+Steps:
+
+1. To add a committee, press Add, fill in the boxes and press Save.
+2. To change a committee, press Edit on its row, change the boxes and press Update.
+3. To delete a committee, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+4. Cancel closes the form without saving.
+
+After Save, Update or Delete the list is shown again with the message above it.
+
+When a committee is saved, BMMS sends a mail "Committee ([Committee Code]) has been Created" for a new committee and
+"Committee ([Committee Code]) has been Updated" for a change. The mail lists the Committee Code, Committee Name, Is
+Board and Incorporation Date. It goes to you, the person who saved, and by blind copy to every other active user who is not the Admin
+role and has a mail address. The alert of it goes to the same other users, also to those without a mail address. An
+inactive user gets neither. When no other user has a mail address, no mail is sent at all, not even to you, and the
+screen says so in green (see below). An address that is not valid is skipped without a message. The committee is saved in every case; the mail follows the save.
+
+Messages and what to do:
+
+- "Successfully Saved": the committee was saved and its mail was sent (an address that is not valid is skipped
+  without a message).
+- In green: "The committee was saved. No mail was sent because there were no recipients.": the committee is saved;
+  no other user has a mail address, so no mail was sent, also not to you.
+- "The committee was saved, but the mail could not be sent. The error is in the error log.": the committee is saved,
+  but its mail was not sent. The mail settings are on SMTP Configuration (an Admin screen). The details are kept in the
+  error log, which your organisation's BMMS support can read.
+- "Committee name is required field", "Incorporation date is required field" and "Meeting starting no is required
+  field": fill in the box that the message names. The form stays open.
+- "Incorporation Date is required.": choose the Incorporation Date.
+- "Duplicate Committee Name not allowed": another committee has this name (capital letters make no difference). Choose
+  another name.
+- "Meeting starting no must be greater then zero." (the screen's spelling): type 1 or more in Meeting Start No.
+- "Record deleted successfully.": the committee was deleted.
+- "This is master record. So you cannot delete.": this committee is a master record and cannot be deleted.
+- "You cannot delete this record, because it has references.": the committee is in use, so it cannot be deleted.
+
+[Screenshot: Committee Master, the list of the committees (file controller-committee-master-list.png) - supplied by Gashpy Software]
+
+### Committee Member Tag / UnTag
+
+Purpose: to tag members to a committee: who sits on it, as which member type, from which date, and whether sitting fees
+apply. You can change a row, or delete it to take the member off the committee.
+
+Who sees it: the Controller and the Admin.
+
+Open it from the Master menu, item Committee Member Tag / UnTag. The page is headed "Committee Member Tagging" and the
+breadcrumb reads "Master / Committee Member Tagging".
+
+Fields and buttons:
+
+- The card "Committee members" has the drop-down "Committee Name *" ("- Select -", then the active committees) and Add.
+  When you choose a committee, its members are listed at once. The columns are S.No., Committee Name, Member Name,
+  Designation, Member Type, Appointment Date, Cessation Date and Is Fee Applicable (Yes or No). Each row has Edit and
+  Delete. Click a column heading to sort the list. When the committee has no member, the list says "No such records
+  found".
+- The card "Committee member details" is the form. A star (*) marks a box you must fill in. When you choose a member, a
+  panel at the right shows the details of that member: Member Code, Member Name, Designation, Date of Join and EmailId.
+  - Committee Name: the committee you chose; you cannot change it.
+  - Member Name *: a drop-down of the members who are not tagged to this committee yet. When you edit a row, the name
+    is shown and you cannot change it.
+  - Member Type *: the active member types set up for committees (Member Type Master, an Admin screen). When you edit
+    a row whose type is not on that list any more, the type is added to the drop-down with " (inactive)" or " (meeting
+    type)" after its name.
+  - Appointment Date *: press the small calendar picture and choose the date (dd-MMM-yyyy).
+  - Cessation Date: the same calendar picture. It is greyed when you add a row and open when you edit one.
+  - Applicable Sitting Fees: Yes or No. It is No when you add a row.
+  - Applicable Fee: the amount (digits and a point). Choosing Yes opens the box (it shows 0); choosing No greys the box
+    and sets it to 0.
+- The form has the buttons Save and Cancel. When you edit a row, the first button reads Update.
+
+Steps:
+
+1. Choose the committee in "Committee Name".
+2. To add a member, press Add, choose the Member Name and the Member Type, choose the Appointment Date, set the sitting
+   fee if one applies, and press Save.
+3. To change a row, press Edit on it, change the boxes and press Update.
+4. To take a member off the committee, press Delete on the row and answer OK to "Are you sure you want to delete this
+   Record?".
+5. Cancel closes the form without saving.
+
+Messages and what to do:
+
+- "Please Select Committee Name": you pressed Add before you chose a committee. Choose the committee first.
+- "No UnTagged Members Available for this Committee": every member is tagged to this committee already. Add the new
+  member on Member Master first.
+- "Member name is required field", "Member type is required field" and "Appointment date is required field": fill in
+  the box that the message names. The form stays open.
+- "Appointment Date should be greater than Committee Incorporation Date": the Appointment Date is before the
+  Incorporation Date of the committee. Choose a later date.
+- "Successfully Saved": the row was saved. The list is shown again.
+- "The member type [member type] cannot be used here: it is inactive or belongs to the other tagging page. Reload the
+  page and choose another type.": choose another Member Type.
+- "The meeting or member no longer exists. Reload the page.": reload the page.
+- "Record Not Saved": the row was not saved. Try again.
+- "Record Deleted Successfully": the row was deleted.
+- "You cannot delete this record, because it has references.": the row is in use, so it cannot be deleted.
+
+Notes: a meeting can be added for a committee only after members are tagged to it.
+
+[Screenshot: Committee Member Tagging, the list of the members of a committee (file controller-committee-member-tag-list.png) - supplied by Gashpy Software]
+
+### Meeting Master
+
+Purpose: to create the meetings of a committee, and to change or delete a meeting while it is open for change. BMMS
+gives each new meeting the next number of its committee. The Dashboard shows a new meeting as "Open for submission".
+
+Who sees it: the Controller and the Admin.
+
+Open it from the Master menu, item Meeting Master. The breadcrumb reads "Master / Meeting Master".
+
+Fields and buttons:
+
+- The card "Meetings" has the drop-down "Committee Name" ("- Select -", then the active committees) and Add. When you
+  choose a committee, its meetings are listed. The columns are S.No., Meeting No, Committee Name, Place, Venue, Meeting
+  Date, MeetingTime (the time, followed by "Hrs."), Agenda Submission Date, Edit and Delete. Click a column heading to
+  sort the list. When the committee has no meeting, the list says "No such records found".
+- The card "Meeting details" is the form. A star (*) marks a box you must fill in:
+  - Committee Name: the committee you chose; you cannot change it.
+  - Meeting No: BMMS fills it in; you cannot change it.
+  - Place *.
+  - Venue *: a box for several lines.
+  - Meeting Date *: press the small calendar picture and choose the date (dd-MMM-yyyy).
+  - Meeting Time *: hours and minutes, written 00:00, followed by "Hrs.".
+  - Agenda Submission Date *: the same calendar picture.
+- The form has the buttons Save and Cancel. When you edit a meeting, the first button reads Update.
+
+Steps:
+
+1. Choose the committee in "Committee Name".
+2. To add a meeting, press Add, fill in the boxes and press Save.
+3. To change a meeting, press Edit on its row, change the boxes and press Update.
+4. To delete a meeting, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+5. Cancel closes the form without saving.
+
+After Save, Update or Delete the list is shown again with the message above it.
+
+A meeting is open for change for the whole of its Meeting Date and closed from the next day. While it is open you can
+Edit and Delete it. After that BMMS refuses both with "The meeting date has passed, so this meeting can no longer be
+edited or deleted." The Meeting Time does not matter for this rule. When attendance is recorded for the meeting, the
+Meeting Date box is greyed and has no calendar picture; the Venue, the time and the other details can still be changed.
+Delete is refused when the meeting is in use (it has members, agenda items or attendance).
+
+When a meeting is saved, BMMS sends a mail "Meeting ([Meeting No]) has been Created" for a new meeting and "Meeting
+([Meeting No]) has been Updated" for a change. The mail lists the Meeting No, Committee Name, Place, Venue, Meeting
+Date, Meeting Time and Agenda Submission Date. It goes to you, the person who saved, and by blind copy to every other
+active user who is not the Admin role and has a mail address. The alert of it goes to the same other users, also to
+those without a mail address. An inactive user gets neither. When no other user has a mail address, no mail is sent at
+all, not even to you, and the screen says so in green (see below). An address that is not valid is skipped without a
+message. The meeting is saved in every case; the mail follows
+the save.
+
+Messages and what to do:
+
+- "Successfully Saved": the meeting was saved and its mail was sent (an address that is not valid is skipped
+  without a message).
+- In green: "The meeting was saved. No mail was sent because there were no recipients.": the meeting is saved; no other
+  user has a mail address, so no mail was sent, also not to you.
+- "The meeting was saved, but the mail could not be sent. The error is in the error log.": the meeting is saved, but
+  its mail was not sent. The mail settings are on SMTP Configuration (an Admin screen). The details are kept in the
+  error log, which your organisation's BMMS support can read.
+- "Committee Name is required Field": you pressed Add before you chose a committee. Choose the committee first.
+- "Member not tagged for this committee.": the committee has no member yet. Tag its members on Committee Member Tag /
+  UnTag first.
+- "Place is required field", "Venue is required field", "Meeting Date is required field", "Meeting Time is required
+  field" and "Agenda Submission Date is required field": fill in the box that the message names. The form stays open.
+- "The meeting date should be greater than the previous meeting date for the same committee": choose a later Meeting
+  Date.
+- "The Meeting Date cannot be before today.": choose today or a later date. When you edit a meeting, only a date you
+  changed is checked.
+- "The Agenda Submission Date cannot be before today.": choose today or a later date (a changed date only, on an edit).
+- "The Agenda Submission Date must be on or before the Meeting Date.": change one of the two dates.
+- "Attendance is recorded for this meeting, so its date and committee cannot be changed. Venue, time and the other
+  details can still be changed.": BMMS shows it when you open such a meeting with Edit.
+- "The meeting date has passed, so this meeting can no longer be edited or deleted.": the meeting is closed for change.
+- "Record Deleted Successfully": the meeting was deleted.
+- "You cannot delete this record, because it has references.": the meeting has members, agenda items or attendance, so
+  it cannot be deleted.
+- "The meeting could not be deleted. The error is in the error log.": nothing was deleted. The details are kept in the
+  error log, which your organisation's BMMS support can read.
+- "The meeting or member no longer exists. Reload the page.": reload the page.
+
+[Screenshot: Meeting Master, the meeting form opened with Edit (file controller-meeting-master-form.png) - supplied by Gashpy Software]
+
+### Meeting - Member Tag / UnTag
+
+Purpose: to tag members to one meeting, with the member type that applies to meetings, and to change or delete those
+rows. The members of the committee are tagged on Committee Member Tag / UnTag, not here.
+
+Who sees it: the Controller and the Admin.
+
+Open it from the Master menu, item Meeting - Member Tag / UnTag. The page is headed "Meeting Member Tagging" and the
+breadcrumb reads "Master / Meeting Member Tagging".
+
+Fields and buttons:
+
+- The card "Meeting members" has the drop-downs "Committee Name *" and "Meeting No *" and the button Add. Meeting No
+  lists the meetings of the committee you chose. When you choose a meeting, its members are listed. The columns are
+  S.No., Meeting No, Member Name, Designation, Member Type, Status (Active or InActive), Edit and Delete. Click a column
+  heading to sort the list. When the meeting has no member, the list says "No such records found".
+- The card "Meeting member details" is the form. A star (*) marks a box you must fill in. When you choose a member, a
+  panel at the right shows the details of that member.
+  - Committee Name and Meeting No: the ones you chose; you cannot change them.
+  - Member Name *: a drop-down of the members who are not tagged to this meeting yet. When you edit a row, the name is
+    shown and you cannot change it.
+  - Member Type *: the active member types set up for meetings (Member Type Master, an Admin screen). When you edit a
+    row whose type is not on that list any more, the type is added with " (inactive)" or " (committee type)" after its
+    name.
+  - Status: Active or InActive. It is greyed when you add a row and open when you edit one.
+- The form has the buttons Save and Cancel. When you edit a row, the first button reads Update.
+
+Steps:
+
+1. Choose the committee in "Committee Name", then the meeting in "Meeting No". The members of the meeting are listed.
+2. To add a member, press Add, choose the Member Name and the Member Type, and press Save.
+3. To change a row, press Edit on it, change the boxes and press Update.
+4. To delete a row, press Delete on it and answer OK to "Are you sure you want to delete this Record?".
+5. Cancel closes the form without saving.
+
+Messages and what to do:
+
+- "Committee Name is required field" and "Meeting No is required field": you pressed Add before you chose them. Choose
+  the committee and the meeting first.
+- "No UnTagged Members Available for this Meeting": every member is tagged to this meeting already.
+- "Member Name is required field" and "Member Type is required field": fill in the box that the message names. The form
+  stays open.
+- "Successfully Saved": the row was saved. The list is shown again.
+- "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.": BMMS shows
+  it when you choose such a meeting. Add is greyed, and Edit and Delete are greyed on every row. Nothing can be changed.
+- "This member's attendance is recorded for the meeting, so they cannot be removed.": the attendance of this member is
+  recorded, so you cannot delete the row.
+- "The member type [member type] cannot be used here: it is inactive or belongs to the other tagging page. Reload the
+  page and choose another type.": choose another Member Type.
+- "The meeting or member no longer exists. Reload the page.": reload the page.
+- "Record Not Saved": the row was not saved. Try again.
+- "Record Deleted Successfully": the row was deleted.
+- "You cannot delete this record, because it has references.": the row is in use, so it cannot be deleted.
+
+[Screenshot: Meeting Member Tagging, a committee and a meeting chosen (file controller-meeting-member-tag-list.png) - supplied by Gashpy Software]
+
+### Attendance
+
+Purpose: to record who was present at a meeting and who chaired it. The screen lists the members of the committee and
+the members tagged to the meeting.
+
+Who sees it: the Controller and the Admin.
+
+Open it from the Master menu, item Attendance. The screen is headed ":: Attendance" and has no breadcrumb.
+
+Fields and buttons:
+
+- "Committee Name :" and "Meeting No :", both drop-downs with a star (*). Meeting No lists the meetings of the
+  committee you chose. When you choose a meeting, the two lists and the buttons appear.
+- "Chairman Name :" (*): a drop-down ("-Select-", then the committee members). It is empty until you choose a
+  meeting. The chairman saved before is shown.
+- "Committee Members :" and "Meeting Members :": two lists with the columns Select, Member Name, Designation Name and
+  Member Type Name. Tick Select on the row of each member who was present. The tick in the heading of Select ticks or
+  unticks every row of that list. The attendance saved before is shown as ticks.
+- The buttons Update and Cancel. Cancel opens the Dashboard.
+
+Steps:
+
+1. Choose the committee and the meeting.
+2. Choose the chairman.
+3. Tick every member who was present, in both lists. A member you leave unticked is saved as absent.
+4. Press Update and answer OK to "Do you want to Update Attendance?".
+
+Attendance is saved only for a meeting that is dated today or earlier. It is also tied to the other stages of the
+meeting. BMMS keeps the order: agenda finalized first, then attendance, then minutes. Until the agenda of the meeting
+is finalized, the chairman, the ticks and Update are greyed. Once the minutes are finalized, they are greyed again.
+
+Messages and what to do:
+
+- "Attendance Successfully Updated": the attendance and the chairman were saved.
+- "Please select Chairman Name": choose the chairman, then press Update again.
+- "Attendance cannot be marked for a meeting that has not yet taken place.": the meeting date is still to come. Come
+  back on the day of the meeting.
+- "The agenda of this meeting is not finalized yet. Finalize the agenda (Agenda, Agenda Finalize) first.": BMMS shows it
+  when you choose the meeting. Finalize the agenda, then record the attendance.
+- "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.": BMMS shows
+  it when you choose the meeting. Nothing can be changed.
+- "[name] is not a member of this committee on the meeting date.": the chairman you chose was not on the committee on
+  the date of the meeting. Choose another chairman. Nothing was saved.
+- "Some members are not on the committee on the meeting date, so their attendance was not saved. Reload the meeting to
+  see the current list.": the attendance of those members was not saved. Choose the meeting again and check the lists.
+- "Your session is no longer valid. Please log in again.": sign in again.
+
+[Screenshot: Attendance, a meeting chosen with the chairman and the ticked members (file controller-attendance-meeting.png) - supplied by Gashpy Software]
+
+### Designation Master
+
+Purpose: to keep the designations, the job titles you choose for members and for users. You add a designation, change a
+designation, or delete a designation.
+
+Who sees it: only you, the Admin.
+
+Open it from the Master menu, item Designation Master. The breadcrumb reads "Master / Designation Master".
+
+Fields and buttons:
+
+- The card "Designations" shows the list. Add opens an empty form. The columns are S.No., Designation Code,
+  Designation Name and Status. Each row has Edit and Delete. Click a column heading to sort the list. When there is no
+  designation, the list says "No such records found".
+- The card "Designation details" is the form. A star (*) marks a box you must fill in:
+  - Designation Code: BMMS fills it in; you cannot change it.
+  - Designation Name *.
+  - Status: Active or InActive. It is greyed when you add a designation and open when you edit one.
+- The form has the buttons Save and Cancel. When you edit a designation, the first button reads Update.
+
+Steps:
+
+1. To add a designation, press Add, type the Designation Name and press Save.
+2. To change a designation, press Edit on its row, change the boxes and press Update.
+3. To delete a designation, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+4. Cancel closes the form without saving.
+
+Messages and what to do:
+
+- "Successfully Saved": the designation was saved. The list is shown again.
+- "Record Not Saved": the designation was not saved. Try again.
+- "Designation Name is required field": type the Designation Name. The form stays open.
+- "Duplicate Designation not allowed": another designation has this name (capital letters make no difference). Choose
+  another name.
+- "Record Deleted Successfully": the designation was deleted.
+- "You cannot delete this record, because it has references.": the designation is in use, so it cannot be deleted.
+
+Notes: Member Master and User Master offer only the active designations. To stop offering a designation, change its
+Status to InActive.
+
+[Screenshot: Designation Master, the list of the designations (file admin-designation-master-list.png) - supplied by Gashpy Software]
+
+### Member Type
+
+The menu item Member Type opens the page "Member Type Master".
+
+Purpose: to keep the member types, the capacities in which a member is tagged (for example Chairman or Invitee). Each
+type is used either on committees or on meetings. You add a member type, change one, or delete one.
+
+Who sees it: only you, the Admin.
+
+Open it from the Master menu, item Member Type. The page is headed "Member Type Master" and the breadcrumb reads
+"Master / Member Type Master".
+
+Fields and buttons:
+
+- The card "Member types" shows the list. Add opens an empty form. The columns are S.No., Member Type Code, Member Type
+  Name, Used On, Display Order and Status. Each row has Edit and Delete. Click a column heading to sort the list.
+- "Used On" says which page offers the type: Committee (Committee Member Tag / UnTag) or Meeting (Meeting - Member Tag /
+  UnTag). Each of those pages lists the active types in display order.
+- A reserved type shows " (reserved)" after its name. The application uses it for the minutes and the notices, so Edit
+  and Delete are greyed on its row. Hold the pointer on them to read "Reserved member type: it cannot be changed"
+  (Edit) and "Reserved member type: it cannot be deleted" (Delete).
+- A type that is in use cannot be deleted or moved to the other page. Delete is greyed on its row; hold the pointer on
+  it to see how many committee and meeting member rows use the type. Make the type inactive instead.
+- The card "Member type details" is the form. A star (*) marks a box you must fill in:
+  - Member Type Code *: up to 50 characters.
+  - Member Type Name *: up to 50 characters.
+  - Used On *: "- Select -", Committee or Meeting. When the type is in use, the box is greyed and a note says "In use on
+    [n] committee and [m] meeting member rows, so it stays on this page."
+  - Display Order: a number from 0 to 9999. Lower numbers come first in the drop-downs and the minutes.
+  - Status: Active or InActive. It is greyed when you add a type and open when you edit one.
+- The form has the buttons Save and Cancel. When you edit a type, the first button reads Update.
+
+Steps:
+
+1. To add a member type, press Add, fill in the boxes and press Save.
+2. To change a member type, press Edit on its row, change the boxes and press Update.
+3. To delete a member type, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+4. Cancel closes the form without saving.
+
+Messages and what to do:
+
+- "Successfully Saved": the member type was saved. The list is shown again.
+- "Member Type Code is required field", "Member Type Name is required field" and "Used On is required field": fill in
+  the box that the message names. The form stays open.
+- "Display Order must be a number from 0 to 9999.": type a whole number in that range.
+- "Member Type Code must be 1 to 50 characters, without line breaks, tabs or characters the database cannot store." and
+  "Member Type Name must be 1 to 50 characters, without line breaks, tabs or characters the database cannot store.":
+  correct the box. The form stays open.
+- "Choose where the member type is used: Committee or Meeting." and "Choose a status.": choose a value in that box.
+- "Another member type already has this code." and "Another member type already has this name.": choose another code
+  or name.
+- "This member type is in use ([n] member rows), so it cannot be moved to the other tagging page.": keep Used On as it
+  is. The form stays open.
+- "This member type is in use ([n] member rows), so it cannot be deleted. You can make it inactive instead.": change its
+  Status to InActive.
+- "This member type no longer exists. Reload the page.": reload the page.
+- "Only an Admin can change member types." and "Your session is no longer valid. Please log in again.": sign in again
+  as an Admin.
+- "Record Not Saved": the member type was not saved. Try again.
+- "Record Deleted Successfully": the member type was deleted.
+
+[Screenshot: Member Type Master, the list of the member types (file admin-member-type-list.png) - supplied by Gashpy Software]
+
+### Subject Type
+
+Purpose: to keep the subject types, the kinds of subject that a person chooses for a new agenda item. You add a subject
+type, change one, or delete one.
+
+Who sees it: only you, the Admin.
+
+Open it from the Master menu, item Subject Type. The page is headed "Subject Type Master" and the breadcrumb reads
+"Master / Subject Type Master".
+
+Fields and buttons:
+
+- The card "Subject types" shows the list. Add opens an empty form. The columns are S.No., Subject Type Code, Subject
+  Type Name and Status. Each row has Edit and Delete. Click a column heading to sort the list. When there is no subject
+  type, the list says "No such records found".
+- The card "Subject type details" is the form. A star (*) marks a box you must fill in:
+  - Subject Type Code: BMMS fills it in; you cannot change it.
+  - Subject Type Name *.
+  - Display Order No *: digits only, at most 3.
+  - Status: Active or InActive. It is greyed when you add a subject type and open when you edit one.
+- The form has the buttons Save and Cancel. When you edit a subject type, the first button reads Update.
+
+Steps:
+
+1. To add a subject type, press Add, fill in the boxes and press Save.
+2. To change a subject type, press Edit on its row, change the boxes and press Update.
+3. To delete a subject type, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+4. Cancel closes the form without saving.
+
+Messages and what to do:
+
+- "Successfully Saved": the subject type was saved. The list is shown again.
+- "Record Not Saved": the subject type was not saved. Try again.
+- "Subject Type Name is required field" and "Display Order is required field": fill in the box that the message names.
+  The form stays open.
+- "Duplicate Subject Type not allowed": another subject type has this name (capital letters make no difference). Choose
+  another name.
+- "Record Deleted Successfully": the subject type was deleted.
+- "You cannot delete this record, because it has references.": the subject type is in use, so it cannot be deleted.
+
+[Screenshot: Subject Type Master, the list of the subject types (file admin-subject-type-list.png) - supplied by Gashpy Software]
+
+### Decision Type
+
+Purpose: to keep the decision types, the choices offered as the Decision of a minute in Update Minutes. You add a
+decision type, change one, or delete one.
+
+Who sees it: only you, the Admin.
+
+Open it from the Master menu, item Decision Type. The page is headed "Decision Type Master" and the breadcrumb reads
+"Master / Decision Type Master".
+
+Fields and buttons:
+
+- The card "Decision types" shows the list. Add opens an empty form. The columns are S.No., Decision Type Code,
+  Decision Type Name and Status. Each row has Edit and Delete. Click a column heading to sort the list. When there is
+  no decision type, the list says "No such records found".
+- The card "Decision type details" is the form. A star (*) marks a box you must fill in:
+  - Decision Type Code: BMMS fills it in; you cannot change it.
+  - Decision Type Name *.
+  - Status: Active or InActive. It is greyed when you add a decision type and open when you edit one.
+- The form has the buttons Save and Cancel. When you edit a decision type, the first button reads Update.
+
+Steps:
+
+1. To add a decision type, press Add, type the Decision Type Name and press Save.
+2. To change a decision type, press Edit on its row, change the boxes and press Update.
+3. To delete a decision type, press Delete on its row and answer OK to the question that BMMS asks.
+4. Cancel closes the form without saving.
+
+Messages and what to do:
+
+- "Successfully Saved": the decision type was saved. The list is shown again.
+- "Record Not Saved": the decision type was not saved. Try again.
+- "Decision Type Name is required field": type the Decision Type Name. The form stays open.
+- "Duplicate Decision Type not allowed": another decision type has this name (capital letters make no difference).
+  Choose another name.
+- "Record Deleted Successfully": the decision type was deleted.
+- "You cannot delete this record, because it has references.": the decision type is in use, so it cannot be deleted.
+
+Notes: Update Minutes offers only the active decision types. To stop offering a decision type, change its Status to
+InActive.
+
+[Screenshot: Decision Type Master, the list of the decision types (file admin-decision-type-list.png) - supplied by Gashpy Software]
+
+### Backup Database
+
+Purpose: to make a backup copy of the BMMS database, and to keep a list of the backups that were made.
+
+Who sees it: only you, the Admin.
+
+Open it from the Admin menu, item Backup Database. The screen is headed ":: Backup Database" and has no breadcrumb.
+
+Fields and buttons:
+
+- The button "Backup Database". Under it a note, which begins "Note :", says where the backup files are kept. Read the
+  note on the screen: it names the folder on the BMMS server.
+- A list of the backups made. The columns are S.No., Backup File Name, Backup By, Backup Date Time and User IP
+  Address. Backup By shows the name and the login of the person who made the backup ("Name (login)"). Click a column
+  heading to sort the list. When no backup was made, the list says "No such records found".
+
+Steps:
+
+1. Press "Backup Database".
+2. Answer OK to "Are you sure to Create Database Backup?".
+3. Look at the list: the new backup is one more row. Its file name starts with "SqlBakup-", followed by the date and the
+   time of the backup.
+
+Messages and what to do:
+
+- BMMS shows no message after the button. The new row in the list shows that the backup was made. If no new row
+  appears, tell your organisation's BMMS support.
+
+Notes: the backup file stays in the folder that the note names. Reset Database deletes the list but not the files: see
+"Reset Database". A backup holds all the data of BMMS: keep the folder and any copies where only authorised people can
+read them. If the backup fails, BMMS shows its error page; tell your organisation's BMMS support.
+
+### SMTP Configuration
+
+Purpose: to keep the mail settings that BMMS uses to send every mail: the mail server, the login if the server needs
+one, the sender address and an address that gets a blind copy.
+
+Who sees it: only you, the Admin.
+
+Open it from the Admin menu, item SMTP Configuration. The screen is headed ":: SMTP Server Configuration" and has no
+breadcrumb.
+
+Fields and buttons:
+
+- SMTP Server * and SMTP Server Port *.
+- User Name and Password. The Password is shown as stars (****************), never as the real password. When the server
+  needs no login, both boxes are empty. A line under the boxes says: "User Name and Password: fill both for a mail
+  server that needs a login, or leave both empty for one without login."
+- From Mail Id *: the address every mail goes out from.
+- Bcc: the address that gets a blind copy of every mail. See "Alerts and mails you receive".
+- When you open the screen, the boxes are greyed and the button is Edit. After you press Edit, the boxes are open and
+  the buttons are Update and Cancel.
+
+Steps:
+
+1. Press Edit.
+2. Change the boxes. The saved password is not shown: when the server needs a login, type the Password again, even if
+   you do not change it. The Password box does not take a space, a full stop, a comma or a semicolon.
+3. Press Update. Cancel closes the boxes again without saving; the saved settings stay.
+
+BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings here, every
+mail fails.
+
+Messages and what to do:
+
+- "Successfully updated.": the settings were saved. The boxes are greyed again.
+- "SMTP Server is required field", "SMTP Server Port is required field" and "From Mail Id is required field": fill in
+  the box that the message names.
+- "User Name and Password go together: fill both, or leave both empty for a mail server without login": fill in both
+  boxes, or empty both.
+- "Invalid E-Mail Id": From Mail Id must be one plain address. A name with an address in angle brackets, or several
+  addresses, are refused.
+
+[Screenshot: SMTP Configuration, the saved settings with the boxes greyed (file admin-smtp-configuration.png) - supplied by Gashpy Software]
+
+### Audit Trail
+
+Purpose: to show the changes that BMMS recorded: what was changed, by whom and when. You read the record for a period,
+for all users or for one user. Nothing on the screen can be changed.
+
+Who sees it: only you, the Admin.
+
+Open it from the Admin menu, item Audit Trail. The screen is headed ":: Audit Trail Report" and has no breadcrumb.
+
+Fields and buttons:
+
+- "From Date :" (*) and "To Date :". Both start with today's date. You cannot type in them: press the small calendar
+  picture and choose the date (dd-MMM-yyyy).
+- "User :": "- All -", then every user, also the inactive users and the protected system account, written "Name
+  (login)" (with " (inactive)" after an inactive user).
+- The button Submit.
+- The list under the boxes. The columns are S.No., Audit Table, Key Field, Key Value, Field Name, Update By and Update
+  On. Update By shows "Name (login)", or "(unknown user)" for a user that no longer exists. Click a column heading to
+  sort the list. When nothing was recorded for your choice, the list says "No such records found".
+
+Steps:
+
+1. When you open the screen, the list shows the records of today for all users.
+2. To look at another period or one user, choose the dates and the user and press Submit.
+
+Notes: a change of the setting "Department without an active Manager" is written to the audit trail (see System
+Settings). If To Date is earlier than From Date, the list is empty.
+
+[Screenshot: Audit Trail, the list for one user and two days (file admin-audit-trail.png) - supplied by Gashpy Software]
+
+### Reset Database
+
+Warning: Reset Database erases all the data in BMMS. It cannot be undone. Use it only on a test database, never on a
+database whose data you need.
+
+Purpose: to bring the database back to its first state, with only the default data. Only you can open it.
+
+Open it from the Admin menu, item Reset Database. The breadcrumb reads "Utilities / Reset Database".
+
+Fields and buttons: the screen has three cards.
+
+- "What a reset does". It names the database that will be reset (in bold). A reset permanently deletes every committee,
+  meeting, agenda item, minute, action item, alert, member, user, role and master record, and the login, backup, mail and
+  change audit. It then makes the default data again: the four default users, the roles, departments, designations,
+  member, decision and subject types, and the two default committees. It keeps the organisation settings and logo, and
+  the other system settings. It replaces the mail settings (SMTP Configuration) by the default that sends no real mail
+  (the standard setting). Afterwards you are signed out. Sign in as admin with the default password: BMMS asks you to
+  choose a new one at once. If anything goes wrong during the reset, nothing is changed.
+- "Files that a reset does not remove". A reset does not remove the uploaded files. A list with the columns Folder and
+  Files shows how many files each of five upload folders holds: the agenda attachments, the agenda texts, the member
+  photos, the member resumes and the database backups. After a reset the agenda numbers and the member codes start
+  again, so a new upload with the same number or code and file name replaces an old file. Remove these files
+  separately if they must go.
+- "Confirm". The box "Type the database name" and the button "Reset Database". The name to type is the one shown in
+  the first card; capital letters do not matter.
+
+Steps:
+
+1. Read the first card. Check the database name.
+2. Type the database name in "Type the database name".
+3. Press "Reset Database". BMMS asks a question that repeats what the reset deletes and keeps and ends with "Continue?".
+   Answer OK only if you are sure.
+4. While the reset runs, a box says "Reset in progress, please wait." It can take a few minutes. Do not close or reload
+   the screen. When the reset is done, the sign-in page opens.
+
+Messages and what to do:
+
+- "The name you typed is not the name of this database. Nothing was changed.": type the name shown on the screen.
+- "The reset did not run; nothing was changed. The error is in the error log.": nothing was changed. Tell your
+  organisation's BMMS support; the details are kept in the error log, which they can read.
+- "The page got no answer from the server. The reset may have finished: sign in again as admin to check.": the screen
+  lost the answer. Sign in again as admin.
+- "Only an Admin can reset the database. Nothing was changed." and "Your session is no longer valid. Please log in
+  again.": sign in again as an Admin.
+
+Notes: after a reset only the default users exist, and every mail fails until you enter real settings on SMTP
+Configuration. After a reset, add your own Controller on User Master, then Deactivate the other default users before
+anyone else uses BMMS.
 
 ## Tasks by goal
 

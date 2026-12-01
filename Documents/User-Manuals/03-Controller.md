@@ -781,6 +781,374 @@ Steps:
 
 ![Minutes Confirmation as the Controller, a meeting chosen with the Minutes Items list](images/controller-minutes-confirmation-items.png)
 
+### Member Master
+
+Purpose: to keep the list of members, the people you tag to committees and to meetings. You add a member, change the
+details of a member, or delete a member.
+
+Who sees it: the Controller and the Admin.
+
+Open it from the Master menu, item Member Master. The breadcrumb reads "Master / Member Master".
+
+Fields and buttons:
+
+- The card "Members" shows the list. Add opens an empty form. The columns are S.No., Member Code, Member Name,
+  Designation, Email Id and Date of Join. Each row has Edit and Delete. Click a column heading to sort the list. When
+  there is no member, the list says "No Members Found".
+- The card "Member details" is the form. A star (*) marks a box you must fill in. It has four groups:
+  - Personal: Member Code (BMMS fills it in; you cannot change it), Member Name *, Sex * ("- Select -", Male or
+    Female), Designation * (the active designations), Date of Birth *, Date of Join * and Email Id *.
+  - Address: Address1, Address2, Address3, City, State and Pin Code.
+  - Documents: Photo Path and Resume Path. Each is a box to choose a file from your computer.
+  - Directorship and status: DIN No, Date of Relieving and Status * (Active or InActive). When you add a member the
+    Status is Active and greyed; when you edit a member you can change it.
+- You cannot type in the three date boxes (Date of Birth, Date of Join and Date of Relieving). Press the small
+  calendar picture beside the box and choose the date. The date is written as dd-MMM-yyyy, for example 25-Nov-2026.
+- The form has the buttons Save and Cancel. When you edit a member, the first button reads Update.
+
+Steps:
+
+1. To add a member, press Add, fill in the boxes and press Save.
+2. To change a member, press Edit on its row, change the boxes and press Update. If you choose no new file under Photo
+   Path or Resume Path, the file saved before stays.
+3. To delete a member, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+4. Cancel closes the form without saving.
+
+After Save, Update or Delete the list is shown again with the message above it.
+
+Messages and what to do:
+
+- "Successfully Saved": the member was saved.
+- "Record Not Saved": the member was not saved. Try again.
+- "Member name is required field", "Sex is required field", "Designation name is required field", "Date of birth is
+  required field", "Date of join is required field" and "Email id is required field": fill in the box that the message
+  names. The form stays open.
+- "Invalid E-Mail Id": the Email Id is not an address such as user@example.com. Correct it.
+- "Date of Birth should not be greater than current date": choose an earlier Date of Birth.
+- "Date of Join should not be greater than current date", "Date of Join should be greater than Date of Birth" and
+  "Date of Relieving should be greater than Date of Join": choose another date. The form stays open.
+- "Record Deleted Successfully": the member was deleted.
+- "You cannot delete this record, because it has references.": the member is in use, so it cannot be deleted.
+
+Notes: tag a member to a committee on Committee Member Tag / UnTag, and to a meeting on Meeting - Member Tag / UnTag.
+
+[Screenshot: Member Master, the member form opened with Edit (file controller-member-master-form.png) - supplied by Gashpy Software]
+
+### Committee Master
+
+Purpose: to keep the committees whose meetings BMMS handles. You add a committee, change a committee, or delete a
+committee. A meeting can be added for a committee only after members are tagged to it (see "Committee Member Tag /
+UnTag").
+
+Who sees it: the Controller and the Admin.
+
+Open it from the Master menu, item Committee Master. The breadcrumb reads "Master / Committee Master".
+
+Fields and buttons:
+
+- The card "Committees" shows the list. Add opens an empty form. The columns are S.No., Committee Code, Committee
+  Name, Incorporation Date, Cessation Date and Status. Each row has Edit and Delete. Click a column heading to sort the
+  list. When there is no committee, the list says "No such records found".
+- The card "Committee details" is the form. A star (*) marks a box you must fill in:
+  - Committee Code: BMMS fills it in; you cannot change it.
+  - Committee Name *.
+  - Is Board *: a tick box.
+  - Incorporation Date *: press the small calendar picture and choose the date (dd-MMM-yyyy).
+  - Meeting Start No *: digits only, at most 5. BMMS puts 1 in the box when you add a committee. Once the committee
+    has a meeting, the box is greyed when you edit the committee.
+  - Committee Color Code: a colour written like #FFFFFF. The button "..." opens a colour chooser. You may leave the box
+    as it is.
+  - Cessation Date: the same calendar picture. It is greyed when you add a committee and open when you edit one.
+  - Status *: shows Active or InActive. It is greyed: you cannot change it on this screen.
+- The form has the buttons Save and Cancel. When you edit a committee, the first button reads Update.
+
+Steps:
+
+1. To add a committee, press Add, fill in the boxes and press Save.
+2. To change a committee, press Edit on its row, change the boxes and press Update.
+3. To delete a committee, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+4. Cancel closes the form without saving.
+
+After Save, Update or Delete the list is shown again with the message above it.
+
+When a committee is saved, BMMS sends a mail "Committee ([Committee Code]) has been Created" for a new committee and
+"Committee ([Committee Code]) has been Updated" for a change. The mail lists the Committee Code, Committee Name, Is
+Board and Incorporation Date. It goes to you, the person who saved, and by blind copy to every other active user who is not the Admin
+role and has a mail address. The alert of it goes to the same other users, also to those without a mail address. An
+inactive user gets neither. When no other user has a mail address, no mail is sent at all, not even to you, and the
+screen says so in green (see below). An address that is not valid is skipped without a message. The committee is saved in every case; the mail follows the save.
+
+Messages and what to do:
+
+- "Successfully Saved": the committee was saved and its mail was sent (an address that is not valid is skipped
+  without a message).
+- In green: "The committee was saved. No mail was sent because there were no recipients.": the committee is saved;
+  no other user has a mail address, so no mail was sent, also not to you.
+- "The committee was saved, but the mail could not be sent. The error is in the error log.": the committee is saved,
+  but its mail was not sent. The mail settings are on SMTP Configuration (an Admin screen). The details are kept in the
+  error log, which your organisation's BMMS support can read.
+- "Committee name is required field", "Incorporation date is required field" and "Meeting starting no is required
+  field": fill in the box that the message names. The form stays open.
+- "Incorporation Date is required.": choose the Incorporation Date.
+- "Duplicate Committee Name not allowed": another committee has this name (capital letters make no difference). Choose
+  another name.
+- "Meeting starting no must be greater then zero." (the screen's spelling): type 1 or more in Meeting Start No.
+- "Record deleted successfully.": the committee was deleted.
+- "This is master record. So you cannot delete.": this committee is a master record and cannot be deleted.
+- "You cannot delete this record, because it has references.": the committee is in use, so it cannot be deleted.
+
+[Screenshot: Committee Master, the list of the committees (file controller-committee-master-list.png) - supplied by Gashpy Software]
+
+### Committee Member Tag / UnTag
+
+Purpose: to tag members to a committee: who sits on it, as which member type, from which date, and whether sitting fees
+apply. You can change a row, or delete it to take the member off the committee.
+
+Who sees it: the Controller and the Admin.
+
+Open it from the Master menu, item Committee Member Tag / UnTag. The page is headed "Committee Member Tagging" and the
+breadcrumb reads "Master / Committee Member Tagging".
+
+Fields and buttons:
+
+- The card "Committee members" has the drop-down "Committee Name *" ("- Select -", then the active committees) and Add.
+  When you choose a committee, its members are listed at once. The columns are S.No., Committee Name, Member Name,
+  Designation, Member Type, Appointment Date, Cessation Date and Is Fee Applicable (Yes or No). Each row has Edit and
+  Delete. Click a column heading to sort the list. When the committee has no member, the list says "No such records
+  found".
+- The card "Committee member details" is the form. A star (*) marks a box you must fill in. When you choose a member, a
+  panel at the right shows the details of that member: Member Code, Member Name, Designation, Date of Join and EmailId.
+  - Committee Name: the committee you chose; you cannot change it.
+  - Member Name *: a drop-down of the members who are not tagged to this committee yet. When you edit a row, the name
+    is shown and you cannot change it.
+  - Member Type *: the active member types set up for committees (Member Type Master, an Admin screen). When you edit
+    a row whose type is not on that list any more, the type is added to the drop-down with " (inactive)" or " (meeting
+    type)" after its name.
+  - Appointment Date *: press the small calendar picture and choose the date (dd-MMM-yyyy).
+  - Cessation Date: the same calendar picture. It is greyed when you add a row and open when you edit one.
+  - Applicable Sitting Fees: Yes or No. It is No when you add a row.
+  - Applicable Fee: the amount (digits and a point). Choosing Yes opens the box (it shows 0); choosing No greys the box
+    and sets it to 0.
+- The form has the buttons Save and Cancel. When you edit a row, the first button reads Update.
+
+Steps:
+
+1. Choose the committee in "Committee Name".
+2. To add a member, press Add, choose the Member Name and the Member Type, choose the Appointment Date, set the sitting
+   fee if one applies, and press Save.
+3. To change a row, press Edit on it, change the boxes and press Update.
+4. To take a member off the committee, press Delete on the row and answer OK to "Are you sure you want to delete this
+   Record?".
+5. Cancel closes the form without saving.
+
+Messages and what to do:
+
+- "Please Select Committee Name": you pressed Add before you chose a committee. Choose the committee first.
+- "No UnTagged Members Available for this Committee": every member is tagged to this committee already. Add the new
+  member on Member Master first.
+- "Member name is required field", "Member type is required field" and "Appointment date is required field": fill in
+  the box that the message names. The form stays open.
+- "Appointment Date should be greater than Committee Incorporation Date": the Appointment Date is before the
+  Incorporation Date of the committee. Choose a later date.
+- "Successfully Saved": the row was saved. The list is shown again.
+- "The member type [member type] cannot be used here: it is inactive or belongs to the other tagging page. Reload the
+  page and choose another type.": choose another Member Type.
+- "The meeting or member no longer exists. Reload the page.": reload the page.
+- "Record Not Saved": the row was not saved. Try again.
+- "Record Deleted Successfully": the row was deleted.
+- "You cannot delete this record, because it has references.": the row is in use, so it cannot be deleted.
+
+Notes: a meeting can be added for a committee only after members are tagged to it.
+
+[Screenshot: Committee Member Tagging, the list of the members of a committee (file controller-committee-member-tag-list.png) - supplied by Gashpy Software]
+
+### Meeting Master
+
+Purpose: to create the meetings of a committee, and to change or delete a meeting while it is open for change. BMMS
+gives each new meeting the next number of its committee. The Dashboard shows a new meeting as "Open for submission".
+
+Who sees it: the Controller and the Admin.
+
+Open it from the Master menu, item Meeting Master. The breadcrumb reads "Master / Meeting Master".
+
+Fields and buttons:
+
+- The card "Meetings" has the drop-down "Committee Name" ("- Select -", then the active committees) and Add. When you
+  choose a committee, its meetings are listed. The columns are S.No., Meeting No, Committee Name, Place, Venue, Meeting
+  Date, MeetingTime (the time, followed by "Hrs."), Agenda Submission Date, Edit and Delete. Click a column heading to
+  sort the list. When the committee has no meeting, the list says "No such records found".
+- The card "Meeting details" is the form. A star (*) marks a box you must fill in:
+  - Committee Name: the committee you chose; you cannot change it.
+  - Meeting No: BMMS fills it in; you cannot change it.
+  - Place *.
+  - Venue *: a box for several lines.
+  - Meeting Date *: press the small calendar picture and choose the date (dd-MMM-yyyy).
+  - Meeting Time *: hours and minutes, written 00:00, followed by "Hrs.".
+  - Agenda Submission Date *: the same calendar picture.
+- The form has the buttons Save and Cancel. When you edit a meeting, the first button reads Update.
+
+Steps:
+
+1. Choose the committee in "Committee Name".
+2. To add a meeting, press Add, fill in the boxes and press Save.
+3. To change a meeting, press Edit on its row, change the boxes and press Update.
+4. To delete a meeting, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+5. Cancel closes the form without saving.
+
+After Save, Update or Delete the list is shown again with the message above it.
+
+A meeting is open for change for the whole of its Meeting Date and closed from the next day. While it is open you can
+Edit and Delete it. After that BMMS refuses both with "The meeting date has passed, so this meeting can no longer be
+edited or deleted." The Meeting Time does not matter for this rule. When attendance is recorded for the meeting, the
+Meeting Date box is greyed and has no calendar picture; the Venue, the time and the other details can still be changed.
+Delete is refused when the meeting is in use (it has members, agenda items or attendance).
+
+When a meeting is saved, BMMS sends a mail "Meeting ([Meeting No]) has been Created" for a new meeting and "Meeting
+([Meeting No]) has been Updated" for a change. The mail lists the Meeting No, Committee Name, Place, Venue, Meeting
+Date, Meeting Time and Agenda Submission Date. It goes to you, the person who saved, and by blind copy to every other
+active user who is not the Admin role and has a mail address. The alert of it goes to the same other users, also to
+those without a mail address. An inactive user gets neither. When no other user has a mail address, no mail is sent at
+all, not even to you, and the screen says so in green (see below). An address that is not valid is skipped without a
+message. The meeting is saved in every case; the mail follows
+the save.
+
+Messages and what to do:
+
+- "Successfully Saved": the meeting was saved and its mail was sent (an address that is not valid is skipped
+  without a message).
+- In green: "The meeting was saved. No mail was sent because there were no recipients.": the meeting is saved; no other
+  user has a mail address, so no mail was sent, also not to you.
+- "The meeting was saved, but the mail could not be sent. The error is in the error log.": the meeting is saved, but
+  its mail was not sent. The mail settings are on SMTP Configuration (an Admin screen). The details are kept in the
+  error log, which your organisation's BMMS support can read.
+- "Committee Name is required Field": you pressed Add before you chose a committee. Choose the committee first.
+- "Member not tagged for this committee.": the committee has no member yet. Tag its members on Committee Member Tag /
+  UnTag first.
+- "Place is required field", "Venue is required field", "Meeting Date is required field", "Meeting Time is required
+  field" and "Agenda Submission Date is required field": fill in the box that the message names. The form stays open.
+- "The meeting date should be greater than the previous meeting date for the same committee": choose a later Meeting
+  Date.
+- "The Meeting Date cannot be before today.": choose today or a later date. When you edit a meeting, only a date you
+  changed is checked.
+- "The Agenda Submission Date cannot be before today.": choose today or a later date (a changed date only, on an edit).
+- "The Agenda Submission Date must be on or before the Meeting Date.": change one of the two dates.
+- "Attendance is recorded for this meeting, so its date and committee cannot be changed. Venue, time and the other
+  details can still be changed.": BMMS shows it when you open such a meeting with Edit.
+- "The meeting date has passed, so this meeting can no longer be edited or deleted.": the meeting is closed for change.
+- "Record Deleted Successfully": the meeting was deleted.
+- "You cannot delete this record, because it has references.": the meeting has members, agenda items or attendance, so
+  it cannot be deleted.
+- "The meeting could not be deleted. The error is in the error log.": nothing was deleted. The details are kept in the
+  error log, which your organisation's BMMS support can read.
+- "The meeting or member no longer exists. Reload the page.": reload the page.
+
+[Screenshot: Meeting Master, the meeting form opened with Edit (file controller-meeting-master-form.png) - supplied by Gashpy Software]
+
+### Meeting - Member Tag / UnTag
+
+Purpose: to tag members to one meeting, with the member type that applies to meetings, and to change or delete those
+rows. The members of the committee are tagged on Committee Member Tag / UnTag, not here.
+
+Who sees it: the Controller and the Admin.
+
+Open it from the Master menu, item Meeting - Member Tag / UnTag. The page is headed "Meeting Member Tagging" and the
+breadcrumb reads "Master / Meeting Member Tagging".
+
+Fields and buttons:
+
+- The card "Meeting members" has the drop-downs "Committee Name *" and "Meeting No *" and the button Add. Meeting No
+  lists the meetings of the committee you chose. When you choose a meeting, its members are listed. The columns are
+  S.No., Meeting No, Member Name, Designation, Member Type, Status (Active or InActive), Edit and Delete. Click a column
+  heading to sort the list. When the meeting has no member, the list says "No such records found".
+- The card "Meeting member details" is the form. A star (*) marks a box you must fill in. When you choose a member, a
+  panel at the right shows the details of that member.
+  - Committee Name and Meeting No: the ones you chose; you cannot change them.
+  - Member Name *: a drop-down of the members who are not tagged to this meeting yet. When you edit a row, the name is
+    shown and you cannot change it.
+  - Member Type *: the active member types set up for meetings (Member Type Master, an Admin screen). When you edit a
+    row whose type is not on that list any more, the type is added with " (inactive)" or " (committee type)" after its
+    name.
+  - Status: Active or InActive. It is greyed when you add a row and open when you edit one.
+- The form has the buttons Save and Cancel. When you edit a row, the first button reads Update.
+
+Steps:
+
+1. Choose the committee in "Committee Name", then the meeting in "Meeting No". The members of the meeting are listed.
+2. To add a member, press Add, choose the Member Name and the Member Type, and press Save.
+3. To change a row, press Edit on it, change the boxes and press Update.
+4. To delete a row, press Delete on it and answer OK to "Are you sure you want to delete this Record?".
+5. Cancel closes the form without saving.
+
+Messages and what to do:
+
+- "Committee Name is required field" and "Meeting No is required field": you pressed Add before you chose them. Choose
+  the committee and the meeting first.
+- "No UnTagged Members Available for this Meeting": every member is tagged to this meeting already.
+- "Member Name is required field" and "Member Type is required field": fill in the box that the message names. The form
+  stays open.
+- "Successfully Saved": the row was saved. The list is shown again.
+- "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.": BMMS shows
+  it when you choose such a meeting. Add is greyed, and Edit and Delete are greyed on every row. Nothing can be changed.
+- "This member's attendance is recorded for the meeting, so they cannot be removed.": the attendance of this member is
+  recorded, so you cannot delete the row.
+- "The member type [member type] cannot be used here: it is inactive or belongs to the other tagging page. Reload the
+  page and choose another type.": choose another Member Type.
+- "The meeting or member no longer exists. Reload the page.": reload the page.
+- "Record Not Saved": the row was not saved. Try again.
+- "Record Deleted Successfully": the row was deleted.
+- "You cannot delete this record, because it has references.": the row is in use, so it cannot be deleted.
+
+[Screenshot: Meeting Member Tagging, a committee and a meeting chosen (file controller-meeting-member-tag-list.png) - supplied by Gashpy Software]
+
+### Attendance
+
+Purpose: to record who was present at a meeting and who chaired it. The screen lists the members of the committee and
+the members tagged to the meeting.
+
+Who sees it: the Controller and the Admin.
+
+Open it from the Master menu, item Attendance. The screen is headed ":: Attendance" and has no breadcrumb.
+
+Fields and buttons:
+
+- "Committee Name :" and "Meeting No :", both drop-downs with a star (*). Meeting No lists the meetings of the
+  committee you chose. When you choose a meeting, the two lists and the buttons appear.
+- "Chairman Name :" (*): a drop-down ("-Select-", then the committee members). It is empty until you choose a
+  meeting. The chairman saved before is shown.
+- "Committee Members :" and "Meeting Members :": two lists with the columns Select, Member Name, Designation Name and
+  Member Type Name. Tick Select on the row of each member who was present. The tick in the heading of Select ticks or
+  unticks every row of that list. The attendance saved before is shown as ticks.
+- The buttons Update and Cancel. Cancel opens the Dashboard.
+
+Steps:
+
+1. Choose the committee and the meeting.
+2. Choose the chairman.
+3. Tick every member who was present, in both lists. A member you leave unticked is saved as absent.
+4. Press Update and answer OK to "Do you want to Update Attendance?".
+
+Attendance is saved only for a meeting that is dated today or earlier. It is also tied to the other stages of the
+meeting. BMMS keeps the order: agenda finalized first, then attendance, then minutes. Until the agenda of the meeting
+is finalized, the chairman, the ticks and Update are greyed. Once the minutes are finalized, they are greyed again.
+
+Messages and what to do:
+
+- "Attendance Successfully Updated": the attendance and the chairman were saved.
+- "Please select Chairman Name": choose the chairman, then press Update again.
+- "Attendance cannot be marked for a meeting that has not yet taken place.": the meeting date is still to come. Come
+  back on the day of the meeting.
+- "The agenda of this meeting is not finalized yet. Finalize the agenda (Agenda, Agenda Finalize) first.": BMMS shows it
+  when you choose the meeting. Finalize the agenda, then record the attendance.
+- "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.": BMMS shows
+  it when you choose the meeting. Nothing can be changed.
+- "[name] is not a member of this committee on the meeting date.": the chairman you chose was not on the committee on
+  the date of the meeting. Choose another chairman. Nothing was saved.
+- "Some members are not on the committee on the meeting date, so their attendance was not saved. Reload the meeting to
+  see the current list.": the attendance of those members was not saved. Choose the meeting again and check the lists.
+- "Your session is no longer valid. Please log in again.": sign in again.
+
+[Screenshot: Attendance, a meeting chosen with the chairman and the ticked members (file controller-attendance-meeting.png) - supplied by Gashpy Software]
+
 [[CONFIRM: the other screens are not written yet]]
 
 ## Tasks by goal
@@ -843,8 +1211,8 @@ Alerts:
 - After you save a meeting or a committee, the screen can say:
   - "Successfully Saved": the item is saved and the mail was sent.
   - "The meeting was saved. No mail was sent because there were no recipients." (for a committee: "The committee was
-    saved. No mail was sent because there were no recipients."): the item is saved, in green. Nobody had a mail
-    address to send to, so no mail was sent at all.
+    saved. No mail was sent because there were no recipients."): the item is saved, in green. No other user had a mail
+    address, so no mail was sent at all, not even to you.
   - "The meeting was saved, but the mail could not be sent. The error is in the error log." (for a committee: "The
     committee was saved, but the mail could not be sent. The error is in the error log."): the item is saved. The
     mail was not sent.
