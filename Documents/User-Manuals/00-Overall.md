@@ -6,11 +6,44 @@
 
 ## Purpose of BMMS
 
-[[CONFIRM: not written yet]]
+BMMS (Board Minutes and Meeting Software) helps an organisation run the meetings of its board and its committees,
+from the agenda to the follow-up. It keeps in one place:
+
+- the agenda items that people propose for a meeting, and their approval: a Manager approves or rejects first, then
+  the Controller;
+- the committees and their meetings, with their members and their attendance;
+- the minutes of each meeting, which are updated, finalised and confirmed;
+- the follow-up of the decisions that someone must act on, with their due dates.
+
+BMMS tells people what is waiting for them with alerts on the Dashboard and with mails.
+
+Six roles use BMMS. Users and Managers enter agenda items, and Managers approve the items of their departments. The
+Controller approves items after the Manager, runs the meetings and the minutes and follows up the decisions. The Admin
+looks after the user accounts and the settings. Management and MD Secretariat read: Management reads the Dashboard and
+three reports, and MD Secretariat reads the Dashboard and the Followup page.
 
 ## Roles and who does what
 
-[[CONFIRM: not written yet]]
+"Yes" means the role uses the screen and may change data on it. "Read" means the role may look but cannot change.
+"-" means the role has no access to it.
+
+| Task | User | Manager | Controller | Admin | Management | MD Secretariat |
+|---|---|---|---|---|---|---|
+| Sign in and change your own password | Yes | Yes | Yes | Yes | Yes | Yes |
+| Dashboard | Yes | Yes | Yes | Read | Read | Read |
+| Agenda Entry | Yes | Yes | Yes | - | - | - |
+| Approve or reject agenda items (on the Dashboard) | - | Yes, the items of your departments that wait for a Manager, never your own | Yes, the items that wait for the Controller: items a Manager approved and items sent straight to the Controller | - | - | - |
+| Agenda Finalize | - | - | Yes | - | - | - |
+| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | - | - | Yes | Yes | - | - |
+| Notice and Send Mail (Reports menu) | - | - | Yes | - | - | - |
+| Update Minutes, Finalize Minutes, Minutes Confirmation (Minutes menu) | - | - | Yes | - | - | - |
+| Followup | - | - | Yes | - | - | Read |
+| Reports (Reports menu) | - | Agenda Summary, Agenda Details, Minutes, Minutes Extract | All reports | - | Minutes, Followup, Followup Summary | - |
+| Department Master, Designation Master, Member Type, Subject Type, Decision Type and User Master (Master menu) | - | - | - | Yes | - | - |
+| The Admin menu: Reset Password, Backup Database, SMTP Configuration, System Settings, Audit Trail, Reset Database | - | - | - | Yes | - | - |
+| Governance Matrix | - | - | Read, in the Reports menu | Read, in the Admin menu | - | - |
+
+For what each role is in short, see the table "Roles" in the Glossary.
 
 ### The Dashboard meeting list, by role
 
@@ -371,15 +404,148 @@ changed."). MD
 Secretariat has no Action Items card. The Committee drop-down narrows the Meetings card, and for Management the
 summary cards and the Action Items card.
 
-[[CONFIRM: what MD Secretariat does beyond reading the Followup page and the dashboard]]
+MD Secretariat uses three screens: the Dashboard, Followup (to read only) and Change Password. It uses no other screen.
 
 ## From meeting to minutes
 
-[[CONFIRM: not written yet]]
+This is the path of a meeting, from its set-up to the follow-up of its decisions. The picture shows who does what. The
+numbered stages below it name the screen of each stage and the status it leaves.
+
+```mermaid
+flowchart TB
+    subgraph Setup["Controller (the Admin can do the set-up too)"]
+        sSetup(["Committee Master, Meeting Master, Meeting - Member Tag / UnTag"])
+    end
+    subgraph Entry["User, Manager or Controller"]
+        eEnter(["Agenda Entry: enter the agenda items"])
+    end
+    subgraph Mgr["Manager"]
+        mDecide{"Approve or Reject"}
+    end
+    subgraph Ctrl["Controller"]
+        cDecide{"Approve or Reject"}
+        cFinalize(["Agenda Finalize"])
+        cNotice(["Notice: Create PDF or Send Mail"])
+        cAttend(["The meeting is held: Attendance"])
+        cUpdate(["Update Minutes"])
+        cMinFin(["Finalize Minutes"])
+        cConfirm(["Minutes Confirmation"])
+        cFollow(["Followup: Confirm or Reopen"])
+    end
+    subgraph Readers["MD Secretariat and Management"]
+        rRead(["Read the Followup"])
+    end
+
+    sSetup --> eEnter
+    sSetup -.->|"Notice: a separate stage, any time after the meeting is set up"| cNotice
+    eEnter -->|"the item waits for the Manager"| mDecide
+    eEnter -->|"the item goes straight to the Controller"| cDecide
+    mDecide -->|"Manager Approved"| cDecide
+    cDecide -->|"Controller Approved"| cFinalize
+    cFinalize --> cAttend
+    cAttend --> cUpdate
+    cUpdate --> cMinFin
+    cMinFin --> cConfirm
+    cConfirm --> cFollow
+    cFollow --> rRead
+```
+
+1. Set up the committee and the meeting. The Controller (or the Admin) saves the committee on Committee Master and the
+   meeting on Meeting Master, and tags the members of the meeting on Meeting - Member Tag / UnTag (Master menu). The
+   Dashboard shows the meeting as "Open for submission".
+2. Enter the agenda items. A User, a Manager or the Controller enters items on Agenda Entry. The item shows in the
+   column "Agenda Status" as "Agenda Creation" when a User's item waits for the Managers of its department. A Manager's
+   new item, and a User's item that goes straight to the Controller, show "Manager Approved". The Controller's new item
+   shows "Controller Approved".
+3. The Manager decides. A Manager of the department approves or rejects the item on the Dashboard (My approvals, or the
+   alert). The item then shows "Manager Approved" or "Manager Rejected". An item that goes straight to the Controller
+   skips this stage.
+4. The Controller decides. The Controller approves or rejects an item that waits for the Controller, on the Dashboard.
+   The item then shows "Controller Approved" or "Controller Rejected".
+5. Finalize the agenda. The Controller presses Finalize on Agenda Finalize. BMMS says "Agenda Finalized". The approved
+   items go to the minutes. The items still waiting are rejected and show "Controller Rejected". Until the meeting date
+   has passed, the Dashboard shows the meeting as "Agenda finalised". When BMMS could not reject an item or could not send
+   a rejection mail, it shows a warning: "Agenda Finalized." followed by "[n] item(s) could not be rejected." or "[n]
+   rejection mail(s) could not be sent. The error is in the error log." The agenda is finalized all the same. An item
+   that could not be rejected was left as it was, with no mail. For a mail that could not be sent, the item is rejected
+   and only the mail is missing: tell your Admin, who can read the error log.
+6. Send the notice. This is a separate stage: it does not wait for the agenda and can be done any time after the meeting
+   is set up. The Controller opens the Reports menu, item Notice, chooses the Committee
+   and the Meeting No, and presses "Create PDF" (the notice letters open in a new window) or "Send Mail" (BMMS mails
+   the notice to each member who has a mail address and says "Notice sent to [n] of [m] members."). The Reports menu also
+   has "Send Mail": a screen to write a mail of your own to the members of a meeting or to other addresses. The notice
+   changes no status.
+7. Hold the meeting and record who attended. The Controller (or the Admin) enters the attendance on Attendance
+   (Master menu). BMMS wants the agenda finalized and the attendance recorded before the minutes can be finalized, and
+   it tells you when one is missing. When the meeting date has passed and the minutes are not finalised, the Dashboard
+   shows the meeting as "Minutes pending".
+8. Update the minutes. On Update Minutes (Minutes menu) the Controller chooses Committee Name and Meeting No and presses
+   the button "Update Minutes". For each item the Controller sets the Decision, the Due Date (for a Followup decision),
+   the Agenda Short Text and the Actual Resolution, then presses Save minutes. BMMS says "Successfully Saved". The minutes are
+   still "Draft (not finalised)". A saved Update Minutes is what removes the agenda alerts of the meeting from the Alerts
+   card.
+9. Finalize the minutes. The Controller presses Finalize on Finalize Minutes. BMMS says "Minutes Finalized". The minutes
+   status is "Finalised" and the Dashboard shows "Minutes finalised". The decisions that someone must act on become
+   action items on the Dashboard.
+10. Confirm the minutes. The Controller presses Confirm on Minutes Confirmation. BMMS says "Minutes confirmed." The minutes
+    status is "Confirmed" and the Dashboard shows "Minutes confirmed".
+11. Follow up. The action items show in the Action Items card of the Dashboard. On the Followup page (Minutes menu) the
+    Controller sets the Status of a followup to Confirmed and presses Submit. To change a confirmed followup, the
+    Controller presses Reopen, types the reason for reopening in the panel ":: Reopen Followup" and presses Save. A followup is "Pending"
+    or "Confirmed". MD Secretariat reads the Followup page, and Management reads the Followup reports and the Action
+    Items card.
+
+For the words of the statuses see "Statuses" below.
 
 ## Statuses
 
-[[CONFIRM: not written yet]]
+Four kinds of status appear in BMMS: the status of an agenda item, of a meeting, of minutes and of a followup. Each
+table below names the screen that shows the status and uses the words of that screen, with its spelling. The screens
+do not all spell the same way: you read "Finalized" on some and "Finalised" on others. This manual keeps the spelling of
+the screen it speaks of.
+
+**Agenda item: the column "Agenda Status" on Agenda Entry**
+
+| Agenda Status | What it means |
+|---|---|
+| Agenda Creation | A new item of a User that waits for the Managers of its department. |
+| Manager Approved | A Manager approved the item, and it waits for the Controller. A Manager's own new item and a User's item that goes straight to the Controller show this status too. |
+| Controller Approved | The Controller approved the item. It goes to the minutes when the agenda is finalized. The Controller's own new item shows this status too. |
+| Manager Rejected | A Manager rejected the item. |
+| Controller Rejected | The Controller rejected the item, or Agenda Finalize rejected it because it was still waiting. |
+
+After Agenda Finalize, an approved item keeps "Controller Approved", and an item that was still waiting shows "Controller Rejected".
+
+**Meeting: the label in the Meetings card of the Dashboard**
+
+The labels are "Minutes finalised", "Minutes confirmed", "Minutes pending", "Agenda finalised", "Submission closed" and
+"Open for submission". They are in the table under "Meeting status on the Dashboard" below.
+
+**Minutes: "Minutes status" in the Minutes report**
+
+The Minutes report prints "Minutes status: [status]" under each meeting, and its list on screen has the last column
+"Minutes status".
+
+| Minutes status | What it means |
+|---|---|
+| Draft (not finalised) | The minutes are still being updated. A bordered note, "DRAFT - not finalised; this is not the approved text of the minutes.", marks a draft. |
+| Finalised | The Controller has finalised the minutes (Finalize Minutes, "Minutes Finalized"). |
+| Confirmed | The Controller has confirmed the minutes (Minutes Confirmation, "Minutes confirmed."). |
+
+The Controller and Management see the Minutes report in every status. The Manager and the other roles see finalised and
+confirmed minutes only.
+
+**Followup: the column "Status" on the Followup page and "Followup status" in the Followup reports**
+
+| Followup status | What it means |
+|---|---|
+| Pending | The followup is not confirmed. A followup that the Controller has reopened is Pending too. |
+| Confirmed | The Controller has confirmed the followup. It is final until the Controller reopens it. |
+
+Under the word, the Followup page and the reports can show a line: "Confirmed by [name (login)] on [date and time]",
+"Reopened by [name (login)] on [date and time]: [reason]", or "Confirmed (before history)" for a followup confirmed
+before BMMS kept this record. On the Dashboard an orange "Reopened" label stands beside the due date of a reopened
+followup.
 
 ### Meeting status on the Dashboard
 
@@ -399,4 +565,23 @@ A meeting dated today is in the Scheduled list and is never "Minutes pending" th
 
 ## Getting help
 
-[[CONFIRM: not written yet]]
+Ask your Admin first. If your Admin cannot solve the problem, your Admin contacts your organisation's BMMS support.
+
+Tell your Admin:
+
+- the screen you were on (its name in the menu or its heading);
+- what you did just before the problem;
+- the exact message BMMS showed, word for word;
+- the BMMS version. The footer line at the foot of every page, also the sign-in page, starts with "BMMS" and the
+  version number.
+
+These fixed messages mean the following.
+
+| What BMMS shows | What it means and what to do |
+|---|---|
+| "This action could not be completed because of an error on the server. The error is in the error log. Use Exit to return to the page, and check what was saved before you try again." | The action failed on the server. The error is recorded for your Admin to read. Press Exit to go back to the page. Check what was saved, then try again. If it happens again, tell your Admin. |
+| "The action could not be completed. The error is in the error log." | A part of the page that refreshes by itself failed. The error is recorded for your Admin to read. Reload the page, check what was saved and try again. If it happens again, tell your Admin. |
+| "Access denied" with the line "Your role does not have access to this page." and the link "Back to home" | Your role does not use that page. Press "Back to home" to return to the Dashboard. If you need the page, ask your Admin. |
+
+The messages that belong to one screen are in the manual of your role, under that screen. The messages of the sign-in
+page and of Change Password are in "Signing in and your password".
