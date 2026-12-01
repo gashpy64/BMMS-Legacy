@@ -147,3 +147,22 @@ department. A Manager can also look after further departments.
 
 **Home department** - The department shown with your user details. For a Manager it is always
 one of their departments.
+
+**Default password** - The first password of a new account, and the password an account has after the Admin has
+reset it. When you sign in with it, BMMS does not open the Dashboard: it opens the screen ":: Change Password" at
+once, and you choose a new password. The mail that tells you about a reset does not contain the password; your
+Admin tells you the default password.
+
+**Session** - The time you stay signed in, from "Log in" until you click "Logout" or BMMS ends it. After 10 minutes
+without a click (the standard setting) BMMS ends your session: at your next click the sign-in page opens, with no
+message, and work you had not saved is lost. BMMS also ends your session when your Admin changes your role or your
+departments, or makes your account inactive.
+
+**Notice** - The letter that tells the members the date, the time and the venue of a meeting. The Controller makes it
+on the Notice screen (Reports menu): Create PDF opens the letters to print, Send Mail mails the notice to each member
+who has a mail address. It is a separate stage that can be done any time after the meeting is set up, and it changes
+no status.
+
+**Agenda Status** - The column on Agenda Entry that shows where an agenda item stands: Agenda Creation, Manager
+Approved, Controller Approved, Manager Rejected or Controller Rejected. The Overall manual explains each word under
+"Statuses".

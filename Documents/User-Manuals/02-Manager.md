@@ -538,7 +538,116 @@ You have no other screen. Change Password is described in "Signing in and your p
 
 ## Tasks by goal
 
-[[CONFIRM: not written yet]]
+Each task below is a short list of what to do. For the detail of a screen, see its section under "Screens".
+
+### Sign in for the first time
+
+1. Open BMMS in your browser. On the card "Log in", type your User ID in "User ID" and the first password that your Admin gave you in "Password".
+2. Press "Log in". BMMS does not open the Dashboard. It opens the screen ":: Change Password" at once.
+3. Type the password you signed in with in "Old Password", your new password in "New Password" and the new password again in "Confirm Password". Follow "Password rules".
+4. Press "Submit". A box says "Your password changed successfully". Press OK.
+5. The sign-in page opens. Sign in with your new password.
+
+See "Your first sign-in" under "Signing in and your password".
+
+### Change your password
+
+1. Click "Change Password" in the header.
+2. Type your old password in "Old Password", your new password in "New Password" and the new password again in "Confirm Password".
+3. Press "Submit". BMMS says "Successfully Saved". You stay signed in.
+4. Use the new password the next time you sign in.
+
+See "Change your password at any time" and "Password rules" under "Signing in and your password".
+
+### Approve or reject an item
+
+1. On the Dashboard, look at the card "My approvals (n)". It lists the items that wait for your approval. (You can also click the link of an alert about the item.)
+2. Click the agenda number of the item. The Agenda Alert panel opens.
+3. Read the item and add your comment if you wish.
+4. Press Approve or Reject. The item leaves My approvals.
+
+Approve and Reject are shown only when the item waits for your approval, the agenda is open and the meeting date has not passed. See "Dashboard" under "Screens", the steps for deciding an item.
+
+### Look at one of your departments
+
+1. On the Dashboard, choose the department in the Department drop-down. Choose "All my departments" to go back.
+2. On Agenda Entry, or on a report, choose the department in the Department drop-down in the same way.
+
+The Department drop-down is shown only when you look after two or more departments. See "Dashboard", "Agenda Entry (your departments)" and "Reports (Agenda Summary, Agenda Details, Minutes, Minutes
+Extract)" under "Screens".
+
+### Enter a new agenda item
+
+1. Open "Agenda Entry" in your menu. Choose the Committee Name, then the Meeting No.
+2. Press Add. If you look after several departments, choose the Department in the form.
+3. Choose the Subject Type and type the Short Text. Both are required.
+4. Write the Agenda Text and the Proposed Resolution, or choose Upload and attach the agenda text as a PDF.
+5. Press Save. The list screen opens again with a message, and the item is in the list. A Manager's new item waits for the Controller: its Agenda Status shows "Manager Approved".
+
+See "Agenda Entry (your departments)" under "Screens".
+
+### Change a colleague's item or an item you entered
+
+1. Open "Agenda Entry" in your menu. Choose the Committee Name and the Meeting No. To see one department, choose it in Department.
+2. Click the pencil icon (Edit) in the row of the item.
+3. Change what you need. You can write your comment in "Manager's comment". Press Update.
+
+This works for an item of any of your departments, also an inactive one, and for the items you entered. You cannot open an item after the Controller has approved or rejected it, after the meeting date, or after the Controller has finalised the agenda of the meeting. See "Agenda Entry (your departments)" under "Screens".
+
+### Attach a PDF to an item
+
+1. On Agenda Entry, press Add for a new item, or click the pencil icon (Edit) for an existing item.
+2. Under "Files to be attached", choose the file under "Choose a PDF to attach". It must be a PDF. As soon as you choose the file BMMS attaches it; there is no button to press.
+3. Press Save (a new item) or Update (an item you opened with Edit).
+
+To leave out a PDF that is already attached, remove the tick before "Keep [file name]" before you save. To attach the agenda text itself as a PDF, choose Upload as the Agenda Type and use the box "Agenda text file". See "Agenda Entry (your departments)" under "Screens".
+
+### See what happened to your items
+
+1. Open "Home" in your menu to see the Dashboard.
+2. In the Meetings card, read Items, Approved, Rejected and In progress for the departments you have chosen.
+3. In the Alerts card, click the link of an alert about your item, for example "Controller Approved" or "Controller Rejected". The panel shows the decision and the comment.
+4. On Agenda Entry, choose the Committee Name and the Meeting No and read the column Agenda Status.
+
+See "Dashboard" and "Agenda Entry (your departments)" under "Screens", and "Alerts and mails you receive".
+
+### Read and remove an alert
+
+1. On the Dashboard, choose Recent, Unread or All in the Alerts card to choose what is listed.
+2. Click the link of an alert. The Agenda Alert panel (or the panel ":: Meeting Alert" or ":: Committee Alert") opens, and the alert is marked read.
+3. Press Close to leave the alert on your list, or press "Remove from my list" to take it off your list.
+
+"Remove from my list" removes the alert from your list only; if the item is changed later, the alert comes back, unread. See "What to do" under "Alerts and mails you receive".
+
+### Read a handled alert
+
+1. On the Dashboard, choose All in the Alerts card. A handled alert is listed under All only, in grey.
+2. Read the line under the alert type, for example "Handled by [Name (login)] on [dd-MMM-yyyy]". Another Manager of your department has decided the item.
+3. To read the item, click the link of the alert. The Agenda Alert panel shows the same line and no Approve or Reject.
+4. Press Close, or "Remove from my list" to take the alert off your list.
+
+See "Handled alerts" under "Dashboard" in "Screens".
+
+### Update the action text of an action item
+
+1. On the Dashboard, find the item in the Action Items card. Use the links Show All | Read | Unread to narrow the list.
+2. Open the item. The Action Item Details panel shows Submit and Cancel.
+3. Change the action text and press Submit. The panel closes and BMMS says "The action text was saved."
+
+You can change the action text of an item of your departments. See "Action Items card" under "Dashboard".
+
+### Read a report
+
+1. Open the Reports menu and choose Agenda Summary, Agenda Details, Minutes or Minutes Extract.
+2. Choose the Committee Name, then the Department ("All my departments" or one of your departments).
+3. Choose the meeting under Meeting No. (Particular or Between). Limit the subjects under Subject No. if you want to.
+4. Press View to read the list, or Generate to make the report.
+
+Agenda Summary and Agenda Details open as a PDF; print them from the PDF viewer. Minutes and Minutes Extract open in the report view with Print, Export to Word and Export to Pdf. In Minutes and Minutes Extract you see finalised and confirmed minutes only. See "Reports (Agenda Summary, Agenda Details, Minutes, Minutes Extract)" under "Screens".
+
+### Sign out
+
+Click "Logout" in the header. BMMS ends your session and opens the sign-in page. See "Sign out" under "Signing in and your password".
 
 ## Alerts and mails you receive
 
@@ -639,8 +748,76 @@ unread. If the item no longer exists, BMMS says "This item no longer exists."
 
 ## Common problems
 
-[[CONFIRM: not written yet]]
+| Message or symptom | Cause | What to do |
+|---|---|---|
+| "Invalid User Id / Password" | The User ID or the password is not right. | Both boxes are cleared. Type them again. Remember that the User ID is case sensitive. If you do not know your password, see "If you forget your password". |
+| "Your account is inactive. Contact the administrator." or "Your access has changed. Please sign in again." | Your account was made inactive, or your role or your departments were changed. BMMS ended your session. | For the first message, contact your Admin. For the second, sign in again. |
+| "Plese enter correct old password." (the screen shows this text with that spelling) | The old password is not right. | Type it again in "Old Password". |
+| "Password length minimum of 6 characters in length" | The new password is too short. | Use a longer password (at least 7 characters). See "Password rules". |
+| You pressed Save or Update, the list screen opened again and what you typed is gone | After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept. | Read the message above the list. If the item was not saved, press Add and enter it again, or open it again with Edit. |
+| "The meeting date has passed, so agenda items can no longer be added to this meeting." or "The meeting date has passed, so agenda items can no longer be edited or deleted." | The date of the meeting has passed. | You cannot add an item after the meeting date, and you cannot open or update an item of a meeting whose date has passed. |
+| "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted." | The Controller has finalised the agenda. Nothing was changed. | You cannot add, change or delete an item of this meeting now. |
+| "You cannot approve or reject this agenda item at its current stage ([status name]). Reload the Dashboard to see its current state." | The item changed stage while your panel was open (for example another Manager decided it). Nothing was saved. | Reload the Dashboard. |
+| "The meeting date has passed, so this item can no longer be approved or rejected. It will be rejected when the agenda is finalized." | The item was sent to you, but its meeting date has passed. The message is inside the panel, just above the buttons Close and "Remove from my list", and Approve and Reject are not shown. | Nothing can be decided on the item now. It will be rejected when the agenda is finalized. |
+| "The agenda item was saved, but the mail could not be sent. The error is in the error log." (or "The agenda item was updated, but ...") | The item is saved and is in the list. Only the mail did not go out. | Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
+| "Access denied" with the line "Your role does not have access to this page." | Your role does not use that page. | Press "Back to home" to return to the Dashboard. If you need the page, ask your Admin. |
+
+For other messages, see the Messages table of the screen concerned.
 
 ## Quick reference
 
-[[CONFIRM: not written yet]]
+Your menu and screens
+
+- Your menu has "Home" (the Dashboard), "Agenda Entry" and "Reports". The Reports menu has Agenda Summary, Agenda Details, Minutes and Minutes Extract.
+- The header at the top of each screen shows "Name | Role" and the links "Alerts", "Change Password" and "Logout".
+- Your screens are the Dashboard, Agenda Entry, the four reports and Change Password. You have no other screen.
+
+My approvals and Waiting for me
+
+- "My approvals (n)" is a card on the Dashboard. It lists the items that wait for your approval, where n is their number: the items of your departments that wait for a Manager, never your own.
+- "Waiting for me" is a column in the Scheduled list of the Meetings card: the number of items of that meeting that wait for your own approval now. It is empty where nothing waits for you.
+- "In progress" counts every item of your departments that is still waiting, also an item that waits for another Manager or for the Controller. It can be larger than "Waiting for me".
+- "All my departments" is the first choice of the Department drop-down (on the Dashboard, only when you look after two or more departments, and on Agenda Entry and the four reports).
+
+Agenda Status words (the column "Agenda Status" on Agenda Entry)
+
+| Agenda Status | What it means |
+|---|---|
+| Agenda Creation | A new item of a User that waits for the Managers of its department. |
+| Manager Approved | A Manager approved the item, and it waits for the Controller. A Manager's own new item and a User's item that goes straight to the Controller show this status too. |
+| Controller Approved | The Controller approved the item. It goes to the minutes when the agenda is finalized. |
+| Manager Rejected | A Manager rejected the item. |
+| Controller Rejected | The Controller rejected the item, or Agenda Finalize rejected it because it was still waiting. |
+
+Meeting status labels on the Dashboard (the colour is never the only sign; the label always has its words)
+
+| Label | Colour | When it shows |
+|---|---|---|
+| Minutes finalised | Grey | The minutes of the meeting are finalised |
+| Minutes confirmed | Grey | The minutes of the meeting are confirmed |
+| Minutes pending | Red | The meeting date has passed and the minutes are not finalised or confirmed |
+| Agenda finalised | Green | The agenda is finalised and the meeting date has not passed |
+| Submission closed | Orange | The date in "Submit agenda by" has passed and the agenda is not finalised |
+| Open for submission | Blue | Anything else |
+
+Minutes status in the Minutes reports (you see finalised and confirmed minutes only; the draft minutes of a meeting are not listed for you)
+
+| Minutes status | What it means |
+|---|---|
+| Finalised | The Controller has finalised the minutes. |
+| Confirmed | The Controller has confirmed the minutes. |
+
+Followup status words and labels (Action Items card)
+
+| Word or label | What it means |
+|---|---|
+| Pending | The followup is not confirmed. A followup that the Controller has reopened is Pending too. |
+| Confirmed | The Controller has confirmed the followup. It is final until the Controller reopens it. The Action Items card never lists a confirmed followup. |
+| Overdue (red label beside the Due date) | The due date is before today and the item is not complied with or confirmed. |
+| Reopened (orange label beside the Due date) | The Controller reopened the item. It stands after "Overdue" when the date has also passed. |
+
+The standard settings
+
+- User ID: at most 12 characters (the standard setting).
+- Password: at least 7 and at most 12 characters (the standard setting).
+- Session: BMMS ends it after 10 minutes without a click (the standard setting).
