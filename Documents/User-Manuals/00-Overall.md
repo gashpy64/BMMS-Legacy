@@ -292,7 +292,7 @@ page itself never scrolls sideways.
 
 ![Dashboard, My approvals panel above the Meetings card with the Waiting for me column](images/controller-dashboard-my-approvals-waiting.png)
 
-![Dashboard, Action Items card with an Overdue item](images/controller-dashboard-action-items-overdue.png)
+![Dashboard, Action Items card with an Overdue item](images/controller-dashboard-action-items-reopened.png)
 
 ![Dashboard, Action Items card, Due date column with Overdue and Reopened](images/controller-dashboard-action-items-reopened.png)
 

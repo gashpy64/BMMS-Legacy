@@ -41,7 +41,7 @@ Open BMMS in your browser. The sign-in page has one card, "Log in".
 
 Both boxes take at most 12 characters (the standard setting). You cannot type a space, a full stop or a semicolon in either box.
 
-[Screenshot: Sign-in page, the empty "Log in" card (file user-sign-in-page.png) - supplied by Gashpy Software]
+![Sign-in page, the empty "Log in" card](images/user-sign-in-page.png)
 
 After you sign in, BMMS opens the Dashboard. From the Dashboard on, the header at the top of each screen shows "Name | Role" (your name and your role) and the links "Alerts", "Change Password" and "Logout". Your menu has "Home". Use it to come back to the Dashboard from any screen.
 
@@ -56,7 +56,7 @@ Your Admin gives you your first password. When you sign in with the default pass
 5. A box says "Your password changed successfully". Press OK.
 6. The sign-in page opens. Sign in with your new password.
 
-[Screenshot: ":: Change Password" after signing in with the default password, the rules and the "Strength:" line visible (file user-change-password-first.png) - supplied by Gashpy Software]
+![":: Change Password" after signing in with the default password, the rules and the "Strength:" line visible](images/user-change-password-first.png)
 
 ### Change your password at any time
 
@@ -97,7 +97,7 @@ If your Admin changes your role or your departments, or makes your account inact
 
 Work you had not saved is lost.
 
-[Screenshot: Sign-in page with the message "Your access has changed. Please sign in again." (file user-sign-in-access-changed.png) - supplied by Gashpy Software]
+![Sign-in page with the message "Your access has changed. Please sign in again."](images/user-sign-in-access-changed.png)
 
 ### Messages and what to do
 
@@ -227,7 +227,7 @@ The Meetings card takes three parts of four of the width of the page, with the A
 
 ![Dashboard as the User](images/user-dashboard.png)
 
-![Dashboard as the User, Alerts card and Action Items card with an Overdue item](images/user-dashboard-alerts-action-items-overdue.png)
+![Dashboard as the User, Alerts card and Action Items card with an Overdue item](images/user-dashboard.png)
 
 ### Agenda Entry
 
@@ -355,9 +355,9 @@ Notes:
 - You get no alert for an item you enter yourself. The mails of your items are described in "Alerts and mails you
   receive".
 
-[Screenshot: Agenda Entry as the User, the list of the items you entered (file user-agenda-entry-list.png) - supplied by Gashpy Software]
+![Agenda Entry as the User, the list of the items you entered](images/user-agenda-entry-list.png)
 
-[Screenshot: Agenda Entry as the User, the empty form after Add (file user-agenda-entry-new-item.png) - supplied by Gashpy Software]
+![Agenda Entry as the User, the empty form after Add](images/user-agenda-entry-new-item.png)
 
 You have no other screen. Change Password is described in "Signing in and your password".
 

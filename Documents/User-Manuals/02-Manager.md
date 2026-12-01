@@ -42,7 +42,7 @@ Open BMMS in your browser. The sign-in page has one card, "Log in".
 
 Both boxes take at most 12 characters (the standard setting). You cannot type a space, a full stop or a semicolon in either box.
 
-[Screenshot: Sign-in page, the empty "Log in" card (file user-sign-in-page.png) - supplied by Gashpy Software]
+![Sign-in page, the empty "Log in" card](images/user-sign-in-page.png)
 
 After you sign in, BMMS opens the Dashboard. From the Dashboard on, the header at the top of each screen shows "Name | Role" (your name and your role) and the links "Alerts", "Change Password" and "Logout". Your menu has "Home". Use it to come back to the Dashboard from any screen.
 
@@ -57,7 +57,7 @@ Your Admin gives you your first password. When you sign in with the default pass
 5. A box says "Your password changed successfully". Press OK.
 6. The sign-in page opens. Sign in with your new password.
 
-[Screenshot: ":: Change Password" after signing in with the default password, the rules and the "Strength:" line visible (file user-change-password-first.png) - supplied by Gashpy Software]
+![":: Change Password" after signing in with the default password, the rules and the "Strength:" line visible](images/user-change-password-first.png)
 
 ### Change your password at any time
 
@@ -98,7 +98,7 @@ If your Admin changes your role or your departments, or makes your account inact
 
 Work you had not saved is lost.
 
-[Screenshot: Sign-in page with the message "Your access has changed. Please sign in again." (file user-sign-in-access-changed.png) - supplied by Gashpy Software]
+![Sign-in page with the message "Your access has changed. Please sign in again."](images/user-sign-in-access-changed.png)
 
 ### Messages and what to do
 
@@ -333,6 +333,8 @@ labels sit above the fields. On a window 1240 pixels wide or narrower the cards 
 
 ![Agenda Alert panel as a Manager, opened from a "New item by another Manager" alert, read-only with Close and Remove from my list, no Approve or Reject](images/manager-agenda-alert-panel-new-item-by-another-manager.png)
 
+In this panel, for an item another Manager entered, the line under "Manager's comment" names that Manager and the time the item was saved (such an item is saved as approved by that Manager). The box is empty when that Manager wrote no comment.
+
 ### Agenda Entry (your departments)
 
 Your departments are the departments of which you are an active Manager. If you are a Manager of one department only,
@@ -461,7 +463,7 @@ Messages and what to do:
   Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read.
 - After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept.
 
-[Screenshot: Agenda Entry as a Manager, the list with the Entered by and Department Name columns, All my departments chosen (file manager-agenda-entry-list.png) - supplied by Gashpy Software]
+![Agenda Entry as a Manager, the list with the Entered by and Department Name columns, All my departments chosen](images/manager-agenda-entry-list.png)
 
 ![Agenda Entry as a Manager of two departments, the Department drop-down open](images/manager-agenda-entry-department-dropdown.png)
 
@@ -532,7 +534,7 @@ Messages and what to do:
 
 ![Reports, Agenda Summary as a Manager of two departments, the Department drop-down](images/manager-report-agenda-summary-department.png)
 
-[Screenshot: Reports, Minutes Extract as a Manager, the Filter box (file manager-report-minutes-extract-filter.png) - supplied by Gashpy Software]
+![Reports, Minutes Extract as a Manager, the Filter box](images/manager-report-minutes-extract-filter.png)
 
 You have no other screen. Change Password is described in "Signing in and your password".
 

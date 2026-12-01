@@ -123,7 +123,7 @@ Open BMMS in your browser. The sign-in page has one card, "Log in".
 
 Both boxes take at most 12 characters (the standard setting). You cannot type a space, a full stop or a semicolon in either box.
 
-[Screenshot: Sign-in page, the empty "Log in" card (file user-sign-in-page.png) - supplied by Gashpy Software]
+![Sign-in page, the empty "Log in" card](images/user-sign-in-page.png)
 
 After you sign in, BMMS opens the Dashboard. From the Dashboard on, the header at the top of each screen shows "Name | Role" (your name and your role) and the links "Alerts", "Change Password" and "Logout". Your menu has "Home". Use it to come back to the Dashboard from any screen.
 
@@ -138,7 +138,7 @@ Your Admin gives you your first password. When you sign in with the default pass
 5. A box says "Your password changed successfully". Press OK.
 6. The sign-in page opens. Sign in with your new password.
 
-[Screenshot: ":: Change Password" after signing in with the default password, the rules and the "Strength:" line visible (file user-change-password-first.png) - supplied by Gashpy Software]
+![":: Change Password" after signing in with the default password, the rules and the "Strength:" line visible](images/user-change-password-first.png)
 
 ### Change your password at any time
 
@@ -179,7 +179,7 @@ If your Admin changes your role or your departments, or makes your account inact
 
 Work you had not saved is lost.
 
-[Screenshot: Sign-in page with the message "Your access has changed. Please sign in again." (file user-sign-in-access-changed.png) - supplied by Gashpy Software]
+![Sign-in page with the message "Your access has changed. Please sign in again."](images/user-sign-in-access-changed.png)
 
 ### Messages and what to do
 
@@ -832,7 +832,7 @@ Messages and what to do:
 
 Notes: tag a member to a committee on Committee Member Tag / UnTag, and to a meeting on Meeting - Member Tag / UnTag.
 
-[Screenshot: Member Master, the member form opened with Edit (file controller-member-master-form.png) - supplied by Gashpy Software]
+![Member Master, the member form opened with Edit](images/controller-member-master-form.png)
 
 ### Committee Master
 
@@ -897,7 +897,7 @@ Messages and what to do:
 - "This is master record. So you cannot delete.": this committee is a master record and cannot be deleted.
 - "You cannot delete this record, because it has references.": the committee is in use, so it cannot be deleted.
 
-[Screenshot: Committee Master, the list of the committees (file controller-committee-master-list.png) - supplied by Gashpy Software]
+![Committee Master, the list of the committees](images/controller-committee-master-list.png)
 
 ### Committee Member Tag / UnTag
 
@@ -960,7 +960,7 @@ Messages and what to do:
 
 Notes: a meeting can be added for a committee only after members are tagged to it.
 
-[Screenshot: Committee Member Tagging, the list of the members of a committee (file controller-committee-member-tag-list.png) - supplied by Gashpy Software]
+![Committee Member Tagging, the list of the members of a committee](images/controller-committee-member-tag-list.png)
 
 ### Meeting Master
 
@@ -1042,7 +1042,7 @@ Messages and what to do:
   error log, which your organisation's BMMS support can read.
 - "The meeting or member no longer exists. Reload the page.": reload the page.
 
-[Screenshot: Meeting Master, the meeting form opened with Edit (file controller-meeting-master-form.png) - supplied by Gashpy Software]
+![Meeting Master, the meeting form opened with Edit](images/controller-meeting-master-form.png)
 
 ### Meeting - Member Tag / UnTag
 
@@ -1063,8 +1063,9 @@ Fields and buttons:
 - The card "Meeting member details" is the form. A star (*) marks a box you must fill in. When you choose a member, a
   panel at the right shows the details of that member.
   - Committee Name and Meeting No: the ones you chose; you cannot change them.
-  - Member Name *: a drop-down of the members who are not tagged to this meeting yet. When you edit a row, the name is
-    shown and you cannot change it.
+  - Member Name *: a drop-down that offers only members who can be invited to the meeting: not a member of the meeting's
+    committee, not tagged to the meeting yet, and not a Chairman, Director or Managing Director. When you edit a row, the
+    name is shown and you cannot change it.
   - Member Type *: the active member types set up for meetings (Member Type Master, an Admin screen). When you edit a
     row whose type is not on that list any more, the type is added with " (inactive)" or " (committee type)" after its
     name.
@@ -1083,7 +1084,9 @@ Messages and what to do:
 
 - "Committee Name is required field" and "Meeting No is required field": you pressed Add before you chose them. Choose
   the committee and the meeting first.
-- "No UnTagged Members Available for this Meeting": every member is tagged to this meeting already.
+- "No UnTagged Members Available for this Meeting": no member is left to invite. The committee's own members, the members
+  already tagged and every Chairman, Director or Managing Director are never offered. Add the person on Member Master
+  with a designation other than Chairman, Director or Managing Director, then press Add again.
 - "Member Name is required field" and "Member Type is required field": fill in the box that the message names. The form
   stays open.
 - "Successfully Saved": the row was saved. The list is shown again.
@@ -1098,7 +1101,7 @@ Messages and what to do:
 - "Record Deleted Successfully": the row was deleted.
 - "You cannot delete this record, because it has references.": the row is in use, so it cannot be deleted.
 
-[Screenshot: Meeting Member Tagging, a committee and a meeting chosen (file controller-meeting-member-tag-list.png) - supplied by Gashpy Software]
+![Meeting Member Tagging, a committee and a meeting chosen](images/controller-meeting-member-tag-list.png)
 
 ### Attendance
 
@@ -1147,7 +1150,7 @@ Messages and what to do:
   see the current list.": the attendance of those members was not saved. Choose the meeting again and check the lists.
 - "Your session is no longer valid. Please log in again.": sign in again.
 
-[Screenshot: Attendance, a meeting chosen with the chairman and the ticked members (file controller-attendance-meeting.png) - supplied by Gashpy Software]
+![Attendance, a meeting chosen with the chairman and the ticked members](images/controller-attendance-meeting.png)
 
 ### Agenda Entry
 
@@ -1289,7 +1292,7 @@ Notes:
 - After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept. After Save, Update or Delete the list is read again; Cancel shows the list as it was.
 - You get no alert for an item you enter yourself.
 
-[Screenshot: Agenda Entry as the Controller, the form opened with Edit, with the Department drop-down and Controller's comment (file controller-agenda-entry-edit.png) - supplied by Gashpy Software]
+![Agenda Entry as the Controller, the form opened with Edit, with the Department drop-down and Controller's comment](images/controller-agenda-entry-edit.png)
 
 ### Send Mail
 
@@ -1333,7 +1336,7 @@ Messages and what to do:
 - "The file could not be attached. The error is in the error log.": the file was not attached; an earlier attachment
   stays.
 
-[Screenshot: Send Mail, the empty form with no meeting chosen (file controller-send-mail-form.png) - supplied by Gashpy Software]
+![Send Mail, the empty form with no meeting chosen](images/controller-send-mail-form.png)
 
 ### Notice
 
@@ -1571,8 +1574,8 @@ What each Report Type makes:
   fees paid during the period and the total, then a page that lists the meetings of that member, the Board meetings and the
   committee meetings, with the fee of each and the totals "Board", "Committee" and "Total Sitting Fees paid". A member
   with no sitting fee in the period gets none.
-- Designation: a letter "To The Chief Manager, Accounts Department." with the subject "Payment of Sitting Fees of the
-  [designation] during [year]-[year].", a table with Sl. No., the name of each member with that designation and the
+- Designation: a letter "To The Chief Manager, Accounts Department." The letter's subject names the designation. Then
+  a table with Sl. No., the name of each member with that designation and the
   Amount, the TOTAL, and the signatory.
 - Consolidated: a table on a landscape page, headed "Committee / Board Sitting Fees from [dd.MM.yyyy] to [dd.MM.yyyy]",
   with the columns Name of the Committee, Meeting No., Date and Place, and then one column for each member, with the
@@ -1585,7 +1588,7 @@ Messages and what to do (the first three are pop-ups):
 - "Tamil or Hindi text cannot be printed correctly in a PDF; Sitting Fees has no Word export, so this report cannot be
   made.": what the PDF would print holds Tamil or Hindi text, so no PDF is made.
 
-[Screenshot: Sitting Fees, the Individual certificate of a member of the Board of Directors (file controller-report-sitting-fees.png) - supplied by Gashpy Software]
+![Sitting Fees, the Individual certificate of a member of the Board of Directors](images/controller-report-sitting-fees.png)
 
 ### Attendance Details
 
@@ -1645,7 +1648,7 @@ Messages and what to do:
 - "Tamil or Hindi text cannot be printed correctly in a PDF; choose View on this page.": the notes hold Tamil or Hindi
   text, so no PDF is made. Choose View.
 
-[Screenshot: Agenda Approval, the View list of a meeting with the Agenda Status column (file controller-report-agenda-approval.png) - supplied by Gashpy Software]
+![Agenda Approval, the View list of a meeting with the Agenda Status column](images/controller-report-agenda-approval.png)
 
 ## Tasks by goal
 

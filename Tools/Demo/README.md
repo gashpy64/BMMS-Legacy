@@ -317,6 +317,74 @@ are agenda numbers, for example C01-00003-004 (committee C01, meeting 00003, ite
 
 After row 55, **any retake needs a rebuild** (section 2).
 
+### 5.3 The shots added for the user-manual screens (photo session of 01-Dec-2026)
+
+These 26 pictures were taken in one session on the BMMS_Demo built on 30-Nov-2026. The file names are those of the
+shot list. They change nothing, except the last two, which are taken last. Snip below the header bar where the shot
+list says so (the pictures shared by 03-Controller and 04-Admin, and the Controller's own screens).
+
+**Signed out**
+
+- user-sign-in-page.png: the empty "Log in" card.
+
+**Admin (admin)**
+
+- admin-department-master-list.png, admin-designation-master-list.png, admin-member-type-list.png,
+  admin-subject-type-list.png, admin-decision-type-list.png: Master menu, each list as it opens. Do not press Add, Edit
+  or Delete.
+- admin-smtp-configuration.png: Admin menu, SMTP Configuration, the reset's safe default (localhost, port 25, From
+  noreply@example.invalid, no login). Do not press Edit.
+- admin-audit-trail.png: Admin menu, Audit Trail, From D-1, To D, User Anita Ramesh, Submit. Snip above the last row
+  that is cut by the window.
+- admin-governance-matrix-earlier-date.png and admin-governance-matrix-change-log.png: Admin menu, Governance Matrix,
+  the date D-10 and the Change log (the default last 30 days).
+
+**Controller (anitaramesh)**
+
+- controller-member-master-form.png: Member Master, Edit on Venkatesh Mohan, then Cancel.
+- controller-committee-master-list.png: Committee Master.
+- controller-committee-member-tag-list.png: Committee Member Tag / UnTag, Board of Directors.
+- controller-meeting-master-form.png: Meeting Master, Board of Directors, Edit on 00003, then Cancel.
+- controller-meeting-member-tag-list.png: Meeting - Member Tag / UnTag, Board of Directors, 00003. The demo data tags
+  no meeting member and Add offers nobody (every demo member is a Chairman, Director or Managing Director), so the
+  session first added a member by hand: Member Master, Add, Ravi Shankar, General Manager (with a Date of Birth and a
+  Date of Join), Save; then on this page Add, Ravi Shankar, Member Type Invitee, Save. The picture is the list with
+  that one row.
+- controller-attendance-meeting.png: Attendance, Risk Management Committee, 00001. Do not press Update.
+- controller-agenda-entry-edit.png: Agenda Entry, Board of Directors, 00003, Edit on C01-00003-002, then Cancel.
+- controller-send-mail-form.png: Reports, Send Mail, opened from the menu, Committee "- Select -" (choose it again if
+  the browser kept a committee). Choose no meeting: a meeting fills To with mail addresses. Do not press Send Mail.
+- controller-report-agenda-approval.png: Reports, Agenda Approval, Board of Directors, 00003, View.
+- controller-report-sitting-fees.png: Reports, Sitting Fees, the dates as the page opens them (the financial year),
+  Individual, Venkatesh Mohan, a demo signatory, Generate Report; the certificate.
+
+**Manager of two departments (rajeshkumar)**
+
+- manager-agenda-entry-list.png: Agenda Entry, Board of Directors, 00003, All my departments (-001, -002, -004, -005,
+  -006). Check first that Rajesh Kumar still has Finance: if row 55 was taken on this build, the Finance items are
+  missing (in the session the Admin gave Finance back to him on User Master before this shot).
+- manager-report-minutes-extract-filter.png: Reports, Minutes Extract, Board of Directors, All my departments. Do not
+  press View or Generate.
+
+**User (priyababu)**
+
+- user-agenda-entry-list.png: Agenda Entry, Board of Directors, 00003. Do not open an alert first.
+- user-agenda-entry-new-item.png: the same screen, Add, then Cancel.
+
+**Last: the two shots that change the data (draghavan), in this order**
+
+- user-change-password-first.png: sign in as draghavan with the default password; ":: Change Password" opens. Type a
+  few characters in New Password and take the picture while the cursor is still in the box (the "Strength:" line
+  shows only then: use PrtScn, or the Snipping Tool delay). Then set the demo password and Submit. If draghavan has
+  signed in before, the Admin first uses Reset Password on Deepa Raghavan (a mail is sent: keep smtp4dev running).
+- user-sign-in-access-changed.png: window 1, draghavan on the Dashboard; window 2, an InPrivate window or another
+  browser (a normal second window shares the session), admin, User Master, Deepa Raghavan, Edit, Department Human
+  Resources, Reporting Person Suresh Babu, Save; back in window 1 click Home.
+
+After this session BMMS_Demo is not as the data script left it: Ravi Shankar is an Invitee of Board of Directors
+00003, Rajesh Kumar's Finance was removed and given back, and Deepa Raghavan has the demo password and the department
+Human Resources. **Rebuild BMMS_Demo (section 2) before any retake.**
+
 ## 6. Switch back
 
 ```powershell

@@ -49,7 +49,7 @@ Open BMMS in your browser. The sign-in page has one card, "Log in".
 
 Both boxes take at most 12 characters (the standard setting). You cannot type a space, a full stop or a semicolon in either box.
 
-[Screenshot: Sign-in page, the empty "Log in" card (file user-sign-in-page.png) - supplied by Gashpy Software]
+![Sign-in page, the empty "Log in" card](images/user-sign-in-page.png)
 
 After you sign in, BMMS opens the Dashboard. From the Dashboard on, the header at the top of each screen shows "Name | Role" (your name and your role) and the links "Alerts", "Change Password" and "Logout". Your menu has no "Home" item. To come back to the Dashboard, use the "Alerts" link in the header. Every role has that link.
 
@@ -64,7 +64,7 @@ Another Admin, or your organisation's BMMS support, gives you your first passwor
 5. A box says "Your password changed successfully". Press OK.
 6. The sign-in page opens. Sign in with your new password.
 
-[Screenshot: ":: Change Password" after signing in with the default password, the rules and the "Strength:" line visible (file user-change-password-first.png) - supplied by Gashpy Software]
+![":: Change Password" after signing in with the default password, the rules and the "Strength:" line visible](images/user-change-password-first.png)
 
 ### Change your password at any time
 
@@ -107,7 +107,7 @@ If another Admin changes your role or your departments, or makes your account in
 
 Work you had not saved is lost.
 
-[Screenshot: Sign-in page with the message "Your access has changed. Please sign in again." (file user-sign-in-access-changed.png) - supplied by Gashpy Software]
+![Sign-in page with the message "Your access has changed. Please sign in again."](images/user-sign-in-access-changed.png)
 
 ### Messages and what to do
 
@@ -538,7 +538,7 @@ Messages and what to do:
 
 Notes: the other screens offer only the active departments.
 
-[Screenshot: Department Master, the list of the departments (file admin-department-master-list.png) - supplied by Gashpy Software]
+![Department Master, the list of the departments](images/admin-department-master-list.png)
 
 #### Saving a department
 
@@ -651,9 +651,9 @@ Show, the browser may ask whether to send the form again; a fresh visit starts f
 
 ![Governance Matrix as the Admin (Admin menu), the Matrix view for today](images/admin-governance-matrix-today.png)
 
-![Governance Matrix, an earlier date with its notes](images/controller-governance-matrix-earlier-date.png)
+![Governance Matrix, an earlier date with its notes](images/admin-governance-matrix-earlier-date.png)
 
-![Governance Matrix, the Change log view](images/controller-governance-matrix-change-log.png)
+![Governance Matrix, the Change log view](images/admin-governance-matrix-change-log.png)
 
 ![Governance Matrix, the print preview](images/controller-governance-matrix-print-preview.png)
 
@@ -708,7 +708,7 @@ Messages and what to do:
 
 Notes: tag a member to a committee on Committee Member Tag / UnTag, and to a meeting on Meeting - Member Tag / UnTag.
 
-[Screenshot: Member Master, the member form opened with Edit (file controller-member-master-form.png) - supplied by Gashpy Software]
+![Member Master, the member form opened with Edit](images/controller-member-master-form.png)
 
 ### Committee Master
 
@@ -773,7 +773,7 @@ Messages and what to do:
 - "This is master record. So you cannot delete.": this committee is a master record and cannot be deleted.
 - "You cannot delete this record, because it has references.": the committee is in use, so it cannot be deleted.
 
-[Screenshot: Committee Master, the list of the committees (file controller-committee-master-list.png) - supplied by Gashpy Software]
+![Committee Master, the list of the committees](images/controller-committee-master-list.png)
 
 ### Committee Member Tag / UnTag
 
@@ -836,7 +836,7 @@ Messages and what to do:
 
 Notes: a meeting can be added for a committee only after members are tagged to it.
 
-[Screenshot: Committee Member Tagging, the list of the members of a committee (file controller-committee-member-tag-list.png) - supplied by Gashpy Software]
+![Committee Member Tagging, the list of the members of a committee](images/controller-committee-member-tag-list.png)
 
 ### Meeting Master
 
@@ -918,7 +918,7 @@ Messages and what to do:
   error log, which your organisation's BMMS support can read.
 - "The meeting or member no longer exists. Reload the page.": reload the page.
 
-[Screenshot: Meeting Master, the meeting form opened with Edit (file controller-meeting-master-form.png) - supplied by Gashpy Software]
+![Meeting Master, the meeting form opened with Edit](images/controller-meeting-master-form.png)
 
 ### Meeting - Member Tag / UnTag
 
@@ -939,8 +939,9 @@ Fields and buttons:
 - The card "Meeting member details" is the form. A star (*) marks a box you must fill in. When you choose a member, a
   panel at the right shows the details of that member.
   - Committee Name and Meeting No: the ones you chose; you cannot change them.
-  - Member Name *: a drop-down of the members who are not tagged to this meeting yet. When you edit a row, the name is
-    shown and you cannot change it.
+  - Member Name *: a drop-down that offers only members who can be invited to the meeting: not a member of the meeting's
+    committee, not tagged to the meeting yet, and not a Chairman, Director or Managing Director. When you edit a row, the
+    name is shown and you cannot change it.
   - Member Type *: the active member types set up for meetings (Member Type Master, an Admin screen). When you edit a
     row whose type is not on that list any more, the type is added with " (inactive)" or " (committee type)" after its
     name.
@@ -959,7 +960,9 @@ Messages and what to do:
 
 - "Committee Name is required field" and "Meeting No is required field": you pressed Add before you chose them. Choose
   the committee and the meeting first.
-- "No UnTagged Members Available for this Meeting": every member is tagged to this meeting already.
+- "No UnTagged Members Available for this Meeting": no member is left to invite. The committee's own members, the members
+  already tagged and every Chairman, Director or Managing Director are never offered. Add the person on Member Master
+  with a designation other than Chairman, Director or Managing Director, then press Add again.
 - "Member Name is required field" and "Member Type is required field": fill in the box that the message names. The form
   stays open.
 - "Successfully Saved": the row was saved. The list is shown again.
@@ -974,7 +977,7 @@ Messages and what to do:
 - "Record Deleted Successfully": the row was deleted.
 - "You cannot delete this record, because it has references.": the row is in use, so it cannot be deleted.
 
-[Screenshot: Meeting Member Tagging, a committee and a meeting chosen (file controller-meeting-member-tag-list.png) - supplied by Gashpy Software]
+![Meeting Member Tagging, a committee and a meeting chosen](images/controller-meeting-member-tag-list.png)
 
 ### Attendance
 
@@ -1023,7 +1026,7 @@ Messages and what to do:
   see the current list.": the attendance of those members was not saved. Choose the meeting again and check the lists.
 - "Your session is no longer valid. Please log in again.": sign in again.
 
-[Screenshot: Attendance, a meeting chosen with the chairman and the ticked members (file controller-attendance-meeting.png) - supplied by Gashpy Software]
+![Attendance, a meeting chosen with the chairman and the ticked members](images/controller-attendance-meeting.png)
 
 ### Designation Master
 
@@ -1065,7 +1068,7 @@ Messages and what to do:
 Notes: Member Master and User Master offer only the active designations. To stop offering a designation, change its
 Status to InActive.
 
-[Screenshot: Designation Master, the list of the designations (file admin-designation-master-list.png) - supplied by Gashpy Software]
+![Designation Master, the list of the designations](images/admin-designation-master-list.png)
 
 ### Member Type
 
@@ -1128,7 +1131,7 @@ Messages and what to do:
 - "Record Not Saved": the member type was not saved. Try again.
 - "Record Deleted Successfully": the member type was deleted.
 
-[Screenshot: Member Type Master, the list of the member types (file admin-member-type-list.png) - supplied by Gashpy Software]
+![Member Type Master, the list of the member types](images/admin-member-type-list.png)
 
 ### Subject Type
 
@@ -1170,7 +1173,7 @@ Messages and what to do:
 - "Record Deleted Successfully": the subject type was deleted.
 - "You cannot delete this record, because it has references.": the subject type is in use, so it cannot be deleted.
 
-[Screenshot: Subject Type Master, the list of the subject types (file admin-subject-type-list.png) - supplied by Gashpy Software]
+![Subject Type Master, the list of the subject types](images/admin-subject-type-list.png)
 
 ### Decision Type
 
@@ -1213,7 +1216,7 @@ Messages and what to do:
 Notes: Update Minutes offers only the active decision types. To stop offering a decision type, change its Status to
 InActive.
 
-[Screenshot: Decision Type Master, the list of the decision types (file admin-decision-type-list.png) - supplied by Gashpy Software]
+![Decision Type Master, the list of the decision types](images/admin-decision-type-list.png)
 
 ### Backup Database
 
@@ -1288,7 +1291,7 @@ Messages and what to do:
 - "Invalid E-Mail Id": From Mail Id must be one plain address. A name with an address in angle brackets, or several
   addresses, are refused.
 
-[Screenshot: SMTP Configuration, the saved settings with the boxes greyed (file admin-smtp-configuration.png) - supplied by Gashpy Software]
+![SMTP Configuration, the saved settings with the boxes greyed](images/admin-smtp-configuration.png)
 
 ### Audit Trail
 
@@ -1307,8 +1310,9 @@ Fields and buttons:
   (login)" (with " (inactive)" after an inactive user).
 - The button Submit.
 - The list under the boxes. The columns are S.No., Audit Table, Key Field, Key Value, Field Name, Update By and Update
-  On. Update By shows "Name (login)", or "(unknown user)" for a user that no longer exists. Click a column heading to
-  sort the list. When nothing was recorded for your choice, the list says "No such records found".
+  On. Update By shows "Name (login)", or "(unknown user)" for a user that no longer exists. Update On shows the date
+  and the time, for example 30-11-2026 12:14:22 PM. Click a column heading to sort the list.
+  When nothing was recorded for your choice, the list says "No such records found".
 
 Steps:
 
@@ -1318,7 +1322,7 @@ Steps:
 Notes: a change of the setting "Department without an active Manager" is written to the audit trail (see System
 Settings). If To Date is earlier than From Date, the list is empty.
 
-[Screenshot: Audit Trail, the list for one user and two days (file admin-audit-trail.png) - supplied by Gashpy Software]
+![Audit Trail, the list for one user and two days](images/admin-audit-trail.png)
 
 ### Reset Database
 
