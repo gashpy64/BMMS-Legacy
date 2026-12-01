@@ -333,7 +333,7 @@ are green):
 | "Short Text is required field" | Type the Short Text. |
 | "The department does not match your department. Nothing was saved." | The department on the form is not your department. Press Cancel and start again. If the message comes back, tell your Admin. |
 | "The text is too long. Shorten it or attach the document as a file." | Shorten the text, or attach the document as a PDF file. |
-| "An attached file name is not valid. Remove the file and attach it again." | Remove the tick from the file, attach it again and press Save or Update again. |
+| "An attached file name is not valid. Remove the file and attach it again." | Nothing was saved and the form is closed. For a new item press Add and enter it again; for an item you were changing, open it again with Edit. Attach the file again and press Save or Update. |
 | "Attachment upload suppport pdf files only." | The file you chose under "Choose a PDF to attach" is not a PDF. Choose a PDF (the screen shows this text with that spelling). |
 | "Agenda text upload suppport pdf files only." | The file you chose in "Agenda text file" is not a PDF. Choose a PDF (the screen shows this text with that spelling). |
 | "Your manager ([name]) is inactive, so this agenda item cannot be sent for approval. Ask the administrator to assign you an active manager." | The person you report to is not active. Nothing was saved. Ask your Admin to give you an active Reporting Person. |
@@ -351,7 +351,7 @@ Notes:
 - If you save a new item after the Agenda Submission Date of the meeting, BMMS saves it and adds the sentence about the
   date to the message. You cannot add an item after the meeting date.
 - The item is saved before its mail goes out. If the mail fails, the item stays saved.
-- After Save or Update the list is read again; Cancel shows the list as it was.
+- After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept. The list is read again. Cancel shows the list as it was.
 - You get no alert for an item you enter yourself. The mails of your items are described in "Alerts and mails you
   receive".
 

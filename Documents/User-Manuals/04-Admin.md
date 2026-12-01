@@ -1380,8 +1380,11 @@ Created" mail of their items.
 
 The Admin role is not in the list of those who get the mail of a meeting or a committee another person saved, and BMMS does not
 give you the action items of finalised minutes. If you save a meeting or a committee yourself (the Meeting and Committee screens
-are open to you and to the Controller), the "has been Created" or "has been Updated" mail is sent to you as the person who saved,
-and to the other active users. Action items given to the Admin role before are kept and shown to nobody.
+are open to you and to the Controller), the "has been Created" or "has been Updated" mail goes to you, the person who saved, and
+by blind copy to every other active user who is not the Admin role and has a mail address. The alert of it goes to the same other
+users, also to those without a mail address. An inactive user gets neither. When no other user has a mail address, no mail is sent
+at all, not even to you, and the screen says so in green (see "Committee Master" and "Meeting Master" under Screens). An address
+that is not valid is skipped without a message. Action items given to the Admin role before are kept and shown to nobody.
 
 The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
 

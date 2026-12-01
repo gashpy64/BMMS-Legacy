@@ -444,8 +444,7 @@ Messages and what to do:
 - "Short Text is required field": type the Short Text.
 - "The text is too long. Shorten it or attach the document as a file.": shorten the text, or attach the document as a PDF
   file.
-- "An attached file name is not valid. Remove the file and attach it again.": remove the tick from the file, attach it
-  again and press Save or Update again.
+- "An attached file name is not valid. Remove the file and attach it again.": nothing was saved and the form is closed. For a new item press Add and enter it again; for an item you were changing, open it again with Edit. Attach the file again and press Save or Update.
 - "Attachment upload suppport pdf files only.": the file you chose under "Choose a PDF to attach" is not a PDF. Choose a
   PDF (the screen shows this text with that spelling).
 - "Agenda text upload suppport pdf files only.": the file you chose in "Agenda text file" is not a PDF. Choose a PDF (the
@@ -460,6 +459,7 @@ Messages and what to do:
   Submission Date can follow this message.
 - "The agenda item was updated, but the mail could not be sent. The error is in the error log.": your change is saved.
   Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read.
+- After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept.
 
 [Screenshot: Agenda Entry as a Manager, the list with the Entered by and Department Name columns, All my departments chosen (file manager-agenda-entry-list.png) - supplied by Gashpy Software]
 
@@ -500,7 +500,7 @@ Fields and buttons, in the box "Filter":
 - View shows the list on the screen. Generate makes the report in a new window.
 
 The list that View shows has the columns S.No., Meeting No, Meeting Date, Agenda No, Sub.No., Department Name and Agenda
-Short Text. Click the heading of a column to sort the list by it. When no row fits, the list says "No such records found".
+Short Text. When no row fits, the list says "No such records found".
 In Minutes and Minutes Extract you see finalised and confirmed minutes only; the draft minutes of a meeting are not
 listed for you.
 

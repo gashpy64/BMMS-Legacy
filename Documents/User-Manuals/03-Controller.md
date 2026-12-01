@@ -1149,7 +1149,503 @@ Messages and what to do:
 
 [Screenshot: Attendance, a meeting chosen with the chairman and the ticked members (file controller-attendance-meeting.png) - supplied by Gashpy Software]
 
-[[CONFIRM: the other screens are not written yet]]
+### Agenda Entry
+
+Purpose: you enter agenda items for a meeting of a committee, in any department, and you change or delete the items of
+every user. You are the only role that deletes items.
+
+Who sees it: the User, the Manager and the Controller. Open it from the Agenda menu, item Agenda Entry. The page is
+headed "Agenda Entry" and its breadcrumb reads "Agenda / Agenda Entry".
+
+Fields and buttons, in the list screen:
+
+- Committee Name: "- Select -" first, then the committees. Choose the committee first.
+- Meeting No: it fills when you choose a committee. It lists the meetings of the committee whose minutes are still open,
+  also a meeting whose date has passed. It has no "- Select -": when you choose a committee, its first meeting is chosen
+  and the list under it shows every item of that meeting. Choose another meeting to see its items.
+- Add: starts a new item.
+- The card "Agenda items in this meeting" shows every item of the meeting, from every department. The columns are S.No.,
+  MeetingNo, Agenda No, Subject No, Department Name, Subject Type Name, Entered by, Short Text and Agenda Status, and at
+  the end of each row the pencil icon (Edit) and the Delete icon. Click the heading of Agenda No, Subject No, Department
+  Name, Subject Type Name, Entered by, Short Text or Agenda Status to sort the list by that column. The words in Agenda
+  Status are explained in the Overall manual. When nothing is listed the card says "No such records found".
+
+Fields and buttons, in the form (after Add, or after Edit):
+
+- Committee Name, Meeting No and Meeting Date: your choice, shown in boxes you cannot change.
+- Agenda No: "Assigned on Save" for a new item. When you open an item with Edit, it shows the number of the item.
+- Subject No: you can type the subject number of a new item. When you open an item with Edit, the box is open only when
+  the item already has a subject number and its Agenda Status is not "Controller Approved". In every other case the box
+  is greyed and BMMS keeps the number saved. When you leave an open box empty and press Update, BMMS keeps the number
+  saved.
+- Department *: the drop-down of the departments, "- Select -" first, then every active department. When you open an
+  item with Edit, the department of the item is chosen.
+- Subject Type: choose it from the drop-down, "- Select -" first. It is required.
+- Short Text: type it in the box. It is required. The hint under it reads "Shown in the agenda list and on the
+  Dashboard. Plain text only."
+- Agenda Type: Entry or Upload. Entry is chosen when the form opens. With Entry you write the Agenda Text in the text
+  editor. With Upload the editor is replaced by the box "Agenda text file": choose a PDF there (the note beside it
+  reads "Note : Attach pdf files only."). As soon as you choose the file BMMS attaches it, and the link View opens it in
+  a new window. When you open an item that was saved with Upload, the link View opens the PDF saved with it, and the box
+  "Agenda text file" lets you attach another PDF.
+- Proposed Resolution: write it in the text editor.
+- Files to be attached: each PDF already attached is listed as "Keep [file name]" with a tick, and its name opens the
+  file. Remove the tick to leave a file out when you save. To attach another PDF, choose it under "Choose a PDF to
+  attach" (the note reads "Note : Attach pdf files only."; the hint reads "Large text: attach the document as a file
+  instead of pasting it. Limit 4 MB per upload, the text of this form included."). As soon as you choose the file BMMS
+  attaches it; there is no button to press.
+- Controller's comment: the box where you write your comment on the item. When a comment was saved, its caption reads
+  "Controller's comment: [name], [dd-MMM-yyyy HH:mm]". A new item has this box only.
+- Manager's comment: when you open an item with Edit, the comment of the Manager is shown for you to read. You cannot
+  change it. When a comment was saved, its caption reads "Manager's comment: [name], [dd-MMM-yyyy HH:mm]".
+- Save (a new item) or Update (an item opened with Edit), and Cancel. Cancel closes the form and saves nothing.
+
+Steps, to add a new item:
+
+1. Choose the Committee Name. Its first meeting is chosen; choose another Meeting No if you need it.
+2. Press Add. The form opens with the committee, the meeting and the meeting date filled in, and Agenda No "Assigned on
+   Save".
+3. Choose the Department and the Subject Type, and type the Short Text. Type the Subject No if you want to.
+4. Write the Agenda Text and the Proposed Resolution, or choose Upload and attach the agenda text as a PDF. Attach more
+   PDF files under "Files to be attached" if you need them. Write your comment in "Controller's comment" if you want to.
+5. Press Save. The list screen opens again with a message, and the item is in the list. A new item you enter is saved as
+   approved by you: its Agenda Status shows "Controller Approved".
+
+Steps, to change an item:
+
+1. Choose the Committee Name and the Meeting No. The list shows every item of the meeting.
+2. Click the pencil icon (Edit) in the row of the item. The form opens with the item, and the button reads Update. You
+   can open an item in any Agenda Status, also after a Manager or you approved or rejected it.
+3. Change what you need and press Update.
+
+Steps, to move an item to another department:
+
+1. Click the pencil icon (Edit) in the row of the item.
+2. Choose the other department in Department.
+3. Press Update.
+
+Who is told about the move, by alert and by mail, is in "Alerts and mails you receive".
+
+Steps, to delete an item:
+
+1. Click the Delete icon in the row of the item.
+2. Answer OK to "Are you sure you want to delete this Record?". The list is read again with the message "Record Deleted
+   Successfully".
+
+What the dates and the finalised agenda mean for you:
+
+- You cannot add an item after the meeting date. You cannot open, update or delete an item of a meeting whose date has
+  passed.
+- After you finalise the agenda (Agenda Finalize) you can still add, change and delete items, until the minutes of the
+  meeting are finalised, while the Admin's setting "Controller can add, edit and delete agenda items after the agenda is
+  finalized" is ticked on System Settings (the standard setting: ticked). When the box is not ticked, BMMS refuses with
+  the message below. Once the minutes are finalised, nobody can change the agenda.
+
+Messages and what to do:
+
+- "Please Select Committee Name": you pressed Add before you chose a committee. Choose the committee, then the meeting.
+- "No new meeting available for this Committee": the committee has no meeting you can add an item to. Choose another
+  committee.
+- "The meeting date has passed, so agenda items can no longer be added to this meeting.": you cannot add an item after
+  the meeting date.
+- "The meeting date has passed, so agenda items can no longer be edited or deleted.": you cannot open, update or delete
+  an item of a meeting whose date has passed.
+- "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted. Controller
+  changes after finalization are switched off in System Settings.": the Admin has switched off the setting named above
+  (System Settings is an Admin screen). Nothing was changed.
+- "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.": the minutes of
+  the meeting are finalised, so its agenda is closed. Nothing was changed.
+- "The meeting or member no longer exists. Reload the page.": the meeting is no longer there. Reload the page and
+  choose again.
+- "Your session is no longer valid. Please log in again.": sign in again.
+- "Department name is required field.": choose the Department.
+- "Subject Type is required field": choose the Subject Type.
+- "Short Text is required field": type the Short Text.
+- "The text is too long. Shorten it or attach the document as a file.": shorten the text, or attach the document as a PDF
+  file.
+- "An attached file name is not valid. Remove the file and attach it again.": nothing was saved and the form is closed. For a new item press Add and enter it again; for an item you were changing, open it again with Edit. Attach the file again and press Save or Update.
+- "Attachment upload suppport pdf files only.": the file you chose under "Choose a PDF to attach" is not a PDF. Choose a
+  PDF (the screen shows this text with that spelling).
+- "Agenda text upload suppport pdf files only.": the file you chose in "Agenda text file" is not a PDF. Choose a PDF (the
+  screen shows this text with that spelling).
+- "Record Not Saved": nothing was saved. Try again, and tell your Admin if it comes back.
+- "Successfully Saved": the item is saved (green). The mails of the items are described in "Alerts and mails you
+  receive".
+- "Successfully Saved. This item was added after the Agenda Submission Date ([date]).": the item is saved. The Agenda
+  Submission Date of the meeting had passed when you saved it.
+- "The agenda item was saved, but the mail could not be sent. The error is in the error log.": the item is saved and is in
+  the list. Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your
+  organisation's BMMS support can read. The sentence about the Agenda Submission Date can follow this message.
+- "The agenda item was updated, but the mail could not be sent. The error is in the error log.": your change is saved.
+  Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS
+  support can read.
+- "Record Deleted Successfully": the item was deleted (green).
+- "You cannot delete this record, because it has references.": BMMS could not delete the item. Nothing was deleted.
+
+Notes:
+
+- The Department box of the list, which a Manager has, is not on your page: you always see every department.
+- The item is saved before its mail goes out. If the mail fails, the item stays saved.
+- After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept. After Save, Update or Delete the list is read again; Cancel shows the list as it was.
+- You get no alert for an item you enter yourself.
+
+[Screenshot: Agenda Entry as the Controller, the form opened with Edit, with the Department drop-down and Controller's comment (file controller-agenda-entry-edit.png) - supplied by Gashpy Software]
+
+### Send Mail
+
+Purpose: to write a mail of your own and send it to the members of a meeting, or to other mail addresses.
+
+Who sees it: only you, the Controller. Open it from the Reports menu, item Send Mail. The breadcrumb reads "Reports / Send
+Mail".
+
+Fields and buttons: the card "Mail" has these rows. A star (*) marks a box you must fill in.
+
+- Committee: "- Select -" first, then the active committees.
+- Meeting No: "- Select -" first, then the meetings of the committee. When you choose a meeting, BMMS fills the box To
+  with the mail addresses of the committee's members, separated by commas (a member whose Cessation Date has passed is
+  left out). You can change the box. When you choose "- Select -" again, the box To is emptied.
+- To *: one or more mail addresses, separated by a comma or a semicolon.
+- Subject: the subject of the mail.
+- Body Text: write the text of the mail in the text editor.
+- Attachment: choose the file to attach. As soon as you choose the file BMMS attaches it and shows its name and the link
+  View. A file you choose later replaces the earlier one; a mail has one attachment.
+- The button Send Mail.
+
+Steps:
+
+1. To mail the members of a meeting, choose the Committee and the Meeting No. To mail other addresses, type them in To.
+2. Write the Subject and the Body Text.
+3. Attach a file if you want to.
+4. Press Send Mail. BMMS says "The mail was sent." in green, empties the boxes and removes the attachment.
+
+Messages and what to do:
+
+- "This mail address is not valid: [address]. Correct it and send again.": nothing was sent. Correct the address named.
+- "Enter at least one mail address in To.": type an address in To.
+- "The text is too long. Shorten it or attach the document as a file.": nothing was sent, or the file was not attached,
+  and the text you typed stays. Shorten it.
+- "The attachment is no longer on the server. Attach the file again.": choose the file again, then press Send Mail.
+- "The mail was sent.": the mail went out (green).
+- "The mail could not be sent. The error is in the error log.": nothing was sent; the attachment is kept for a new try.
+  The mail settings are on SMTP Configuration (an Admin screen). The details are kept in the error log, which your
+  organisation's BMMS support can read.
+- "The file is empty or was not received. Choose the file again.": choose the file again.
+- "The file could not be attached. The error is in the error log.": the file was not attached; an earlier attachment
+  stays.
+
+[Screenshot: Send Mail, the empty form with no meeting chosen (file controller-send-mail-form.png) - supplied by Gashpy Software]
+
+### Notice
+
+Purpose: to make the notice of a meeting: the letter that tells the members the date, the time and the venue of the
+meeting. You print it as a PDF or mail it to the members. Where the notice stands in the life of a meeting is in stage 6
+of "From meeting to minutes" (see the Overall manual); it is not repeated here.
+
+Who sees it: only you, the Controller. Open it from the Reports menu, item Notice. The breadcrumb reads "Reports /
+Notice".
+
+Fields and buttons:
+
+- The card "Filter" has the drop-downs "Committee" and "Meeting No", each with "- Select -" first. Meeting No lists the
+  meetings of the committee you chose.
+- When you choose a meeting, the card "Notice details" opens. It shows Meeting Venue, Meeting Date and Meeting Time
+  (followed by "Hrs."), filled in from the meeting. The notice uses the venue, the date and the time of the meeting as
+  they are saved on Meeting Master.
+- The buttons Create PDF (the main button) and Send Mail.
+- After Create PDF, a line under the buttons reads "The notice opened in a new window; allow pop-ups if it did not."
+
+Steps:
+
+1. Choose the Committee and the Meeting No.
+2. To print the notice, press Create PDF. The notice letters open in a new window, one letter for each member of the
+   meeting. A letter gives the date, the time and the venue, and ends with the name and designation of the company
+   secretary where BMMS knows one, otherwise with "Authorized Signatory".
+3. To mail the notice, press Send Mail. BMMS mails the same notice to each member who has a mail address.
+
+The notice changes no status.
+
+Messages and what to do:
+
+- "Notice sent to [n] of [m] members.": the mail went to [n] of the [m] members who have a mail address. The message is
+  green when every mail went out. It can be followed by " [k] member(s) have no e-mail address: [names]." and by " [f]
+  mail(s) could not be sent; see the error log." In those cases the message is a warning, and it is red when mails failed
+  and none went out. The details are kept in the error log, which your organisation's BMMS support can read.
+- "The notice could not be sent: [reason]": red. Nothing was sent.
+- The pop-up "No Committee-Member or Meeting-Members Available": the meeting has no member, so no letter was made and no
+  mail was sent. Tag the members first (see "Committee Member Tag / UnTag" and "Meeting - Member Tag / UnTag").
+- "Tamil or Hindi text cannot be printed correctly in a PDF; use Send Mail.": the letters hold Tamil or Hindi text, so
+  Create PDF makes no PDF. Use Send Mail.
+
+### Reports (Agenda Summary, Agenda Details, Minutes, Minutes Extract)
+
+Purpose: you read the agenda and the minutes of every department. Open a report from the Reports menu: Agenda Summary,
+Agenda Details, Minutes or Minutes Extract.
+
+Who sees it: the Controller and the Manager (the Manager for the Manager's departments); Management also sees Minutes.
+
+What the Minutes report shows for you, the draft note and the Minutes status are in the first section of this manual, "What
+you can and cannot do"; the Followup, Followup Summary and Followup by Department reports are described there too. This
+subsection gives the filter and the list.
+
+Each report page has the breadcrumb "Reports / [report name]" (for example "Reports / Agenda Summary") and the same page
+title. The filter is in a box headed "Filter", one row for each choice, with labels that have no colon. The red * inside
+the label Committee Name marks the choice you must make. Under the rows are the buttons View (the main button) and
+Generate. The Print, PDF and Word versions hold the same rows as the report you generated.
+
+Agenda Summary and Agenda Details open as a PDF; print them from the PDF viewer. Minutes and Minutes Extract open in the
+report view with Print, Export to Word and Export to Pdf.
+
+Fields and buttons, in the box "Filter":
+
+- Committee Name: "- Select -" first, then the committees. It is required: choose it first. The choices below work
+  after you have chosen a committee.
+- Department: "- All -" first, then every active department. You see every department.
+- Meeting No.: choose Particular for one meeting or Between for a range. With Particular, one drop-down offers "- All -"
+  first and then the meetings. With Between, two drop-downs offer the meetings, the first and the last of the range, with
+  " to " between them (the first drop-down starts at the first meeting and the second at the last). Agenda Summary and
+  Agenda Details offer every meeting of the committee. Minutes offers every meeting that has minutes, in every status.
+  Minutes Extract offers the meetings whose minutes are finalised or confirmed only.
+- Subject No.: choose All, or Between and then the first and the last subject number, with "To" between them. The
+  subject numbers are offered after you have chosen one meeting under Particular.
+- View shows the list on the screen. Generate makes the report in a new window.
+
+The list that View shows has the columns S.No., Meeting No, Meeting Date, Agenda No, Sub.No., Department Name and Agenda
+Short Text. In the Minutes report it has a last column, "Minutes status". When no row fits, the list says "No such records
+found".
+
+Steps:
+
+1. Choose the Committee Name.
+2. Choose the Department, "- All -" or one department.
+3. Choose the meeting under Meeting No. (Particular or Between). Limit the subjects under Subject No. if you want to.
+4. Press View to read the list, or Generate to make the report.
+
+Messages and what to do:
+
+- "Select committee name.": you pressed View or Generate before you chose a committee. Choose the committee.
+- "No such records found": no row fits your choice. Generate shows this message and makes no report.
+- "No meetings with minutes for this committee.": in Minutes, the committee has no meeting with minutes.
+- "No meeting of this committee has finalized minutes yet, so there are no minutes or minutes extracts to view or
+  generate.": in Minutes Extract, the committee has no meeting with finalised or confirmed minutes. Finalize the minutes
+  on Finalize Minutes.
+- "The minutes of this meeting are not finalized yet. Finalize them (Minutes, Finalize Minutes) before viewing or
+  generating the minutes or the minutes extract.": in Minutes Extract, the meeting you chose has no finalised minutes yet.
+- "Tamil or Hindi text cannot be printed correctly in a PDF; use View on this page.": Generate cannot make the PDF of
+  Agenda Summary or Agenda Details when it holds Tamil or Hindi text. Press View instead.
+- "You are not allowed to see this report." and "Your session is no longer valid. Please log in again.": as described in
+  "What you can and cannot do". Sign in again if your session has ended.
+
+### Committee Master (Reports menu)
+
+Purpose: to read the list of the committees. You change nothing here; the committees are kept on Committee Master in the
+Master menu (see "Committee Master" above).
+
+Who sees it: only you, the Controller. Open it from the Reports menu, item Committee Master. The breadcrumb reads
+"Reports / Committee Master".
+
+Fields and buttons:
+
+- The card "Filter" has the drop-downs "Committee" ("- All -" first, then the active committees) and "Status" ("- All -"
+  first, then the statuses), and the button Submit.
+- The list shows the active committees when the page opens. The columns are S.No., Committee Code, Committee Name,
+  Incorporation Date, Cessation Date and Status Name. Click a column heading to sort the list. When nothing fits, the list
+  says "No such records found".
+
+Steps: choose the Committee and the Status, then press Submit. When you change the Committee or the Status, the list is
+hidden until you press Submit.
+
+The page has no Print, Word or PDF version.
+
+### Meeting Master (Reports menu)
+
+Purpose: to read the list of the meetings. You change nothing here; the meetings are kept on Meeting Master in the Master
+menu (see "Meeting Master" above).
+
+Who sees it: only you, the Controller. Open it from the Reports menu, item Meeting Master. The breadcrumb reads "Reports
+/ Meeting Master".
+
+Fields and buttons:
+
+- The card "Filter" has the drop-down "Committee" ("- All -" first, then the active committees) and the button Submit.
+- The list shows every meeting when the page opens. The columns are S.No., Committee Name, Meeting No, Meeting Date,
+  MeetingTime (the time, followed by "Hrs."), Venue and Agenda Submission Date. When nothing fits, the list says "No such
+  records found".
+
+Steps: choose the Committee, then press Submit. When you change the Committee, the list is hidden until you press Submit.
+
+The page has no Print, Word or PDF version.
+
+### Committee Member (Reports menu)
+
+Purpose: to read which members are tagged to which committee. You change nothing here; the members are tagged on
+Committee Member Tag / UnTag in the Master menu.
+
+Who sees it: only you, the Controller. Open it from the Reports menu, item Committee Member. The breadcrumb reads
+"Reports / Committee Member".
+
+Fields and buttons:
+
+- The card "Filter" has the drop-down "Committee" ("- All -" first, then the active committees) and the button Submit.
+- The list shows every tagged member when the page opens. The columns are S.No., Committee Name, Member Type, Member
+  Name and Designation. When nothing fits, the list says "No such records found".
+
+Steps: choose the Committee, then press Submit. When you change the Committee, the list is hidden until you press Submit.
+
+The page has no Print, Word or PDF version.
+
+### Meeting Calendar (Reports menu)
+
+Purpose: to read the meetings of all committees that fall between two dates.
+
+Who sees it: only you, the Controller. Open it from the Reports menu, item Meeting Calendar. The breadcrumb reads
+"Reports / Meeting Calendar".
+
+Fields and buttons:
+
+- The card "Filter" has "From Date *" and "To Date": press the small calendar picture and choose the date
+  (dd-MMM-yyyy). You cannot type in these boxes. When the page opens, both hold today's date and the list shows the
+  meetings of today.
+- Sort Option: Committee (chosen when the page opens) or Meeting Date. Committee lists the meetings by committee, then by
+  date; Meeting Date lists them by date.
+- The button Submit.
+- The list shows the meetings from the From Date to the To Date, both days included. The columns are S.No., Committee
+  Name (with the committee code in brackets), Meeting No, Meeting Date, MeetingTime (the time, followed by "Hrs.") and
+  Venue. When nothing fits, the list says "No such records found".
+
+Steps: choose the dates and the Sort Option, then press Submit.
+
+The page has no Print, Word or PDF version.
+
+### Sitting Fees Applicable
+
+Purpose: to read, for one meeting, who attended and the sitting fee of each member.
+
+Who sees it: only you, the Controller. Open it from the Reports menu, item Sitting Fees Applicable. The breadcrumb reads
+"Reports / Sitting Fees Applicable".
+
+Fields and buttons:
+
+- The card "Filter" has the drop-downs "Committee" and "Meeting No", each with "- Select -" first, and the button
+  Submit. Meeting No lists the meetings of the committee you chose.
+- The list shows the members of the meeting after you press Submit. The columns are S.No., Committee Name, Meeting No,
+  Meeting Date / Time (the date, then the time followed by "Hrs."), Member Type, Member Name, Designation, Attendance and
+  Sitting Fees. Click a column heading to sort the list. When nothing fits, the list says "No such records found".
+
+Steps: choose the Committee, then the Meeting No, then press Submit. Nothing is listed until you have chosen both. When
+you change the Committee or the Meeting No, the list is hidden until you press Submit.
+
+### Sitting Fees
+
+Purpose: to make the sitting fee letters and reports of a period, as a PDF: a certificate for each member (Individual),
+a letter for one designation (Designation), or one table of the meetings of a committee with the fee of each member
+(Consolidated).
+
+Who sees it: only you, the Controller. Open it from the Reports menu, item Sitting Fees. The breadcrumb reads "Reports /
+Sitting Fees".
+
+Fields and buttons:
+
+- The card "Filter" has "From Date *" and "To Date *": press the small calendar picture and choose the date
+  (dd-MMM-yyyy). You cannot type in these boxes. When the page opens they hold the financial year that contains today:
+  from 01-Apr to 31-Mar.
+- Report Type: Individual (chosen when the page opens), Designation or Consolidated. Each type has its own row:
+  - Individual: "Member", a drop-down with "- All -" first, then the members who have attendance in the period. BMMS reads
+    this list when the page opens and when you choose Individual, for the dates shown at that moment.
+  - Designation: "Designation", a drop-down with "- Select -" first, then the active designations. The button Generate
+    Report appears when you have chosen a designation.
+  - Consolidated: "Committee", a drop-down with "- All -" first, then the active committees.
+- The card "Signatory" has the boxes "Authorized Person Name" and "Authorized Person Designation" and the button Generate
+  Report. What you type there is printed as the signatory of the Individual certificates and of the Designation letter.
+  The Consolidated table has no signatory.
+
+Steps:
+
+1. Choose the From Date and the To Date.
+2. Choose the Report Type and the Member, the Designation or the Committee.
+3. If you want a signatory printed, type the Authorized Person Name and the Authorized Person Designation.
+4. Press Generate Report. The PDF opens in a new window. Sitting Fees has no Word export and no Print view.
+
+What each Report Type makes:
+
+- Individual: for each member who has a sitting fee in the period, a letter to the member with a certificate of the sitting
+  fees paid during the period and the total, then a page that lists the meetings of that member, the Board meetings and the
+  committee meetings, with the fee of each and the totals "Board", "Committee" and "Total Sitting Fees paid". A member
+  with no sitting fee in the period gets none.
+- Designation: a letter "To The Chief Manager, Accounts Department." with the subject "Payment of Sitting Fees of the
+  [designation] during [year]-[year].", a table with Sl. No., the name of each member with that designation and the
+  Amount, the TOTAL, and the signatory.
+- Consolidated: a table on a landscape page, headed "Committee / Board Sitting Fees from [dd.MM.yyyy] to [dd.MM.yyyy]",
+  with the columns Name of the Committee, Meeting No., Date and Place, and then one column for each member, with the
+  sitting fee of that member at each meeting, or "-".
+
+Messages and what to do (the first three are pop-ups):
+
+- "No such record found": the period holds nothing to print: no member with a sitting fee (Individual), no member of the
+  designation (Designation) or no meeting (Consolidated). Choose another period or choice.
+- "Tamil or Hindi text cannot be printed correctly in a PDF; Sitting Fees has no Word export, so this report cannot be
+  made.": what the PDF would print holds Tamil or Hindi text, so no PDF is made.
+
+[Screenshot: Sitting Fees, the Individual certificate of a member of the Board of Directors (file controller-report-sitting-fees.png) - supplied by Gashpy Software]
+
+### Attendance Details
+
+Purpose: to read who was present at a meeting and who was absent.
+
+Who sees it: only you, the Controller. Open it from the Reports menu, item Attendance Details. The breadcrumb reads
+"Reports / Attendance Details". The attendance is recorded on Attendance (Master menu).
+
+Fields and buttons:
+
+- The card "Filter" has the drop-downs "Committee Name *" and "Meeting No *", each with "- Select -" first, and the button
+  View. Meeting No lists the meetings of the committee you chose.
+- The list shows the members of the meeting after you press View. The columns are S.No., Committee Name, Meeting No,
+  Meeting Date, Member Name, Designation and Attendance. Click a column heading to sort the list. When nothing fits, the
+  list says "No such records found".
+
+Steps: choose the Committee Name and the Meeting No, then press View. When you change the Committee Name or the Meeting No,
+the list is hidden until you press View.
+
+Messages and what to do:
+
+- "Select committee name.": you pressed View before you chose a committee. Choose the committee.
+- "Select meeting no.": you pressed View before you chose a meeting. Choose the meeting.
+
+### Agenda Approval
+
+Purpose: to read the agenda items of a meeting with their status, and to print the agenda notes of the items you approved
+as a PDF.
+
+Who sees it: only you, the Controller. Open it from the Reports menu, item Agenda Approval. The breadcrumb reads "Reports
+/ Agenda Approval".
+
+Fields and buttons:
+
+- The card "Filter" has the drop-downs "Committee" and "Meeting No", each with "- Select -" first, and "View Format":
+  View (chosen when the page opens) or Print. Meeting No lists the meetings of the committee you chose.
+- With View, the list of the items of the meeting shows as soon as you choose the meeting. It holds every item of the
+  meeting, in every status. The columns are S.No., Meeting No, Meeting Date / Time (the date, then the time followed by
+  "Hrs."), Agenda No, Subject No, Department, Agenda Status and Agenda Short Text. Click a column heading to sort the
+  list. When nothing fits, the list says "No such records found".
+- With Print, the card "Print details" opens. It shows Meeting Venue, Meeting Date and Meeting Time (followed by "Hrs."),
+  filled in from the meeting, and the button Create PDF. The agenda notes do not print these three boxes. After Create
+  PDF, a line under the button reads "The agenda details opened in a new window; allow pop-ups if it did not."
+
+Steps:
+
+1. Choose the Committee and the Meeting No.
+2. To read the items, keep the View Format View. To print, choose Print and press Create PDF.
+3. The PDF opens in a new window. It has one page for each item whose Agenda Status is "Controller Approved". A page is
+   headed "Note to the [committee name]" and gives the Agenda No, the Meeting No, the Department, the Short Text, the
+   Agenda Text (an agenda text uploaded as a PDF is added page by page) and the "Proposed Resolution :".
+
+Messages and what to do:
+
+- The pop-up "No approved agenda items for this meeting": no item of the meeting is "Controller Approved" yet, so no PDF
+  was made.
+- "Tamil or Hindi text cannot be printed correctly in a PDF; choose View on this page.": the notes hold Tamil or Hindi
+  text, so no PDF is made. Choose View.
+
+[Screenshot: Agenda Approval, the View list of a meeting with the Agenda Status column (file controller-report-agenda-approval.png) - supplied by Gashpy Software]
 
 ## Tasks by goal
 
@@ -1184,7 +1680,7 @@ Alerts:
 - When you edit an item that waits for the Manager and move it to another department, the Managers of the new
   department get an alert of it, and the alerts of the Managers of the old department show "Item moved to another
   department ([dd-MMM-yyyy])" under All, except for a Manager of both departments, whose alert stays live. If you move
-  the item back, those alerts become live again.
+  the item back, those alerts become live again. How you move an item is described under "Agenda Entry" in "Screens".
 - When a Manager enters a new item, it is saved as approved by that Manager and waits for you. The "has been Created"
   mail goes to that Manager, and you and the other active Controllers get it by blind copy, with the Manager's
   Reporting Person (each address once). You also get an alert of the item, of the type "Manager Approved". The Users
@@ -1204,10 +1700,12 @@ Alerts:
   unread, except the person who saved. They also get the mail "Agenda ([no]) has been Updated", addressed to the
   person who saved. You do not get it for an item whose alert has been decided by a Controller.
 - When you save a meeting or a committee (Create or Update), BMMS sends a "has been Created" or "has been Updated"
-  mail. It is sent to you, and to the same people who get the alert of that meeting or committee: every active user
-  except you and the Admin role. The alert has the type "Creation" or "Updated" and its link reads "Meeting
-  ([committee code]-[meeting no])" or "Committee ([code])". You get such an alert when another Controller or the Admin
-  saves a meeting or a committee. A person without a mail address still gets the alert, and no mail.
+  mail. It goes to you, the person who saved, and by blind copy to every other active user who is not the Admin role and
+  has a mail address. The alert of it goes to the same other users, also to those without a mail address. An inactive
+  user gets neither. When no other user has a mail address, no mail is sent at all, not even to you, and the screen says
+  so in green (see the next point). An address that is not valid is skipped without a message. The alert has the type
+  "Creation" or "Updated" and its link reads "Meeting ([committee code]-[meeting no])" or "Committee ([code])". You get
+  such an alert when another Controller or the Admin saves a meeting or a committee.
 - After you save a meeting or a committee, the screen can say:
   - "Successfully Saved": the item is saved and the mail was sent.
   - "The meeting was saved. No mail was sent because there were no recipients." (for a committee: "The committee was
