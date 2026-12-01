@@ -6,7 +6,29 @@
 
 ## What you can and cannot do
 
-[[CONFIRM: not written yet]]
+You look after the agenda items of your departments. You enter new items and change the items of your departments on
+Agenda Entry, you approve or reject the items that wait for a Manager, and you read the agenda and minutes reports of
+your departments. The Controller decides on the items after you, and runs the meetings and the minutes. If you open a
+screen that your role does not use by its address, BMMS shows "Access denied".
+
+In the table, "Can" means you use the screen and may change data on it, "Read only" means you may look but cannot
+change anything, and "Cannot" means your role has no access to it.
+
+| Task | You | Note |
+|---|---|---|
+| Sign in and change your own password | Can | Change Password is in the header. |
+| Dashboard | Can | You see the meetings, the alerts and the action items of your departments, and you can change the action text of an item of your department. |
+| Agenda Entry | Can | You enter items for your departments and change the items of your departments and the items you entered. Only the Controller deletes items. |
+| Approve or reject agenda items (on the Dashboard) | Can | The items of your departments that wait for a Manager, never your own. |
+| Agenda Finalize | Cannot | The Controller does this. |
+| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Cannot | The Controller and the Admin use these screens. |
+| Notice and Send Mail (Reports menu) | Cannot | The Controller uses these screens. |
+| Update Minutes, Finalize Minutes, Minutes Confirmation (Minutes menu) | Cannot | The Controller uses these screens. |
+| Followup | Cannot | The Controller changes followups. MD Secretariat reads them. |
+| Reports (Reports menu) | Can | Agenda Summary, Agenda Details, Minutes and Minutes Extract, for your departments. The Minutes reports show finalised and confirmed minutes only. |
+| Department Master, Designation Master, Member Type, Subject Type, Decision Type and User Master (Master menu) | Cannot | The Admin uses these screens. |
+| The Admin menu: Reset Password, Backup Database, SMTP Configuration, System Settings, Audit Trail, Reset Database | Cannot | The Admin uses these screens. |
+| Governance Matrix | Cannot | The Controller and the Admin read it. |
 
 ## Signing in and your password
 
@@ -313,17 +335,20 @@ labels sit above the fields. On a window 1240 pixels wide or narrower the cards 
 
 ### Agenda Entry (your departments)
 
-Only what depends on your departments is written here. The rest of Agenda Entry is not described yet.
-
 Your departments are the departments of which you are an active Manager. If you are a Manager of one department only,
 that department is yours; if you are a Manager of several, they all are. BMMS reads them every time you open or save
 something, so a change made by the Admin applies at once.
 
 Purpose: you enter agenda items for your departments and change the items of your departments.
 
+Who sees it: the User, the Manager and the Controller. Open it with "Agenda Entry" in your menu. The page is headed
+"Agenda Entry" and its breadcrumb reads "Agenda / Agenda Entry".
+
 Fields and buttons in the strip above the list:
 
-- Committee and Meeting: as before.
+- Committee Name: "- Select -" first, then the committees. Choose the committee first.
+- Meeting No: it fills when you choose a committee. When you choose a meeting, the list under it shows the items of
+  that meeting.
 - Department: "All my departments" (chosen when the page opens), then each of your departments. Your home department is
   marked "(home)" and a department that is no longer active is marked "(inactive)".
 - Add: starts a new item.
@@ -332,6 +357,53 @@ The card above the list says "Items of your departments and the items you entere
 department you chose (with "All my departments", the items of all your departments) and the items you entered
 yourself, with the columns Entered by and Department Name. When you choose one department, the list shows the items of that
 department only; items you entered in your other departments are not listed until you choose "All my departments".
+
+Committee Name has "- Select -" first, then the committees; choose the committee first. Meeting No fills when you choose
+a committee, and when you choose a meeting the list shows the items of that meeting. The card "Agenda items in this
+meeting" has the columns S.No., MeetingNo, Agenda No, Subject No, Department Name, Subject Type Name, Entered by, Short
+Text and Agenda Status, and at the end of each row the pencil icon (Edit). Click the heading of Agenda No, Subject No,
+Department Name, Subject Type Name, Entered by, Short Text or Agenda Status to sort the list by that column. Entered by
+is the name of the person who entered the item; Department Name is the department of the item. When nothing is
+listed the card says "No such records found". You have no Delete button: only the Controller deletes items.
+
+Fields and buttons, in the form (after Add, or after Edit):
+
+- Committee Name, Meeting No and Meeting Date: your choice, shown in boxes you cannot change.
+- Agenda No: "Assigned on Save" for a new item. When you open an item with Edit, it shows the number of the item.
+- Subject No: you cannot type in this box. The Controller sets the subject number.
+- Department: the drop-down with your active departments, or your department shown in a box (see the third step under "Steps" below).
+- Subject Type: choose it from the drop-down, "- Select -" first. It is required.
+- Short Text: type it in the box. It is required. The hint under it reads "Shown in the agenda list and on the
+  Dashboard. Plain text only."
+- Agenda Type: Entry or Upload. Entry is chosen when the form opens. With Entry you write the Agenda Text in the text
+  editor. With Upload the editor is replaced by the box "Agenda text file": choose a PDF there (the note beside it
+  reads "Note : Attach pdf files only."). As soon as you choose the file BMMS attaches it, and the link View opens it in
+  a new window.
+- Proposed Resolution: write it in the text editor.
+- Files to be attached: each PDF already attached is listed as "Keep [file name]" with a tick, and its name opens the
+  file. Remove the tick to leave a file out when you save. To attach another PDF, choose it under "Choose a PDF to
+  attach" (the note reads "Note : Attach pdf files only."; the hint reads "Large text: attach the document as a file
+  instead of pasting it. Limit 4 MB per upload, the text of this form included."). As soon as you choose the file BMMS
+  attaches it; there is no button to press.
+- Manager's comment: the box where you write your comment on the item. When a comment was saved, its caption reads
+  "Manager's comment: [name], [dd-MMM-yyyy HH:mm]". You do not see the Controller's comment here; read it in the Agenda
+  Alert panel that an alert opens on the Dashboard.
+- Save (a new item) or Update (an item opened with Edit), and Cancel. Cancel closes the form and saves nothing.
+
+Steps in the form:
+
+1. To enter a new item, choose the Committee Name and the Meeting No and press Add (see the third step under "Steps" below). The form opens with
+   the committee, the meeting and the meeting date filled in, and Agenda No "Assigned on Save".
+2. Choose the Subject Type and type the Short Text. Write the Agenda Text and the Proposed Resolution, or choose Upload
+   and attach the agenda text as a PDF. Attach more PDF files under "Files to be attached" if you need them.
+3. Press Save. The list screen opens again with a message, and the item is in the list. A Manager's new item waits for
+   the Controller: its Agenda Status shows "Manager Approved".
+4. To change an item, click the pencil icon (Edit) in its row, change what you need and press Update. You can write your
+   comment in "Manager's comment" before you press Update.
+
+The Controller deletes items; you cannot, and there is no Delete button for you. You can open an item of your departments
+or an item you entered. You cannot open an item after the Controller has approved or rejected it, after the meeting date,
+or after the Controller has finalised the agenda of the meeting.
 
 Steps:
 
@@ -352,6 +424,44 @@ Messages and what to do:
 - "Your departments could not be read: you may no longer be a Manager. Reload the page.": your departments cannot be
   read, so Add is disabled. Reload the page; if it stays, ask the Admin.
 - "Your session is no longer valid. Please log in again.": sign in again.
+- "Please Select Committee Name": you pressed Add before you chose a committee. Choose the committee, then the meeting.
+- "No new meeting available for this Committee": the committee has no meeting you can add an item to. Choose another
+  committee.
+- "The meeting date has passed, so agenda items can no longer be added to this meeting.": you cannot add an item after the
+  meeting date.
+- "The meeting date has passed, so agenda items can no longer be edited or deleted.": you cannot open or update an item
+  of a meeting whose date has passed.
+- "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted.": the Controller
+  has finalised the agenda. Nothing was changed.
+- "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.": the minutes of
+  the meeting are finalised, so its agenda is closed. Nothing was changed.
+- "The meeting or member no longer exists. Reload the page.": the meeting is no longer there. Reload the page and
+  choose again.
+- "This Agenda was [Approved or Rejected] by Controller": the Controller has decided on the item, so you cannot open it
+  any more. If a Manager rejected the item, you read "This Agenda was Rejected by Manager" instead.
+- "Only the Controller can delete agenda items. Nothing was deleted.": ask the Controller to delete the item.
+- "Subject Type is required field": choose the Subject Type.
+- "Short Text is required field": type the Short Text.
+- "The text is too long. Shorten it or attach the document as a file.": shorten the text, or attach the document as a PDF
+  file.
+- "An attached file name is not valid. Remove the file and attach it again.": remove the tick from the file, attach it
+  again and press Save or Update again.
+- "Attachment upload suppport pdf files only.": the file you chose under "Choose a PDF to attach" is not a PDF. Choose a
+  PDF (the screen shows this text with that spelling).
+- "Agenda text upload suppport pdf files only.": the file you chose in "Agenda text file" is not a PDF. Choose a PDF (the
+  screen shows this text with that spelling).
+- "Record Not Saved": nothing was saved. Try again, and tell your Admin if it comes back.
+- "Successfully Saved": the item is saved (green). The mails of your items are described in "Alerts and mails you
+  receive".
+- "Successfully Saved. This item was added after the Agenda Submission Date ([date]).": the item is saved. The Agenda
+  Submission Date of the meeting had passed when you saved it.
+- "The agenda item was saved, but the mail could not be sent. The error is in the error log.": the item is saved and is in
+  the list. Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. The sentence about the Agenda
+  Submission Date can follow this message.
+- "The agenda item was updated, but the mail could not be sent. The error is in the error log.": your change is saved.
+  Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read.
+
+[Screenshot: Agenda Entry as a Manager, the list with the Entered by and Department Name columns, All my departments chosen (file manager-agenda-entry-list.png) - supplied by Gashpy Software]
 
 ![Agenda Entry as a Manager of two departments, the Department drop-down open](images/manager-agenda-entry-department-dropdown.png)
 
@@ -359,7 +469,8 @@ Messages and what to do:
 
 ### Reports (Agenda Summary, Agenda Details, Minutes, Minutes Extract)
 
-Only what depends on your departments is written here.
+Purpose: you read the agenda and the minutes of your departments. Open a report from the Reports menu: Agenda Summary,
+Agenda Details, Minutes or Minutes Extract.
 
 On each of these four reports the Department drop-down offers "All my departments" first (chosen when the page opens), then
 each of your departments, with "(home)" and "(inactive)" as in Agenda Entry. With "All my departments" the report holds the
@@ -368,13 +479,50 @@ not changed.
 
 Each report page has the breadcrumb "Reports / [report name]" (for example "Reports / Agenda Summary") and the same page
 title. The filter is in a box headed "Filter", one row for each choice, with labels that have no colon. The red * inside the
-label Committee Name marks the choice you must make. Under the rows are the buttons View (the main button) and Generate;
-they work as before. The Print, PDF and Word versions hold the same rows as the report you generated.
+label Committee Name marks the choice you must make. Under the rows are the buttons View (the main button) and Generate.
+The Print, PDF and Word versions hold the same rows as the report you generated.
 
 Agenda Summary and Agenda Details open as a PDF; print them from the PDF viewer. Minutes and Minutes Extract open in the
 report view with Print, Export to Word and Export to Pdf.
 
+Fields and buttons, in the box "Filter":
+
+- Committee Name: "- Select -" first, then the committees. It is required: choose it first. The choices below work
+  after you have chosen a committee.
+- Department: "All my departments", then your departments (see above).
+- Meeting No.: choose Particular for one meeting or Between for a range. With Particular, one drop-down offers "- All -"
+  first and then the meetings. With Between, two drop-downs offer the meetings, the first and the last of the range, with
+  " to " between them. Agenda Summary and Agenda Details offer every meeting of the committee. Minutes and Minutes Extract
+  offer the meetings whose minutes are finalised or confirmed only.
+- Subject No.: choose All, or Between and then the first and the last subject number, with "To" between them. The
+  subject numbers are offered after you have chosen one meeting under Particular, and you see the subject numbers of your
+  departments only.
+- View shows the list on the screen. Generate makes the report in a new window.
+
+The list that View shows has the columns S.No., Meeting No, Meeting Date, Agenda No, Sub.No., Department Name and Agenda
+Short Text. Click the heading of a column to sort the list by it. When no row fits, the list says "No such records found".
+In Minutes and Minutes Extract you see finalised and confirmed minutes only; the draft minutes of a meeting are not
+listed for you.
+
+Steps:
+
+1. Choose the Committee Name.
+2. Choose the Department, "All my departments" or one of your departments.
+3. Choose the meeting under Meeting No. (Particular or Between). Limit the subjects under Subject No. if you want to.
+4. Press View to read the list, or Generate to make the report.
+
 Messages and what to do:
+
+- "Select committee name.": you pressed View or Generate before you chose a committee. Choose the committee.
+- "No such records found": no row fits your choice. Generate shows this message and makes no report.
+- "No meeting of this committee has finalized minutes yet, so there are no minutes or minutes extracts to view or generate.":
+  in Minutes or Minutes Extract, the committee has no meeting with finalised or confirmed minutes. The Controller
+  finalises the minutes.
+- "The minutes of this meeting are not finalized yet. Finalize them (Minutes, Finalize Minutes) before viewing or generating
+  the minutes or the minutes extract.": the meeting you chose has no finalised minutes yet. Ask the Controller, who
+  finalises the minutes.
+- "Tamil or Hindi text cannot be printed correctly in a PDF; use View on this page.": Generate cannot make the PDF of
+  Agenda Summary or Agenda Details when it holds Tamil or Hindi text. Press View instead.
 
 - "You are not allowed to see this report.": the department you asked for is not one of your departments (for example the
   page was open while the Admin changed your departments). Reload the page and choose again.
@@ -384,7 +532,9 @@ Messages and what to do:
 
 ![Reports, Agenda Summary as a Manager of two departments, the Department drop-down](images/manager-report-agenda-summary-department.png)
 
-[[CONFIRM: the other screens are not written yet]]
+[Screenshot: Reports, Minutes Extract as a Manager, the Filter box (file manager-report-minutes-extract-filter.png) - supplied by Gashpy Software]
+
+You have no other screen. Change Password is described in "Signing in and your password".
 
 ## Tasks by goal
 

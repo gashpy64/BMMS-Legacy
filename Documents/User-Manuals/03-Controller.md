@@ -90,7 +90,26 @@ has ended "Your session is no longer valid. Please log in again."; no rows are s
 Export to Pdf cannot print Tamil or Hindi text. If the report holds such text, use Export to Word or
 Print instead.
 
-[[CONFIRM: the rest of this section is not written yet]]
+What each task of your role allows is in this table.
+
+In the table, "Can" means you use the screen and may change data on it, "Read only" means you may look but cannot
+change anything, and "Cannot" means your role has no access to it.
+
+| Task | You | Note |
+|---|---|---|
+| Sign in and change your own password | Can | Change Password is in the header. You change only your own password. |
+| Dashboard | Can | The meetings with the counts of every item, your alerts and your action items. |
+| Agenda Entry | Can | You see every item of the meeting, choose the department of a new item, and you are the only role that can delete an item. |
+| Approve or reject agenda items (on the Dashboard) | Can | The items that wait for the Controller: the items a Manager approved and the items sent straight to the Controller. |
+| Agenda Finalize | Can | Agenda menu. |
+| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Can | You share these screens with the Admin. |
+| Notice and Send Mail (Reports menu) | Can | Only you use these screens. |
+| Update Minutes, Finalize Minutes, Minutes Confirmation (Minutes menu) | Can | Only you use these screens. |
+| Followup | Can | You set the Status of a followup, confirm it and reopen it. MD Secretariat only reads the Followup page. |
+| Reports (Reports menu) | Can | All the reports. |
+| Department Master, Designation Master, Member Type, Subject Type, Decision Type and User Master (Master menu) | Cannot | The Admin uses these screens. |
+| The Admin menu: Reset Password, Backup Database, SMTP Configuration, System Settings, Audit Trail, Reset Database | Cannot | The Admin uses these screens. |
+| Governance Matrix | Read only | In the Reports menu. It only shows information. |
 
 ## Signing in and your password
 
@@ -599,7 +618,7 @@ Messages and what to do:
   rejections needs a look.
   - " [n] item(s) could not be rejected.": BMMS left that item as it was and sent no mail for it.
   - " [n] rejection mail(s) could not be sent. The error is in the error log.": those items are rejected; only the mail
-    was not sent. Tell the administrator, who can read the error log.
+    was not sent. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read.
 - "Please Select Committee Name": you pressed Finalize without a committee; choose one.
 - "Please Select Meeting No": you pressed Finalize without a meeting; choose one.
 - "Agenda already finalized": the agenda of this meeting is not open any more (for example another Controller finalized it

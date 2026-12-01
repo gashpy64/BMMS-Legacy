@@ -6,7 +6,28 @@
 
 ## What you can and cannot do
 
-[[CONFIRM: not written yet]]
+You enter agenda items for your department, change the items you entered while they still wait for approval, and read
+the Dashboard. A Manager or the Controller decides on your items; you do not approve or reject items. If you open a
+screen that your role does not use by its address, BMMS shows "Access denied".
+
+In the table, "Can" means you use the screen and may change data on it, "Read only" means you may look but cannot
+change anything, and "Cannot" means your role has no access to it.
+
+| Task | You | Note |
+|---|---|---|
+| Sign in and change your own password | Can | Change Password is in the header. |
+| Dashboard | Can | You see the meetings, the alerts and the action items of your own department, and you can change the action text of an item of your department. |
+| Agenda Entry | Can | You enter items and change the items you entered, until a Manager or the Controller decides on them. Only the Controller deletes items. |
+| Approve or reject agenda items (on the Dashboard) | Cannot | Only the Manager and the Controller decide. The panel of an alert is read-only for you. |
+| Agenda Finalize | Cannot | The Controller does this. |
+| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Cannot | The Controller and the Admin use these screens. |
+| Notice and Send Mail (Reports menu) | Cannot | The Controller uses these screens. |
+| Update Minutes, Finalize Minutes, Minutes Confirmation (Minutes menu) | Cannot | The Controller uses these screens. |
+| Followup | Cannot | The Controller changes followups. MD Secretariat reads them. |
+| Reports (Reports menu) | Cannot | You have no Reports menu. |
+| Department Master, Designation Master, Member Type, Subject Type, Decision Type and User Master (Master menu) | Cannot | The Admin uses these screens. |
+| The Admin menu: Reset Password, Backup Database, SMTP Configuration, System Settings, Audit Trail, Reset Database | Cannot | The Admin uses these screens. |
+| Governance Matrix | Cannot | The Controller and the Admin read it. |
 
 ## Signing in and your password
 
@@ -208,7 +229,137 @@ The Meetings card takes three parts of four of the width of the page, with the A
 
 ![Dashboard as the User, Alerts card and Action Items card with an Overdue item](images/user-dashboard-alerts-action-items-overdue.png)
 
-[[CONFIRM: the other screens are not written yet]]
+### Agenda Entry
+
+Purpose: you enter agenda items for a meeting of a committee, and you change an item you entered while it still waits
+for approval. Only the Controller deletes items.
+
+Who sees it: the User, the Manager and the Controller. Open it with "Agenda Entry" in your menu. The page is headed
+"Agenda Entry" and its breadcrumb reads "Agenda / Agenda Entry".
+
+Fields and buttons, in the list screen:
+
+- Committee Name: "- Select -" first, then the committees. Choose the committee first.
+- Meeting No: it fills when you choose a committee. When you choose a meeting, the list under it shows your items of
+  that meeting.
+- Add: starts a new item.
+- The card "Agenda items in this meeting" says "Items you entered." The columns are S.No., MeetingNo, Agenda No,
+  Subject No, Department Name, Subject Type Name, Entered by, Short Text and Agenda Status, and at the end of each row
+  the pencil icon (Edit). Click the heading of Agenda No, Subject No, Department Name, Subject Type Name, Entered by,
+  Short Text or Agenda Status to sort the list by that column. When you have no item in the meeting the card says
+  "No such records found".
+- You have no Delete button: only the Controller deletes items.
+
+Fields and buttons, in the form (after Add, or after Edit):
+
+- Committee Name, Meeting No and Meeting Date: your choice, shown in boxes you cannot change.
+- Agenda No: "Assigned on Save" for a new item. When you open an item with Edit, it shows the number of the item.
+- Subject No: you cannot type in this box. The Controller sets the subject number.
+- Department: your department. You cannot change it.
+- Subject Type: choose it from the drop-down, "- Select -" first. It is required.
+- Short Text: type it in the box. It is required. The hint under it reads "Shown in the agenda list and on the
+  Dashboard. Plain text only."
+- Agenda Type: Entry or Upload. Entry is chosen when the form opens. With Entry you write the Agenda Text in the text
+  editor. With Upload the editor is replaced by the box "Agenda text file": choose a PDF there (the note beside it
+  reads "Note : Attach pdf files only."). As soon as you choose the file BMMS attaches it, and the link View opens it in
+  a new window.
+- Proposed Resolution: write it in the text editor.
+- Files to be attached: each PDF already attached is listed as "Keep [file name]" with a tick, and its name opens the
+  file. Remove the tick to leave a file out when you save. To attach another PDF, choose it under "Choose a PDF to
+  attach" (the note reads "Note : Attach pdf files only."; the hint reads "Large text: attach the document as a file
+  instead of pasting it. Limit 4 MB per upload, the text of this form included."). As soon as you choose the file BMMS
+  attaches it; there is no button to press.
+- You have no comment boxes. The Manager's comment and the Controller's comment are not shown to you here; read them in
+  the Agenda Alert panel that an alert opens on the Dashboard.
+- Save (a new item) or Update (an item opened with Edit), and Cancel. Cancel closes the form and saves nothing.
+
+Steps, to add a new item:
+
+1. Choose the Committee Name, then the Meeting No.
+2. Press Add. The form opens with the committee, the meeting and the meeting date filled in, and Agenda No "Assigned on
+   Save".
+3. Choose the Subject Type and type the Short Text.
+4. Write the Agenda Text and the Proposed Resolution, or choose Upload and attach the agenda text as a PDF. Attach more
+   PDF files under "Files to be attached" if you need them.
+5. Press Save. The list screen opens again with a message, and your item is in the list.
+
+When you press Save, BMMS decides where the item goes.
+
+Where your new agenda item goes depends on its department, not only on the person you report to:
+
+- If the person you report to is inactive, the item is not saved (see the message "Your manager ([name]) is inactive, ..."
+  under "Messages and what to do" below).
+- If the person you report to is an active Controller, the item goes straight to the Controllers.
+- Otherwise, if the department of the item has an active Manager, the item waits for the Managers of that department.
+  Every one of them gets an alert and the "has been Created" mail, and any one of them may approve or reject it.
+- Otherwise the Admin's System Settings decide ("Department without an active Manager"): either your item is not
+  saved (see "Messages and what to do" below), or it is saved and sent to the Controller. In that case BMMS says
+  "Successfully Saved. Sent to the Controller: the department had no active Manager." The "has been Created" mail adds
+  the same line.
+
+Steps, to change an item you entered:
+
+1. Choose the Committee Name and the Meeting No. The list shows your items.
+2. Click the pencil icon (Edit) in the row of the item. The form opens with the item, and the button reads Update.
+3. Change what you need and press Update. Update never changes the department of the item.
+
+What you cannot do:
+
+- Delete an item. The Controller does that.
+- Open or change an item that you did not enter.
+- Open an item after a Manager or the Controller has approved or rejected it. Read the decision and the comment in the
+  alert on the Dashboard, and enter a new item if the item is still needed.
+- Add, change or delete an item after the meeting date, or after the Controller has finalised the agenda of the
+  meeting.
+
+Messages and what to do (the message shows in the line above the screen; the messages that begin "Successfully Saved"
+are green):
+
+| Message | What to do |
+|---|---|
+| "Please Select Committee Name" | You pressed Add before you chose a committee. Choose the committee, then the meeting. |
+| "No new meeting available for this Committee" | The committee has no meeting you can add an item to. Choose another committee. |
+| "The meeting date has passed, so agenda items can no longer be added to this meeting." | You cannot add an item after the meeting date. |
+| "The meeting date has passed, so agenda items can no longer be edited or deleted." | You cannot open or update an item of a meeting whose date has passed. |
+| "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted." | The Controller has finalised the agenda. Nothing was changed. Ask the Controller if an item is still needed. |
+| "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed." | The minutes of the meeting are finalised, so its agenda is closed. Nothing was changed. |
+| "The meeting or member no longer exists. Reload the page." | The meeting is no longer there. Reload the page and choose again. |
+| "Your session is no longer valid. Please log in again." | Sign in again. |
+| "You can open only the agenda items you entered." | The item is not yours. Nothing was opened. |
+| "This Agenda was [Approved or Rejected] by Manager" | A Manager has decided on the item, so you cannot open it any more. Read the decision and the comment in the alert on the Dashboard. If the item is still needed, enter a new item. |
+| "This Agenda was [Approved or Rejected] by Controller" | The Controller has decided on the item, so you cannot open it any more. Read the decision and the comment in the alert on the Dashboard. If a Manager rejected the item, you read "This Agenda was Rejected by Manager" instead. |
+| "Only the Controller can delete agenda items. Nothing was deleted." | Ask the Controller to delete the item. |
+| "Subject Type is required field" | Choose the Subject Type. |
+| "Short Text is required field" | Type the Short Text. |
+| "The department does not match your department. Nothing was saved." | The department on the form is not your department. Press Cancel and start again. If the message comes back, tell your Admin. |
+| "The text is too long. Shorten it or attach the document as a file." | Shorten the text, or attach the document as a PDF file. |
+| "An attached file name is not valid. Remove the file and attach it again." | Remove the tick from the file, attach it again and press Save or Update again. |
+| "Attachment upload suppport pdf files only." | The file you chose under "Choose a PDF to attach" is not a PDF. Choose a PDF (the screen shows this text with that spelling). |
+| "Agenda text upload suppport pdf files only." | The file you chose in "Agenda text file" is not a PDF. Choose a PDF (the screen shows this text with that spelling). |
+| "Your manager ([name]) is inactive, so this agenda item cannot be sent for approval. Ask the administrator to assign you an active manager." | The person you report to is not active. Nothing was saved. Ask your Admin to give you an active Reporting Person. |
+| "No Controller is active, so this agenda item cannot be sent for approval. Ask the administrator to activate a Controller." | Your item would go straight to the Controllers, and none is active. Nothing was saved. Ask your Admin to activate a Controller. |
+| "Not saved: the department [department name] has no active Manager. Ask the Admin to nominate a Manager for the department." | Your item was not saved, because its department has no active Manager and BMMS is set to refuse such items. Nothing was sent. Ask the Admin to nominate a Manager for the department, then enter the item again. |
+| "Record Not Saved" | Nothing was saved. Try again, and tell your Admin if it comes back. |
+| "Successfully Saved" | The item is saved. |
+| "Successfully Saved. This item was added after the Agenda Submission Date ([date])." | The item is saved. The Agenda Submission Date of the meeting had passed when you saved it. |
+| "Successfully Saved. Sent to the Controller: the department had no active Manager." | The item is saved and went straight to the Controller, because its department had no active Manager. |
+| "The agenda item was saved, but the mail could not be sent. The error is in the error log." | The item is saved and is in the list. Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. The sentences about the Agenda Submission Date and about the Controller can follow this message. |
+| "The agenda item was updated, but the mail could not be sent. The error is in the error log." | Your change is saved. Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
+
+Notes:
+
+- If you save a new item after the Agenda Submission Date of the meeting, BMMS saves it and adds the sentence about the
+  date to the message. You cannot add an item after the meeting date.
+- The item is saved before its mail goes out. If the mail fails, the item stays saved.
+- After Save or Update the list is read again; Cancel shows the list as it was.
+- You get no alert for an item you enter yourself. The mails of your items are described in "Alerts and mails you
+  receive".
+
+[Screenshot: Agenda Entry as the User, the list of the items you entered (file user-agenda-entry-list.png) - supplied by Gashpy Software]
+
+[Screenshot: Agenda Entry as the User, the empty form after Add (file user-agenda-entry-new-item.png) - supplied by Gashpy Software]
+
+You have no other screen. Change Password is described in "Signing in and your password".
 
 ## Tasks by goal
 
@@ -216,15 +367,7 @@ The Meetings card takes three parts of four of the width of the page, with the A
 
 ## Alerts and mails you receive
 
-Where your new agenda item goes depends on its department, not only on the person you report to:
-
-- If the person you report to is an active Controller, the item goes straight to the Controllers.
-- Otherwise, if the department of the item has an active Manager, the item waits for the Managers of that department.
-  Every one of them gets an alert and the "has been Created" mail, and any one of them may approve or reject it.
-- Otherwise the Admin's System Settings decide ("Department without an active Manager"): either your item is not
-  saved (see "Common problems"), or it is saved and sent to the Controller. In that case BMMS says "Successfully
-  Saved. Sent to the Controller: the department had no active Manager." The "has been Created" mail adds the same
-  line.
+Where your new agenda item goes: see "Agenda Entry" under "Screens".
 
 You get no alert for an item you enter yourself. You receive the "has been Created" mail for your own item: it is
 addressed to you, and the people who must decide on the item (the Managers of the department, or the Controllers when
@@ -288,9 +431,8 @@ changed later, the alert comes back, unread. If the item no longer exists, BMMS 
 
 ## Common problems
 
-- "Not saved: the department [department name] has no active Manager. Ask the Admin to nominate a Manager for the
-  department.": your item was not saved, because its department has no active Manager and BMMS is set to refuse such
-  items. Nothing was sent. Ask the Admin to nominate a Manager for the department, then enter the item again.
+- Your new item was not saved because its department has no active Manager: see "Agenda Entry" under "Screens",
+  "Messages and what to do".
 
 [[CONFIRM: the other common problems are not written yet]]
 

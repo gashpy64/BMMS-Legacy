@@ -125,18 +125,8 @@ number and its date) and Department. The Controller sees the items that wait for
 Manager has approved, and the items that went straight to the Controllers. The Manager sees the items of their
 departments that wait for a Manager, except the items they entered themselves. A Manager sees only the items they may approve.
 
-Who approves an item at the Manager step: every active Manager of the item's department, and never the person who
-entered it. Where a new item of a User goes is decided in this order. If the person the User reports to (the Reporting
-Person) is not active, the item is not saved. If the Reporting Person is an active Controller, the item goes straight
-to the Controllers. Otherwise, if the department has an active Manager other than the User, the item waits for all the
-Managers of the department, and any one of them may approve or reject it; whoever decides first decides, and another
-Manager who then tries gets "You cannot approve or reject this agenda item at its current stage ([status name]).
-Reload the Dashboard to see its current state." Otherwise the Admin's System Settings ("Department without an active
-Manager") decide: the item is refused with "Not saved: the department [department name] has no active Manager. Ask the
-Admin to nominate a Manager for the department.", or it is saved and sent to the Controller, and the message and the
-"has been Created" mail add "Sent to the Controller: the department had no active Manager." If no Controller is active,
-an item that would go to the Controllers is refused. Items entered by a Manager or by the Controller keep their route.
-A Manager's approve or reject after the meeting date is refused.
+Who approves at the Manager step and where a new item goes: see "Where a new agenda item goes" under "From meeting to
+minutes".
 
 A Manager's departments are the departments of which they are an active Manager. The same departments apply on every screen
 where a Manager chooses a department: Agenda Entry (the Department drop-down of the list and of a new item, and Edit of
@@ -241,15 +231,7 @@ Admin also receives no mail about agenda items, meetings or committees. Once a C
 item, its alert leaves the list of every Controller. A Manager does not see the alerts of Manager decisions (Manager
 Approved, Manager Rejected), except the handled alerts described above and "New item by another Manager".
 
-The mail of a saved meeting or committee ("has been Created", "has been Updated") goes to the same people as
-the alert of it: every active user except the person who saved and the Admin role. The person who saved
-receives the mail too. A person without a mail address still gets the alert, and no mail. An inactive user gets
-neither. After the save the screen says
-"Successfully Saved"; or, when nobody had a mail address to send to, in green: "The meeting was saved. No mail was
-sent because there were no recipients." (for a committee: "The committee was saved. No mail was sent because there
-were no recipients."); or, when the mail failed, "The meeting was saved, but the mail could not be sent. The error is
-in the error log." (for a committee: "The committee was saved, but the mail could not be sent. The error is in the
-error log."). The meeting or committee is saved in every case.
+The mail of a saved meeting or committee: see stage 1 of "From meeting to minutes".
 
 The Action Items card is below. It lists the action items of the follow-up decisions, the newest meeting
 first. Its columns include Meeting Date (for example 12-Nov-2026) and Due date. When the due date is before
@@ -268,10 +250,7 @@ Who sees which action items is decided from your own sign-in:
 | MD Secretariat | No Action Items card | - |
 | Admin | No Action Items card | - |
 
-When the minutes of a meeting are finalised, the action items are given only to active users other than the Admin
-role: the Admin gets none. A user who is made active later does not get the action items of minutes finalised
-before. Action items given earlier to an Admin or to a user who is now inactive are kept, and no screen or count
-shows them.
+The action items given when the minutes are finalised: see stage 9 of "From meeting to minutes".
 
 The Controller, the Manager and the User see Submit and Cancel in the Action Item Details panel. After Submit the
 panel closes, the list is read again with the link and filters you had chosen, and BMMS says "The action text was
@@ -453,6 +432,17 @@ flowchart TB
 1. Set up the committee and the meeting. The Controller (or the Admin) saves the committee on Committee Master and the
    meeting on Meeting Master, and tags the members of the meeting on Meeting - Member Tag / UnTag (Master menu). The
    Dashboard shows the meeting as "Open for submission".
+
+   The mail of a saved meeting or committee ("has been Created", "has been Updated") goes to the same people as
+   the alert of it: every active user except the person who saved and the Admin role. The person who saved
+   receives the mail too. A person without a mail address still gets the alert, and no mail. An inactive user gets
+   neither. After the save the screen says
+   "Successfully Saved"; or, when nobody had a mail address to send to, in green: "The meeting was saved. No mail was
+   sent because there were no recipients." (for a committee: "The committee was saved. No mail was sent because there
+   were no recipients."); or, when the mail failed, "The meeting was saved, but the mail could not be sent. The error is
+   in the error log." (for a committee: "The committee was saved, but the mail could not be sent. The error is in the
+   error log."). The meeting or committee is saved in every case.
+
 2. Enter the agenda items. A User, a Manager or the Controller enters items on Agenda Entry. The item shows in the
    column "Agenda Status" as "Agenda Creation" when a User's item waits for the Managers of its department. A Manager's
    new item, and a User's item that goes straight to the Controller, show "Manager Approved". The Controller's new item
@@ -468,7 +458,7 @@ flowchart TB
    a rejection mail, it shows a warning: "Agenda Finalized." followed by "[n] item(s) could not be rejected." or "[n]
    rejection mail(s) could not be sent. The error is in the error log." The agenda is finalized all the same. An item
    that could not be rejected was left as it was, with no mail. For a mail that could not be sent, the item is rejected
-   and only the mail is missing: tell your Admin, who can read the error log.
+   and only the mail is missing: tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read.
 6. Send the notice. This is a separate stage: it does not wait for the agenda and can be done any time after the meeting
    is set up. The Controller opens the Reports menu, item Notice, chooses the Committee
    and the Meeting No, and presses "Create PDF" (the notice letters open in a new window) or "Send Mail" (BMMS mails
@@ -487,6 +477,12 @@ flowchart TB
 9. Finalize the minutes. The Controller presses Finalize on Finalize Minutes. BMMS says "Minutes Finalized". The minutes
    status is "Finalised" and the Dashboard shows "Minutes finalised". The decisions that someone must act on become
    action items on the Dashboard.
+
+   When the minutes of a meeting are finalised, the action items are given only to active users other than the Admin
+   role: the Admin gets none. A user who is made active later does not get the action items of minutes finalised
+   before. Action items given earlier to an Admin or to a user who is now inactive are kept, and no screen or count
+   shows them.
+
 10. Confirm the minutes. The Controller presses Confirm on Minutes Confirmation. BMMS says "Minutes confirmed." The minutes
     status is "Confirmed" and the Dashboard shows "Minutes confirmed".
 11. Follow up. The action items show in the Action Items card of the Dashboard. On the Followup page (Minutes menu) the
@@ -496,6 +492,21 @@ flowchart TB
     Items card.
 
 For the words of the statuses see "Statuses" below.
+
+### Where a new agenda item goes
+
+Who approves an item at the Manager step: every active Manager of the item's department, and never the person who
+entered it. Where a new item of a User goes is decided in this order. If the person the User reports to (the Reporting
+Person) is not active, the item is not saved. If the Reporting Person is an active Controller, the item goes straight
+to the Controllers. Otherwise, if the department has an active Manager other than the User, the item waits for all the
+Managers of the department, and any one of them may approve or reject it; whoever decides first decides, and another
+Manager who then tries gets "You cannot approve or reject this agenda item at its current stage ([status name]).
+Reload the Dashboard to see its current state." Otherwise the Admin's System Settings ("Department without an active
+Manager") decide: the item is refused with "Not saved: the department [department name] has no active Manager. Ask the
+Admin to nominate a Manager for the department.", or it is saved and sent to the Controller, and the message and the
+"has been Created" mail add "Sent to the Controller: the department had no active Manager." If no Controller is active,
+an item that would go to the Controllers is refused. Items entered by a Manager or by the Controller keep their route.
+A Manager's approve or reject after the meeting date is refused.
 
 ## Statuses
 
@@ -579,8 +590,8 @@ These fixed messages mean the following.
 
 | What BMMS shows | What it means and what to do |
 |---|---|
-| "This action could not be completed because of an error on the server. The error is in the error log. Use Exit to return to the page, and check what was saved before you try again." | The action failed on the server. The error is recorded for your Admin to read. Press Exit to go back to the page. Check what was saved, then try again. If it happens again, tell your Admin. |
-| "The action could not be completed. The error is in the error log." | A part of the page that refreshes by itself failed. The error is recorded for your Admin to read. Reload the page, check what was saved and try again. If it happens again, tell your Admin. |
+| "This action could not be completed because of an error on the server. The error is in the error log. Use Exit to return to the page, and check what was saved before you try again." | The action failed on the server. The details are kept in the error log, which your organisation's BMMS support can read. Press Exit to go back to the page. Check what was saved, then try again. If it happens again, tell your Admin. |
+| "The action could not be completed. The error is in the error log." | A part of the page that refreshes by itself failed. The details are kept in the error log, which your organisation's BMMS support can read. Reload the page, check what was saved and try again. If it happens again, tell your Admin. |
 | "Access denied" with the line "Your role does not have access to this page." and the link "Back to home" | Your role does not use that page. Press "Back to home" to return to the Dashboard. If you need the page, ask your Admin. |
 
 The messages that belong to one screen are in the manual of your role, under that screen. The messages of the sign-in

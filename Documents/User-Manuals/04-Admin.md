@@ -11,11 +11,31 @@ items: User Master, Department, Designation, Member Type, Subject Type and Decis
 menu), and Reset Password, Backup Database, SMTP Configuration, System Settings, Audit Trail and
 Reset Database (Admin menu). Only you use these screens; the Controller does not. The Controller
 is superior for the functional items: the agenda, the meetings, the minutes, the follow-up and
-the reports, and has all of the functional rights. You view agenda items on the dashboard but do
-not approve them, and you have no Reports menu. The one screen you share with the Controller is the
+the reports, and has all of the functional rights. You do not open or approve agenda items;
+approvals belong to Managers and the Controller. You have no Reports menu. The one screen you share with the Controller is the
 Governance Matrix (Admin menu). It only shows information; it saves nothing.
 
-[[CONFIRM: the rest of this section is not written yet]]
+In the table, "Can" means you use the screen and may change data on it, "Read only" means you may look but cannot
+change anything, and "Cannot" means your role has no access to it.
+
+| Task | You | Note |
+|---|---|---|
+| Sign in and change your own password | Can | Change Password is in the header. |
+| Dashboard | Read only | The meetings and their Status, with no counts. You get no alerts and have no Action Items card. |
+| Agenda Entry | Cannot | The User, the Manager and the Controller use this screen. |
+| Approve or reject agenda items (on the Dashboard) | Cannot | Approvals belong to Managers and the Controller. |
+| Agenda Finalize | Cannot | The Controller does this. |
+| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Can | You share these screens with the Controller. |
+| Notice and Send Mail (Reports menu) | Cannot | You have no Reports menu. |
+| Update Minutes, Finalize Minutes, Minutes Confirmation (Minutes menu) | Cannot | The Controller uses these screens. |
+| Followup | Cannot | The Controller changes followups. MD Secretariat reads them. |
+| Reports (Reports menu) | Cannot | You have no Reports menu. |
+| Department Master, Designation Master, Member Type, Subject Type, Decision Type and User Master (Master menu) | Can | Only you use these screens. |
+| The Admin menu: Reset Password, Backup Database, SMTP Configuration, System Settings, Audit Trail, Reset Database | Can | Only you use these screens. |
+| Governance Matrix | Read only | In the Admin menu. It only shows information. |
+
+Your menu has no Home item. The Dashboard is still the first screen after you sign in. To come back to it, use the
+"Alerts" link in the header (the link is named Alerts for every role).
 
 ## Signing in and your password
 
@@ -358,7 +378,7 @@ Messages and what to do:
 - "Choose a From date that is not after the To date, and a To date that is not after today.": change the dates.
 - "No rows for the chosen filters." and "No changes for the chosen filters.": nothing matches; change the filters.
 - "The governance matrix could not be loaded. Reload the page to try again." and "The change log could not be loaded.
-  Reload the page to try again.": reload the screen. If it happens again, look at the error log.
+  Reload the page to try again.": reload the screen. If it happens again, tell your organisation's BMMS support; the details are kept in the error log, which they can read.
 - "Your account is not active. Sign in again.": sign in again.
 - "You are not allowed to see this page.": your role cannot open the matrix.
 - In "Changed by", "(user no longer exists)" means the person who made the change has been removed.
@@ -392,7 +412,22 @@ give you the action items of finalised minutes. If you save a meeting or a commi
 are open to you and to the Controller), the "has been Created" or "has been Updated" mail is sent to you as the person who saved,
 and to the other active users. Action items given to the Admin role before are kept and shown to nobody.
 
-[[CONFIRM: the rest of this section is not written yet]]
+The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
+
+- Every mail goes out from the address in "From Mail Id". The address in "Bcc" receives a blind copy of every mail BMMS
+  sends. A mail may also have a Bcc of its own (for example the people who must decide on an agenda item); the address
+  from SMTP Configuration is added to it, never replaced. An address that is not valid is skipped, and an address that
+  is already in the To box of the mail is not repeated in the Bcc.
+- The mail of Reset Password has the subject "Your password has been reset to default password". Its text reads "Your
+  password has been reset to default password." and, on the next line, "Please change your password after login." It
+  goes to the user whose password you reset, to the address stored for that user. An inactive user gets no mail. If
+  another Admin resets your password, you get this mail too (your account being active). Every mail ends with the note
+  "Note : This alert is generated by Board Minutes and Meeting Software for your information. Please do not reply."
+- BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings on SMTP
+  Configuration, every mail fails. The screens then say that the item was saved but the mail could not be sent, and that
+  the error is in the error log. For example, Agenda Entry says "The agenda item was saved, but the mail could not be
+  sent. The error is in the error log." The item itself stays saved. Reset Password says "The password was reset to the
+  default password, but the mail could not be sent. The error is in the error log."
 
 ## Common problems
 
