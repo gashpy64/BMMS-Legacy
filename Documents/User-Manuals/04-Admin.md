@@ -485,7 +485,8 @@ Messages and what to do:
   was reset, but the mail did not go out.
 - "The password was not reset. Please try again.": nothing was changed; try again.
 
-The mail goes to the address stored for the user. You cannot change it on this screen.
+The mail goes to the address stored for the user. You cannot change it on this screen. Tell the user the default
+password; the mail does not carry it.
 
 ![Reset Password, an inactive user chosen and the message after Reset Password](images/admin-reset-password-inactive-user.png)
 
@@ -1370,7 +1371,115 @@ anyone else uses BMMS.
 
 ## Tasks by goal
 
-[[CONFIRM: not written yet]]
+Each task below is a short list of what to do. For the detail of a screen, see its section under "Screens".
+
+### Add a user
+
+1. Open "User Master" in the Master menu. Press Add.
+2. Fill in the boxes marked with a star (*): User Name, Department, Role, Designation, Email Id, User ID, Password and Confirm Password. Choose the Reporting Person if the user has one. For a Manager, tick the departments the Manager decides for.
+3. Press Save. BMMS says "Successfully Saved" and the list is shown again.
+
+The password follows "Password rules" under "Signing in and your password". See "User Master" under "Screens" for the fields and the messages.
+
+### Make a person a Manager, or give a Manager another department
+
+1. Open "User Master" in the Master menu. Press Edit on the row of the person.
+2. Choose the Role Manager. The list "Departments managed" appears. Tick the departments the Manager decides for. The home department is always ticked.
+3. Press Update. The new Manager gets an unread alert for every item of those departments that is waiting for a Manager, on a meeting whose agenda is still open and whose date is today or later.
+
+See "Managers and their departments" under "User Master".
+
+### Deactivate or activate a user
+
+1. Open "User Master" in the Master menu.
+2. Press Deactivate on the row of the user (Activate for an inactive user).
+3. BMMS asks "Deactivate [login]? They will no longer be able to log in. Their history is kept." (for Activate: "Activate [login]? They will be able to log in again."). Press OK.
+4. BMMS says "User deactivated" or "User activated".
+
+A user with history cannot be deleted: deactivate the user instead. See "User Master" under "Screens".
+
+### Reset a password
+
+1. Open "Reset Password" in the Admin menu. Choose the user in the "User :" drop-down.
+2. Press "Reset Password" and answer OK to "Are you sure to reset password?".
+3. BMMS says "New passward was sent through mail." (the screen shows this text with that spelling). The password is now the default password and the user is sent a mail.
+
+See "Reset Password" under "Screens" for the other messages.
+
+### Choose a Reporting Person
+
+1. Open "User Master" in the Master menu. Press Add for a new user, or Edit on the row of the user.
+2. Set the Department first. The Reporting Person list then holds the active Controllers and the active Managers of that department, never the person themselves; "- Select -" is always allowed.
+3. Choose the Reporting Person and press Save (or Update).
+
+When you change the Department, the Reporting Person is set to "- Select -" and you choose again. See "Managers and their departments" under "User Master".
+
+### Add or change a department, designation, member type, subject type or decision type
+
+1. Open the screen in the Master menu: Department Master, Designation Master, Member Type, Subject Type or Decision Type.
+2. To add one, press Add, fill in the boxes and press Save. To change one, press Edit on its row, change the boxes and press Update.
+3. The list is shown again with the message above it.
+
+A department, designation, member type or decision type that is in use cannot be deleted: change its Status to InActive instead. See "Department Master", "Designation Master", "Member Type", "Subject Type" and "Decision Type" under "Screens".
+
+### Set "Department without an active Manager"
+
+1. Open "System Settings" in the Admin menu. Find the card "Department without an active Manager".
+2. Under "A new agenda item is" choose "Refused (default)" or "Sent to the Controller".
+3. Press Save in that card. BMMS says that the setting is now in use. Saving one card does not save the others.
+
+See "Department without an active Manager" under "System Settings".
+
+### Enter the organisation details and the logo
+
+1. Open "System Settings" in the Admin menu. In the card "Organisation details (printed on notices, minutes, reports and certificates)" fill in the boxes and press "Save organisation details". BMMS says "Organisation details saved."
+2. In the card "Organisation logo (printed at the top of PDFs and reports)", choose the image file under "New logo" and press "Upload logo". The file is a PNG, JPEG or GIF of at most 500 KB and 1000 x 300 pixels.
+3. To take the logo away, press "Remove logo" and answer OK to "Remove the organisation logo?".
+
+See "Organisation details" and "Organisation logo" under "System Settings".
+
+### Enter the mail settings
+
+1. Open "SMTP Configuration" in the Admin menu. Press Edit.
+2. Change the boxes: SMTP Server, SMTP Server Port, User Name and Password (fill both for a mail server that needs a login, or leave both empty), From Mail Id and Bcc. The saved password is not shown: when the server needs a login, type the Password again.
+3. Press Update. BMMS says "Successfully updated."
+
+BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings here, every mail fails. See "SMTP Configuration" under "Screens".
+
+### Make a backup
+
+1. Open "Backup Database" in the Admin menu. Press "Backup Database".
+2. Answer OK to "Are you sure to Create Database Backup?".
+3. Look at the list: the new backup is one more row. Its file name starts with "SqlBakup-", followed by the date and the time of the backup.
+
+BMMS shows no message after the button. See "Backup Database" under "Screens".
+
+### Read the Audit Trail
+
+1. Open "Audit Trail" in the Admin menu. The list shows the records of today for all users.
+2. To look at another period or one user, choose "From Date :" and "To Date :" with the small calendar picture, choose the "User :" and press Submit.
+
+Nothing on the screen can be changed. See "Audit Trail" under "Screens".
+
+### Look at the Governance Matrix
+
+1. Open "Governance Matrix" in the Admin menu.
+2. In the Matrix view, choose the date in "As on", the Department and the Transaction, and press Show.
+3. To see the changes made to users, departments and two settings, press "Change log", choose the dates, the user, the department and the change type, and press Show.
+4. Press "Print", "Export to Excel (CSV)" or "Export to PDF" to print or save what you see.
+
+Nothing on this screen can be changed or saved. See "Governance Matrix" under "Screens".
+
+### Set up a committee or a meeting
+
+The Admin has the same Master screens as the Controller. In the Master menu:
+
+1. Open "Committee Master", press Add, fill in the boxes and press Save.
+2. Open "Committee Member Tag / UnTag", choose the committee, press Add, choose the Member Name, the Member Type and the Appointment Date, and press Save. A member who is not in the list is added on "Member Master" first.
+3. Open "Meeting Master", choose the committee, press Add, fill in the boxes and press Save. A meeting can be added for a committee only after members are tagged to it.
+4. Open "Meeting - Member Tag / UnTag", choose the committee and the meeting, press Add, choose the Member Name and the Member Type, and press Save.
+
+See "Committee Master", "Committee Member Tag / UnTag", "Meeting Master" and "Meeting - Member Tag / UnTag" under "Screens". The mail and the alert of a saved meeting or committee are in "Alerts and mails you receive".
 
 ## Alerts and mails you receive
 
@@ -1405,8 +1514,41 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
 
 ## Common problems
 
-[[CONFIRM: not written yet]]
+| Message or symptom | Cause | What to do |
+|---|---|---|
+| "Not saved: this Manager is still needed." | The change was refused and nothing was changed. One line says why: items still open for approval, items of meetings whose date has passed and whose agenda was never finalized, or the last active Manager of a department. | Give the department another active Manager, or ask the Controller to finalize the agenda, then try again. See "Managers and their departments" under "User Master". |
+| "This is the last active Controller. It cannot be deleted, deactivated or given another role." (the same for "the last active Admin") | BMMS keeps one active Admin and one active Controller. | Make another user an Admin or a Controller first. |
+| "Not saved: the Reporting Person must be a Manager of the user's department or a Controller. Choose another, or - Select -." | The chosen Reporting Person is not allowed: a person shown "(not allowed now)", or one who stopped being allowed since the page was opened. Nothing was saved and the form stays open. | Choose another Reporting Person, or "- Select -", and save again. |
+| "Duplicate Login User Id not allowed" | Another user has this User ID. | Choose another User ID. |
+| "This user cannot be deleted: these users have them as reporting person, or were created or last updated by them: [names]." or "This user cannot be deleted because they have history: [history]." or "You cannot delete this record, because it has references." | The user is still named for other users, or has history, or is in use. | Deactivate the user instead. See "Deactivate or activate a user" under "Tasks by goal". |
+| "This department cannot be deleted: it is mapped to [names]. Remove it from them in User Master first, or make it inactive." or "This department cannot be deleted: it is used in the department history of users. Make it inactive instead." | Some users still have the department, or it is used in the department history of users. | Remove the department from those users in User Master, or change the Status of the department to InActive. |
+| "The password was reset to the default password, but the mail could not be sent. The error is in the error log." | The password was reset, but the mail did not go out. | Tell your organisation's BMMS support; the details are kept in the error log, which they can read. Tell the user the default password (see "Reset Password" under "Screens"). |
+| "User Name and Password go together: fill both, or leave both empty for a mail server without login" (SMTP Configuration) | Only one of the two boxes is filled in. | Fill in both boxes, or empty both. |
+| "Invalid E-Mail Id" (SMTP Configuration) | From Mail Id must be one plain address. A name with an address in angle brackets, or several addresses, are refused. | Type one plain address in From Mail Id. |
+| A screen says that the item was saved but the mail could not be sent, and that the error is in the error log (for example "The agenda item was saved, but the mail could not be sent. The error is in the error log.") | BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings on SMTP Configuration, every mail fails. The item itself stays saved. | Enter the real mail settings. See "Enter the mail settings" under "Tasks by goal". |
+| Backup Database: no new row appears in the list, or BMMS shows its error page | BMMS shows no message after the button. The new row in the list shows that the backup was made. If the backup fails, BMMS shows its error page. | Tell your organisation's BMMS support. |
+| "Access denied" with the line "Your role does not have access to this page." | Your role does not use that page. | Press "Back to home" to return to the Dashboard. If you need the page, ask your organisation's BMMS support. |
+
+For other messages, see the Messages table of the screen concerned.
 
 ## Quick reference
 
-[[CONFIRM: not written yet]]
+Your menus and screens
+
+- Your menu has "Master" and "Admin". It has no "Home" item: to come back to the Dashboard, use the "Alerts" link in the header.
+- Master: Department Master, Designation Master, Member Type, Subject Type, Decision Type, User Master, Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag and Attendance.
+- Admin: Reset Password, Backup Database, SMTP Configuration, System Settings, Audit Trail, Governance Matrix and Reset Database.
+- The header at the top of each screen shows "Name | Role" and the links "Alerts", "Change Password" and "Logout".
+
+The screens only you use
+
+- In the Master menu: Department Master, Designation Master, Member Type, Subject Type, Decision Type and User Master.
+- In the Admin menu: Reset Password, Backup Database, SMTP Configuration, System Settings, Audit Trail and Reset Database.
+- The Governance Matrix, and Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag and Attendance, you share with the Controller.
+
+The standard settings
+
+- User ID: at most 12 characters (the standard setting).
+- Password: at least 7 and at most 12 characters (the standard setting).
+- Session: BMMS ends it after 10 minutes without a click (the standard setting).
+- Mail: BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings on SMTP Configuration, every mail fails.

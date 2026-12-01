@@ -1649,7 +1649,157 @@ Messages and what to do:
 
 ## Tasks by goal
 
-[[CONFIRM: not written yet]]
+Each task below is a short list of what to do, in the order of the life of a meeting. For the detail of a screen, see its section under "Screens". The path of a meeting as a whole is in "From meeting to minutes" in the Overall manual.
+
+### Set up a committee
+
+1. Open "Committee Master" in the Master menu. Press Add.
+2. Fill in the boxes marked with a star (*): Committee Name, Is Board, Incorporation Date and Meeting Start No. BMMS fills in the Committee Code.
+3. Press Save. The list is shown again with a message above it, and BMMS sends the mail of the new committee.
+
+To change a committee, press Edit on its row, change the boxes and press Update. See "Committee Master" under "Screens" for the fields and the messages.
+
+### Tag the committee members
+
+1. Open "Committee Member Tag / UnTag" in the Master menu. Choose the committee in "Committee Name". Its members are listed.
+2. Press Add. Choose the Member Name and the Member Type, and choose the Appointment Date. If a sitting fee applies, choose Yes under "Applicable Sitting Fees" and type the Applicable Fee.
+3. Press Save. The list is shown again.
+
+A member who is not in the Member Name list yet is added on "Member Master" first. A meeting can be added for a committee only after members are tagged to it. See "Committee Member Tag / UnTag" under "Screens".
+
+### Create a meeting
+
+1. Open "Meeting Master" in the Master menu. Choose the committee in "Committee Name".
+2. Press Add. BMMS fills in the Meeting No. Fill in Place, Venue, Meeting Date, Meeting Time and Agenda Submission Date.
+3. Press Save. BMMS says "Successfully Saved" and sends the mail of the new meeting. The Dashboard shows the meeting as "Open for submission".
+
+You can change or delete a meeting for the whole of its Meeting Date; after that BMMS refuses both. See "Meeting Master" under "Screens" for the fields and the messages.
+
+### Tag the meeting members
+
+1. Open "Meeting - Member Tag / UnTag" in the Master menu. Choose the committee in "Committee Name", then the meeting in "Meeting No". The members of the meeting are listed.
+2. Press Add. Choose the Member Name and the Member Type.
+3. Press Save. The list is shown again.
+
+The members of the committee are tagged on "Committee Member Tag / UnTag", not here. See "Meeting - Member Tag / UnTag" under "Screens".
+
+### Enter or change an item, and move it to another department
+
+To enter a new item:
+
+1. Open "Agenda Entry" in the Agenda menu. Choose the Committee Name. Its first meeting is chosen; choose another Meeting No if you need it.
+2. Press Add.
+3. Choose the Department and the Subject Type, and type the Short Text.
+4. Write the Agenda Text and the Proposed Resolution, or choose Upload and attach the agenda text as a PDF.
+5. Press Save. The list screen opens again with a message, and the item is in the list. A new item you enter is saved as approved by you: its Agenda Status shows "Controller Approved".
+
+To change an item, click the pencil icon (Edit) in the row of the item, change what you need and press Update.
+
+To move an item to another department, click the pencil icon (Edit) in the row of the item, choose the other department in Department and press Update. Who is told about the move is in "Alerts and mails you receive".
+
+See "Agenda Entry" under "Screens" for the fields, the messages and the dates after which you cannot change an item.
+
+### Delete an item
+
+1. Open "Agenda Entry" in the Agenda menu. Choose the Committee Name and the Meeting No. The list shows every item of the meeting.
+2. Click the Delete icon in the row of the item.
+3. Answer OK to "Are you sure you want to delete this Record?". The list is read again with the message "Record Deleted Successfully".
+
+You are the only role that deletes items. You cannot delete an item of a meeting whose date has passed. See "Agenda Entry" under "Screens".
+
+### Approve or reject items
+
+1. Open "Home" in your menu to see the Dashboard. In the card "My approvals", click the agenda number of an item. The Agenda Alert panel opens.
+2. Read the item, then press Approve or Reject.
+
+My approvals lists the items that wait for you: the items a Manager has approved, and the items that went straight to the Controllers. Approve and Reject are shown only when the agenda is open and the meeting date has not passed. An item that waits for the Manager can be approved only by the Manager. See "Dashboard" under "Screens".
+
+### Finalize the agenda
+
+1. Open "Agenda Finalize" in the Agenda menu. Choose Committee Name, then Meeting No. If the meeting has items that are not yet approved, the Pending Agenda Details list appears.
+2. Read the list. Every item in it will be rejected. To keep an item, approve it on the Dashboard first (see "Approve or reject items").
+3. Press Finalize. BMMS asks whether you want to go on. Press OK to go on, or Cancel in the question to stay.
+4. BMMS says "Agenda Finalized", or tells you why it cannot.
+
+See "Agenda Finalize" under "Screens" for the question, what happens when you press OK and the messages.
+
+### Send the notice
+
+1. Open "Notice" in the Reports menu. Choose the Committee and the Meeting No.
+2. To print the notice, press Create PDF. The notice letters open in a new window, one letter for each member of the meeting.
+3. To mail the notice, press Send Mail. BMMS mails the same notice to each member who has a mail address and says "Notice sent to [n] of [m] members."
+
+The notice does not wait for the agenda and changes no status. See "Notice" under "Screens".
+
+### Record the attendance
+
+1. Open "Attendance" in the Master menu. Choose the committee and the meeting.
+2. Choose the chairman.
+3. Tick every member who was present, in both lists. A member you leave unticked is saved as absent.
+4. Press Update and answer OK to "Do you want to Update Attendance?". BMMS says "Attendance Successfully Updated".
+
+Attendance is saved only for a meeting that is dated today or earlier, and only after the agenda of the meeting is finalized. See "Attendance" under "Screens".
+
+### Update the minutes
+
+1. Open "Update Minutes" in the Minutes menu. Choose Committee Name and Meeting No, and press Update Minutes.
+2. Set the Decision (and, for a Followup, the Due Date) of each row, and change the Short Text where you need to.
+3. Press Save minutes. BMMS saves all the rows or none of them. On success it shows "Successfully Saved".
+
+See "Update Minutes" under "Screens", also for a followup that is already confirmed.
+
+### Finalize the minutes
+
+1. Open "Finalize Minutes" in the Minutes menu. Choose Committee Name, then Meeting No. The Minutes Items list appears.
+2. Read the list. If an item shows "Not yet recorded", save it first (see "Update the minutes").
+3. Press Finalize. BMMS asks whether you want to go on. Press OK to go on, or Cancel in the question to stay.
+4. BMMS says "Minutes Finalized", or tells you why it cannot.
+
+See "Finalize Minutes" under "Screens".
+
+### Confirm the minutes
+
+1. Open "Minutes Confirmation" in the Minutes menu. Choose Committee Name, then Meeting No. The Minutes Items list appears.
+2. Read the list.
+3. Press Confirm. BMMS asks whether you want to go on. Press OK to go on, or Cancel in the question to stay.
+4. BMMS says "Minutes confirmed.", or tells you why it cannot.
+
+See "Minutes Confirmation" under "Screens".
+
+### Confirm or reopen a followup
+
+1. Open "Followup" in the Minutes menu. Choose the filter and press View. The list appears.
+2. To mark followups as confirmed, choose Confirmed in the Status drop-down of each of them and press Submit. BMMS says, for example, "3 followups were confirmed."
+3. To reopen a confirmed followup, press Reopen on its row. In the panel ":: Reopen Followup" type the reason for reopening (it must be filled in, at most 500 characters) and press Save. BMMS says "The followup was reopened." and the followup is Pending again.
+
+Once confirmed, a followup can no longer be changed, except by reopening it. See "Followup" under "Screens".
+
+### Send a mail of your own
+
+1. Open "Send Mail" in the Reports menu. To mail the members of a meeting, choose the Committee and the Meeting No. To mail other addresses, type them in To.
+2. Write the Subject and the Body Text.
+3. Attach a file if you want to.
+4. Press Send Mail. BMMS says "The mail was sent." in green.
+
+See "Send Mail" under "Screens".
+
+### Print a report (Minutes, Followup, Sitting Fees, Agenda Approval)
+
+1. Open the Reports menu and choose the report: Minutes, Followup, Sitting Fees or Agenda Approval.
+2. Make your choices in the filter. For Minutes and Followup, Committee Name is required (the red *). For Sitting Fees choose the From Date, the To Date and the Report Type, and the Member, the Designation or the Committee. For Agenda Approval choose the Committee and the Meeting No, and choose Print under "View Format".
+3. Press Generate (Minutes and Followup), Generate Report (Sitting Fees) or Create PDF (Agenda Approval).
+4. Minutes opens in a new window with Print, Export to Word and Export to Pdf. Sitting Fees and Agenda Approval open as a PDF in a new window.
+
+See "Reports (Agenda Summary, Agenda Details, Minutes, Minutes Extract)", "Sitting Fees" and "Agenda Approval" under "Screens", and "What you can and cannot do" for Followup.
+
+### Look at the Governance Matrix
+
+1. Open "Governance Matrix" in the Reports menu.
+2. In the Matrix view, choose the date in "As on", the Department and the Transaction, and press Show.
+3. To see the changes made to users, departments and two settings, press "Change log", choose the dates, the user, the department and the change type, and press Show.
+4. Press "Print", "Export to Excel (CSV)" or "Export to PDF" to print or save what you see.
+
+Nothing on this screen can be changed or saved. See "Governance Matrix" under "Screens".
 
 ## Alerts and mails you receive
 
@@ -1751,8 +1901,90 @@ exists."
 
 ## Common problems
 
-[[CONFIRM: not written yet]]
+| Message or symptom | Cause | What to do |
+|---|---|---|
+| "Agenda Finalized." followed by " [n] item(s) could not be rejected." | The agenda is finalized, but BMMS left that item as it was and sent no mail for it. | The agenda is finalized all the same. See "Agenda Finalize" under "Screens". |
+| "Agenda Finalized." followed by " [n] rejection mail(s) could not be sent. The error is in the error log." | Those items are rejected. Only the mail was not sent. | Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
+| "Nothing was saved: the followup of agenda [no] is confirmed. Reopen it on the Followup page first, then change the decision." (for several items: "the followups of agenda [no], [no] are confirmed. Reopen them ...") | You changed the decision of an item whose followup was confirmed, for example because another Controller confirmed it after you opened the list. Nothing in the list was saved. | Reopen the followup on the Followup page, then change the decision and press Save minutes again. See "Update Minutes" under "Screens". |
+| "The meeting date should be greater than the previous meeting date for the same committee" | The Meeting Date you chose is not later than the date of the previous meeting of the committee. | Choose a later Meeting Date on Meeting Master. |
+| "Attendance cannot be marked for a meeting that has not yet taken place." | The meeting date is still to come. | Come back on the day of the meeting. |
+| In green: "The meeting was saved. No mail was sent because there were no recipients." (for a committee: "The committee was saved. No mail was sent because there were no recipients.") | The meeting or committee is saved. No other user has a mail address, so no mail was sent, also not to you. | Nothing is lost: the meeting or committee is saved. |
+| "The meeting was saved, but the mail could not be sent. The error is in the error log." (for a committee: "The committee was saved, but the mail could not be sent. The error is in the error log.") | The meeting or committee is saved. Only the mail was not sent. | Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. The mail settings are on SMTP Configuration, an Admin screen. |
+| You pressed Save or Update on Agenda Entry, the list screen opened again and what you typed is gone | After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept. | Read the message above the list. If the item was not saved, press Add and enter it again, or open it again with Edit. |
+| "The meeting date has passed, so agenda items can no longer be added to this meeting." or "The meeting date has passed, so agenda items can no longer be edited or deleted." | The date of the meeting has passed. | You cannot add an item after the meeting date, and you cannot open, update or delete an item of a meeting whose date has passed. |
+| "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted. Controller changes after finalization are switched off in System Settings." | The Admin has switched off the setting that lets you change the agenda after it is finalized. Nothing was changed. | Ask your Admin, who keeps this setting on System Settings. |
+| "The agenda item was saved, but the mail could not be sent. The error is in the error log." (or "The agenda item was updated, but ...") | The item is saved and is in the list. Only the mail did not go out. | Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
+| "Access denied" with the line "Your role does not have access to this page." | Your role does not use that page. | Press "Back to home" to return to the Dashboard. If you need the page, ask your Admin. |
+
+For other messages, see the Messages table of the screen concerned.
 
 ## Quick reference
 
-[[CONFIRM: not written yet]]
+Your menus and screens
+
+- Your menu has "Home" (the Dashboard), "Master", "Agenda", "Minutes" and "Reports".
+- Master: Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag and Attendance.
+- Agenda: Agenda Entry and Agenda Finalize.
+- Minutes: Update Minutes, Finalize Minutes, Minutes Confirmation and Followup.
+- Reports: Send Mail, Committee Master, Meeting Master, Committee Member, Meeting Calendar, Sitting Fees Applicable, Sitting Fees, Attendance Details, Agenda Approval, Notice, Agenda Summary, Agenda Details, Minutes, Minutes Extract, Followup, Followup Summary, Followup by Department and Governance Matrix.
+- The header at the top of each screen shows "Name | Role" and the links "Alerts", "Change Password" and "Logout".
+
+The path of a meeting
+
+1. Set up the committee and the meeting.
+2. Enter the agenda items.
+3. The Manager decides on the items that wait for the Manager.
+4. You decide on the items that wait for you.
+5. Finalize the agenda.
+6. Send the notice (any time after the meeting is set up).
+7. Record the attendance.
+8. Update the minutes.
+9. Finalize the minutes.
+10. Confirm the minutes.
+11. Follow up.
+
+Each stage is described in "From meeting to minutes" in the Overall manual.
+
+Agenda Status words (the column "Agenda Status" on Agenda Entry)
+
+| Agenda Status | What it means |
+|---|---|
+| Agenda Creation | A new item of a User that waits for the Managers of its department. |
+| Manager Approved | A Manager approved the item, and it waits for the Controller. A Manager's own new item and a User's item that goes straight to the Controller show this status too. |
+| Controller Approved | The Controller approved the item. It goes to the minutes when the agenda is finalized. The Controller's own new item shows this status too. |
+| Manager Rejected | A Manager rejected the item. |
+| Controller Rejected | The Controller rejected the item, or Agenda Finalize rejected it because it was still waiting. |
+
+Meeting status labels on the Dashboard (the colour is never the only sign; the label always has its words)
+
+| Label | Colour | When it shows |
+|---|---|---|
+| Minutes finalised | Grey | The minutes of the meeting are finalised |
+| Minutes confirmed | Grey | The minutes of the meeting are confirmed |
+| Minutes pending | Red | The meeting date has passed and the minutes are not finalised or confirmed |
+| Agenda finalised | Green | The agenda is finalised and the meeting date has not passed |
+| Submission closed | Orange | The date in "Submit agenda by" has passed and the agenda is not finalised |
+| Open for submission | Blue | Anything else |
+
+Minutes status words ("Minutes status" in the Minutes report)
+
+| Minutes status | What it means |
+|---|---|
+| Draft (not finalised) | The minutes are still being updated. A bordered note marks a draft. |
+| Finalised | You have finalised the minutes (Finalize Minutes, "Minutes Finalized"). |
+| Confirmed | You have confirmed the minutes (Minutes Confirmation, "Minutes confirmed."). |
+
+Followup status words and labels
+
+| Word or label | What it means |
+|---|---|
+| Pending | The followup is not confirmed. A followup that you have reopened is Pending too. |
+| Confirmed | You have confirmed the followup. It is final until you reopen it. The Action Items card never lists a confirmed followup. |
+| Overdue (red label beside the Due date) | The due date is before today and the item is not complied with or confirmed. |
+| Reopened (orange label beside the Due date) | You reopened the item. It stands after "Overdue" when the date has also passed. |
+
+The standard settings
+
+- User ID: at most 12 characters (the standard setting).
+- Password: at least 7 and at most 12 characters (the standard setting).
+- Session: BMMS ends it after 10 minutes without a click (the standard setting).
