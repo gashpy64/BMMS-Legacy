@@ -5,6 +5,7 @@
 
   Run only when the template is to change; the result is committed. Starts from pandoc's own
   default reference.docx and sets with Word (COM):
+  - Word 2013+ mode (compatibilityMode 15; step WF2d3b2);
   - A4, 2 cm margins, a first page (the cover) without header and footer;
   - text-only cover styles: Title, Subtitle (the version label), Author ("Gashpy Software"), Date;
   - body and heading styles in the BMMS colours (Design: BMMS/CSS/bmms-colours.css);
@@ -109,6 +110,10 @@ try {
         $sec.Headers.Item(2).Range.Text = ''     # wdHeaderFooterFirstPage: the cover stays clean
         $sec.Footers.Item(2).Range.Text = ''
 
+        # Step WF2d3b2: Word 2013+ mode (wdWord2013 = 15) where the Word in use has it; pandoc copies
+        # the template's settings into every export. Word 2010 keeps its own mode 14, so the saved
+        # file is set to 15 below as well.
+        $doc.SetCompatibilityMode(15)
         $doc.RemovePersonalInformation = $true   # no Windows user name in the template
         $doc.SaveAs2($target, 16)                # wdFormatDocumentDefault
     } finally {
@@ -120,4 +125,5 @@ try {
     [void][Runtime.InteropServices.Marshal]::ReleaseComObject($word)
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
 }
+Update-DocxPart -Docx $target -Part 'word/settings.xml' -Transform { param($x) ConvertTo-DocWord2013Settings $x }
 Write-Output "Template written: $(Get-DocRelPath $repo $target)"

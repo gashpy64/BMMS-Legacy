@@ -248,6 +248,34 @@ function Test-DocAst([string]$PandocPath, [string]$File, [hashtable]$ImageRoots)
     , $problems
 }
 
+# Step WF2d3b2: rewrites one XML part of a .docx (a zip) through $Transform (text in, text out).
+# Throws when the part is missing. The part is written back as UTF-8 without a byte-order mark.
+function Update-DocxPart([string]$Docx, [string]$Part, [scriptblock]$Transform) {
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $zip = [IO.Compression.ZipFile]::Open($Docx, [IO.Compression.ZipArchiveMode]::Update)
+    try {
+        $entry = $zip.GetEntry($Part)
+        if ($null -eq $entry) { throw "$Part missing in $([IO.Path]::GetFileName($Docx))" }
+        $sr = [IO.StreamReader]::new($entry.Open()); $text = $sr.ReadToEnd(); $sr.Dispose()
+        $new = [string](& $Transform $text)
+        $entry.Delete()
+        $out = $zip.CreateEntry($Part)
+        $sw = [IO.StreamWriter]::new($out.Open(), [Text.UTF8Encoding]::new($false)); $sw.Write($new); $sw.Dispose()
+    } finally {
+        $zip.Dispose()
+    }
+}
+
+# Step WF2d3b2: word/settings.xml in Word 2013+ mode. Word 2010 (the Word on the build laptop) can only
+# save its own mode 14, which a newer Word opens as "[Compatibility Mode]"; the compatibilityMode
+# setting is therefore set to 15 in the saved file. Exactly one such setting must be there.
+function ConvertTo-DocWord2013Settings([string]$SettingsXml) {
+    $rx = [regex]'(<w:compatSetting\s+w:name="compatibilityMode"\s+w:uri="http://schemas\.microsoft\.com/office/word"\s+w:val=")\d+(")'
+    $n = $rx.Matches($SettingsXml).Count
+    if ($n -ne 1) { throw "word/settings.xml: expected one compatibilityMode setting, found $n" }
+    $rx.Replace($SettingsXml, '${1}15${2}')
+}
+
 # Word Find/Replace treats ^ in the replacement text as a code (^c pastes the clipboard).
 function ConvertTo-WordReplaceText([string]$Text) { $Text.Replace('^', '^^') }
 

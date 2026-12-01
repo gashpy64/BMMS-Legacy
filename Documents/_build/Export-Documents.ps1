@@ -18,8 +18,13 @@
   Step DA1: any file under Documents/Audit/ (audit files are internal, never exported); and for a
   release export (vX.Y.Z) a document whose "Commit" field (header block, or a manual's register
   entry) is missing or empty. A draft export only warns about the Commit field.
-  The PDF is saved without document properties; the .docx is saved without personal
-  information (author, last modified by).
+  Step WF2d3b2: -Draft turns a non-empty "To confirm" in a user manual's register entry (which is
+  never printed) into a warning that names the open points; every other refusal stays, including
+  a non-empty "To confirm" in a header block. -Draft is refused when the label is a release.
+  No personal data in the shipped files: Word saves the .docx without personal information, then
+  the author and 'last modified by' in docProps/core.xml are set to "Gashpy Software"; the PDF
+  carries only the title and the author "Gashpy Software" as document properties. The .docx is
+  saved in Word 2013+ mode (compatibilityMode 15), so Word does not open it in Compatibility Mode.
   Word updates only the table of contents (and the page numbers it lays out itself); no other
   field is refreshed.
 
@@ -35,6 +40,8 @@
     pwsh -File Documents/_build/Export-Documents.ps1
         (the Overall manual with the Glossary, and the four role manuals)
     pwsh -File Documents/_build/Export-Documents.ps1 -Files Documents/Data-Flow/00-Notation.md
+    pwsh -File Documents/_build/Export-Documents.ps1 -Draft
+        (a draft of the manuals while their register still lists points to confirm)
 #>
 [CmdletBinding()]
 param(
@@ -47,6 +54,7 @@ param(
     ),
     [switch]$NoPdf,
     [switch]$KeepWork,
+    [switch]$Draft,
     [string]$Pandoc,
     [string]$Mmdc,
     [string]$Edge
@@ -76,6 +84,7 @@ if (-not (Test-Path -LiteralPath $reference)) { throw "Word template missing: $r
 
 # ---- label ----
 $lab = Get-DocLabel -Repo $repo
+if ($lab.IsRelease -and $Draft) { throw "-Draft refused: HEAD carries the release tag $($lab.Folder); a release export cannot be a draft." }
 if ($lab.IsRelease) {
     $dirty = @(& git -C $repo status --porcelain -- Documents)
     if ($dirty.Count -gt 0) { throw "Release export refused: Documents/ has uncommitted changes." }
@@ -84,6 +93,7 @@ if ($lab.IsRelease) {
 # ---- pre-checks: all files must pass before anything is written ----
 $refusals = [System.Collections.Generic.List[string]]::new()
 $commitWarnings = [System.Collections.Generic.List[string]]::new()
+$confirmWarnings = [System.Collections.Generic.List[string]]::new()   # step WF2d3b2 (-Draft)
 # Step DA1: the Commit field. A release export refuses a document without it; a draft warns.
 function Add-CommitCheck([string]$rel, [string]$state) {
     if (-not $state) { return }
@@ -115,7 +125,10 @@ $items = foreach ($f in $checkList) {
         $key = $rel.Substring('Documents/'.Length)
         if (-not $register.ContainsKey($key)) { $refusals.Add("${rel}: no register entry in Documents/README.md") }
         elseif (-not $register[$key].Contains('To confirm')) { $refusals.Add("${rel}: register entry has no 'To confirm' field") }
-        elseif ($register[$key]['To confirm']) { $refusals.Add("${rel}: register 'To confirm' is not empty: $($register[$key]['To confirm'])") }
+        elseif ($register[$key]['To confirm']) {
+            if ($Draft) { $confirmWarnings.Add("${rel}: register 'To confirm' is not empty (a draft only; a release export would refuse it): $($register[$key]['To confirm'])") }
+            else { $refusals.Add("${rel}: register 'To confirm' is not empty: $($register[$key]['To confirm'])") }
+        }
         if ($register.ContainsKey($key)) { Add-CommitCheck $rel (Test-DocCommitField $register[$key]) }
         $chk = & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'Check-UserManuals.ps1') -Files $rel -Pandoc $pandocPath 2>&1
         if ($LASTEXITCODE -ne 0) { $refusals.Add("${rel}: Check-UserManuals.ps1 found internal material:`n    " + (($chk | Out-String).Trim() -replace "`n", "`n    ")) }
@@ -140,6 +153,7 @@ if ($hasMermaid) {
     $edgePath = Find-DocEdge -Hint $Edge
 }
 foreach ($w in $commitWarnings) { Write-Output "WARNING $w" }
+foreach ($w in $confirmWarnings) { Write-Output "WARNING $w" }
 if ($refusals.Count -gt 0) {
     Write-Output 'Export refused, nothing written:'
     $refusals | ForEach-Object { Write-Output "- $_" }
@@ -157,6 +171,33 @@ $tocXml = '<w:p><w:pPr><w:pStyle w:val="TOCHeading"/></w:pPr><w:r><w:t>Contents<
           '<w:r><w:instrText xml:space="preserve"> TOC \o "1-2" \h \z \u </w:instrText></w:r>' +
           '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>Contents</w:t></w:r>' +
           '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>'
+
+# Step WF2d3b2: a built-in document property through late binding (Word's property collection is
+# not reachable through PowerShell's COM adapter).
+function Set-WordDocProperty($Doc, [string]$Name, [string]$Value) {
+    $props = $Doc.BuiltInDocumentProperties
+    $prop = [System.__ComObject].InvokeMember('Item', [Reflection.BindingFlags]::GetProperty, $null, $props, @($Name))
+    [void][System.__ComObject].InvokeMember('Value', [Reflection.BindingFlags]::SetProperty, $null, $prop, @($Value))
+}
+
+# Step WF2d3b2: after Word's save (without personal information), the author and 'last modified by'
+# in docProps/core.xml become "Gashpy Software", and word/settings.xml is set to Word 2013+ mode
+# (Word 2010 saves its own mode 14; see ConvertTo-DocWord2013Settings in DocTools.ps1).
+function Set-DocxAuthorAndCheckCompat([string]$Docx, [string]$Rel) {
+    try {
+        Update-DocxPart -Docx $Docx -Part 'word/settings.xml' -Transform { param($x) ConvertTo-DocWord2013Settings $x }
+        Update-DocxPart -Docx $Docx -Part 'docProps/core.xml' -Transform {
+            param($cx)
+            if ($cx -notmatch 'xmlns:dc="http://purl.org/dc/elements/1.1/"' -or $cx -notmatch 'xmlns:cp="[^"]+"' -or $cx -notmatch '</cp:coreProperties>') {
+                throw 'docProps/core.xml has an unexpected form'
+            }
+            $cx = $cx -replace '<dc:creator\s*/>|<dc:creator>[^<]*</dc:creator>', '' -replace '<cp:lastModifiedBy\s*/>|<cp:lastModifiedBy>[^<]*</cp:lastModifiedBy>', ''
+            $cx.Replace('</cp:coreProperties>', '<dc:creator>Gashpy Software</dc:creator><cp:lastModifiedBy>Gashpy Software</cp:lastModifiedBy></cp:coreProperties>')
+        }
+    } catch {
+        throw "${Rel}: $($_.Exception.Message)"
+    }
+}
 
 $word = $null
 $results = [System.Collections.Generic.List[string]]::new()
@@ -236,6 +277,9 @@ try {
         }
         $doc = $word.Documents.Open($docx, $false, $false, $false)
         try {
+            # Step WF2d3b2: Word 2013+ mode (wdWord2013 = 15) for the layout below, where the Word
+            # in use has it (Word 2010 keeps its mode 14; the saved file is set to 15 afterwards).
+            if ($doc.CompatibilityMode -ne 15) { $doc.SetCompatibilityMode(15) }
             # Footer "Gashpy Software | <label> | <date>": a draft label already carries the date.
             $map = [ordered]@{}
             if (-not $lab.IsRelease) { $map[' | %%DATE%%'] = '' }
@@ -270,15 +314,24 @@ try {
             $doc.Save()
             if (-not $NoPdf) {
                 $pdf = Join-Path $work "$name.pdf"
-                # PDF without document properties (IncludeDocProps = false): no author, company or
-                # user name in the PDF. Arguments: file, wdExportFormatPDF, no open, print quality,
-                # whole document, from, to, content only, IncludeDocProps.
-                $doc.ExportAsFixedFormat($pdf, 17, $false, 0, 0, 1, 1, 0, $false)
+                # Step WF2d3b2: the PDF carries the title and the author "Gashpy Software" (set
+                # after the save, so only the PDF sees them; the document is closed unsaved). Word
+                # leaves both out of the PDF while RemovePersonalInformation is on, so it is turned
+                # off for the PDF only; the saved .docx keeps it, and every property that could
+                # carry a name is set here.
+                $doc.RemovePersonalInformation = $false
+                Set-WordDocProperty $doc 'Title' $it.Title
+                Set-WordDocProperty $doc 'Author' 'Gashpy Software'
+                foreach ($p in @('Company', 'Manager', 'Subject', 'Keywords', 'Comments')) { Set-WordDocProperty $doc $p '' }
+                # Arguments: file, wdExportFormatPDF, no open, print quality, whole document, from,
+                # to, content only, IncludeDocProps.
+                $doc.ExportAsFixedFormat($pdf, 17, $false, 0, 0, 1, 1, 0, $true)
             }
         } finally {
             $doc.Close(0)
             [void][Runtime.InteropServices.Marshal]::ReleaseComObject($doc)
         }
+        Set-DocxAuthorAndCheckCompat -Docx $docx -Rel $it.Rel
 
         Move-Item -LiteralPath $docx -Destination (Join-Path $outDir "$name.docx") -Force
         $results.Add((Get-DocRelPath $repo (Join-Path $outDir "$name.docx")))
