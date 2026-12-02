@@ -3,11 +3,11 @@
 - Title: BMMS Documents Standard
 - Audience: Gashpy Software (owner, developers, doc-writer, doc-auditor)
 - Shipped: No
-- Applies to: WF4 (the master as updated 2026-12-02: who writes, decisions 7 and 8, section 11, principle 7, picture names, Common problems, dictated wording); DA1 (copy of the owner's project document claude/documents-spec.md)
-- Commit: 0ca5667
-- Last updated by: WF4, based on 0ca5667; DA1, based on 5f8c4fe
+- Applies to: VER1 (section 11: what the version in an export is; the change record); WF4 (the master as updated 2026-12-02: who writes, decisions 7 and 8, section 11, principle 7, picture names, Common problems, dictated wording); DA1 (copy of the owner's project document claude/documents-spec.md)
+- Commit: 7cccf66
+- Last updated by: VER1, based on 7cccf66; WF4, based on 0ca5667; DA1, based on 5f8c4fe
 - Status: Draft
-- Verified against: for WF4: the owner's WF4 plan approval of 2026-12-02 (the three lines on who writes) and the owner's list of the master's changes of 2026-12-02, applied below with the repository copy's backtick formatting kept; for DA1: the owner's text of claude/documents-spec.md (updated 2026-11-19 for DA1), copied below unchanged (DA1 gate B, 2026-11-20)
+- Verified against: for VER1: the owner's VER1 plan approval of 2026-12-02 (C4: the version wording of section 11), Documents/_build/DocTools.ps1 (Get-DocLabel); for WF4: the owner's WF4 plan approval of 2026-12-02 (the three lines on who writes) and the owner's list of the master's changes of 2026-12-02, applied below with the repository copy's backtick formatting kept; for DA1: the owner's text of claude/documents-spec.md (updated 2026-11-19 for DA1), copied below unchanged (DA1 gate B, 2026-11-20)
 - To confirm:
 
 This file is the standard an audit checks the documents against (Documents/Audit/README.md). It
@@ -177,7 +177,7 @@ Developer and installer audience. Each chapter lists "Verified against" files.
 8. (2026-12-02) Draft exports (`Export-Documents.ps1 -Draft`) are allowed while register "To confirm" points are open (a warning names them); a release export still refuses them.
 
 ## 11. Export and branding
-- Exports (Word and PDF) are generated from the Markdown sources into Documents/Export/ with the "Gashpy Software" label on the cover and in the header or footer, the document title, version (git tag) and date. Diagrams are rendered as images. The shipped set is the User manuals (each role manual and the Overall manual, with the glossary). Internal documents may be exported for Gashpy Software's own use with the same label, marked Internal; Audit/ files are never exported.
+- Exports (Word and PDF) are generated from the Markdown sources into Documents/Export/ with the "Gashpy Software" label on the cover and in the header or footer, the document title, version and date. The version is AssemblyInformationalVersion (BMMS/Properties/AssemblyInfo.cs), printed as "Version X.Y.Z" only when HEAD carries the equal tag vX.Y.Z; any other export is a draft labelled `Draft - <date>`. Diagrams are rendered as images. The shipped set is the User manuals (each role manual and the Overall manual, with the glossary). Internal documents may be exported for Gashpy Software's own use with the same label, marked Internal; Audit/ files are never exported.
 - Export method (WF2a, WF2d3b2, WF2d3b3): pandoc with the gashpy-reference.docx template, Mermaid via mermaid-cli, PDF through Word; Word 2013+ compatibility (mode 15) and "Gashpy Software" as author written into every .docx; column widths per table, rows never split, header row repeated, landscape only for a table that cannot fit; keep-with-next on labels and table titles; refusals for open `[[CONFIRM`, raw blocks, foreign or missing pictures, empty headings and personal data; Export/ is ignored in git.
 - Before a release export of the user manuals: all "To confirm" lines resolved or removed, status Reviewed by owner, the principle 7 grep clean, every exported document has its Commit field filled. A draft export (`-Draft`) may run with open register "To confirm" points (decision 8).
 
@@ -191,3 +191,4 @@ Developer and installer audience. Each chapter lists "Verified against" files.
 - 2026-11-19: DA1 additions: Commit header field, Audit/ and Standards/ folders, two status scales (section 12), doc-auditor in chapter 02 and the release checklist, hashes and salts in principle 3, update-matrix row for an audit run, decision 6.
 - 2026-11-19 18:55: four fragments put in backticks (formatting only) so Check-Documents passes on the repository copy.
 - 2026-12-02 (WF4): who writes (main session / doc-writer), decisions 7 and 8, export method and draft rule in section 11, "no workarounds" in principle 7, picture file names `<role>-<screen>-<state>.png`, Common problems pointer, dictated wording needs evidence; decision 3 marked superseded by decision 7 for who writes.
+- 2026-12-02 (VER1): section 11: the version in an export is AssemblyInformationalVersion, printed as "Version X.Y.Z" only when HEAD carries the equal tag vX.Y.Z (owner's VER1 plan approval, C4).
