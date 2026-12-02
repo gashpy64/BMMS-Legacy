@@ -21,8 +21,11 @@
   - step DA1: the optional "Commit" field (the SHA the document was last verified against) right
     after "Applies to", in a header block or a manual's register entry: a WARNING when it is
     missing or empty (exit code unchanged), a failure when it is not right after "Applies to";
-  - every Mermaid block parses, when mermaid-cli is found (-Mmdc, or the tools folder, or PATH);
-    otherwise the Mermaid check is reported as skipped. The parse writes temporary files only
+  - every Mermaid block parses, when mermaid-cli and node are found; otherwise the Mermaid check
+    is reported as skipped, with what was searched and the fix. Step DT2: mermaid-cli is found by
+    the script (BMMS_DOC_TOOLS, C:\Tools\bmms-doc-tools, the global npm folder %APPDATA%\npm, then
+    mmdc on PATH) and printed as "mermaid-cli: <version> (<package folder>)"; a -Mmdc that is not a
+    mermaid-cli install stops the check before anything runs. The parse writes temporary files only
     under Documents/Export/_check/ (removed at the end, also after a failure) and starts a
     headless browser with all network traffic blocked. Step DT1: the browser is -Edge, else the
     installed Microsoft Edge, else the newest chrome-headless-shell cached by puppeteer, each
@@ -34,7 +37,10 @@
 
   Usage (from the repository root):
     pwsh -File Documents/_build/Check-Documents.ps1
-    pwsh -File Documents/_build/Check-Documents.ps1 -Mmdc C:\Tools\bmms-doc-tools\node_modules\.bin\mmdc.cmd
+    -Mmdc only when mermaid-cli is somewhere else (no fallback when given). Accepted: the package
+      folder ...\node_modules\@mermaid-js\mermaid-cli, a local shim ...\node_modules\.bin\mmdc(.cmd|.ps1),
+      a global npm shim <npm folder>\mmdc(.cmd|.ps1), or ...\@mermaid-js\mermaid-cli\src\cli.js; e.g.
+    pwsh -File Documents/_build/Check-Documents.ps1 -Mmdc "$env:APPDATA\npm\node_modules\@mermaid-js\mermaid-cli"
     -Edge <browser .exe> only to force one browser (it is probed and never replaced).
 #>
 [CmdletBinding()]
@@ -50,9 +56,14 @@ $PSNativeCommandArgumentPassing = 'Standard'
 
 . (Join-Path $PSScriptRoot 'DocTools.ps1')
 
-# Step DT1: a wrong -Edge stops the check before anything runs.
+# Step DT1: a wrong -Edge stops the check before anything runs. Step DT2: mermaid-cli and node are
+# found first, and a -Mmdc that is not a mermaid-cli install stops the check too (no fallback).
 $hintProblem = Test-DocBrowserHint $Edge
-if ($hintProblem) { Write-Output "Check refused: $hintProblem"; exit 1 }
+$mermaid = Resolve-DocMermaidCli -Hint $Mmdc
+$refused = @()
+if ($mermaid.Missing -eq 'hint') { $refused += $mermaid.Message }
+if ($hintProblem) { $refused += $hintProblem }
+if ($refused.Count -gt 0) { $refused | ForEach-Object { Write-Output "Check refused: $_" }; exit 1 }
 
 $repo = Get-DocRepoRoot
 $docs = Join-Path $repo 'Documents'
@@ -171,16 +182,19 @@ foreach ($key in $register.Keys) {
 }
 
 # Mermaid parse
-$mmdcPath = Find-DocMmdc -Hint $Mmdc
 $mermaidNote = ''
 if ($mermaidBlocks.Count -eq 0) {
     $mermaidNote = 'no Mermaid blocks'
-} elseif (-not $mmdcPath) {
-    $mermaidNote = "SKIPPED: mermaid-cli not found ($($mermaidBlocks.Count) block(s) not parsed)"
+} elseif (-not $mermaid.Ok) {
+    # Step DT2: what was searched and the fix; never a browser message.
+    Write-Output $mermaid.Message
+    $what = if ($mermaid.Missing -eq 'node') { 'node not found' } else { 'mermaid-cli not found' }
+    $mermaidNote = "SKIPPED: $what ($($mermaidBlocks.Count) block(s) not parsed)"
 } else {
+    Write-Output $mermaid.Line
     # Step DT1: a probed headless browser; one failure (never one per block) when none works.
     $notRun = "NOT RUN, no working headless browser ($($mermaidBlocks.Count) block(s) not parsed)"
-    $sel = Select-DocMermaidBrowser -MmdcPath $mmdcPath -Hint $Edge
+    $sel = Select-DocMermaidBrowser -Mermaid $mermaid -Hint $Edge
     $sel.Lines | ForEach-Object { Write-Output $_ }
     if ($sel.Refusal) {
         Add-Fail $sel.Refusal
@@ -202,7 +216,7 @@ if ($mermaidBlocks.Count -eq 0) {
                     [IO.File]::WriteAllText($in, $b.Text, [Text.Encoding]::ASCII)
                     $jobs.Add([pscustomobject]@{ In = $in; Out = (Join-Path $work ("m{0:D3}.svg" -f $n)); Where = "$($b.File):$($b.Line): Mermaid block does not parse" })
                 }
-                $run = Invoke-DocMermaidRun -MmdcPath $mmdcPath -Selection $sel -Jobs $jobs.ToArray() -WorkDir $work
+                $run = Invoke-DocMermaidRun -Mermaid $mermaid -Selection $sel -Jobs $jobs.ToArray() -WorkDir $work
                 $run.Lines | ForEach-Object { Write-Output $_ }
                 if ($run.Fatal) {
                     Add-Fail $run.Fatal

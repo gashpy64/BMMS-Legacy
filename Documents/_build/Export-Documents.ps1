@@ -61,6 +61,13 @@
     pwsh -File Documents/_build/Export-Documents.ps1 -Files Documents/Data-Flow/00-Notation.md
     pwsh -File Documents/_build/Export-Documents.ps1 -Draft
         (a draft of the manuals while their register still lists points to confirm)
+  Step DT2: mermaid-cli is found by the script (BMMS_DOC_TOOLS, C:\Tools\bmms-doc-tools, the global
+  npm folder %APPDATA%\npm, then mmdc on PATH) and printed, and written to export-log.txt, as
+  "mermaid-cli: <version> (<package folder>)" before the "Mermaid browser" line. -Mmdc only when it
+  is somewhere else (no fallback when given; a -Mmdc that is not a mermaid-cli install is refused,
+  also when the files have no Mermaid block). Accepted: the package folder
+  ...\node_modules\@mermaid-js\mermaid-cli, a local shim ...\node_modules\.bin\mmdc(.cmd|.ps1), a global
+  npm shim <npm folder>\mmdc(.cmd|.ps1), or ...\@mermaid-js\mermaid-cli\src\cli.js.
 #>
 [CmdletBinding()]
 param(
@@ -116,6 +123,10 @@ $commitWarnings = [System.Collections.Generic.List[string]]::new()
 $confirmWarnings = [System.Collections.Generic.List[string]]::new()   # step WF2d3b2 (-Draft)
 # Step DT1: a wrong -Edge is a refusal; what the export prints also goes to export-log.txt.
 $hintProblem = Test-DocBrowserHint $Edge
+# Step DT2: mermaid-cli and node are found first; a -Mmdc that is not a mermaid-cli install is a
+# refusal (no fallback), also when the files have no Mermaid block.
+$mermaid = Resolve-DocMermaidCli -Hint $Mmdc
+if ($mermaid.Missing -eq 'hint') { $refusals.Add($mermaid.Message) }
 if ($hintProblem) { $refusals.Add($hintProblem) }
 $logLines = [System.Collections.Generic.List[string]]::new()
 function Write-ExportLine([string]$Text) { $Text = Protect-DocText $Text; $logLines.Add($Text); Write-Output $Text }
@@ -171,13 +182,13 @@ $items = foreach ($f in $checkList) {
 $glossaryItem = $items | Where-Object { $_.IsGlossary } | Select-Object -First 1
 $exportItems = @($items | Where-Object { -not $_.IsGlossary })
 $hasMermaid = @($items | Where-Object { ($_.Lines -match '^```mermaid\s*$').Count -gt 0 }).Count -gt 0
-$mmdcPath = $null; $browserSel = $null
-if ($hasMermaid) {
-    $mmdcPath = Find-DocMmdc -Hint $Mmdc
-    if (-not $mmdcPath) { $refusals.Add('mermaid-cli not found; install it or pass -Mmdc <path to mmdc.cmd>') }
+$browserSel = $null
+if ($hasMermaid -and $mermaid.Missing -ne 'hint') {
+    if (-not $mermaid.Ok) { $refusals.Add($mermaid.Message) }   # step DT2: mermaid-cli or node not found
     elseif (-not $hintProblem) {
+        Write-ExportLine $mermaid.Line
         # Step DT1: a probed headless browser (the probe works in a temporary folder outside the repository).
-        $browserSel = Select-DocMermaidBrowser -MmdcPath $mmdcPath -Hint $Edge
+        $browserSel = Select-DocMermaidBrowser -Mermaid $mermaid -Hint $Edge
         $browserSel.Lines | ForEach-Object { Write-ExportLine $_ }
         if ($browserSel.Refusal) { $refusals.Add($browserSel.Refusal) }
     }
@@ -296,7 +307,7 @@ try {
         }
         New-Item -ItemType Directory -Path $browserWork | Out-Null
         $works.Add($browserWork)
-        $run = Invoke-DocMermaidRun -MmdcPath $mmdcPath -Selection $browserSel -Jobs $jobs.ToArray() -WorkDir $browserWork -Scale 2
+        $run = Invoke-DocMermaidRun -Mermaid $mermaid -Selection $browserSel -Jobs $jobs.ToArray() -WorkDir $browserWork -Scale 2
         $run.Lines | ForEach-Object { Write-ExportLine $_ }
         if ($run.Fatal) { throw "Export refused, nothing written: $($run.Fatal)" }
         if (@($run.Failures).Count -gt 0) { throw "Export refused, nothing written: $(@($run.Failures)[0])" }

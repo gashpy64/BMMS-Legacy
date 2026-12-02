@@ -4,8 +4,14 @@
   New-ReferenceDocx.ps1. Dot-source it; it defines functions only and does nothing on its own.
 
   The external tools are looked up in this order:
-  - mermaid-cli: -Mmdc, then $env:BMMS_DOC_TOOLS\node_modules\.bin\mmdc.cmd, then
-    C:\Tools\bmms-doc-tools\node_modules\.bin\mmdc.cmd, then mmdc on PATH;
+  - mermaid-cli (step DT2, Resolve-DocMermaidCli): -Mmdc (no fallback), else
+    $env:BMMS_DOC_TOOLS\node_modules\@mermaid-js\mermaid-cli, then
+    C:\Tools\bmms-doc-tools\node_modules\@mermaid-js\mermaid-cli, then
+    %APPDATA%\npm\node_modules\@mermaid-js\mermaid-cli (a global npm install), then every mmdc on PATH;
+    -Mmdc and each mmdc found may be the package folder, a local shim node_modules\.bin\mmdc(.cmd|.ps1),
+    a global npm shim <npm folder>\mmdc(.cmd|.ps1) or src\cli.js itself; accepted only when
+    package.json names @mermaid-js/mermaid-cli and src\cli.js exists. Then node.exe: on PATH, then
+    %ProgramFiles%\nodejs\node.exe;
   - pandoc: -Pandoc, then pandoc on PATH, then the winget per-user and per-machine folders;
   - the headless browser mermaid-cli renders with (step DT1, Select-DocMermaidBrowser): -Edge
     (probed, no fallback), else the installed Microsoft Edge from the standard folders, else the
@@ -118,17 +124,6 @@ function Find-DocSecret([string]$Line) {
     $null
 }
 
-function Find-DocMmdc([string]$Hint) {
-    $cands = @()
-    if ($Hint) { $cands += $Hint }
-    if ($env:BMMS_DOC_TOOLS) { $cands += (Join-Path $env:BMMS_DOC_TOOLS 'node_modules\.bin\mmdc.cmd') }
-    $cands += 'C:\Tools\bmms-doc-tools\node_modules\.bin\mmdc.cmd'
-    foreach ($c in $cands) { if (Test-Path -LiteralPath $c) { return (Resolve-Path -LiteralPath $c).Path } }
-    $cmd = Get-Command mmdc -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
-    $null
-}
-
 # Only a real pandoc.exe is accepted (never a .cmd or .bat shim, which cmd.exe would read).
 function Find-DocPandoc([string]$Hint) {
     if ($Hint -and $Hint -match '\.exe$' -and (Test-Path -LiteralPath $Hint)) { return (Resolve-Path -LiteralPath $Hint).Path }
@@ -164,7 +159,10 @@ function Protect-DocText([string]$Text) {
     if ($env:USERPROFILE) { $forms.Add(([string]$env:USERPROFILE).TrimEnd('\', '/')) }
     if ([IO.Path]::GetTempPath() -match '^(.+?)\\AppData\\Local\\Temp\\?$') { $forms.Add($Matches[1]) }
     foreach ($f in ($forms | Where-Object { $_ } | Sort-Object Length -Descending -Unique)) {
-        $t = [regex]::Replace($t, [regex]::Escape($f), '%USERPROFILE%', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+        # Step DT2: each separator may be written as \ or / (a value typed as C:/Users/<name>/...).
+        # A doubled separator (C://Users/<name>, or C:\\Users\\<name> in JSON-escaped output) is masked too.
+        $rx = [regex]::Escape($f) -replace '\\\\', '[\\/]+'
+        $t = [regex]::Replace($t, $rx, '%USERPROFILE%', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
     }
     $t
 }
@@ -205,14 +203,159 @@ function Test-DocBrowserHint([string]$Hint) {
     ''
 }
 
-# node.exe and mermaid-cli's own script (src/cli.js) for an mmdc path.
-function Get-DocMmdcCli([string]$MmdcPath) {
-    $binDir = [IO.Path]::GetDirectoryName($MmdcPath)
-    $cli = [IO.Path]::GetFullPath((Join-Path $binDir '..\@mermaid-js\mermaid-cli\src\cli.js'))
-    if (-not (Test-Path -LiteralPath $cli)) { throw "mermaid-cli script not found: $cli" }
-    $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Where-Object { $_.Source -match '\.exe$' } | Select-Object -First 1
-    if (-not $node) { throw 'node not found.' }
-    [pscustomobject]@{ Node = $node.Source; Cli = $cli }
+# ---- Step DT2: mermaid-cli and node, found before any browser is tried ----
+
+$script:DocMermaidForms = 'Accepted forms: the package folder ...\node_modules\@mermaid-js\mermaid-cli; a local shim ...\node_modules\.bin\mmdc, mmdc.cmd or mmdc.ps1; a global npm shim <npm folder>\mmdc, mmdc.cmd or mmdc.ps1; or ...\@mermaid-js\mermaid-cli\src\cli.js. Or leave -Mmdc out and the script will look for it.'
+$script:DocMermaidFix = '  Fix: install it once with "npm install -g @mermaid-js/mermaid-cli" (the scripts never install anything), or pass -Mmdc <package folder>, for example -Mmdc "%APPDATA%\npm\node_modules\@mermaid-js\mermaid-cli".'
+$script:DocMermaidPackageName = '@mermaid-js/mermaid-cli'
+
+# One path (the -Mmdc value or a place searched) to the mermaid-cli package. A shim (mmdc, mmdc.cmd,
+# mmdc.ps1) is never read or run: only its folder is used. Returns Ok, Package, Cli, Version and
+# Reason (plain text, paths masked). No network or device path is touched.
+function Test-DocMermaidPackage([string]$Path) {
+    $res = [pscustomobject]@{ Ok = $false; Package = ''; Cli = ''; Version = ''; Reason = '' }
+    $p = ([string]$Path).Trim().Trim('"').Trim()
+    if (-not $p) { $res.Reason = 'not found'; return $res }
+    if ($p.StartsWith('\\') -or $p.StartsWith('//')) { $res.Reason = 'a network or device path is not accepted'; return $res }
+    try { $full = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($p) }
+    catch { $res.Reason = 'not one of the accepted forms'; return $res }
+    if (-not $full -or $full.StartsWith('\\') -or $full -notmatch '^[A-Za-z]:\\') { $res.Reason = 'a network or device path is not accepted'; return $res }
+    if ($full.Length -gt 3) { $full = $full.TrimEnd('\', '/') }
+    $pkg = $null
+    if (Test-Path -LiteralPath $full -PathType Container) {
+        $pkg = $full
+    } elseif (Test-Path -LiteralPath $full -PathType Leaf) {
+        $name = [IO.Path]::GetFileName($full)
+        $dir = [IO.Path]::GetDirectoryName($full)
+        if ($name -ieq 'cli.js' -and [IO.Path]::GetFileName($dir) -ieq 'src') {
+            $pkg = [IO.Path]::GetDirectoryName($dir)
+        } elseif (@('mmdc', 'mmdc.cmd', 'mmdc.ps1') -icontains $name) {
+            $parent = [IO.Path]::GetDirectoryName($dir)
+            if ([IO.Path]::GetFileName($dir) -ieq '.bin' -and $parent -and [IO.Path]::GetFileName($parent) -ieq 'node_modules') {
+                $pkg = Join-Path $parent '@mermaid-js\mermaid-cli'          # local shim
+            } else {
+                $pkg = Join-Path $dir 'node_modules\@mermaid-js\mermaid-cli' # global npm shim
+            }
+        } else {
+            $res.Reason = 'not one of the accepted forms'; return $res
+        }
+    } else {
+        $res.Reason = 'not found'; return $res
+    }
+    $shown = Format-DocPath $pkg
+    $pj = Join-Path $pkg 'package.json'
+    if (-not (Test-Path -LiteralPath $pj -PathType Leaf)) { $res.Reason = "no package.json in $shown"; return $res }
+    $j = $null
+    try {
+        if ((Get-Item -LiteralPath $pj).Length -gt 256KB) { throw 'too large' }
+        # -NoEnumerate: a top-level array stays an array (and is refused below), even with one element.
+        $j = ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($pj)) -NoEnumerate -ErrorAction Stop
+    } catch { $j = $null }
+    # A JSON object only (not an array or a single value; [pscustomobject] would match any wrapped value).
+    if ($j -isnot [System.Management.Automation.PSCustomObject]) { $res.Reason = "package.json in $shown could not be read"; return $res }
+    $nm = if ($j.PSObject.Properties['name'] -and $j.name -is [string]) { $j.name } else { '' }
+    if (-not [string]::Equals($nm, $script:DocMermaidPackageName, [StringComparison]::Ordinal)) {
+        $shownName = ConvertTo-DocPlainText $nm
+        if ($shownName.Length -gt 60) { $shownName = $shownName.Substring(0, 60) + '...' }
+        $res.Reason = "package.json in $shown names '$shownName', not $($script:DocMermaidPackageName)"; return $res
+    }
+    $cli = Join-Path $pkg 'src\cli.js'
+    if (-not (Test-Path -LiteralPath $cli -PathType Leaf)) { $res.Reason = "src\cli.js missing in $shown"; return $res }
+    $ver = if ($j.PSObject.Properties['version'] -and $j.version -is [string]) { ConvertTo-DocPlainText $j.version } else { '' }
+    if ($ver -notmatch '^[0-9A-Za-z.+-]{1,40}$') { $ver = 'version unknown' }
+    $res.Ok = $true; $res.Package = $pkg; $res.Cli = $cli; $res.Version = $ver
+    $res
+}
+
+# node.exe for mermaid-cli: node on PATH (a real .exe only), then the $Fallback places.
+# Returns Path (or '') and Searched (the text for the message). -SkipPath and -Fallback are for tests.
+function Find-DocNode {
+    param(
+        [string[]]$Fallback = @((Join-Path $(if ($env:ProgramFiles) { $env:ProgramFiles } else { 'C:\Program Files' }) 'nodejs\node.exe')),
+        [switch]$SkipPath
+    )
+    $searched = @()
+    if (-not $SkipPath) {
+        $searched += 'node.exe on PATH'
+        $cmd = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Where-Object { $_.Source -match '\.exe$' } | Select-Object -First 1
+        if ($cmd) { return [pscustomobject]@{ Path = $cmd.Source; Searched = '' } }
+    }
+    foreach ($f in @($Fallback | Where-Object { $_ })) {
+        $searched += (Format-DocPath $f)
+        if (Test-Path -LiteralPath $f -PathType Leaf) { return [pscustomobject]@{ Path = $f; Searched = '' } }
+    }
+    [pscustomobject]@{ Path = ''; Searched = ($searched -join ', ') }
+}
+
+# mermaid-cli for both scripts. With -Mmdc ($Hint): that value only, no fallback. Otherwise the
+# places in the order of the header of this file. Returns Ok, Given, Missing ('' when Ok; 'hint',
+# 'mermaid-cli' or 'node'), Cli, Package, Version, Node, Line (the "mermaid-cli: <version>
+# (<package folder>)" line, when Ok) and Message (the plain text to print, paths masked).
+# -NodeFallback and -SkipNodePath are for tests.
+function Resolve-DocMermaidCli {
+    param(
+        [string]$Hint,
+        [string[]]$NodeFallback = @((Join-Path $(if ($env:ProgramFiles) { $env:ProgramFiles } else { 'C:\Program Files' }) 'nodejs\node.exe')),
+        [switch]$SkipNodePath
+    )
+    $res = [pscustomobject]@{ Ok = $false; Given = [bool]$Hint; Missing = ''; Cli = ''; Package = ''; Version = ''; Node = ''; Line = ''; Message = '' }
+    $found = $null
+    if ($Hint) {
+        $t = Test-DocMermaidPackage $Hint
+        if (-not $t.Ok) {
+            $res.Missing = 'hint'
+            $res.Message = Protect-DocText ("-Mmdc is not a mermaid-cli install: $(ConvertTo-DocPlainText $Hint): $($t.Reason).`n  " + $script:DocMermaidForms)
+            return $res
+        }
+        $found = $t
+    } else {
+        $searched = [System.Collections.Generic.List[string]]::new()
+        $searched.Add('-Mmdc: not given')
+        $places = [System.Collections.Generic.List[object]]::new()
+        if ($env:BMMS_DOC_TOOLS) { $places.Add((Join-Path $env:BMMS_DOC_TOOLS 'node_modules\@mermaid-js\mermaid-cli')) } else { $places.Add('BMMS_DOC_TOOLS: not set') }
+        $places.Add('C:\Tools\bmms-doc-tools\node_modules\@mermaid-js\mermaid-cli')
+        if ($env:APPDATA) { $places.Add((Join-Path $env:APPDATA 'npm\node_modules\@mermaid-js\mermaid-cli')) } else { $places.Add('APPDATA: not set') }
+        foreach ($pl in $places) {
+            if ($pl -match ': not set$') { $searched.Add($pl); continue }
+            $t = Test-DocMermaidPackage $pl
+            if ($t.Ok) { $found = $t; break }
+            $why = if ($t.Reason -eq 'not found') { 'not there' } else { $t.Reason }
+            $searched.Add("$(ConvertTo-DocPlainText $pl): $why")
+        }
+        if (-not $found) {
+            $cmds = @(Get-Command mmdc -All -CommandType Application, ExternalScript -ErrorAction SilentlyContinue |
+                ForEach-Object { [string]$_.Source } | Where-Object { $_ } | Select-Object -Unique)
+            if ($cmds.Count -eq 0) { $searched.Add('mmdc on PATH: none') }
+            foreach ($c in $cmds) {
+                $t = Test-DocMermaidPackage $c
+                if ($t.Ok) { $found = $t; break }
+                $searched.Add("mmdc on PATH ($(ConvertTo-DocPlainText $c)): $($t.Reason)")
+            }
+        }
+        if (-not $found) {
+            $res.Missing = 'mermaid-cli'
+            $res.Message = Protect-DocText ("mermaid-cli not found. Searched:`n" + (($searched | ForEach-Object { "  - $_" }) -join "`n") + "`n" + $script:DocMermaidFix)
+            return $res
+        }
+    }
+    $res.Cli = $found.Cli; $res.Package = $found.Package; $res.Version = $found.Version
+    $node = Find-DocNode -Fallback $NodeFallback -SkipPath:$SkipNodePath
+    if (-not $node.Path) {
+        $res.Missing = 'node'
+        $res.Message = Protect-DocText "node not found (searched: $($node.Searched)). mermaid-cli $($found.Version) ($(Format-DocPath $found.Package)) runs with node; install Node.js or put node.exe on PATH."
+        return $res
+    }
+    $res.Node = $node.Path
+    $res.Ok = $true
+    $res.Line = Protect-DocText "mermaid-cli: $($found.Version) ($(Format-DocPath $found.Package))"
+    $res
+}
+
+# The resolved mermaid-cli (Resolve-DocMermaidCli) is required before any browser is tried.
+function Assert-DocMermaid($Mermaid) {
+    if ($null -eq $Mermaid -or -not $Mermaid.Ok -or -not $Mermaid.Node -or -not $Mermaid.Cli) {
+        throw 'mermaid-cli and node must be found (Resolve-DocMermaidCli) before a browser is tried.'
+    }
 }
 
 # The program files the scripts may stop: node, the two browsers they look for, and every browser
@@ -254,7 +397,7 @@ function Remove-DocWorkDir([string]$Dir) {
 # the same settings as the real run (network blocked, strict Mermaid). node is started with each
 # argument on its own (no shell). After $TimeoutSec seconds node and its browser are stopped.
 # Returns Ok and the reason when it failed.
-function Invoke-DocMermaidProbe([string]$MmdcPath, [string]$BrowserPath, [int]$TimeoutSec = 30) {
+function Invoke-DocMermaidProbe($Mermaid, [string]$BrowserPath, [int]$TimeoutSec = 30) {
     $dir = Join-Path ([IO.Path]::GetTempPath()) ('bmms-mermaid-probe-' + [guid]::NewGuid().ToString('N'))
     $p = $null
     try {
@@ -264,7 +407,7 @@ function Invoke-DocMermaidProbe([string]$MmdcPath, [string]$BrowserPath, [int]$T
         [IO.File]::WriteAllText($in, "flowchart LR`n  A --> B`n", [Text.Encoding]::ASCII)
         $pconf = New-DocPuppeteerConfig -WorkDir $dir -EdgePath $BrowserPath
         $mconf = New-DocMermaidConfig -WorkDir $dir
-        $mm = Get-DocMmdcCli $MmdcPath
+        $mm = $Mermaid
         $psi = [Diagnostics.ProcessStartInfo]::new($mm.Node)
         foreach ($a in @($mm.Cli, '-i', $in, '-o', $out, '-p', $pconf, '-c', $mconf, '-b', 'white', '-q')) { $psi.ArgumentList.Add($a) }
         $psi.UseShellExecute = $false
@@ -305,20 +448,21 @@ $script:DocBrowserFix = '  Fix: pass -Edge <full path of a browser .exe that sta
 # Lines (notes and the "Mermaid browser:" line, to print and log) and Refusal (text, or "").
 function Select-DocMermaidBrowser {
     param(
-        [Parameter(Mandatory)][string]$MmdcPath,
+        [Parameter(Mandatory)]$Mermaid,
         [string]$Hint,
         [string[]]$EdgeCandidates = @('C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
                                       'C:\Program Files\Microsoft\Edge\Application\msedge.exe'),
         [string]$ShellRoot = (Join-Path $env:USERPROFILE '.cache\puppeteer\chrome-headless-shell'),
         [int]$ProbeTimeoutSec = 30
     )
+    Assert-DocMermaid $Mermaid   # step DT2
     $lines = [System.Collections.Generic.List[string]]::new()
     $res = [pscustomobject]@{ Browser = $null; Rest = @(); Given = [bool]$Hint; Lines = $lines; Refusal = '' }
     if ($Hint) {
         $bad = Test-DocBrowserHint $Hint
         if ($bad) { $res.Refusal = $bad; return $res }
         $b = Get-DocBrowserInfo ([IO.Path]::GetFullPath($Hint))
-        $pr = Invoke-DocMermaidProbe -MmdcPath $MmdcPath -BrowserPath $b.Path -TimeoutSec $ProbeTimeoutSec
+        $pr = Invoke-DocMermaidProbe -Mermaid $Mermaid -BrowserPath $b.Path -TimeoutSec $ProbeTimeoutSec
         if (-not $pr.Ok) {
             $res.Refusal = "The browser given with -Edge did not render the test diagram: $($b.Display): $($pr.Reason). Leave -Edge out and the script will choose one, or give another browser."
             return $res
@@ -343,7 +487,7 @@ function Select-DocMermaidBrowser {
     if ($shell) { $cands.Add((Get-DocBrowserInfo $shell.Exe)) } else { $shellMissing = "chrome-headless-shell: none cached under $(Format-DocPath $ShellRoot)" }
     for ($k = 0; $k -lt $cands.Count; $k++) {
         $b = $cands[$k]
-        $pr = Invoke-DocMermaidProbe -MmdcPath $MmdcPath -BrowserPath $b.Path -TimeoutSec $ProbeTimeoutSec
+        $pr = Invoke-DocMermaidProbe -Mermaid $Mermaid -BrowserPath $b.Path -TimeoutSec $ProbeTimeoutSec
         if ($pr.Ok) {
             $res.Browser = $b
             $res.Rest = @($cands | Select-Object -Skip ($k + 1))
@@ -371,13 +515,14 @@ $script:DocDiagramErrorPattern = '(?i)Parse error|Lexical error|Syntax error|No 
 # for each block that failed in a working run) and Fatal (text, or "" when the run worked).
 function Invoke-DocMermaidRun {
     param(
-        [Parameter(Mandatory)][string]$MmdcPath,
+        [Parameter(Mandatory)]$Mermaid,
         [Parameter(Mandatory)]$Selection,
         [Parameter(Mandatory)][object[]]$Jobs,
         [Parameter(Mandatory)][string]$WorkDir,
         [int]$Scale = 1,
         [int]$ProbeTimeoutSec = 30
     )
+    Assert-DocMermaid $Mermaid   # step DT2
     $lines = [System.Collections.Generic.List[string]]::new()
     $res = [pscustomobject]@{ Browser = $Selection.Browser; Lines = $lines; Failures = @(); Fatal = '' }
     $browser = $Selection.Browser
@@ -392,7 +537,7 @@ function Invoke-DocMermaidRun {
         $fails = [System.Collections.Generic.List[object]]::new()
         $broken = $false
         foreach ($j in $Jobs) {
-            $r = Invoke-DocMmdc -MmdcPath $MmdcPath -InFile $j.In -OutFile $j.Out -PuppeteerConfig $pconf -Scale $Scale
+            $r = Invoke-DocMmdc -Mermaid $Mermaid -InFile $j.In -OutFile $j.Out -PuppeteerConfig $pconf -Scale $Scale
             if (-not $r.Ok) {
                 $fails.Add([pscustomobject]@{ Where = $j.Where; Message = $r.Message })
                 if ($fails.Count -eq 1 -and $j -eq $Jobs[0] -and $r.Message -match $script:DocBrowserStartPattern) { $broken = $true; break }
@@ -415,7 +560,7 @@ function Invoke-DocMermaidRun {
         $next = $null
         while ($rest.Count -gt 0 -and -not $next) {
             $c = $rest.Dequeue()
-            $pr = Invoke-DocMermaidProbe -MmdcPath $MmdcPath -BrowserPath $c.Path -TimeoutSec $ProbeTimeoutSec
+            $pr = Invoke-DocMermaidProbe -Mermaid $Mermaid -BrowserPath $c.Path -TimeoutSec $ProbeTimeoutSec
             if ($pr.Ok) { $next = $c } else { $history.Add("$($c.Display): did not render the test diagram ($($pr.Reason))") }
         }
         if (-not $next) { break }
@@ -485,10 +630,11 @@ function New-DocMermaidConfig([string]$WorkDir) {
     $path
 }
 
-# mermaid-cli is started through node with its own script (src/cli.js), never through the
-# mmdc.cmd batch file, so no path or argument is read by cmd.exe.
-function Invoke-DocMmdc([string]$MmdcPath, [string]$InFile, [string]$OutFile, [string]$PuppeteerConfig, [int]$Scale = 1) {
-    $mm = Get-DocMmdcCli $MmdcPath
+# mermaid-cli is started through node with its own script (src/cli.js, resolved by
+# Resolve-DocMermaidCli, step DT2), never through an mmdc shim, so no path or argument is read by
+# cmd.exe or another shell.
+function Invoke-DocMmdc($Mermaid, [string]$InFile, [string]$OutFile, [string]$PuppeteerConfig, [int]$Scale = 1) {
+    $mm = $Mermaid
     $mconf = New-DocMermaidConfig -WorkDir ([IO.Path]::GetDirectoryName($PuppeteerConfig))
     $mmArgs = @($mm.Cli, '-i', $InFile, '-o', $OutFile, '-p', $PuppeteerConfig, '-c', $mconf, '-b', 'white', '-q')
     if ($Scale -gt 1) { $mmArgs += @('-s', "$Scale") }
