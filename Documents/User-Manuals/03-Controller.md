@@ -538,7 +538,13 @@ Notes: for an earlier date the matrix applies the rules installed now, as the no
 held each role on that date. If you reload the screen after Show, the browser may ask whether to send the form again;
 a fresh visit starts from the defaults.
 
-![Governance Matrix as the Controller (Reports menu), the Matrix view for today](images/controller-governance-matrix-today.png)
+![Governance Matrix as the Controller (Reports menu), the Matrix view for today (part 1 of 4)](images/controller-governance-matrix-today-1.png)
+
+![Governance Matrix as the Controller (Reports menu), the Matrix view for today (part 2 of 4; columns as in part 1: Transaction, Department, Who enters, Who approves, Controller(s), Rule note)](images/controller-governance-matrix-today-2.png)
+
+![Governance Matrix as the Controller (Reports menu), the Matrix view for today (part 3 of 4; columns as in part 1: Transaction, Department, Who enters, Who approves, Controller(s), Rule note)](images/controller-governance-matrix-today-3.png)
+
+![Governance Matrix as the Controller (Reports menu), the Matrix view for today (part 4 of 4; columns as in part 1: Transaction, Department, Who enters, Who approves, Controller(s), Rule note)](images/controller-governance-matrix-today-4.png)
 
 ![Governance Matrix, an earlier date with its notes](images/controller-governance-matrix-earlier-date.png)
 

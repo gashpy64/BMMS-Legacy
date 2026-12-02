@@ -387,33 +387,20 @@ MD Secretariat uses three screens: the Dashboard, Followup (to read only) and Ch
 
 ## From meeting to minutes
 
-This is the path of a meeting, from its set-up to the follow-up of its decisions. The picture shows who does what. The
-numbered stages below it name the screen of each stage and the status it leaves.
+This is the path of a meeting, from its set-up to the follow-up of its decisions. Two pictures show who does what
+(each box names the role first): the first the agenda stages, the second the meeting and minutes stages. The numbered
+stages below them name the screen of each stage and the status it leaves.
+
+The agenda stages, from the set-up of the meeting to Agenda Finalize:
 
 ```mermaid
 flowchart TB
-    subgraph Setup["Controller (the Admin can do the set-up too)"]
-        sSetup(["Committee Master, Meeting Master, Meeting - Member Tag / UnTag"])
-    end
-    subgraph Entry["User, Manager or Controller"]
-        eEnter(["Agenda Entry: enter the agenda items"])
-    end
-    subgraph Mgr["Manager"]
-        mDecide{"Approve or Reject"}
-    end
-    subgraph Ctrl["Controller"]
-        cDecide{"Approve or Reject"}
-        cFinalize(["Agenda Finalize"])
-        cNotice(["Notice: Create PDF or Send Mail"])
-        cAttend(["The meeting is held: Attendance"])
-        cUpdate(["Update Minutes"])
-        cMinFin(["Finalize Minutes"])
-        cConfirm(["Minutes Confirmation"])
-        cFollow(["Followup: Confirm or Reopen"])
-    end
-    subgraph Readers["MD Secretariat and Management"]
-        rRead(["Read the Followup"])
-    end
+    sSetup(["Controller (or the Admin): Committee Master, Meeting Master, Meeting - Member Tag / UnTag"])
+    eEnter(["User, Manager or Controller: Agenda Entry, enter the agenda items"])
+    mDecide(["Manager: Approve or Reject"])
+    cDecide(["Controller: Approve or Reject"])
+    cFinalize(["Controller: Agenda Finalize"])
+    cNotice(["Controller: Notice, Create PDF or Send Mail"])
 
     sSetup --> eEnter
     sSetup -.->|"Notice: a separate stage, any time after the meeting is set up"| cNotice
@@ -421,6 +408,20 @@ flowchart TB
     eEnter -->|"the item goes straight to the Controller"| cDecide
     mDecide -->|"Manager Approved"| cDecide
     cDecide -->|"Controller Approved"| cFinalize
+```
+
+The meeting and minutes stages, from Agenda Finalize to the follow-up:
+
+```mermaid
+flowchart TB
+    cFinalize(["Controller: Agenda Finalize"])
+    cAttend(["Controller: the meeting is held, Attendance"])
+    cUpdate(["Controller: Update Minutes"])
+    cMinFin(["Controller: Finalize Minutes"])
+    cConfirm(["Controller: Minutes Confirmation"])
+    cFollow(["Controller: Followup, Confirm or Reopen"])
+    rRead(["MD Secretariat and Management: read the Followup"])
+
     cFinalize --> cAttend
     cAttend --> cUpdate
     cUpdate --> cMinFin

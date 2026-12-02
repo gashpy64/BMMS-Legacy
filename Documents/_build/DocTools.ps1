@@ -7,7 +7,9 @@
   - mermaid-cli: -Mmdc, then $env:BMMS_DOC_TOOLS\node_modules\.bin\mmdc.cmd, then
     C:\Tools\bmms-doc-tools\node_modules\.bin\mmdc.cmd, then mmdc on PATH;
   - pandoc: -Pandoc, then pandoc on PATH, then the winget per-user and per-machine folders;
-  - Edge: -Edge, then the standard install folders.
+  - Edge: -Edge, then the standard install folders;
+  - poppler (pdfinfo.exe, pdftotext.exe; step WF2d3b3): -Poppler (the folder or one of the two
+    programs), then pdfinfo on PATH, then the winget per-user folder of oschwartz10612.Poppler.
 #>
 
 Set-StrictMode -Version Latest
@@ -144,6 +146,25 @@ function Find-DocEdge([string]$Hint) {
     throw 'Microsoft Edge not found; pass -Edge <path to msedge.exe>.'
 }
 
+# Step WF2d3b3: the poppler folder that holds pdfinfo.exe and pdftotext.exe (real .exe files only).
+# Returns the folder, or $null.
+function Find-DocPoppler([string]$Hint) {
+    $cands = @()
+    if ($Hint) { $cands += $(if ($Hint -match '\.exe$') { Split-Path -Parent $Hint } else { $Hint }) }
+    $cmd = Get-Command pdfinfo -CommandType Application -ErrorAction SilentlyContinue | Where-Object { $_.Source -match '\.exe$' } | Select-Object -First 1
+    if ($cmd) { $cands += (Split-Path -Parent $cmd.Source) }
+    $pkgs = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages'
+    if (Test-Path -LiteralPath $pkgs) {
+        $cands += @(Get-ChildItem -LiteralPath $pkgs -Directory -Filter 'oschwartz10612.Poppler*' -ErrorAction SilentlyContinue |
+            ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Directory -Filter 'poppler-*' -ErrorAction SilentlyContinue } |
+            Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'Library\bin' })
+    }
+    foreach ($c in $cands) {
+        if ((Test-Path -LiteralPath (Join-Path $c 'pdfinfo.exe')) -and (Test-Path -LiteralPath (Join-Path $c 'pdftotext.exe'))) { return (Resolve-Path -LiteralPath $c).Path }
+    }
+    $null
+}
+
 # Puppeteer launch options for mermaid-cli: the installed Edge, its profile inside $WorkDir, and
 # every network request blocked (all host names fail to resolve and all traffic goes to a dead
 # local proxy). Mermaid-cli renders from local files only.
@@ -278,6 +299,309 @@ function ConvertTo-DocWord2013Settings([string]$SettingsXml) {
 
 # Word Find/Replace treats ^ in the replacement text as a code (^c pastes the clipboard).
 function ConvertTo-WordReplaceText([string]$Text) { $Text.Replace('^', '^^') }
+
+$script:DocW = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+
+function Get-DocXmlParts([string]$Xml) {
+    $x = [xml]::new(); $x.PreserveWhitespace = $true; $x.LoadXml($Xml)
+    $ns = [Xml.XmlNamespaceManager]::new($x.NameTable); $ns.AddNamespace('w', $script:DocW)
+    @{ Doc = $x; Ns = $ns }
+}
+function Get-DocParaText($P, $Ns) { (@($P.SelectNodes('.//w:t', $Ns)) | ForEach-Object { $_.InnerText }) -join '' }
+function Get-DocParaStyle($P, $Ns) {
+    $s = $P.SelectSingleNode('w:pPr/w:pStyle', $Ns)
+    if ($s) { $s.GetAttribute('val', $script:DocW) } else { '' }
+}
+
+# Step WF2d3b3: the column widths of one table (twips), measured in the table's font. pandoc writes
+# a fixed grid of equal columns, which breaks words in narrow columns and wastes width in others.
+# Each column gets at least its longest word (plus the cell margins); what is left of the text
+# width goes to the columns by how much more width their longest text would need; a table whose
+# text is shorter than the page is widened in proportion. When even the longest words do not fit,
+# the columns are narrowed in proportion and each column whose longest word no longer fits gives
+# a warning (table and column named). Returns the widths, or $null for a table with merged cells.
+# $Info (a hashtable), when given, gets SumMin: the width the longest words need in all (twips).
+function Get-DocTableWidths($Tbl, $Ns, [int]$TextWidth, [int]$TableNo, $Warnings, [string]$FontName, [double]$FontSize, [hashtable]$Info) {
+    Add-Type -AssemblyName System.Drawing
+    $rows = @($Tbl.SelectNodes('w:tr', $Ns))
+    if ($rows.Count -eq 0) { return $null }
+    if ($Tbl.SelectNodes('.//w:gridSpan|.//w:vMerge|.//w:tbl', $Ns).Count -gt 0) { return $null }
+    $nCols = @($rows[0].SelectNodes('w:tc', $Ns)).Count
+    foreach ($r in $rows) { if (@($r.SelectNodes('w:tc', $Ns)).Count -ne $nCols) { return $null } }
+    $bmp = [Drawing.Bitmap]::new(1, 1); $g = [Drawing.Graphics]::FromImage($bmp); $g.PageUnit = [Drawing.GraphicsUnit]::Point
+    $fmt = [Drawing.StringFormat]::GenericTypographic
+    $reg = [Drawing.Font]::new($FontName, [single]$FontSize, [Drawing.FontStyle]::Regular, [Drawing.GraphicsUnit]::Point)
+    $bold = [Drawing.Font]::new($FontName, [single]$FontSize, [Drawing.FontStyle]::Bold, [Drawing.GraphicsUnit]::Point)
+    $pad = 2 * 108 + 40   # cell margins 5.4 pt each side, and 2 pt to spare (twips)
+    $min = [double[]]::new($nCols); $max = [double[]]::new($nCols); $word = [string[]]::new($nCols); $head = [string[]]::new($nCols)
+    try {
+        for ($ri = 0; $ri -lt $rows.Count; $ri++) {
+            $cells = @($rows[$ri].SelectNodes('w:tc', $Ns))
+            for ($ci = 0; $ci -lt $nCols; $ci++) {
+                foreach ($para in @($cells[$ci].SelectNodes('w:p', $Ns))) {
+                    $txt = (Get-DocParaText $para $Ns).Trim()
+                    if ($ri -eq 0) { $head[$ci] = (($head[$ci], $txt) | Where-Object { $_ }) -join ' ' }
+                    if (-not $txt) { continue }
+                    $f = if ($ri -eq 0 -or $para.SelectSingleNode('.//w:rPr/w:b', $Ns)) { $bold } else { $reg }
+                    $full = $g.MeasureString($txt, $f, [Drawing.PointF]::new(0, 0), $fmt).Width * 20 + $pad
+                    if ($full -gt $max[$ci]) { $max[$ci] = $full }
+                    foreach ($w in ($txt -split '\s+')) {
+                        $ww = $g.MeasureString($w, $f, [Drawing.PointF]::new(0, 0), $fmt).Width * 20 + $pad
+                        if ($ww -gt $min[$ci]) { $min[$ci] = $ww; $word[$ci] = $w }
+                    }
+                }
+            }
+        }
+    } finally { $reg.Dispose(); $bold.Dispose(); $g.Dispose(); $bmp.Dispose() }
+    for ($ci = 0; $ci -lt $nCols; $ci++) { if ($min[$ci] -lt $pad) { $min[$ci] = $pad; $max[$ci] = [Math]::Max($max[$ci], $pad) } }
+    $sumMin = ($min | Measure-Object -Sum).Sum; $sumMax = ($max | Measure-Object -Sum).Sum
+    if ($null -ne $Info) { $Info['SumMin'] = $sumMin }
+    $w = [double[]]::new($nCols)
+    if ($sumMax -le $TextWidth) {
+        for ($ci = 0; $ci -lt $nCols; $ci++) { $w[$ci] = $max[$ci] * $TextWidth / $sumMax }
+    } elseif ($sumMin -le $TextWidth) {
+        $extra = $TextWidth - $sumMin; $want = $sumMax - $sumMin
+        for ($ci = 0; $ci -lt $nCols; $ci++) { $w[$ci] = $min[$ci] + $extra * ($max[$ci] - $min[$ci]) / $want }
+    } else {
+        for ($ci = 0; $ci -lt $nCols; $ci++) {
+            $w[$ci] = $min[$ci] * $TextWidth / $sumMin
+            if ($null -ne $Warnings) {
+                $Warnings.Add(("table {0}, column {1} (""{2}""): the word '{3}' needs {4:N0} pt, the column has {5:N0} pt" -f $TableNo, ($ci + 1), $head[$ci], $word[$ci], (($min[$ci] - $pad) / 20), (($w[$ci] - $pad) / 20)))
+            }
+        }
+    }
+    $ints = @($w | ForEach-Object { [int][Math]::Floor($_) })
+    $ints[$nCols - 1] += $TextWidth - ($ints | Measure-Object -Sum).Sum
+    $ints
+}
+
+# Step WF2d3b3: the layout of the pandoc .docx, set in word/document.xml before Word opens it.
+# - Every table row: "can't split" (w:cantSplit), so a row is never broken across pages. pandoc
+#   already marks the header row as a repeated heading row (w:tblHeader).
+# - Every table: column widths by Get-DocTableWidths, written as a fixed layout (w:tblGrid, w:tcW,
+#   w:tblW in twips), so Word lays the columns out as measured. Warnings go to $Warnings.
+# - A table whose longest words do not fit the portrait text width but fit the landscape one is
+#   put on landscape pages of its own (a section; with its title paragraph when it has one); the
+#   cover's "different first page" stays with the first section only.
+# - "Keep with next" (w:keepNext) on a body paragraph that
+#   - stands just before a table (the table title or its lead-in),
+#   - is a label: body text of one line, at most 80 characters, ending in ":" ("Steps:",
+#     "Fields and buttons:", "Messages and what to do:", ...),
+#   - holds a picture followed by its caption (the picture stays with its caption).
+# Other paragraphs are not changed, so ordinary text is never pulled onto the next page.
+function ConvertTo-DocLayoutXml([string]$DocXml, $Warnings = $null, [string]$FontName = 'Calibri', [double]$FontSize = 10.5) {
+    $p = Get-DocXmlParts $DocXml; $x = $p.Doc; $ns = $p.Ns
+    $W = $script:DocW
+    $body = $x.SelectSingleNode('/w:document/w:body', $ns)
+    if ($null -eq $body) { throw 'word/document.xml has no body' }
+    $pgSz = $body.SelectSingleNode('w:sectPr/w:pgSz', $ns); $pgMar = $body.SelectSingleNode('w:sectPr/w:pgMar', $ns)
+    # Without a page size in the body (a document not made from the template): A4 less 2 cm margins.
+    $textWidth = 9639
+    if ($null -ne $pgSz -and $null -ne $pgMar) { $textWidth = [int]$pgSz.GetAttribute('w', $W) - [int]$pgMar.GetAttribute('left', $W) - [int]$pgMar.GetAttribute('right', $W) }
+    $final = $body.SelectSingleNode('w:sectPr', $ns)
+    $landWidth = 0
+    if ($null -ne $pgSz -and $null -ne $pgMar -and $null -ne $final) { $landWidth = [int]$pgSz.GetAttribute('h', $W) - [int]$pgMar.GetAttribute('left', $W) - [int]$pgMar.GetAttribute('right', $W) }
+    $newSectPr = {
+        param([bool]$Landscape, [bool]$KeepTitlePg)
+        $sp = $final.CloneNode($true)
+        if (-not $KeepTitlePg) { foreach ($n in @($sp.SelectNodes('w:titlePg', $ns))) { [void]$sp.RemoveChild($n) } }
+        if ($Landscape) {
+            foreach ($n in @($sp.SelectNodes('w:headerReference|w:footerReference|w:titlePg', $ns))) { [void]$sp.RemoveChild($n) }
+            $sz = $sp.SelectSingleNode('w:pgSz', $ns)
+            $pw = $sz.GetAttribute('w', $W); $ph = $sz.GetAttribute('h', $W)
+            [void]$sz.SetAttribute('w', $W, $ph); [void]$sz.SetAttribute('h', $W, $pw); [void]$sz.SetAttribute('orient', $W, 'landscape')
+        }
+        $sp
+    }
+    $breaks = 0
+    $tn = 0
+    foreach ($tbl in @($x.SelectNodes('//w:body/w:tbl', $ns))) {
+        $tn++
+        $info = @{}
+        $tw = $textWidth
+        $widths = Get-DocTableWidths $tbl $ns $textWidth $tn $null $FontName $FontSize $info
+        if ($null -eq $widths) { continue }
+        $landscape = ($info['SumMin'] -gt $textWidth -and $landWidth -gt 0 -and $info['SumMin'] -le $landWidth)
+        if ($landscape) { $tw = $landWidth }
+        $widths = Get-DocTableWidths $tbl $ns $tw $tn $Warnings $FontName $FontSize
+        if ($landscape) {
+            # The section before ends at the paragraph before the table (or before its title).
+            $start = $tbl
+            $prev = $tbl.PreviousSibling; while ($null -ne $prev -and $prev.NodeType -ne [Xml.XmlNodeType]::Element) { $prev = $prev.PreviousSibling }
+            if ($null -ne $prev -and $prev.LocalName -eq 'p' -and (Get-DocParaStyle $prev $ns) -in @('FirstParagraph', 'BodyText') -and (Get-DocParaText $prev $ns).Trim()) { $start = $prev }
+            $before = $start.PreviousSibling; while ($null -ne $before -and $before.NodeType -ne [Xml.XmlNodeType]::Element) { $before = $before.PreviousSibling }
+            if ($null -eq $before -or $before.LocalName -ne 'p' -or $null -ne $before.SelectSingleNode('w:pPr/w:sectPr', $ns)) {
+                $before = $x.CreateElement('w', 'p', $W); [void]$body.InsertBefore($before, $start)
+            }
+            $bp = $before.SelectSingleNode('w:pPr', $ns)
+            if ($null -eq $bp) { $bp = $x.CreateElement('w', 'pPr', $W); [void]$before.PrependChild($bp) }
+            [void]$bp.AppendChild((& $newSectPr $false ($breaks -eq 0)))
+            # The landscape section ends at a new empty paragraph right after the table.
+            $after = $x.CreateElement('w', 'p', $W); $ap = $x.CreateElement('w', 'pPr', $W)
+            [void]$ap.AppendChild((& $newSectPr $true $false)); [void]$after.AppendChild($ap)
+            [void]$body.InsertAfter($after, $tbl)
+            $breaks++
+        }
+        $tblPr = $tbl.SelectSingleNode('w:tblPr', $ns)
+        $tblW = $tblPr.SelectSingleNode('w:tblW', $ns)
+        if ($null -eq $tblW) { $tblW = $x.CreateElement('w', 'tblW', $W); [void]$tblPr.AppendChild($tblW) }
+        [void]$tblW.SetAttribute('type', $W, 'dxa'); [void]$tblW.SetAttribute('w', $W, [string]$tw)
+        $lay = $tblPr.SelectSingleNode('w:tblLayout', $ns)
+        if ($null -eq $lay) { $lay = $x.CreateElement('w', 'tblLayout', $W); [void]$tblPr.InsertAfter($lay, $tblW) }
+        [void]$lay.SetAttribute('type', $W, 'fixed')
+        $grid = $tbl.SelectSingleNode('w:tblGrid', $ns)
+        $gcs = @($grid.SelectNodes('w:gridCol', $ns))
+        if ($gcs.Count -ne $widths.Count) { continue }
+        for ($i = 0; $i -lt $widths.Count; $i++) { [void]$gcs[$i].SetAttribute('w', $W, [string]$widths[$i]) }
+        foreach ($tr in @($tbl.SelectNodes('w:tr', $ns))) {
+            $tcs = @($tr.SelectNodes('w:tc', $ns))
+            for ($i = 0; $i -lt $tcs.Count; $i++) {
+                $tcPr = $tcs[$i].SelectSingleNode('w:tcPr', $ns)
+                if ($null -eq $tcPr) { $tcPr = $x.CreateElement('w', 'tcPr', $W); [void]$tcs[$i].PrependChild($tcPr) }
+                $tcW = $tcPr.SelectSingleNode('w:tcW', $ns)
+                if ($null -eq $tcW) { $tcW = $x.CreateElement('w', 'tcW', $W); [void]$tcPr.PrependChild($tcW) }
+                [void]$tcW.SetAttribute('type', $W, 'dxa'); [void]$tcW.SetAttribute('w', $W, [string]$widths[$i])
+            }
+        }
+    }
+    # The cover's different first page belongs to the first section only.
+    if ($breaks -gt 0) { foreach ($n in @($final.SelectNodes('w:titlePg', $ns))) { [void]$final.RemoveChild($n) } }
+    foreach ($tr in @($x.SelectNodes('//w:tbl/w:tr', $ns))) {
+        $trPr = $tr.SelectSingleNode('w:trPr', $ns)
+        if ($null -eq $trPr) { $trPr = $x.CreateElement('w', 'trPr', $script:DocW); [void]$tr.PrependChild($trPr) }
+        if ($null -eq $trPr.SelectSingleNode('w:cantSplit', $ns)) { [void]$trPr.PrependChild($x.CreateElement('w', 'cantSplit', $script:DocW)) }
+    }
+    $els = @($body.ChildNodes | Where-Object { $_.NodeType -eq [Xml.XmlNodeType]::Element })
+    for ($i = 0; $i -lt $els.Count; $i++) {
+        $el = $els[$i]
+        if ($el.LocalName -ne 'p' -or $el.NamespaceURI -ne $script:DocW) { continue }
+        $next = if ($i + 1 -lt $els.Count) { $els[$i + 1] } else { $null }
+        $style = Get-DocParaStyle $el $ns
+        $text = (Get-DocParaText $el $ns).Trim()
+        $keep = $false
+        if ($null -ne $next -and $next.LocalName -eq 'tbl' -and $text -and $style -in @('FirstParagraph', 'BodyText')) { $keep = $true }
+        elseif ($style -in @('FirstParagraph', 'BodyText') -and $text.Length -le 80 -and $text.EndsWith(':')) { $keep = $true }
+        elseif ($style -eq 'CaptionedFigure' -and $null -ne $next -and $next.LocalName -eq 'p' -and (Get-DocParaStyle $next $ns) -eq 'ImageCaption') { $keep = $true }
+        if (-not $keep) { continue }
+        $pPr = $el.SelectSingleNode('w:pPr', $ns)
+        if ($null -eq $pPr) { $pPr = $x.CreateElement('w', 'pPr', $script:DocW); [void]$el.PrependChild($pPr) }
+        if ($null -ne $pPr.SelectSingleNode('w:keepNext', $ns)) { continue }
+        $kn = $x.CreateElement('w', 'keepNext', $script:DocW)
+        $ps = $pPr.SelectSingleNode('w:pStyle', $ns)
+        if ($ps) { [void]$pPr.InsertAfter($kn, $ps) } else { [void]$pPr.PrependChild($kn) }
+    }
+    $x.OuterXml
+}
+
+# Step WF2d3b3: paragraphs that Word lists as headings (Navigation pane, outline level 1 to 9, from
+# the paragraph itself or its style chain) but that have no text. Returns one line per paragraph.
+function Find-DocxEmptyHeadings([string]$DocXml, [string]$StylesXml) {
+    $s = Get-DocXmlParts $StylesXml
+    $styles = @{}
+    foreach ($st in @($s.Doc.SelectNodes('//w:style[@w:type="paragraph"]', $s.Ns))) {
+        $o = $st.SelectSingleNode('w:pPr/w:outlineLvl', $s.Ns); $b = $st.SelectSingleNode('w:basedOn', $s.Ns)
+        $styles[$st.GetAttribute('styleId', $script:DocW)] = @{
+            Outline = $(if ($o) { [int]$o.GetAttribute('val', $script:DocW) } else { $null })
+            Based   = $(if ($b) { $b.GetAttribute('val', $script:DocW) } else { $null })
+        }
+    }
+    $levelOf = {
+        param([string]$id)
+        $seen = @{}
+        while ($id -and $styles.ContainsKey($id) -and -not $seen.ContainsKey($id)) {
+            $seen[$id] = 1
+            if ($null -ne $styles[$id].Outline) { return $styles[$id].Outline }
+            $id = $styles[$id].Based
+        }
+        9
+    }
+    $d = Get-DocXmlParts $DocXml
+    $hits = [System.Collections.Generic.List[string]]::new()
+    $n = 0
+    foreach ($p in @($d.Doc.SelectNodes('/w:document/w:body//w:p', $d.Ns))) {
+        $n++
+        $o = $p.SelectSingleNode('w:pPr/w:outlineLvl', $d.Ns)
+        $style = Get-DocParaStyle $p $d.Ns
+        $lvl = if ($o) { [int]$o.GetAttribute('val', $script:DocW) } else { & $levelOf $(if ($style) { $style } else { 'Normal' }) }
+        if ($lvl -lt 9 -and -not (Get-DocParaText $p $d.Ns).Trim()) { $hits.Add("paragraph $n (style '$style', outline level $($lvl + 1)) is a heading without text") }
+    }
+    $hits
+}
+
+# Step WF2d3b3: personal data in the text of a shipped file. The Windows user name and the machine
+# name count only as whole words (letters and digits on neither side), so "HP" is not found inside
+# "Gashpy"; any "C:\Users" (or C:/Users) path counts. Returns one line per kind found, without the
+# found text itself.
+function Find-DocPersonalData([string]$Text, [string]$Where, [string]$UserName = $env:USERNAME, [string]$ComputerName = $env:COMPUTERNAME) {
+    $hits = [System.Collections.Generic.List[string]]::new()
+    if (-not $Text) { return $hits }
+    $opt = [Text.RegularExpressions.RegexOptions]::IgnoreCase
+    foreach ($pair in @(@($UserName, 'the Windows user name'), @($ComputerName, 'the machine name'))) {
+        if ($pair[0] -and [regex]::IsMatch($Text, '(?<![A-Za-z0-9])' + [regex]::Escape($pair[0]) + '(?![A-Za-z0-9])', $opt)) { $hits.Add("${Where}: $($pair[1])") }
+    }
+    if ([regex]::IsMatch($Text, 'C:[\\/]+Users', $opt)) { $hits.Add("${Where}: a C:\Users path") }
+    $hits
+}
+
+# Step WF2d3b3: the document properties of a .docx (docProps/core.xml, app.xml and, when present,
+# custom.xml) searched for personal data.
+function Get-DocxPersonalData([string]$Docx, [string]$UserName = $env:USERNAME, [string]$ComputerName = $env:COMPUTERNAME) {
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $hits = [System.Collections.Generic.List[string]]::new()
+    $zip = [IO.Compression.ZipFile]::OpenRead($Docx)
+    try {
+        foreach ($part in @('docProps/core.xml', 'docProps/app.xml', 'docProps/custom.xml')) {
+            $e = $zip.GetEntry($part)
+            if ($null -eq $e) {
+                if ($part -ne 'docProps/custom.xml') { $hits.Add("${part}: missing, cannot be checked") }
+                continue
+            }
+            $sr = [IO.StreamReader]::new($e.Open()); $t = $sr.ReadToEnd(); $sr.Dispose()
+            foreach ($h in (Find-DocPersonalData -Text $t -Where $part -UserName $UserName -ComputerName $ComputerName)) { $hits.Add($h) }
+        }
+    } finally { $zip.Dispose() }
+    $hits
+}
+
+# Step WF2d3b3: a PDF searched for personal data in what a reader can see of it: the Info dictionary
+# (pdfinfo -custom: the standard and any custom entries), the XMP metadata stream (pdfinfo -meta)
+# and the text (pdftotext). The raw bytes are not searched (a short user name such as "HP" would
+# be found in compressed streams by chance). A program that fails counts as a hit.
+function Get-PdfPersonalData([string]$Pdf, [string]$PopplerBin, [string]$UserName = $env:USERNAME, [string]$ComputerName = $env:COMPUTERNAME) {
+    $hits = [System.Collections.Generic.List[string]]::new()
+    $runs = @(
+        @('Info dictionary', (Join-Path $PopplerBin 'pdfinfo.exe'), @('-custom', '-enc', 'UTF-8', $Pdf)),
+        @('XMP metadata', (Join-Path $PopplerBin 'pdfinfo.exe'), @('-meta', '-enc', 'UTF-8', $Pdf)),
+        @('text', (Join-Path $PopplerBin 'pdftotext.exe'), @('-q', '-enc', 'UTF-8', $Pdf, '-'))
+    )
+    $prev = [Console]::OutputEncoding
+    try {
+        [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+        foreach ($r in $runs) {
+            $out = & $r[1] @($r[2]) 2>$null | Out-String
+            if ($LASTEXITCODE -ne 0) { $hits.Add("PDF $($r[0]): could not be read ($([IO.Path]::GetFileName($r[1])) exit $LASTEXITCODE)"); continue }
+            foreach ($h in (Find-DocPersonalData -Text $out -Where "PDF $($r[0])" -UserName $UserName -ComputerName $ComputerName)) { $hits.Add($h) }
+        }
+    } finally { [Console]::OutputEncoding = $prev }
+    $hits
+}
+
+# Step WF2d3b3 (Word COM): "Gashpy" (and so "Gashpy Software") marked as not to be proofed in every
+# part of the document (body, header, footer), so Word shows no spelling mark under it.
+function Set-DocWordNoProofing($Doc, [string]$Text = 'Gashpy') {
+    foreach ($story in $Doc.StoryRanges) {
+        $rng = $story
+        while ($null -ne $rng) {
+            $find = $rng.Find
+            $find.ClearFormatting(); $find.Replacement.ClearFormatting()
+            $find.Replacement.NoProofing = $true
+            # FindText, MatchCase, MatchWholeWord, Wildcards, SoundsLike, AllForms, Forward, Wrap
+            # (wdFindStop), Format, ReplaceWith (the found text), Replace (wdReplaceAll).
+            [void]$find.Execute($Text, $true, $false, $false, $false, $false, $true, 0, $true, '^&', 2)
+            $rng = $rng.NextStoryRange
+        }
+    }
+}
 
 # Export label. A release is HEAD carrying a tag vX.Y.Z equal to AssemblyInformationalVersion;
 # anything else is a draft. A draft shows only "Draft - <date>" in the document (cover, subtitle,

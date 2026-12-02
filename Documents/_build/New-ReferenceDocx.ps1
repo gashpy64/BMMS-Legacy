@@ -11,6 +11,9 @@
   - body and heading styles in the BMMS colours (Design: BMMS/CSS/bmms-colours.css);
   - header: %%TITLE%% (right); footer: "Gashpy Software | %%VERSION%% | %%DATE%%" and
     "Page X of Y". Export-Documents.ps1 replaces the %%...%% placeholders per document.
+  Step WF2d3b3: "TOC Heading" is based on Normal with outline level body text (pandoc bases it on
+  Heading 1, which a newer Word can list as an empty heading in the Navigation pane); the Author
+  style and "Gashpy Software" in the footer are not proofed.
   No logo. Temporary files go under Documents/Export/_template/ and are removed. No network.
 
   Usage (from the repository root):
@@ -79,7 +82,17 @@ try {
         Set-Style $doc 'Heading 1'   16   $primary $true 'Calibri' 18
         Set-Style $doc 'Heading 2'   13   $primary $true 'Calibri' 12
         Set-Style $doc 'Heading 3'   11.5 $heading $true 'Calibri' 10
+        # Step WF2d3b3: TOC Heading no longer based on Heading 1 and never a heading itself.
+        try {
+            $toch = $doc.Styles.Item('TOC Heading')
+            $toch.BaseStyle = 'Normal'
+            $toch.ParagraphFormat.OutlineLevel = 10   # wdOutlineLevelBodyText
+            $toch.ParagraphFormat.SpaceBefore = 18
+            $toch.ParagraphFormat.SpaceAfter = 6
+            $toch.ParagraphFormat.KeepWithNext = -1
+        } catch { Write-Output "TOC Heading not changed: $($_.Exception.Message)" }
         Set-Style $doc 'TOC Heading' 16   $primary $true
+        try { $doc.Styles.Item('Author').NoProofing = -1 } catch { Write-Output "Author style not set to no proofing: $($_.Exception.Message)" }
         try {
             $t = $doc.Styles.Item('Table')
             $t.Table.Borders.Enable = 1
@@ -106,6 +119,9 @@ try {
         $at.InsertAfter(' of ')
         $at = $story.Range; $at.SetRange($at.End - 1, $at.End - 1)
         [void]$story.Range.Fields.Add($at, 26)                    # wdFieldNumPages
+        # Step WF2d3b3: "Gashpy Software" in the footer is not proofed.
+        $gs = $story.Range; $gs.SetRange($gs.Start, $gs.Start + 'Gashpy Software'.Length)
+        if ($gs.Text -eq 'Gashpy Software') { $gs.NoProofing = -1 } else { Write-Output 'Footer text not as expected; no-proofing not set.' }
 
         $sec.Headers.Item(2).Range.Text = ''     # wdHeaderFooterFirstPage: the cover stays clean
         $sec.Footers.Item(2).Range.Text = ''

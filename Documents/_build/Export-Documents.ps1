@@ -27,6 +27,19 @@
   saved in Word 2013+ mode (compatibilityMode 15), so Word does not open it in Compatibility Mode.
   Word updates only the table of contents (and the page numbers it lays out itself); no other
   field is refreshed.
+  Step WF2d3b3: the layout. Every table row is "can't split" and the header row repeats; every
+  table gets column widths measured from its content and fitted to the page width (each column at
+  least its longest word, the rest to the columns with the most text); a table whose longest words
+  fit only a landscape page gets landscape pages of its own (with its title, and a footer whose page
+  number sits at the landscape right edge); a word wider than its column
+  gives a WARNING naming the table and column (never a refusal). Label paragraphs ("Steps:", ...),
+  table titles and pictures with their captions are kept with what follows. "Gashpy" is marked as
+  not to be proofed. A finished .docx with a heading that has no text is refused. After Word, the
+  document properties of the .docx (core.xml, app.xml, custom.xml) and the PDF (Info dictionary,
+  XMP metadata, text; read with poppler's pdfinfo and pdftotext) are searched for the Windows user
+  name (whole word), the machine name and "C:\Users"; a hit refuses the export. Every document is
+  finished in its work folder first, and only when all have passed are they moved to the export
+  folder: a refusal leaves nothing written.
 
   Label: "Version X.Y.Z" when HEAD carries tag vX.Y.Z equal to AssemblyInformationalVersion
   (and Documents/ has no uncommitted change); otherwise "Draft - <date>". The latest step tag
@@ -57,7 +70,8 @@ param(
     [switch]$Draft,
     [string]$Pandoc,
     [string]$Mmdc,
-    [string]$Edge
+    [string]$Edge,
+    [string]$Poppler
 )
 
 Set-StrictMode -Version Latest
@@ -84,7 +98,7 @@ if (-not (Test-Path -LiteralPath $reference)) { throw "Word template missing: $r
 
 # ---- label ----
 $lab = Get-DocLabel -Repo $repo
-if ($lab.IsRelease -and $Draft) { throw "-Draft refused: HEAD carries the release tag $($lab.Folder); a release export cannot be a draft." }
+if ($lab.IsRelease -and $Draft) { throw "-Draft refused, nothing written: HEAD carries the release tag $($lab.Folder); a release export cannot be a draft." }
 if ($lab.IsRelease) {
     $dirty = @(& git -C $repo status --porcelain -- Documents)
     if ($dirty.Count -gt 0) { throw "Release export refused: Documents/ has uncommitted changes." }
@@ -152,6 +166,12 @@ if ($hasMermaid) {
     if (-not $mmdcPath) { $refusals.Add('mermaid-cli not found; install it or pass -Mmdc <path to mmdc.cmd>') }
     $edgePath = Find-DocEdge -Hint $Edge
 }
+# Step WF2d3b3: poppler reads the finished PDF for the personal-data search.
+$popplerBin = $null
+if (-not $NoPdf) {
+    $popplerBin = Find-DocPoppler -Hint $Poppler
+    if (-not $popplerBin) { $refusals.Add('poppler (pdfinfo.exe, pdftotext.exe) not found; install it (winget install --id oschwartz10612.Poppler --scope user) or pass -Poppler <folder>. The PDF cannot be checked for personal data without it.') }
+}
 foreach ($w in $commitWarnings) { Write-Output "WARNING $w" }
 foreach ($w in $confirmWarnings) { Write-Output "WARNING $w" }
 if ($refusals.Count -gt 0) {
@@ -201,12 +221,17 @@ function Set-DocxAuthorAndCheckCompat([string]$Docx, [string]$Rel) {
 
 $word = $null
 $results = [System.Collections.Generic.List[string]]::new()
+$layoutWarnings = [System.Collections.Generic.List[string]]::new()   # step WF2d3b3
+$finished = [System.Collections.Generic.List[object]]::new()          # step WF2d3b3: moved at the end
+$works = [System.Collections.Generic.List[string]]::new()
+$ok = $false
 try {
     foreach ($it in $exportItems) {
         $name = [IO.Path]::GetFileNameWithoutExtension($it.Full)
         $work = Join-Path $outDir "work-$name"
         if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
         New-Item -ItemType Directory -Path (Join-Path $work 'img') | Out-Null
+        $works.Add($work)
 
         # Body: everything after the title line; Version and Date lines of a manual filled in;
         # Mermaid blocks rendered to PNG.
@@ -269,6 +294,14 @@ try {
         if ($lab.IsRelease) { $pArgs += @('-M', "date=$($lab.Date)") }
         $pout = & $pandocPath @pArgs 2>&1 | Out-String
         if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $docx)) { throw "$($it.Rel): pandoc failed: $pout" }
+        # Step WF2d3b3: rows that never split, labels, table titles and pictures kept with what follows.
+        Update-DocxPart -Docx $docx -Part 'word/document.xml' -Transform {
+            param($x)
+            $lw = [System.Collections.Generic.List[string]]::new()
+            $r = ConvertTo-DocLayoutXml $x $lw
+            foreach ($w in $lw) { $layoutWarnings.Add("$($it.Rel): $w") }
+            $r
+        }
 
         if ($null -eq $word) {
             $word = New-Object -ComObject Word.Application
@@ -296,6 +329,17 @@ try {
                     $rng = $rng.NextStoryRange
                 }
             }
+            # Step WF2d3b3: a landscape section (a wide table) gets its own header and footer, with
+            # the footer's right tab (the page number) at the landscape text width.
+            foreach ($sec in $doc.Sections) {
+                if ($sec.PageSetup.Orientation -eq 1) {       # wdOrientLandscape
+                    $lw = $sec.PageSetup.PageWidth - $sec.PageSetup.LeftMargin - $sec.PageSetup.RightMargin
+                    $sec.Headers.Item(1).LinkToPrevious = $false
+                    $ftr = $sec.Footers.Item(1); $ftr.LinkToPrevious = $false
+                    $ftr.Range.ParagraphFormat.TabStops.ClearAll()
+                    [void]$ftr.Range.ParagraphFormat.TabStops.Add($lw, 2)
+                }
+            }
             # Diagrams and screenshots: no taller than 80 percent of the text height (so a heading
             # fits above them on the same page) and no wider than the text width.
             $ps = $doc.Sections.Item(1).PageSetup
@@ -306,6 +350,8 @@ try {
                 if ($shape.Height -gt $maxH) { $shape.Height = $maxH }
                 if ($shape.Width -gt $maxW) { $shape.Width = $maxW }
             }
+            # Step WF2d3b3: "Gashpy" not proofed.
+            Set-DocWordNoProofing $doc
             # Only the table of contents is updated; PAGE and NUMPAGES are laid out by Word itself.
             foreach ($toc in $doc.TablesOfContents) { $toc.Update() }
             # No personal data in the shipped files: Word drops the author and 'last modified by'
@@ -333,21 +379,48 @@ try {
         }
         Set-DocxAuthorAndCheckCompat -Docx $docx -Rel $it.Rel
 
-        Move-Item -LiteralPath $docx -Destination (Join-Path $outDir "$name.docx") -Force
-        $results.Add((Get-DocRelPath $repo (Join-Path $outDir "$name.docx")))
-        if (-not $NoPdf) {
-            Move-Item -LiteralPath (Join-Path $work "$name.pdf") -Destination (Join-Path $outDir "$name.pdf") -Force
-            $results.Add((Get-DocRelPath $repo (Join-Path $outDir "$name.pdf")))
-        }
-        if (-not $KeepWork) { Remove-Item -LiteralPath $work -Recurse -Force }
+        # Step WF2d3b3: the finished files are checked in the work folder; a refusal moves nothing.
+        Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+        $zr = [IO.Compression.ZipFile]::OpenRead($docx)
+        try {
+            $readPart = { param($n) $sr = [IO.StreamReader]::new($zr.GetEntry($n).Open()); try { $sr.ReadToEnd() } finally { $sr.Dispose() } }
+            $empty = @(Find-DocxEmptyHeadings -DocXml (& $readPart 'word/document.xml') -StylesXml (& $readPart 'word/styles.xml'))
+        } finally { $zr.Dispose() }
+        if ($empty.Count -gt 0) { throw "Export refused, nothing written: $($it.Rel): $($empty -join '; ')" }
+        $pd = @(Get-DocxPersonalData -Docx $docx)
+        $pdfPath = Join-Path $work "$name.pdf"
+        if (-not $NoPdf) { $pd += @(Get-PdfPersonalData -Pdf $pdfPath -PopplerBin $popplerBin) }
+        if ($pd.Count -gt 0) { throw "Export refused, nothing written: $($it.Rel): personal data found: $($pd -join '; ')" }
+        $finished.Add([pscustomobject]@{ Name = $name; Work = $work; Docx = $docx; Pdf = $(if ($NoPdf) { $null } else { $pdfPath }) })
     }
+    # All documents passed: only now they go to the export folder.
+    foreach ($f in $finished) {
+        Move-Item -LiteralPath $f.Docx -Destination (Join-Path $outDir "$($f.Name).docx") -Force
+        $results.Add((Get-DocRelPath $repo (Join-Path $outDir "$($f.Name).docx")))
+        if ($f.Pdf) {
+            Move-Item -LiteralPath $f.Pdf -Destination (Join-Path $outDir "$($f.Name).pdf") -Force
+            $results.Add((Get-DocRelPath $repo (Join-Path $outDir "$($f.Name).pdf")))
+        }
+    }
+    $ok = $true
 } finally {
     if ($null -ne $word) {
         $word.Quit(0)
         [void][Runtime.InteropServices.Marshal]::ReleaseComObject($word)
     }
+    if (-not $KeepWork) { foreach ($w in $works) { if (Test-Path -LiteralPath $w) { Remove-Item -LiteralPath $w -Recurse -Force -ErrorAction SilentlyContinue } } }
+    if (-not $ok -and (Test-Path -LiteralPath $outDir) -and -not (Get-ChildItem -LiteralPath $outDir -Force | Select-Object -First 1)) {
+        Remove-Item -LiteralPath $outDir -Force -ErrorAction SilentlyContinue
+    }
 }
 
-Write-Output "Exported with label '$($lab.Label)':"
+foreach ($w in $layoutWarnings) { Write-Output "WARNING layout: $w" }
+if ($Draft -and $confirmWarnings.Count -gt 0) {
+    Write-Output "Exported as a DRAFT with label '$($lab.Label)'; $($confirmWarnings.Count) register 'To confirm' points open:"
+} elseif ($Draft) {
+    Write-Output "Exported as a DRAFT with label '$($lab.Label)'; no register 'To confirm' points open:"
+} else {
+    Write-Output "Exported with label '$($lab.Label)':"
+}
 $results | ForEach-Object { Write-Output "- $_" }
 exit 0
