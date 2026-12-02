@@ -9,14 +9,20 @@
    PDF layout).
 2. Build, then run the build checks: compile into the scratchpad (Build, not Rebuild; bin and obj
    untouched), site precompile, SQL parse with NOEXEC, and the step's Test script on BMMS_Test.
-3. Run security-reviewer, ux-reviewer and ui-reviewer separately, each on git diff plus the new
+3. Run security-reviewer, ux-reviewer and ui-reviewer in parallel, each on git diff plus the new
    untracked files of the step, named one by one. Give each the step's requirement, not the
    reasoning behind the code. A reviewer with nothing to review says "Not applicable" and why.
-4. Fix High and Medium findings, or list them as open with a reason. Low findings go to the backlog
-   list ("Known items for later steps" in Database/README.md). After a fix, run the build checks
-   again and the reviewer that raised it.
+4. Fix High and Medium findings, or list them as open with a reason. A Low that is only manual
+   wording is fixed in the step; other Low findings go to the backlog list ("Known items for later
+   steps" in Database/README.md). After a fix, run the build checks again and re-run only the
+   reviewer that raised the finding, on the changed lines.
 5. Tester, after the fixes of step 4 and before the owner's tests: run the tester agent with the
-   step's packs (always at least access-matrix; Tests/README.md). A step with a new database
+   step's packs (always at least access-matrix; Tests/README.md); waived for a
+   documents-only step unless the owner asks. A documents-only step changes only files under
+   Documents/ (not Documents/_build/), CLAUDE.md, the "Known items for later steps" of
+   Database/README.md, and the description and body text of .claude/agents/*.md; any other file
+   (BMMS/, Database/ otherwise, Tests/, Documents/_build/, .claude/hooks/, an agent's hooks, tools
+   or model) means the tester runs. A step with a new database
    script first brings the tester's baseline up to date with Tests/_runner/Update-Baseline.ps1
    (on the owner's approval of the build). A failed check goes to the owner as it is, with the
    main session's reading of it (product, expected result or fixture); the main session changes
@@ -29,12 +35,16 @@
    3. the three reviewer records, verbatim;
    4. what was fixed and what is open;
    5. test steps for the owner (the "owner by eye" set);
-   6. the tester record, verbatim.
+   6. the tester record, verbatim; for a waived tester: "Tester waived: documents-only step" and
+      the git status --short list that shows it.
 7. Documentation stage, after the owner's tests pass and before the commit commands:
-   1. Run doc-writer with the step's requirement, the diff (git range or diff plus the new files)
-      and the test result, not the reasoning behind the code.
+   1. Who writes: the main session writes the documents itself for mechanical and small changes
+      (picture links, shot-list rows, register entries, CHANGELOG, Known items, reviewer fixes,
+      wording corrections). doc-writer is used only for large new prose (a new manual or chapter),
+      given an exact list of what to write, with the step's requirement, the diff (git range or
+      diff plus the new files) and the test result, not the reasoning behind the code.
    2. In this stage only files inside Documents/ may change: git status --short --ignored, taken
-      before and after doc-writer runs, must show no other file added or changed by it.
+      before and after the stage (whoever writes), must show no other file added or changed.
       doc-writer's guard hook (.claude/hooks/doc-writer-guard.ps1, in its frontmatter) blocks
       writes outside Documents/ and any Bash command but one read-only git command; it is a
       second layer, and this git status --ignored gate stays. The hook command ends with
@@ -44,15 +54,15 @@
       of Documents/User-Manuals/ for procedure and function names (spr_, fn_), step numbers and
       codes, "Reason", table names, file paths, internal words and open [[CONFIRM: ...]] points;
       it must find nothing in a manual that is to be exported.
-   4. Show the owner doc-writer's record (documents changed, To confirm, shot list) and the check
-      output. The documents go in the same commit as the step.
+   4. Show the owner the documents changed (and doc-writer's record when it ran: To confirm, shot
+      list) and the check output. The documents go in the same commit as the step.
    A step with "documents affected: none" still gets its CHANGELOG entry.
 8. Never commit, tag or push. The owner does that.
 9. Always left out of commits: BMMS/Files/AgendaText/, Database/BMMS-Check-SmallintParameters.sql,
    bin, obj.
 
-Agents: security-reviewer, ux-reviewer, ui-reviewer (step 3), tester (step 5), doc-writer (step 7),
-doc-auditor (below).
+Agents: security-reviewer, ux-reviewer, ui-reviewer (step 3), tester (step 5), doc-writer (step 7,
+large new prose only), doc-auditor (below).
 
 Documentation audit (doc-auditor, step DA1)
 - Not part of the per-step gate. It runs at each release candidate and on the owner's request,

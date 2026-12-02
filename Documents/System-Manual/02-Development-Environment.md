@@ -3,11 +3,11 @@
 - Title: Development Environment
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2d3b3 (the poppler row of "Document tools", the tools the export needs, the paragraph on the export layout and the personal-data search); WF2d3b2 (the Microsoft Word row of "Document tools"); DEMO1 (the Demo target in "Switching between Local and Azure" and its diagram, the list of files git does not hold, "Check after a switch", the new section "The demo database BMMS_Demo (step DEMO1)"); WF2f (style only: three diagrams changed from flowchart LR to flowchart TB, nothing else); WF2c (documentation part 1: the Database row of "Tools and versions" from the catalog of 2026-11-28; the branch list and the base commit in "Getting the source", the link to the Azure redeploy in "After a database is restored"); HK1 (the section "Connection settings": the two files, the switch, -Show, the -Force backup, the check after a switch, the relink after a restore; the list of files git does not hold); AZ1 (the output folders, the MSBuild row of "The tester: what the development machine needs", the list of files a new working copy lacks, "Building without touching bin and obj"); UD1c (the Database BMMS_Quality row of "The tester: what the development machine needs": eleven qa_ accounts, qa_manager4 and the pack manager-scope); UD1b (the Database BMMS_Quality row of "The tester: what the development machine needs": the account qa_manager3 and the pack two-approvers); DA1 (the doc-auditor row of "The agents", the section "The doc-auditor and its guard", the section "The audit catalog"); UN6e (the SQL Server row and the App_Data row of "The tester: what the development machine needs"); UN6b (the memory reading in "The tester: what the development machine needs"); the rest WF3a2
-- Commit: 3566133
-- Last updated by: WF2d3b3, based on 3566133 (Document tools: poppler, the export's layout and personal-data search); WF2d3b2, based on d0d0645 (the Word row of Document tools); DEMO1, based on 6ae9bcd (the Demo target of Switch-Db.ps1 and the section on BMMS_Demo); WF2f, based on 3cd5e12 (the diagram direction only); WF2c, based on 3172059; HK1, based on b3f4407 (Connection settings and the list of files git does not hold); AZ1, based on 00838ed
+- Applies to: WF4 (the development workflow: reviewers in parallel, re-run of the reviewer that raised a finding, manual-wording Lows fixed in the step, the tester waiver for documents-only steps, who writes in the documentation stage; the doc-writer row of "The agents"; "Documentation checks"); WF2d3b3 (the poppler row of "Document tools", the tools the export needs, the paragraph on the export layout and the personal-data search); WF2d3b2 (the Microsoft Word row of "Document tools"); DEMO1 (the Demo target in "Switching between Local and Azure" and its diagram, the list of files git does not hold, "Check after a switch", the new section "The demo database BMMS_Demo (step DEMO1)"); WF2f (style only: three diagrams changed from flowchart LR to flowchart TB, nothing else); WF2c (documentation part 1: the Database row of "Tools and versions" from the catalog of 2026-11-28; the branch list and the base commit in "Getting the source", the link to the Azure redeploy in "After a database is restored"); HK1 (the section "Connection settings": the two files, the switch, -Show, the -Force backup, the check after a switch, the relink after a restore; the list of files git does not hold); AZ1 (the output folders, the MSBuild row of "The tester: what the development machine needs", the list of files a new working copy lacks, "Building without touching bin and obj"); UD1c (the Database BMMS_Quality row of "The tester: what the development machine needs": eleven qa_ accounts, qa_manager4 and the pack manager-scope); UD1b (the Database BMMS_Quality row of "The tester: what the development machine needs": the account qa_manager3 and the pack two-approvers); DA1 (the doc-auditor row of "The agents", the section "The doc-auditor and its guard", the section "The audit catalog"); UN6e (the SQL Server row and the App_Data row of "The tester: what the development machine needs"); UN6b (the memory reading in "The tester: what the development machine needs"); the rest WF3a2
+- Commit: 0ca5667
+- Last updated by: WF4, based on 0ca5667 (the development workflow, the doc-writer row, the git status check, Documentation checks); WF2d3b3, based on 3566133 (Document tools: poppler, the export's layout and personal-data search); WF2d3b2, based on d0d0645 (the Word row of Document tools); DEMO1, based on 6ae9bcd (the Demo target of Switch-Db.ps1 and the section on BMMS_Demo); WF2f, based on 3cd5e12 (the diagram direction only); WF2c, based on 3172059; HK1, based on b3f4407 (Connection settings and the list of files git does not hold); AZ1, based on 00838ed
 - Status: Draft
-- Verified against: for WF2d3b3: git diff of Documents/_build/DocTools.ps1, Export-Documents.ps1 and New-ReferenceDocx.ps1, the rebuilt gashpy-reference.docx (word/styles.xml, footer2.xml), the 52 scratch export tests, the draft export 2 of 2026-12-02 in Documents/Export/wf2d3b3/ (page counts, the landscape page, the two diagrams, the personal-data search, read with poppler), the three reviewer records and their two re-reviews as given; for WF2d3b2: git diff of Documents/_build/Export-Documents.ps1, DocTools.ps1 and New-ReferenceDocx.ps1, the rebuilt gashpy-reference.docx (word/settings.xml), the 12 scratch export tests and the draft export of 2026-12-02 (core.xml, app.xml, settings.xml, PDF Info read from the output); for DEMO1: git diff of Tools/Switch-Db.ps1 (read in full: the Demo target, the two keyword checks, the Demo refusals, -Show), Tools/Demo/README.md (read in full) and Tools/Demo/BMMS-Demo-Data.sql (the guards named in Database/README.md, not read line by line), Database/README.md (section DEMO1 and its Known items), the owner's browser test of 2026-11-30 as given; for WF2f: the three diagram header lines only (style change, the text of the chapter was not re-verified); for step WF2c: catalog.txt of the BMMS_Test export of 2026-11-28 at 3172059 (product version, edition, compatibility level; the Database row of "Tools and versions"), git for-each-ref on the working copy at 3172059 (branches, remote-tracking branches and tags), the audit DA-20261119-5f8c4fe (Gap-Register.md DA-G-042, Drift-Register.md), Chapter 03 "Redeploying the Azure copy from a local copy"; for step HK1: git diff HEAD (.gitignore), Tools/Switch-Db.ps1 and BMMS/connectionStrings.Azure.config.example (read in full), BMMS/connectionStrings.config.example (the parts table, from the earlier text), Database/README.md (section Step HK1 and Known items O1 and O2), the build, tester and owner results as given; for step AZ1: git diff HEAD (.gitignore, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, Tests/_runner/Tester.Common.ps1, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1), the build and owner results as given; for step UD1c: Tests/README.md, Tests/_runner/Tester.Common.ps1 and Setup-Quality.ps1, Tests/credentials.json.example (diff), Tests/fixture/BMMS-Quality-Fixture.sql and BMMS-Quality-Fixture-Check.sql (diff), Tests/packs/manager-scope/README.md; for step UD1b: Tests/README.md, Tests/_runner/Tester.Common.ps1 and Setup-Quality.ps1, Tests/credentials.json.example (diff), Tests/packs/two-approvers/README.md; for step DA1: .claude/agents/doc-auditor.md, .claude/hooks/doc-auditor-guard.ps1 (header comment and the lines that name the write pattern and the Grep extension list; not read line by line), Documents/_build/Export-Catalog.ps1 (parameters, the output-folder rule, the fingerprint), Documents/Audit/README.md, CLAUDE.md (diff); for step UN6e: Tests/README.md (diff: the Server and Site lines), Database/README.md (section Step UN6e, Tester); for step UN6b: Tests/_runner/Tester.Common.ps1 (diff: Get-QaMemory, QaMemoryWarnMB),
+- Verified against: for WF4: CLAUDE.md (development workflow, steps 3, 4, 5 and 7, the agents line) and .claude/agents/doc-writer.md (description and opening text) as changed by the step, the owner decision of 2026-12-02 as given; for WF2d3b3: git diff of Documents/_build/DocTools.ps1, Export-Documents.ps1 and New-ReferenceDocx.ps1, the rebuilt gashpy-reference.docx (word/styles.xml, footer2.xml), the 52 scratch export tests, the draft export 2 of 2026-12-02 in Documents/Export/wf2d3b3/ (page counts, the landscape page, the two diagrams, the personal-data search, read with poppler), the three reviewer records and their two re-reviews as given; for WF2d3b2: git diff of Documents/_build/Export-Documents.ps1, DocTools.ps1 and New-ReferenceDocx.ps1, the rebuilt gashpy-reference.docx (word/settings.xml), the 12 scratch export tests and the draft export of 2026-12-02 (core.xml, app.xml, settings.xml, PDF Info read from the output); for DEMO1: git diff of Tools/Switch-Db.ps1 (read in full: the Demo target, the two keyword checks, the Demo refusals, -Show), Tools/Demo/README.md (read in full) and Tools/Demo/BMMS-Demo-Data.sql (the guards named in Database/README.md, not read line by line), Database/README.md (section DEMO1 and its Known items), the owner's browser test of 2026-11-30 as given; for WF2f: the three diagram header lines only (style change, the text of the chapter was not re-verified); for step WF2c: catalog.txt of the BMMS_Test export of 2026-11-28 at 3172059 (product version, edition, compatibility level; the Database row of "Tools and versions"), git for-each-ref on the working copy at 3172059 (branches, remote-tracking branches and tags), the audit DA-20261119-5f8c4fe (Gap-Register.md DA-G-042, Drift-Register.md), Chapter 03 "Redeploying the Azure copy from a local copy"; for step HK1: git diff HEAD (.gitignore), Tools/Switch-Db.ps1 and BMMS/connectionStrings.Azure.config.example (read in full), BMMS/connectionStrings.config.example (the parts table, from the earlier text), Database/README.md (section Step HK1 and Known items O1 and O2), the build, tester and owner results as given; for step AZ1: git diff HEAD (.gitignore, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, Tests/_runner/Tester.Common.ps1, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1), the build and owner results as given; for step UD1c: Tests/README.md, Tests/_runner/Tester.Common.ps1 and Setup-Quality.ps1, Tests/credentials.json.example (diff), Tests/fixture/BMMS-Quality-Fixture.sql and BMMS-Quality-Fixture-Check.sql (diff), Tests/packs/manager-scope/README.md; for step UD1b: Tests/README.md, Tests/_runner/Tester.Common.ps1 and Setup-Quality.ps1, Tests/credentials.json.example (diff), Tests/packs/two-approvers/README.md; for step DA1: .claude/agents/doc-auditor.md, .claude/hooks/doc-auditor-guard.ps1 (header comment and the lines that name the write pattern and the Grep extension list; not read line by line), Documents/_build/Export-Catalog.ps1 (parameters, the output-folder rule, the fingerprint), Documents/Audit/README.md, CLAUDE.md (diff); for step UN6e: Tests/README.md (diff: the Server and Site lines), Database/README.md (section Step UN6e, Tester); for step UN6b: Tests/_runner/Tester.Common.ps1 (diff: Get-QaMemory, QaMemoryWarnMB),
   Run-Tests.ps1 (diff, preflight), Tests/README.md (diff, the memory warning row); for the development workflow (steps 1, 5, 6, 7 and 9) and the agents: CLAUDE.md (diff),
   .claude/agents/tester.md; for the section "The tester: what the development machine needs": Tests/package.json,
   Tests/README.md, Tests/_runner/Tester.Common.ps1 and Run-Tests.ps1 (tool lookup), Tests/lib/run.js,
@@ -402,24 +402,34 @@ CLAUDE.md sets the workflow for every step. In short:
    by eye" (looks, print, Word, PDF layout).
 2. Build, then the build checks: the compile into a scratch folder, the site precompile, an SQL
    parse, and the step's Test script on BMMS_Test.
-3. Review: three read-only reviewer agents, each run separately on the step's git diff and its new
+3. Review: three read-only reviewer agents, run in parallel, each on the step's git diff and its new
    untracked files, each given the step's requirement and not the reasoning behind the code.
-4. Fix the High and Medium findings, or list them as open with a reason; Low findings go to the
-   backlog ("Known items for later steps" in Database/README.md). After a fix, run the build checks
-   again and the reviewer that raised the finding.
+4. Fix the High and Medium findings, or list them as open with a reason. A Low that is only manual
+   wording is fixed in the step; other Low findings go to the backlog ("Known items for later steps"
+   in Database/README.md). After a fix, run the build checks again and re-run only the reviewer that
+   raised the finding, on the changed lines.
 5. Tester, after the fixes and before the owner's tests: the tester agent runs the step's packs
-   (always at least access-matrix). A step with a new database script first brings the tester's
-   baseline up to date with Tests/_runner/Update-Baseline.ps1, on the owner's approval of the build.
+   (always at least access-matrix), waived for a documents-only step unless the owner asks. A
+   documents-only step changes only files under Documents/ (not Documents/_build/), CLAUDE.md, the
+   "Known items for later steps" of Database/README.md, and the description and body text of
+   .claude/agents/*.md; any other file (BMMS/, Database/ otherwise, Tests/, Documents/_build/,
+   .claude/hooks/, an agent's hooks, tools or model) means the tester runs. A step with a
+   new database script first brings the tester's baseline up to date with
+   Tests/_runner/Update-Baseline.ps1, on the owner's approval of the build.
    A failed check goes to the owner as it is, with the main session's reading of it; the tester
    never writes or changes a test, a pack or an expected result, and nothing is changed to make a
    run pass without the owner's word. A REFUSED, VOID or RUNNER FAILED result is reported, and the
    tester is run again once the cause is removed (10-Testing-and-Release, "The tester").
 6. Report to the owner in six parts: the build checks and results, the files changed, the three
    reviewer records, what was fixed and what is open, test steps for the owner (the "owner by eye"
-   set), and the tester record verbatim.
-7. Documentation stage, after the owner's tests pass and before the commit: the doc-writer agent
-   updates the documents; the two check scripts run; the documents go in the same commit as the
-   step.
+   set), and the tester record verbatim (for a waived tester: "Tester waived: documents-only step"
+   and the git status --short list that shows it).
+7. Documentation stage, after the owner's tests pass and before the commit: the main session writes
+   the small and mechanical document changes itself (picture links, shot-list rows, register
+   entries, CHANGELOG, Known items, reviewer fixes, wording corrections); the doc-writer agent is
+   used only for large new prose (a new manual or chapter), given an exact list. git status
+   --short --ignored is compared before and after the stage; the two check scripts run; the
+   documents go in the same commit as the step.
 8. Nobody but the owner commits, tags or pushes.
 
 ```mermaid
@@ -448,7 +458,7 @@ flowchart TB
 | Three reviews | Fix or list open | Findings | High and Medium fixed or listed open; Low to the backlog |
 | Fix or list open | Tester | The step's packs; a new database script first updates the baseline | The tester agent runs the packs; a failure goes to the owner as it is |
 | Tester | Owner tests | The report in six parts, the tester record verbatim | Build checks run again after a fix |
-| Owner tests | Documentation stage | The test result | The doc-writer gets the requirement, the diff and the test result |
+| Owner tests | Documentation stage | The test result | The main session writes small changes; for large new prose the doc-writer gets an exact list, the requirement, the diff and the test result |
 | Documentation stage | Owner commits and tags | Code and documents | One commit and one tag per step |
 
 Drawn from: CLAUDE.md (development workflow, steps 1 to 9).
@@ -489,7 +499,7 @@ The agents are Claude Code subagents defined in `.claude/agents/`:
 | ux-reviewer | Read-only usability review of one step: steps per role, the owner's terms, messages about what was and was not saved, validation, confirmations, read-only states, keyboard use, edge cases, mail failure after a save. Never edits files |
 | ui-reviewer | Read-only visual review of one step: use of bmms-workbench.css and existing page patterns, clipping and overflow at laptop widths, column alignment, colour and contrast, icons with text or tooltip, Chrome and Edge at 100 percent. Never edits files |
 | tester | Runs the tester's packs (Tests/_runner/Run-Tests.ps1) and returns a fixed record; tools Read and Bash, confined by .claude/hooks/tester-guard.ps1; writes nothing and changes no test (10-Testing-and-Release) |
-| doc-writer | Writes and updates the documents in Documents/ for one step, after the owner's tests pass and before the commit, and returns a record of the documents changed, the statements it could not verify and a shot list. Writes only inside Documents/ |
+| doc-writer | Writes large new prose in Documents/ for one step (a new manual or chapter), from an exact list given by the main session (small and mechanical changes are made by the main session itself), after the owner's tests pass and before the commit, and returns a record of the documents changed, the statements it could not verify and a shot list. Writes only inside Documents/ |
 | doc-auditor | Audits the documents in Documents/ against the documents standard, the code, the Database scripts and a read-only catalog of BMMS_Test, and writes one run folder of four files under Documents/Audit/. Runs at each release candidate and on the owner's request; not part of the per-step gate. Model sonnet; tools Read, Grep, Glob, Write and Bash (Bash only for read-only git). Guard: .claude/hooks/doc-auditor-guard.ps1 ("The doc-auditor and its guard", below) |
 
 The doc-writer has a guard hook (`.claude/hooks/doc-writer-guard.ps1`, declared in the agent's
@@ -505,7 +515,7 @@ frontmatter, so it runs only while doc-writer runs). It blocks:
   `|| exit 2`).
 
 It is a second layer. The main session also compares `git status --short --ignored` before and
-after doc-writer runs; only files inside Documents/ may change.
+after the documentation stage (whoever writes); only files inside Documents/ may change.
 
 ### The doc-auditor and its guard
 
@@ -545,7 +555,7 @@ Documents/Audit/README.md ("How to run an audit").
 
 ### Documentation checks
 
-After doc-writer, run from the repository root in PowerShell 7:
+After the documents are written (by the main session or the doc-writer), run from the repository root in PowerShell 7:
 
 - `pwsh -File Documents/_build/Check-Documents.ps1`
 - `pwsh -File Documents/_build/Check-UserManuals.ps1`
