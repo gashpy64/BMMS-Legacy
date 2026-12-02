@@ -23,13 +23,19 @@
     missing or empty (exit code unchanged), a failure when it is not right after "Applies to";
   - every Mermaid block parses, when mermaid-cli is found (-Mmdc, or the tools folder, or PATH);
     otherwise the Mermaid check is reported as skipped. The parse writes temporary files only
-    under Documents/Export/_check/ and starts Edge with all network traffic blocked.
+    under Documents/Export/_check/ (removed at the end, also after a failure) and starts a
+    headless browser with all network traffic blocked. Step DT1: the browser is -Edge, else the
+    installed Microsoft Edge, else the newest chrome-headless-shell cached by puppeteer, each
+    probed with a tiny diagram first; the run prints "Mermaid browser: <name> <version> (<path>)".
+    When the chosen browser fails during the run, the run is repeated once with the next one
+    (not with -Edge). When no browser works, that is one failure, not one per block.
 
   Exit code 0 when every check passes, 1 otherwise.
 
   Usage (from the repository root):
     pwsh -File Documents/_build/Check-Documents.ps1
     pwsh -File Documents/_build/Check-Documents.ps1 -Mmdc C:\Tools\bmms-doc-tools\node_modules\.bin\mmdc.cmd
+    -Edge <browser .exe> only to force one browser (it is probed and never replaced).
 #>
 [CmdletBinding()]
 param(
@@ -43,6 +49,10 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandArgumentPassing = 'Standard'
 
 . (Join-Path $PSScriptRoot 'DocTools.ps1')
+
+# Step DT1: a wrong -Edge stops the check before anything runs.
+$hintProblem = Test-DocBrowserHint $Edge
+if ($hintProblem) { Write-Output "Check refused: $hintProblem"; exit 1 }
 
 $repo = Get-DocRepoRoot
 $docs = Join-Path $repo 'Documents'
@@ -168,22 +178,45 @@ if ($mermaidBlocks.Count -eq 0) {
 } elseif (-not $mmdcPath) {
     $mermaidNote = "SKIPPED: mermaid-cli not found ($($mermaidBlocks.Count) block(s) not parsed)"
 } else {
-    $edgePath = Find-DocEdge -Hint $Edge
-    $work = Join-Path $exportDir '_check'
-    if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
-    New-Item -ItemType Directory -Path $work | Out-Null
-    $pconf = New-DocPuppeteerConfig -WorkDir $work -EdgePath $edgePath
-    $n = 0; $bad = 0
-    foreach ($b in $mermaidBlocks) {
-        $n++
-        $in = Join-Path $work ("m{0:D3}.mmd" -f $n)
-        $out = Join-Path $work ("m{0:D3}.svg" -f $n)
-        [IO.File]::WriteAllText($in, $b.Text, [Text.Encoding]::ASCII)
-        $res = Invoke-DocMmdc -MmdcPath $mmdcPath -InFile $in -OutFile $out -PuppeteerConfig $pconf
-        if (-not $res.Ok) { $bad++; Add-Fail "$($b.File):$($b.Line): Mermaid block does not parse: $($res.Message)" }
+    # Step DT1: a probed headless browser; one failure (never one per block) when none works.
+    $notRun = "NOT RUN, no working headless browser ($($mermaidBlocks.Count) block(s) not parsed)"
+    $sel = Select-DocMermaidBrowser -MmdcPath $mmdcPath -Hint $Edge
+    $sel.Lines | ForEach-Object { Write-Output $_ }
+    if ($sel.Refusal) {
+        Add-Fail $sel.Refusal
+        $mermaidNote = $notRun
+    } else {
+        $work = Join-Path $exportDir '_check'
+        $stale = Remove-DocWorkDir $work
+        if ($stale) {
+            Add-Fail "Documents/Export/_check could not be removed before the Mermaid check ($(Protect-DocText $stale)); close the program that holds it and delete the folder."
+            $mermaidNote = "NOT RUN, the work folder is locked ($($mermaidBlocks.Count) block(s) not parsed)"
+        } else {
+            try {
+                New-Item -ItemType Directory -Path $work | Out-Null
+                $jobs = [System.Collections.Generic.List[object]]::new()
+                $n = 0
+                foreach ($b in $mermaidBlocks) {
+                    $n++
+                    $in = Join-Path $work ("m{0:D3}.mmd" -f $n)
+                    [IO.File]::WriteAllText($in, $b.Text, [Text.Encoding]::ASCII)
+                    $jobs.Add([pscustomobject]@{ In = $in; Out = (Join-Path $work ("m{0:D3}.svg" -f $n)); Where = "$($b.File):$($b.Line): Mermaid block does not parse" })
+                }
+                $run = Invoke-DocMermaidRun -MmdcPath $mmdcPath -Selection $sel -Jobs $jobs.ToArray() -WorkDir $work
+                $run.Lines | ForEach-Object { Write-Output $_ }
+                if ($run.Fatal) {
+                    Add-Fail $run.Fatal
+                    $mermaidNote = $notRun
+                } else {
+                    foreach ($f in $run.Failures) { Add-Fail $f }
+                    $mermaidNote = "$n block(s) parsed, $(@($run.Failures).Count) failed"
+                }
+            } finally {
+                $left = Remove-DocWorkDir $work
+                if ($left) { Add-Fail "Documents/Export/_check could not be removed ($(Protect-DocText $left)); close the program that holds it and delete the folder." }
+            }
+        }
     }
-    Remove-Item -LiteralPath $work -Recurse -Force
-    $mermaidNote = "$n block(s) parsed, $bad failed"
 }
 
 Write-Output ("Checked {0} Markdown file(s) under Documents/; register entries: {1}; images and raw blocks: {2}; Mermaid: {3}." -f @($files).Count, $register.Count, $astNote, $mermaidNote)

@@ -4,8 +4,14 @@
 
   Made at release, not at every step. Writes only under Documents/Export/<label folder>/ and
   makes no network calls:
-  - mermaid-cli renders each Mermaid block to PNG with the installed Edge, all network traffic
-    blocked and the Edge profile inside the work folder;
+  - mermaid-cli renders each Mermaid block to PNG with a headless browser, all network traffic
+    blocked and the browser profile inside the work folder. Step DT1: the browser is -Edge, else
+    the installed Microsoft Edge, else the newest chrome-headless-shell cached by puppeteer, each
+    probed with a tiny diagram first; all blocks are rendered before the first document is
+    built, and when the chosen browser fails during that run it is repeated once with the next
+    browser (not with -Edge). No working browser is one refusal. The run prints "Mermaid browser:
+    <name> <version> (<path>)"; a successful export writes what it printed to export-log.txt in
+    the export folder (paths under the user profile as %USERPROFILE%);
   - pandoc converts the Markdown to .docx with Documents/_build/gashpy-reference.docx;
   - Word (COM) fills in the title, version and date in the header and footer, builds the table of
     contents, saves the .docx and saves the PDF.
@@ -108,6 +114,11 @@ if ($lab.IsRelease) {
 $refusals = [System.Collections.Generic.List[string]]::new()
 $commitWarnings = [System.Collections.Generic.List[string]]::new()
 $confirmWarnings = [System.Collections.Generic.List[string]]::new()   # step WF2d3b2 (-Draft)
+# Step DT1: a wrong -Edge is a refusal; what the export prints also goes to export-log.txt.
+$hintProblem = Test-DocBrowserHint $Edge
+if ($hintProblem) { $refusals.Add($hintProblem) }
+$logLines = [System.Collections.Generic.List[string]]::new()
+function Write-ExportLine([string]$Text) { $Text = Protect-DocText $Text; $logLines.Add($Text); Write-Output $Text }
 # Step DA1: the Commit field. A release export refuses a document without it; a draft warns.
 function Add-CommitCheck([string]$rel, [string]$state) {
     if (-not $state) { return }
@@ -160,11 +171,16 @@ $items = foreach ($f in $checkList) {
 $glossaryItem = $items | Where-Object { $_.IsGlossary } | Select-Object -First 1
 $exportItems = @($items | Where-Object { -not $_.IsGlossary })
 $hasMermaid = @($items | Where-Object { ($_.Lines -match '^```mermaid\s*$').Count -gt 0 }).Count -gt 0
-$mmdcPath = $null; $edgePath = $null
+$mmdcPath = $null; $browserSel = $null
 if ($hasMermaid) {
     $mmdcPath = Find-DocMmdc -Hint $Mmdc
     if (-not $mmdcPath) { $refusals.Add('mermaid-cli not found; install it or pass -Mmdc <path to mmdc.cmd>') }
-    $edgePath = Find-DocEdge -Hint $Edge
+    elseif (-not $hintProblem) {
+        # Step DT1: a probed headless browser (the probe works in a temporary folder outside the repository).
+        $browserSel = Select-DocMermaidBrowser -MmdcPath $mmdcPath -Hint $Edge
+        $browserSel.Lines | ForEach-Object { Write-ExportLine $_ }
+        if ($browserSel.Refusal) { $refusals.Add($browserSel.Refusal) }
+    }
 }
 # Step WF2d3b3: poppler reads the finished PDF for the personal-data search.
 $popplerBin = $null
@@ -172,8 +188,8 @@ if (-not $NoPdf) {
     $popplerBin = Find-DocPoppler -Hint $Poppler
     if (-not $popplerBin) { $refusals.Add('poppler (pdfinfo.exe, pdftotext.exe) not found; install it (winget install --id oschwartz10612.Poppler --scope user) or pass -Poppler <folder>. The PDF cannot be checked for personal data without it.') }
 }
-foreach ($w in $commitWarnings) { Write-Output "WARNING $w" }
-foreach ($w in $confirmWarnings) { Write-Output "WARNING $w" }
+foreach ($w in $commitWarnings) { Write-ExportLine "WARNING $w" }
+foreach ($w in $confirmWarnings) { Write-ExportLine "WARNING $w" }
 if ($refusals.Count -gt 0) {
     Write-Output 'Export refused, nothing written:'
     $refusals | ForEach-Object { Write-Output "- $_" }
@@ -225,31 +241,75 @@ $layoutWarnings = [System.Collections.Generic.List[string]]::new()   # step WF2d
 $finished = [System.Collections.Generic.List[object]]::new()          # step WF2d3b3: moved at the end
 $works = [System.Collections.Generic.List[string]]::new()
 $ok = $false
+# The lines of a document as it is exported: the Overall manual gets the Glossary appended.
+function Get-ExportBodyLines($it) {
+    $bodyLines = [System.Collections.Generic.List[string]]::new()
+    $bodyLines.AddRange([string[]]$it.Lines)
+    if ($it.Full -eq $overall -and $glossaryItem) {
+        # The Glossary follows the Overall manual: its title becomes a section; its Audience,
+        # Version and Date lines are left out.
+        $bodyLines.Add('')
+        $bodyLines.Add('## ' + $glossaryItem.Title)
+        foreach ($g in ($glossaryItem.Lines | Select-Object -Skip 1)) {
+            if ($g -match '^- (Audience|Version|Date): ') { continue }
+            $bodyLines.Add(($g -replace '^## ', '### '))
+        }
+    }
+    , $bodyLines
+}
+
 try {
+    # Step DT1: first every work folder and every Mermaid block of every document, rendered in one
+    # run (so a browser that fails during the run is replaced before any document is built).
+    $bodies = @{}
+    $jobs = [System.Collections.Generic.List[object]]::new()
     foreach ($it in $exportItems) {
         $name = [IO.Path]::GetFileNameWithoutExtension($it.Full)
         $work = Join-Path $outDir "work-$name"
-        if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
+        if (Test-Path -LiteralPath $work) {
+            $busy = Remove-DocWorkDir $work
+            if ($busy) { throw "Export refused, nothing written: the old work folder $(Get-DocRelPath $repo $work) could not be removed ($busy)." }
+        }
         New-Item -ItemType Directory -Path (Join-Path $work 'img') | Out-Null
         $works.Add($work)
-
-        # Body: everything after the title line; Version and Date lines of a manual filled in;
-        # Mermaid blocks rendered to PNG.
-        $pconf = if ($mmdcPath) { New-DocPuppeteerConfig -WorkDir $work -EdgePath $edgePath } else { $null }
-        $sb = [System.Text.StringBuilder]::new()
+        $bodyLines = Get-ExportBodyLines $it
+        $bodies[$it.Full] = $bodyLines
         $n = 0
-        $bodyLines = [System.Collections.Generic.List[string]]::new()
-        $bodyLines.AddRange([string[]]$it.Lines)
-        if ($it.Full -eq $overall -and $glossaryItem) {
-            # The Glossary follows the Overall manual: its title becomes a section; its Audience,
-            # Version and Date lines are left out.
-            $bodyLines.Add('')
-            $bodyLines.Add('## ' + $glossaryItem.Title)
-            foreach ($g in ($glossaryItem.Lines | Select-Object -Skip 1)) {
-                if ($g -match '^- (Audience|Version|Date): ') { continue }
-                $bodyLines.Add(($g -replace '^## ', '### '))
+        for ($i = 1; $i -lt $bodyLines.Count; $i++) {
+            if ($bodyLines[$i] -match '^```mermaid\s*$') {
+                $j = $i + 1
+                $code = [System.Text.StringBuilder]::new()
+                while ($j -lt $bodyLines.Count -and $bodyLines[$j] -notmatch '^```\s*$') { [void]$code.AppendLine($bodyLines[$j]); $j++ }
+                $n++
+                $mmd = Join-Path $work ("img\{0}-{1:D3}.mmd" -f $name, $n)
+                [IO.File]::WriteAllText($mmd, $code.ToString(), [Text.Encoding]::ASCII)
+                $jobs.Add([pscustomobject]@{ In = $mmd; Out = (Join-Path $work ("img\{0}-{1:D3}.png" -f $name, $n)); Where = "$($it.Rel): Mermaid block $n did not render" })
+                $i = $j
             }
         }
+    }
+    if ($jobs.Count -gt 0) {
+        $browserWork = Join-Path $outDir 'work-_browser'
+        if (Test-Path -LiteralPath $browserWork) {
+            $busy = Remove-DocWorkDir $browserWork
+            if ($busy) { throw "Export refused, nothing written: the old work folder $(Get-DocRelPath $repo $browserWork) could not be removed ($busy)." }
+        }
+        New-Item -ItemType Directory -Path $browserWork | Out-Null
+        $works.Add($browserWork)
+        $run = Invoke-DocMermaidRun -MmdcPath $mmdcPath -Selection $browserSel -Jobs $jobs.ToArray() -WorkDir $browserWork -Scale 2
+        $run.Lines | ForEach-Object { Write-ExportLine $_ }
+        if ($run.Fatal) { throw "Export refused, nothing written: $($run.Fatal)" }
+        if (@($run.Failures).Count -gt 0) { throw "Export refused, nothing written: $(@($run.Failures)[0])" }
+    }
+
+    foreach ($it in $exportItems) {
+        $name = [IO.Path]::GetFileNameWithoutExtension($it.Full)
+        $work = Join-Path $outDir "work-$name"
+        # Body: everything after the title line; Version and Date lines of a manual filled in;
+        # Mermaid blocks replaced by the pictures rendered above.
+        $bodyLines = $bodies[$it.Full]
+        $sb = [System.Text.StringBuilder]::new()
+        $n = 0
         for ($i = 1; $i -lt $bodyLines.Count; $i++) {
             $line = $bodyLines[$i]
             if ($it.IsManual -and $line -eq '- Version: filled in at export') { $line = "- Version: $($lab.Label)" }
@@ -259,11 +319,8 @@ try {
                 $code = [System.Text.StringBuilder]::new()
                 while ($j -lt $bodyLines.Count -and $bodyLines[$j] -notmatch '^```\s*$') { [void]$code.AppendLine($bodyLines[$j]); $j++ }
                 $n++
-                $mmd = Join-Path $work ("img\{0}-{1:D3}.mmd" -f $name, $n)
                 $png = Join-Path $work ("img\{0}-{1:D3}.png" -f $name, $n)
-                [IO.File]::WriteAllText($mmd, $code.ToString(), [Text.Encoding]::ASCII)
-                $r = Invoke-DocMmdc -MmdcPath $mmdcPath -InFile $mmd -OutFile $png -PuppeteerConfig $pconf -Scale 2
-                if (-not $r.Ok) { throw "$($it.Rel): Mermaid block $n did not render: $($r.Message)" }
+                if (-not (Test-Path -LiteralPath $png)) { throw "$($it.Rel): Mermaid block $n has no picture" }
                 [void]$sb.AppendLine(("![](img/{0}-{1:D3}.png)" -f $name, $n))
                 $i = $j
                 continue
@@ -408,19 +465,25 @@ try {
         $word.Quit(0)
         [void][Runtime.InteropServices.Marshal]::ReleaseComObject($word)
     }
-    if (-not $KeepWork) { foreach ($w in $works) { if (Test-Path -LiteralPath $w) { Remove-Item -LiteralPath $w -Recurse -Force -ErrorAction SilentlyContinue } } }
+    if (-not $KeepWork) { foreach ($w in $works) { [void](Remove-DocWorkDir $w) } }
     if (-not $ok -and (Test-Path -LiteralPath $outDir) -and -not (Get-ChildItem -LiteralPath $outDir -Force | Select-Object -First 1)) {
         Remove-Item -LiteralPath $outDir -Force -ErrorAction SilentlyContinue
     }
 }
 
-foreach ($w in $layoutWarnings) { Write-Output "WARNING layout: $w" }
+foreach ($w in $layoutWarnings) { Write-ExportLine "WARNING layout: $w" }
 if ($Draft -and $confirmWarnings.Count -gt 0) {
-    Write-Output "Exported as a DRAFT with label '$($lab.Label)'; $($confirmWarnings.Count) register 'To confirm' points open:"
+    Write-ExportLine "Exported as a DRAFT with label '$($lab.Label)'; $($confirmWarnings.Count) register 'To confirm' points open:"
 } elseif ($Draft) {
-    Write-Output "Exported as a DRAFT with label '$($lab.Label)'; no register 'To confirm' points open:"
+    Write-ExportLine "Exported as a DRAFT with label '$($lab.Label)'; no register 'To confirm' points open:"
 } else {
-    Write-Output "Exported with label '$($lab.Label)':"
+    Write-ExportLine "Exported with label '$($lab.Label)':"
 }
-$results | ForEach-Object { Write-Output "- $_" }
+$results | ForEach-Object { Write-ExportLine "- $_" }
+# Step DT1: the export log, only for an export that wrote its files (paths under the user profile
+# are already shown as %USERPROFILE%).
+$logPath = Join-Path $outDir 'export-log.txt'
+$logText = "Export-Documents.ps1, $((Get-Date).ToString('yyyy-MM-dd HH:mm'))`n" + (($logLines | ForEach-Object { ConvertTo-DocPlainText $_ }) -join "`n") + "`n"
+[IO.File]::WriteAllText($logPath, $logText, [Text.Encoding]::ASCII)
+Write-Output "- $(Get-DocRelPath $repo $logPath)"
 exit 0

@@ -7,7 +7,10 @@
   - mermaid-cli: -Mmdc, then $env:BMMS_DOC_TOOLS\node_modules\.bin\mmdc.cmd, then
     C:\Tools\bmms-doc-tools\node_modules\.bin\mmdc.cmd, then mmdc on PATH;
   - pandoc: -Pandoc, then pandoc on PATH, then the winget per-user and per-machine folders;
-  - Edge: -Edge, then the standard install folders;
+  - the headless browser mermaid-cli renders with (step DT1, Select-DocMermaidBrowser): -Edge
+    (probed, no fallback), else the installed Microsoft Edge from the standard folders, else the
+    newest chrome-headless-shell cached by puppeteer under
+    %USERPROFILE%\.cache\puppeteer\chrome-headless-shell; each one is probed with a tiny diagram;
   - poppler (pdfinfo.exe, pdftotext.exe; step WF2d3b3): -Poppler (the folder or one of the two
     programs), then pdfinfo on PATH, then the winget per-user folder of oschwartz10612.Poppler.
 #>
@@ -137,13 +140,293 @@ function Find-DocPandoc([string]$Hint) {
     $null
 }
 
-function Find-DocEdge([string]$Hint) {
-    $cands = @()
-    if ($Hint) { $cands += $Hint }
-    $cands += 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
-    $cands += 'C:\Program Files\Microsoft\Edge\Application\msedge.exe'
-    foreach ($c in $cands) { if (Test-Path -LiteralPath $c) { return $c } }
-    throw 'Microsoft Edge not found; pass -Edge <path to msedge.exe>.'
+# ---- Step DT1: the headless browser for mermaid-cli ----
+
+# A path for the console and the export log: the user profile part becomes %USERPROFILE%, so the
+# Windows user name is never printed.
+function Format-DocPath([string]$Path) {
+    $p = [string]$Path
+    $up = [string]$env:USERPROFILE
+    if ($up) {
+        $up = $up.TrimEnd('\', '/')
+        if ($p.Equals($up, [StringComparison]::OrdinalIgnoreCase)) { return '%USERPROFILE%' }
+        if ($p.StartsWith($up + '\', [StringComparison]::OrdinalIgnoreCase)) { return '%USERPROFILE%' + $p.Substring($up.Length) }
+    }
+    $p
+}
+
+# Any text for the console or the export log: the user profile folder (its long form, and the short
+# 8.3 form the temporary folder may use) becomes %USERPROFILE% wherever it appears (plain text,
+# case ignored), so program output that quotes a path does not print the Windows user name.
+function Protect-DocText([string]$Text) {
+    $t = [string]$Text
+    $forms = [System.Collections.Generic.List[string]]::new()
+    if ($env:USERPROFILE) { $forms.Add(([string]$env:USERPROFILE).TrimEnd('\', '/')) }
+    if ([IO.Path]::GetTempPath() -match '^(.+?)\\AppData\\Local\\Temp\\?$') { $forms.Add($Matches[1]) }
+    foreach ($f in ($forms | Where-Object { $_ } | Sort-Object Length -Descending -Unique)) {
+        $t = [regex]::Replace($t, [regex]::Escape($f), '%USERPROFILE%', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    }
+    $t
+}
+
+# Text from a file or a program, cut to printable ASCII on one line (a file description cannot
+# bring control characters to the console), with the user profile masked.
+function ConvertTo-DocPlainText([string]$Text) {
+    (Protect-DocText (([string]$Text) -replace '[^\x20-\x7E]', ' ' -replace '\s+', ' ')).Trim()
+}
+
+# Name, version and path of a browser program. Name: the file description, else the product name,
+# else the file name; version: the product version, else a puppeteer cache folder name
+# "win64-<a.b.c.d>" above the program, else "version unknown". No process is started.
+function Get-DocBrowserInfo([string]$Path) {
+    $vi = (Get-Item -LiteralPath $Path).VersionInfo
+    $name = ConvertTo-DocPlainText $vi.FileDescription
+    if (-not $name) { $name = ConvertTo-DocPlainText $vi.ProductName }
+    if (-not $name) { $name = ConvertTo-DocPlainText ([IO.Path]::GetFileNameWithoutExtension($Path)) }
+    $ver = ConvertTo-DocPlainText $vi.ProductVersion
+    if (-not $ver) {
+        $d = [IO.Path]::GetDirectoryName($Path)
+        for ($k = 0; $k -lt 3 -and $d; $k++) {
+            if ([IO.Path]::GetFileName($d) -match '^win64-(\d+\.\d+\.\d+\.\d+)$') { $ver = $Matches[1]; break }
+            $d = [IO.Path]::GetDirectoryName($d)
+        }
+    }
+    if (-not $ver) { $ver = 'version unknown' }
+    [pscustomobject]@{ Name = $name; Version = $ver; Path = $Path; Display = "$name $ver ($(Format-DocPath $Path))" }
+}
+
+# The -Edge value: "" when it is usable, otherwise the plain reason.
+function Test-DocBrowserHint([string]$Hint) {
+    if (-not $Hint) { return '' }
+    if (-not (Test-Path -LiteralPath $Hint -PathType Leaf)) {
+        return "-Edge file not found: $(Protect-DocText $Hint). Give the full path of a browser .exe, or leave -Edge out and the script will choose one."
+    }
+    if ([IO.Path]::GetExtension($Hint) -ne '.exe') { return "-Edge must name a .exe file: $(Protect-DocText $Hint)." }
+    ''
+}
+
+# node.exe and mermaid-cli's own script (src/cli.js) for an mmdc path.
+function Get-DocMmdcCli([string]$MmdcPath) {
+    $binDir = [IO.Path]::GetDirectoryName($MmdcPath)
+    $cli = [IO.Path]::GetFullPath((Join-Path $binDir '..\@mermaid-js\mermaid-cli\src\cli.js'))
+    if (-not (Test-Path -LiteralPath $cli)) { throw "mermaid-cli script not found: $cli" }
+    $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Where-Object { $_.Source -match '\.exe$' } | Select-Object -First 1
+    if (-not $node) { throw 'node not found.' }
+    [pscustomobject]@{ Node = $node.Source; Cli = $cli }
+}
+
+# The program files the scripts may stop: node, the two browsers they look for, and every browser
+# a puppeteer configuration was written for (New-DocPuppeteerConfig adds its file name).
+$script:DocBrowserImages = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+foreach ($n in @('node.exe', 'msedge.exe', 'chrome-headless-shell.exe')) { [void]$script:DocBrowserImages.Add($n) }
+
+# Stops the processes (never this one) left running from a work folder: only those whose program
+# is one of $script:DocBrowserImages AND whose command line names the folder followed by a path
+# separator or a closing quote, or as the exact --user-data-dir= value (case ignored, no
+# wildcard), so work-X never matches work-X-Y and an editor open on a work file is left alone.
+function Stop-DocBrowserForProfile([string]$Dir) {
+    if (-not $Dir) { return }
+    $full = [IO.Path]::GetFullPath($Dir).TrimEnd('\', '/')
+    $esc = [regex]::Escape($full)
+    $rx = [regex]::new("$esc[\\/`"]|--user-data-dir=$esc(?=\s|$)", [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    $procs = @(Get-CimInstance -ClassName Win32_Process -ErrorAction SilentlyContinue |
+        Where-Object { $_.ProcessId -ne $PID -and $_.Name -and $script:DocBrowserImages.Contains([string]$_.Name) -and
+                       $_.CommandLine -and $rx.IsMatch($_.CommandLine) })
+    foreach ($p in $procs) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
+    if ($procs.Count -gt 0) { Start-Sleep -Milliseconds 500 }
+}
+
+# Removes a work folder after stopping what still runs from it. Returns "" when the folder is
+# gone, otherwise the reason.
+function Remove-DocWorkDir([string]$Dir) {
+    if (-not (Test-Path -LiteralPath $Dir)) { return '' }
+    Stop-DocBrowserForProfile $Dir
+    $last = ''
+    for ($k = 0; $k -lt 3; $k++) {
+        try { Remove-Item -LiteralPath $Dir -Recurse -Force -ErrorAction Stop; return '' }
+        catch { $last = $_.Exception.Message; Start-Sleep -Milliseconds 700; Stop-DocBrowserForProfile $Dir }
+    }
+    if (Test-Path -LiteralPath $Dir) { return $last }
+    ''
+}
+
+# Renders one tiny diagram with $BrowserPath in a temporary folder outside the repository, with
+# the same settings as the real run (network blocked, strict Mermaid). node is started with each
+# argument on its own (no shell). After $TimeoutSec seconds node and its browser are stopped.
+# Returns Ok and the reason when it failed.
+function Invoke-DocMermaidProbe([string]$MmdcPath, [string]$BrowserPath, [int]$TimeoutSec = 30) {
+    $dir = Join-Path ([IO.Path]::GetTempPath()) ('bmms-mermaid-probe-' + [guid]::NewGuid().ToString('N'))
+    $p = $null
+    try {
+        New-Item -ItemType Directory -Path $dir | Out-Null
+        $in = Join-Path $dir 'probe.mmd'
+        $out = Join-Path $dir 'probe.svg'
+        [IO.File]::WriteAllText($in, "flowchart LR`n  A --> B`n", [Text.Encoding]::ASCII)
+        $pconf = New-DocPuppeteerConfig -WorkDir $dir -EdgePath $BrowserPath
+        $mconf = New-DocMermaidConfig -WorkDir $dir
+        $mm = Get-DocMmdcCli $MmdcPath
+        $psi = [Diagnostics.ProcessStartInfo]::new($mm.Node)
+        foreach ($a in @($mm.Cli, '-i', $in, '-o', $out, '-p', $pconf, '-c', $mconf, '-b', 'white', '-q')) { $psi.ArgumentList.Add($a) }
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        $p = [Diagnostics.Process]::Start($psi)
+        $so = $p.StandardOutput.ReadToEndAsync()
+        $se = $p.StandardError.ReadToEndAsync()
+        if (-not $p.WaitForExit($TimeoutSec * 1000)) {
+            try { $p.Kill($true) } catch { }
+            [void]$p.WaitForExit(5000)
+            return [pscustomobject]@{ Ok = $false; Reason = "no diagram within $TimeoutSec s" }
+        }
+        $p.WaitForExit()
+        $text = ($so.Result + "`n" + $se.Result)
+        $ok = ($p.ExitCode -eq 0) -and (Test-Path -LiteralPath $out) -and ((Get-Content -Raw -LiteralPath $out) -match '<svg')
+        if ($ok) { return [pscustomobject]@{ Ok = $true; Reason = '' } }
+        $first = ConvertTo-DocPlainText (($text -split "`n" | Where-Object { $_.Trim() } | Select-Object -First 1) -join '')
+        if (-not $first) { $first = "exit code $($p.ExitCode), no diagram" }
+        if ($first.Length -gt 200) { $first = $first.Substring(0, 200) + '...' }
+        [pscustomobject]@{ Ok = $false; Reason = $first }
+    } catch {
+        [pscustomobject]@{ Ok = $false; Reason = (ConvertTo-DocPlainText $_.Exception.Message) }
+    } finally {
+        if ($null -ne $p) { $p.Dispose() }
+        [void](Remove-DocWorkDir $dir)
+    }
+}
+
+$script:DocBrowserFix = '  Fix: pass -Edge <full path of a browser .exe that starts headless>, for example a chrome-headless-shell.exe.'
+
+# Chooses the browser for mermaid-cli. With -Edge ($Hint): that one, probed, no fallback.
+# Otherwise: the first existing of $EdgeCandidates, else the newest chrome-headless-shell under
+# $ShellRoot (the highest win64-<a.b.c.d> folder name, compared as a version); each is probed.
+# $EdgeCandidates and $ShellRoot are for tests; the scripts use the defaults.
+# Returns Browser (or $null), Rest (the browsers after it, not yet probed; none with -Edge), Given,
+# Lines (notes and the "Mermaid browser:" line, to print and log) and Refusal (text, or "").
+function Select-DocMermaidBrowser {
+    param(
+        [Parameter(Mandatory)][string]$MmdcPath,
+        [string]$Hint,
+        [string[]]$EdgeCandidates = @('C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
+                                      'C:\Program Files\Microsoft\Edge\Application\msedge.exe'),
+        [string]$ShellRoot = (Join-Path $env:USERPROFILE '.cache\puppeteer\chrome-headless-shell'),
+        [int]$ProbeTimeoutSec = 30
+    )
+    $lines = [System.Collections.Generic.List[string]]::new()
+    $res = [pscustomobject]@{ Browser = $null; Rest = @(); Given = [bool]$Hint; Lines = $lines; Refusal = '' }
+    if ($Hint) {
+        $bad = Test-DocBrowserHint $Hint
+        if ($bad) { $res.Refusal = $bad; return $res }
+        $b = Get-DocBrowserInfo ([IO.Path]::GetFullPath($Hint))
+        $pr = Invoke-DocMermaidProbe -MmdcPath $MmdcPath -BrowserPath $b.Path -TimeoutSec $ProbeTimeoutSec
+        if (-not $pr.Ok) {
+            $res.Refusal = "The browser given with -Edge did not render the test diagram: $($b.Display): $($pr.Reason). Leave -Edge out and the script will choose one, or give another browser."
+            return $res
+        }
+        $res.Browser = $b
+        $lines.Add("Mermaid browser: $($b.Display)")
+        return $res
+    }
+    $tried = [System.Collections.Generic.List[string]]::new()
+    $cands = [System.Collections.Generic.List[object]]::new()
+    $edge = $EdgeCandidates | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
+    if ($edge) { $cands.Add((Get-DocBrowserInfo $edge)) } else { $tried.Add('Microsoft Edge: not installed in the standard folders') }
+    $shell = $null
+    if ($ShellRoot -and (Test-Path -LiteralPath $ShellRoot -PathType Container)) {
+        $shell = Get-ChildItem -LiteralPath $ShellRoot -Directory -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match '^win64-\d{1,9}\.\d{1,9}\.\d{1,9}\.\d{1,9}$' } |
+            ForEach-Object { [pscustomobject]@{ Ver = [version]$_.Name.Substring(6); Exe = (Join-Path $_.FullName 'chrome-headless-shell-win64\chrome-headless-shell.exe') } } |
+            Where-Object { Test-Path -LiteralPath $_.Exe -PathType Leaf } |
+            Sort-Object Ver -Descending | Select-Object -First 1
+    }
+    $shellMissing = ''
+    if ($shell) { $cands.Add((Get-DocBrowserInfo $shell.Exe)) } else { $shellMissing = "chrome-headless-shell: none cached under $(Format-DocPath $ShellRoot)" }
+    for ($k = 0; $k -lt $cands.Count; $k++) {
+        $b = $cands[$k]
+        $pr = Invoke-DocMermaidProbe -MmdcPath $MmdcPath -BrowserPath $b.Path -TimeoutSec $ProbeTimeoutSec
+        if ($pr.Ok) {
+            $res.Browser = $b
+            $res.Rest = @($cands | Select-Object -Skip ($k + 1))
+            $lines.Add("Mermaid browser: $($b.Display)")
+            return $res
+        }
+        $tried.Add("$($b.Display): $($pr.Reason)")
+        if ($k + 1 -lt $cands.Count) { $lines.Add("Note: $($b.Name) $($b.Version) did not start headless ($($pr.Reason)); trying the cached chrome-headless-shell.") }
+    }
+    if ($shellMissing) { $tried.Add($shellMissing) }
+    $res.Refusal = "No working headless browser for the Mermaid diagrams. Tried:`n" + (($tried | ForEach-Object { "  - $_" }) -join "`n") + "`n" + $script:DocBrowserFix
+    $res
+}
+
+# mermaid-cli output that means the browser did not work (rather than a diagram error).
+$script:DocBrowserStartPattern = '(?i)Failed to launch the browser process|browser is already running|Browser was not found|Could not find (Chrome|Chromium|expected browser)|spawn \S+ (ENOENT|EACCES|EPERM|UNKNOWN)|Target closed|Protocol error|Session closed|waiting for the WS endpoint|Navigating frame was detached'
+# mermaid-cli output that means the diagram itself is wrong.
+$script:DocDiagramErrorPattern = '(?i)Parse error|Lexical error|Syntax error|No diagram type detected|UnknownDiagramError'
+
+# Step DT1: renders every job ({In; Out; Where}) with the chosen browser; the puppeteer and Mermaid
+# settings and the browser profile go in $WorkDir. The run counts as a browser failure when the
+# first block fails with a browser-start error, or when at least two blocks all fail and none with a
+# diagram error. Then (not with -Edge) the next browser is probed and the whole run is repeated once.
+# Returns Browser (the one that rendered), Lines (to print and log), Failures ("<Where>: <message>"
+# for each block that failed in a working run) and Fatal (text, or "" when the run worked).
+function Invoke-DocMermaidRun {
+    param(
+        [Parameter(Mandatory)][string]$MmdcPath,
+        [Parameter(Mandatory)]$Selection,
+        [Parameter(Mandatory)][object[]]$Jobs,
+        [Parameter(Mandatory)][string]$WorkDir,
+        [int]$Scale = 1,
+        [int]$ProbeTimeoutSec = 30
+    )
+    $lines = [System.Collections.Generic.List[string]]::new()
+    $res = [pscustomobject]@{ Browser = $Selection.Browser; Lines = $lines; Failures = @(); Fatal = '' }
+    $browser = $Selection.Browser
+    $rest = [System.Collections.Generic.Queue[object]]::new()
+    if (-not $Selection.Given) { foreach ($r in @($Selection.Rest)) { $rest.Enqueue($r) } }
+    $history = [System.Collections.Generic.List[string]]::new()
+    for ($attempt = 1; $attempt -le 2; $attempt++) {
+        $profDir = Join-Path $WorkDir 'edge-profile'
+        [void](Remove-DocWorkDir $profDir)
+        foreach ($j in $Jobs) { if (Test-Path -LiteralPath $j.Out) { Remove-Item -LiteralPath $j.Out -Force } }
+        $pconf = New-DocPuppeteerConfig -WorkDir $WorkDir -EdgePath $browser.Path
+        $fails = [System.Collections.Generic.List[object]]::new()
+        $broken = $false
+        foreach ($j in $Jobs) {
+            $r = Invoke-DocMmdc -MmdcPath $MmdcPath -InFile $j.In -OutFile $j.Out -PuppeteerConfig $pconf -Scale $Scale
+            if (-not $r.Ok) {
+                $fails.Add([pscustomobject]@{ Where = $j.Where; Message = $r.Message })
+                if ($fails.Count -eq 1 -and $j -eq $Jobs[0] -and $r.Message -match $script:DocBrowserStartPattern) { $broken = $true; break }
+            }
+        }
+        [void](Remove-DocWorkDir $profDir)
+        if (-not $broken -and $Jobs.Count -ge 2 -and $fails.Count -eq $Jobs.Count -and
+            -not ($fails | Where-Object { $_.Message -match $script:DocDiagramErrorPattern })) { $broken = $true }
+        if (-not $broken) {
+            $res.Browser = $browser
+            $res.Failures = @($fails | ForEach-Object { Protect-DocText "$($_.Where): $($_.Message)" })
+            return $res
+        }
+        $reason = ConvertTo-DocPlainText $fails[0].Message
+        if (-not $reason) { $reason = 'no output' }
+        if ($reason.Length -gt 200) { $reason = $reason.Substring(0, 200) + '...' }
+        $history.Add("$($browser.Display): failed during the run ($reason)")
+        if ($attempt -eq 2 -or $rest.Count -eq 0) { break }
+        # The next browser in the order: probed first, then the whole run once more.
+        $next = $null
+        while ($rest.Count -gt 0 -and -not $next) {
+            $c = $rest.Dequeue()
+            $pr = Invoke-DocMermaidProbe -MmdcPath $MmdcPath -BrowserPath $c.Path -TimeoutSec $ProbeTimeoutSec
+            if ($pr.Ok) { $next = $c } else { $history.Add("$($c.Display): did not render the test diagram ($($pr.Reason))") }
+        }
+        if (-not $next) { break }
+        $lines.Add("Note: $($browser.Name) $($browser.Version) failed during the run ($reason); repeating the Mermaid run with $($next.Name) $($next.Version).")
+        $lines.Add("Mermaid browser: $($next.Display)")
+        $browser = $next
+    }
+    $fix = if ($Selection.Given) { '  Fix: leave -Edge out and the script will choose one, or give another browser.' } else { $script:DocBrowserFix }
+    $res.Browser = $null
+    $res.Fatal = "The Mermaid run failed with every browser tried (no block checked one by one):`n" + (($history | ForEach-Object { "  - $_" }) -join "`n") + "`n" + $fix
+    $res
 }
 
 # Step WF2d3b3: the poppler folder that holds pdfinfo.exe and pdftotext.exe (real .exe files only).
@@ -165,10 +448,11 @@ function Find-DocPoppler([string]$Hint) {
     $null
 }
 
-# Puppeteer launch options for mermaid-cli: the installed Edge, its profile inside $WorkDir, and
+# Puppeteer launch options for mermaid-cli: the chosen browser (step DT1), its profile inside $WorkDir, and
 # every network request blocked (all host names fail to resolve and all traffic goes to a dead
 # local proxy). Mermaid-cli renders from local files only.
 function New-DocPuppeteerConfig([string]$WorkDir, [string]$EdgePath) {
+    [void]$script:DocBrowserImages.Add([IO.Path]::GetFileName($EdgePath))   # step DT1
     $conf = [ordered]@{
         executablePath = $EdgePath
         headless       = $true
@@ -204,15 +488,11 @@ function New-DocMermaidConfig([string]$WorkDir) {
 # mermaid-cli is started through node with its own script (src/cli.js), never through the
 # mmdc.cmd batch file, so no path or argument is read by cmd.exe.
 function Invoke-DocMmdc([string]$MmdcPath, [string]$InFile, [string]$OutFile, [string]$PuppeteerConfig, [int]$Scale = 1) {
-    $binDir = [IO.Path]::GetDirectoryName($MmdcPath)
-    $cli = [IO.Path]::GetFullPath((Join-Path $binDir '..\@mermaid-js\mermaid-cli\src\cli.js'))
-    if (-not (Test-Path -LiteralPath $cli)) { throw "mermaid-cli script not found: $cli" }
-    $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Where-Object { $_.Source -match '\.exe$' } | Select-Object -First 1
-    if (-not $node) { throw 'node not found.' }
+    $mm = Get-DocMmdcCli $MmdcPath
     $mconf = New-DocMermaidConfig -WorkDir ([IO.Path]::GetDirectoryName($PuppeteerConfig))
-    $mmArgs = @($cli, '-i', $InFile, '-o', $OutFile, '-p', $PuppeteerConfig, '-c', $mconf, '-b', 'white', '-q')
+    $mmArgs = @($mm.Cli, '-i', $InFile, '-o', $OutFile, '-p', $PuppeteerConfig, '-c', $mconf, '-b', 'white', '-q')
     if ($Scale -gt 1) { $mmArgs += @('-s', "$Scale") }
-    $out = & $node.Source @mmArgs 2>&1 | Out-String
+    $out = & $mm.Node @mmArgs 2>&1 | Out-String
     $ok = ($LASTEXITCODE -eq 0) -and (Test-Path -LiteralPath $OutFile)
     $msg = ($out -split "`n" | Where-Object { $_.Trim() } | Select-Object -First 3) -join ' / '
     [pscustomobject]@{ Ok = $ok; Message = $msg }
