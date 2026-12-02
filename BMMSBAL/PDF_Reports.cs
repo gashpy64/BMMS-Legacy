@@ -24,6 +24,31 @@ namespace BMMSBAL
         private static Font font10B { get { return PdfFonts.Get(10, Font.BOLD); } }
         private static Font font10N { get { return PdfFonts.Get(10, Font.NORMAL); } }
 
+        #region FinancialYear
+        // Step SF2: the financial year runs 1 April to 31 March and is written short, "2026-27"
+        // (the year it starts, a hyphen, the last two digits of the next year)
+        public const string FinancialYearSpanMessage =
+            "Choose From Date and To Date within one financial year (1 April to 31 March). Nothing was generated.";
+
+        private static int FinancialYearStart(DateTime d)
+        {
+            return d.Month >= 4 ? d.Year : d.Year - 1;
+        }
+
+        // The label of the financial year that holds the date: 30.11.2026 gives "2026-27", 31.03.2026 gives "2025-26"
+        public static string FinancialYearLabel(DateTime d)
+        {
+            int start = FinancialYearStart(d);
+            return start.ToString() + "-" + ((start + 1) % 100).ToString("00");
+        }
+
+        // True when both dates fall in the same financial year (Individual and Designation refuse a period that does not)
+        public static bool IsWithinOneFinancialYear(DateTime FromDate, DateTime ToDate)
+        {
+            return FinancialYearStart(FromDate) == FinancialYearStart(ToDate);
+        }
+        #endregion
+
         #region SittingFeeIndividualHasIndicText
         // True when a certificate of GenerateSittingFeeIndividual would print Tamil or Hindi text (step U1b):
         // the member, the committees and places of the meetings, the signatory and the organisation details
@@ -58,7 +83,8 @@ namespace BMMSBAL
             string AuthorityPersionDesign)
         {
 
-            string FinancialYear = FromDate.ToString("yyyy") + "-" + ToDate.ToString("yyyy");
+            // Step SF2: the financial year of the period (the page refuses a period of two financial years)
+            string FinancialYear = FinancialYearLabel(FromDate);
             string DatePeriod = " (" + FromDate.ToString("dd.MM.yyyy") + " to " + ToDate.ToString("dd.MM.yyyy") + ") ";
 
             // A certificate is written only for a member with a sitting fee in the period. When no member
@@ -497,7 +523,8 @@ namespace BMMSBAL
         {
 
             double TotalAmount = 0.00;
-            string FinancialYear = FromDate.ToString("yyyy") + "-" + ToDate.ToString("yyyy");
+            // Step SF2: the financial year of the period (the page refuses a period of two financial years)
+            string FinancialYear = FinancialYearLabel(FromDate);
             string DatePeriod = " (" + FromDate.ToString("dd.MM.yyyy") + " to " + ToDate.ToString("dd.MM.yyyy") + ") ";
 
             // Built in memory and returned; nothing is written to ~/Files/PDF (step 26)
@@ -677,7 +704,7 @@ namespace BMMSBAL
         {
 
             double TotalAmount = 0.00;
-            string FinancialYear = FromDate.ToString("yyyy") + "-" + ToDate.ToString("yyyy");
+            // Step SF2: no financial-year label here; the table prints the dates only
             string DatePeriod = " (" + FromDate.ToString("dd.MM.yyyy") + " to " + ToDate.ToString("dd.MM.yyyy") + ") ";
 
             // Built in memory and returned; nothing is written to ~/Files/PDF (step 26)

@@ -376,6 +376,8 @@ namespace BMMS.Report
         {
             MsgHide();
             pnlViewReport.Visible = false;
+            // Step SF2: the rows shown, kept for the header sort; none until a grid is shown
+            ViewState["dtMinutes"] = null;
 
             if (CheckValidataion())
             {
@@ -396,6 +398,7 @@ namespace BMMS.Report
                 grvMinutes.Columns[grvMinutes.Columns.Count - 1].Visible = allStatus;
                 grvMinutes.DataSource = dtReportDetails;
                 grvMinutes.DataBind();
+                ViewState["dtMinutes"] = dtReportDetails;
             }
         }
         #endregion
@@ -407,6 +410,13 @@ namespace BMMS.Report
         {
             try
             {
+                // Step SF2: sorts the rows View showed (ViewState["dtMinutes"]); nothing is read again
+                if (ViewState["dtMinutes"] == null)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+
                 ViewState["dtMinutes"] = BMMSBAL.Utilities.GridViewDataTableSorting(sender, e, (DataTable)ViewState["dtMinutes"]);
 
                 BindGridView();
@@ -560,7 +570,7 @@ namespace BMMS.Report
                     break;
             }
 
-            ViewState["dtReportsDetails"] = dtReportsDetails;
+            // Step SF2: no longer kept in ViewState["dtReportsDetails"] (nothing read it); View keeps the rows it shows
 
             return dtReportsDetails;
         }

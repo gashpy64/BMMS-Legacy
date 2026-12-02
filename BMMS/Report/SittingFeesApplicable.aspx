@@ -13,6 +13,12 @@
                         Reports<span class="wb-breadcrumb-sep">/</span>Sitting Fees Applicable</div>
                     <h1 class="wb-h1">
                         Sitting Fees Applicable</h1>
+                    <%-- Step SF2: the message box of Attendance Details (Submit before a committee or meeting is chosen) --%>
+                    <div aria-live="polite">
+                        <div id="divErrLogin" runat="server" class="divErrorHide">
+                            <span id="spanErrLogin" runat="server" class="lblError"></span>
+                        </div>
+                    </div>
                     <div class="wb-card">
                         <div class="wb-card-header">
                             Filter</div>

@@ -99,7 +99,7 @@
                                     </ItemTemplate>
                                     <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Left" />
                                 </asp:TemplateField>
-                                <asp:TemplateField SortExpression="MeetingTime">
+                                <asp:TemplateField SortExpression="AgendaSubmissionDate">
                                     <HeaderTemplate>
                                         <asp:LinkButton runat="server" Text="Agenda Submission Date" CommandName="Sort"
                                             Style="color: White" CommandArgument="AgendaSubmissionDate"></asp:LinkButton>

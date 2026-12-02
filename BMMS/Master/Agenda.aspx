@@ -96,7 +96,7 @@
                             <asp:TemplateField SortExpression="MeetingNo">
                                 <HeaderTemplate>
                                     <asp:LinkButton ID="lnk3" runat="server" Text="MeetingNo" CommandName="Sort" Style="color: White"
-                                        CommandArgument="StatusId"></asp:LinkButton>
+                                        CommandArgument="MeetingNo"></asp:LinkButton>
                                 </HeaderTemplate>
                                 <ItemTemplate>
                                     <asp:Label ID="lblMeetingNo" runat="server" SkinID="lblskingen" Text='<%#Eval("MeetingNo") %>'></asp:Label>

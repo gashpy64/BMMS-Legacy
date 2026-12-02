@@ -1591,6 +1591,8 @@ Messages and what to do (the first three are pop-ups):
 
 - "No such record found": the period holds nothing to print: no member with a sitting fee (Individual), no member of the
   designation (Designation) or no meeting (Consolidated). Choose another period or choice.
+- "Choose From Date and To Date within one financial year (1 April to 31 March). Nothing was generated.": Individual and
+  Designation need a period inside one financial year. Choose dates from 1 April to 31 March of the same year.
 - "Tamil or Hindi text cannot be printed correctly in a PDF; Sitting Fees has no Word export, so this report cannot be
   made.": what the PDF would print holds Tamil or Hindi text, so no PDF is made.
 

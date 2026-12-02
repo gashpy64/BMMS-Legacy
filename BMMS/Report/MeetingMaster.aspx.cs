@@ -23,6 +23,7 @@ namespace BMMS.Report
             if (!IsPostBack)
             {
                 LoadCommittee();
+                LoadMeetings();
                 BindGridView();
             }
            
@@ -39,8 +40,9 @@ namespace BMMS.Report
 
         #endregion
 
-        #region BindGridView
-        private void BindGridView()
+        #region LoadMeetings
+        // Step SF2: reads and filters the list and keeps it for the header sort; BindGridView shows it
+        private void LoadMeetings()
         {
             try
             {
@@ -63,13 +65,10 @@ namespace BMMS.Report
                 dtMeeting = dv.ToTable("dtMeeting");
 
                 ViewState["dtMeeting"] = dtMeeting;
-
-                grvMeeting.DataSource = dtMeeting;
-                grvMeeting.DataBind();
             }
             catch (Exception ex)
             {
-                Utilities.GoToErrPage(className, "BindGridView", ex);
+                Utilities.GoToErrPage(className, "LoadMeetings", ex);
             }
             finally
             {
@@ -78,6 +77,14 @@ namespace BMMS.Report
         }
         #endregion
         
+        #region BindGridView
+        private void BindGridView()
+        {
+            grvMeeting.DataSource = (DataTable)ViewState["dtMeeting"];
+            grvMeeting.DataBind();
+        }
+        #endregion
+
         #region ddlCommittee_SelectedIndexChanged
         protected void ddlCommittee_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -105,6 +112,7 @@ namespace BMMS.Report
         protected void btnSubmit_Click(object sender, EventArgs e)
         {
             grvMeeting.Visible = true;
+            LoadMeetings();
             BindGridView();
         }
         #endregion

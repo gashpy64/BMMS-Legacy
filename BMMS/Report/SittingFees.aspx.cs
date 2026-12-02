@@ -94,6 +94,20 @@ namespace BMMS.Report
         }
         #endregion
 
+        #region RefusedTwoFinancialYears
+        // Step SF2: Individual and Designation print the financial year of the period, so a period of two
+        // financial years is refused with a pop-up, before anything is read or built (Consolidated prints dates only)
+        private bool RefusedTwoFinancialYears(DateTime FromDate, DateTime ToDate)
+        {
+            if (PDF_Reports.IsWithinOneFinancialYear(FromDate, ToDate))
+                return false;
+
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "r",
+                "javascript:alert('" + HttpUtility.JavaScriptStringEncode(PDF_Reports.FinancialYearSpanMessage) + "');", true);
+            return true;
+        }
+        #endregion
+
         #region GenerateIndividualReport
         public byte[] GenerateIndividualReport()
         {
@@ -101,6 +115,9 @@ namespace BMMS.Report
             int MemberId = int.Parse(ddlMember.SelectedValue.ToString());
             DateTime FromDate = Convert.ToDateTime(txtFromDate.Text.ToString().Trim());
             DateTime ToDate = Convert.ToDateTime(txtToDate.Text.ToString().Trim());
+
+            if (RefusedTwoFinancialYears(FromDate, ToDate))
+                return null;
 
             DataTable dtMember = new DataTable();
 
@@ -139,6 +156,9 @@ namespace BMMS.Report
             int DesignationId = int.Parse(ddlDesignation.SelectedValue.ToString());
             DateTime FromDate = Convert.ToDateTime(txtFromDate.Text.ToString().Trim());
             DateTime ToDate = Convert.ToDateTime(txtToDate.Text.ToString().Trim());
+
+            if (RefusedTwoFinancialYears(FromDate, ToDate))
+                return null;
 
             DataTable dtDesignation = new DataTable();
 
