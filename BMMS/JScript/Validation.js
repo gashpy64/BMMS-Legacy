@@ -301,7 +301,7 @@ function SubjectTypeValidation() {
         errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtSubjectTypeName', "ctl00_ContentPlaceHolder1_spanErrLogin", "Subject Type Name is required field"));
 
     if (errMsg.length <= 0)    
-        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtOrderNo', "ctl00_ContentPlaceHolder1_spanErrLogin", "Display Order is required field"));
+        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtOrderNo', "ctl00_ContentPlaceHolder1_spanErrLogin", "Display Order is a required field."));
 
      return throwErr(errMsg,"ctl00_ContentPlaceHolder1_divErrLogin");
 
@@ -337,7 +337,7 @@ function DeptValidation() {
         errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtDeptName', "ctl00_ContentPlaceHolder1_spanErrLogin", "Department Name is required field"));
 
     if (errMsg.length <= 0)    
-        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtOrderNo', "ctl00_ContentPlaceHolder1_spanErrLogin", "Display Order is required field"));
+        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtOrderNo', "ctl00_ContentPlaceHolder1_spanErrLogin", "Display Order is a required field."));
 
      return throwErr(errMsg,"ctl00_ContentPlaceHolder1_divErrLogin");
 

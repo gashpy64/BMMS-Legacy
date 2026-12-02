@@ -267,7 +267,7 @@ namespace BMMS.Master
 
             if (int.Parse(txtMeetingStartNo.Text.Trim()) <= 0)
             {
-                MsgDisplay("Meeting starting no must be greater then zero.");
+                MsgDisplay("Meeting starting no must be greater than zero.");
                 ScriptManager.GetCurrent(this).SetFocus(txtMeetingStartNo.ClientID);
                 return false;
             }

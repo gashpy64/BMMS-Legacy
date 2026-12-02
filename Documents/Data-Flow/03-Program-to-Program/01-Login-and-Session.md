@@ -3,11 +3,11 @@
 - Title: Program to Program: Login and Session
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2e3 (the new sections "Sign-in", "First sign-in and default password", "Change Password", "Reset Password (the Login side)" and "Sign-out"; Scope, Programs involved, Refusal paths, Where each rule lives, Tables read and written and Drawn from extended; one From/To row corrected); RA1d (the session check: what the session keeps at sign-in and the check on every request); the rest user-ud1a
-- Commit: dcc4cf8
-- Last updated by: WF2e3, based on dcc4cf8; RA1d, based on d642746
+- Applies to: SF3 (the old-password refusal text of both change-password pages); WF2e3 (the new sections "Sign-in", "First sign-in and default password", "Change Password", "Reset Password (the Login side)" and "Sign-out"; Scope, Programs involved, Refusal paths, Where each rule lives, Tables read and written and Drawn from extended; one From/To row corrected); RA1d (the session check: what the session keeps at sign-in and the check on every request); the rest user-ud1a
+- Commit: 7aff295
+- Last updated by: SF3, based on 7aff295 (the old-password refusal text of both change-password pages); WF2e3, based on dcc4cf8; RA1d, based on d642746
 - Status: Draft
-- Verified against: for WF2e3: BMMS/Default.aspx.cs (read in full), BMMS/ChangePasswordFirst.aspx.cs, BMMS/Master/ChangePassword.aspx.cs, BMMS/Logout.aspx.cs, BMMS/Master/ResetPassword.aspx.cs (read in full), BMMS/Global.asax.cs (Session_End), BMMS/MasterPage/Main.Master and MainNoMenu.Master (the Change Password and Logout links), BMMS/JScript/Validation.js (ChangePasswordValidation, ChkPasswordRules), BMMS/XML/PageAccess.xml and AppSettings.xml (the setting names only), BMMSBAL/UserMgr.cs (GetUserByLoginName, RecordLogin, GetUserAccessState, ResetPasswordByUserId, GetUserDataTableByUserId), BMMSBAL/Common.cs (HashPassword, VerifyPassword, DefaultPassword, IsLoggedIn: function names only, no value), BMMSBAL/Utilities.cs (AddEditAuditTrialLogin, GetLocalIPAddress), BMMSDAL/UserDB.cs and UtilitiesDB.cs, Database/BMMS-Fix-Login-Procedures.sql (spr_GetUserByLoginName), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_RecordLoginByUserId, spr_AddEditAuditTrialLogin, spr_ResetPasswordByUserId, fn_UserChangeRefusal, spr_GetUserAccessState), System-Manual/08-Security.md (sections "Sign-in and passwords" and "Session", read for consistency); for RA1d: BMMS/PageAccessModule.cs, BMMS/Default.aspx.cs, BMMS/Global.asax.cs (diff), BMMSBAL/UserMgr.cs and BMMSDAL/UserDB.cs (diff), Database/BMMS-Fix-SessionCheck-Step51.sql (read in full), Database/README.md (section Step RA1d), Tests/packs/session-check/README.md
+- Verified against: for SF3: the step's diff (git diff of 7aff295 against the working tree) and the changed page code; for WF2e3: BMMS/Default.aspx.cs (read in full), BMMS/ChangePasswordFirst.aspx.cs, BMMS/Master/ChangePassword.aspx.cs, BMMS/Logout.aspx.cs, BMMS/Master/ResetPassword.aspx.cs (read in full), BMMS/Global.asax.cs (Session_End), BMMS/MasterPage/Main.Master and MainNoMenu.Master (the Change Password and Logout links), BMMS/JScript/Validation.js (ChangePasswordValidation, ChkPasswordRules), BMMS/XML/PageAccess.xml and AppSettings.xml (the setting names only), BMMSBAL/UserMgr.cs (GetUserByLoginName, RecordLogin, GetUserAccessState, ResetPasswordByUserId, GetUserDataTableByUserId), BMMSBAL/Common.cs (HashPassword, VerifyPassword, DefaultPassword, IsLoggedIn: function names only, no value), BMMSBAL/Utilities.cs (AddEditAuditTrialLogin, GetLocalIPAddress), BMMSDAL/UserDB.cs and UtilitiesDB.cs, Database/BMMS-Fix-Login-Procedures.sql (spr_GetUserByLoginName), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_RecordLoginByUserId, spr_AddEditAuditTrialLogin, spr_ResetPasswordByUserId, fn_UserChangeRefusal, spr_GetUserAccessState), System-Manual/08-Security.md (sections "Sign-in and passwords" and "Session", read for consistency); for RA1d: BMMS/PageAccessModule.cs, BMMS/Default.aspx.cs, BMMS/Global.asax.cs (diff), BMMSBAL/UserMgr.cs and BMMSDAL/UserDB.cs (diff), Database/BMMS-Fix-SessionCheck-Step51.sql (read in full), Database/README.md (section Step RA1d), Tests/packs/session-check/README.md
 - To confirm: nothing open
 - Change record (WF2e3): the skeleton is written in full; the RA1d session-check part (diagram, From/To table, refusal table for the check) is kept. Corrected: the From/To row "The password check is not described here" now points to the section "Sign-in"; the Scope paragraph "This file holds, so far, ..." is replaced; the old To confirm line and the CONFIRM line on the password check, the first-login password change and the sign-out are closed; the table row "Database error at sign-in" is kept and the refusal table is extended; the System-Manual link is in one form and the system account is worded the same way throughout; security wording reduced to the pointer to System-Manual 08; review fixes applied.
 
@@ -193,7 +193,7 @@ sequenceDiagram
     B-->>P: the user row with the stored password text
     P->>V: old password, stored text
     alt old password not accepted
-        P-->>U: Plese enter correct old password.
+        P-->>U: Please enter the correct old password.
     else accepted
         alt new password not longer than PasswordMinLength
             P-->>U: Password length minimum of [n] characters in length
@@ -213,7 +213,7 @@ sequenceDiagram
 |---|---|---|---|
 | User | ChangePasswordFirst.aspx | Old password, new password, confirmation | The browser script requires all three, a digit, a lower-case letter, an upper-case letter and a special character in the new password, and a confirmation equal to it |
 | ChangePasswordFirst.aspx | spr_GetUserByUserId | UserId of the session | Through UserMgr.GetUserDataTableByUserId; reads the stored password text |
-| ChangePasswordFirst.aspx | Common.VerifyPassword | Old password, stored text | Server side. Message "Plese enter correct old password." (the spelling is the page's) |
+| ChangePasswordFirst.aspx | Common.VerifyPassword | Old password, stored text | Server side. Message "Please enter the correct old password." |
 | ChangePasswordFirst.aspx | itself | Length of the trimmed new password | Server side: the new password must be longer than the setting PasswordMinLength; message "Password length minimum of [n] characters in length" |
 | ChangePasswordFirst.aspx | spr_ResetPasswordByUserId | UserId, hash of the new password, UpdatedBy (the same user) | Through UserMgr and UserDB. The hash comes from Common.HashPassword |
 | spr_ResetPasswordByUserId | fn_UserChangeRefusal | Acting user, user, action ResetPassword | An own account is allowed for every role; Reason 8 when the acting user is missing or inactive; for another user's account only an Admin passes (Reason 4 otherwise), and the system account's password only by itself (Reason 7) |
@@ -295,7 +295,7 @@ Sign-in refusals (Default.aspx):
 | Password accepted, no access state or not active | Not opened | The same inactive message | A second read, made just before the login is recorded |
 | Database error in any step | Not opened | "Database not connected" (error kind) | The error log (class Login, `btnLogin_Click`) |
 
-Change-password refusals (ChangePasswordFirst.aspx and Master/ChangePassword.aspx): "Plese enter correct old password." for an old password that
+Change-password refusals (ChangePasswordFirst.aspx and Master/ChangePassword.aspx): "Please enter the correct old password." for an old password that
 `VerifyPassword` does not accept; "Password length minimum of [n] characters in length" for a new password not longer than PasswordMinLength.
 Both are shown on the page, nothing is saved.
 

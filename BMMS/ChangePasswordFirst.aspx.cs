@@ -83,7 +83,7 @@ namespace BMMS
 
             if (!Common.VerifyPassword(txtOldPassword.Text.Trim(), dtUser.Rows[0]["Password"].ToString()))
             {
-                MsgDisplay("Plese enter correct old password.");
+                MsgDisplay("Please enter the correct old password.");
                 ScriptManager.GetCurrent(this).SetFocus(txtOldPassword.ClientID);
                 return false;
             }

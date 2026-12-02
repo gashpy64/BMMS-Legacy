@@ -51,6 +51,15 @@
                                     <asp:Label ID="lblEmployeName" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("SubjectTypeName")) %>'></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
+                            <asp:TemplateField SortExpression="OrderNo">
+                                <HeaderTemplate>
+                                    <asp:LinkButton ID="lnk3" runat="server" Text="Display Order" CommandName="Sort"
+                                        CommandArgument="OrderNo"></asp:LinkButton>
+                                </HeaderTemplate>
+                                <ItemTemplate>
+                                    <asp:Label ID="lblOrderNo" runat="server" SkinID="lblskingen" Text='<%#Eval("OrderNo")%>'></asp:Label>
+                                </ItemTemplate>
+                            </asp:TemplateField>
                             <asp:TemplateField SortExpression="StatusName">
                                 <HeaderTemplate>
                                     <asp:LinkButton ID="lnk4" runat="server" Text="Status" CommandName="Sort" CommandArgument="StatusName"></asp:LinkButton>

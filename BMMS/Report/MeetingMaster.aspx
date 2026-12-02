@@ -81,7 +81,7 @@
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="MeetingTime">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="MeetingTime" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Meeting Time" CommandName="Sort" Style="color: White"
                                             CommandArgument="MeetingTime"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>

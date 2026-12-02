@@ -19,6 +19,8 @@ namespace BMMS.Master
         // Step IU1: the reset of an inactive user (no mail); the mail failure text of step M1
         private const string InactiveNoMailMessage = "The password was reset to the default password. No mail was sent because the user is inactive.";
         private const string MailNotSentMessage = "The password was reset to the default password, but the mail could not be sent. The error is in the error log.";
+        // Step SF3: the success text (was "New passward was sent through mail.")
+        private const string MailSentMessage = "The password was reset to the default password. A mail was sent to the user.";
 
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
@@ -143,13 +145,13 @@ namespace BMMS.Master
                     result = Mail_Mgr.SendWebEmail(ToMailId, Subject, BodyText, null, null, true);
 
                     if (result == "Success")
-                        errMsg = "New passward was sent through mail.";
+                        errMsg = MailSentMessage;
                     else
                         errMsg = MailNotSentMessage;   // step M1
                 }
             }
 
-            MsgDisplay(errMsg, (errMsg == "New passward was sent through mail." || errMsg == InactiveNoMailMessage) ? MessageKind.Success
+            MsgDisplay(errMsg, (errMsg == MailSentMessage || errMsg == InactiveNoMailMessage) ? MessageKind.Success
                     : errMsg == "The password was not reset. Please try again." ? MessageKind.Error : MessageKind.Warning);
             pnlResetPassword.Visible = false;
         }

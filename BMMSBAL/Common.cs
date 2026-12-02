@@ -39,6 +39,32 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region DisplayOrderRefusal
+        // Step SF3: the server check of a "Display Order No *" box (Subject Type and Department Master; the box takes
+        // 3 digits). Returns null and the order for digits only, 0 to 999; otherwise the message for the page. Before
+        // SF3 an empty box was saved as 0 and a text that was not a number reached the error page.
+        public const string DisplayOrderRequiredMessage = "Display Order is a required field.";
+        public const string DisplayOrderRangeMessage = "Display Order must be a number from 0 to 999.";
+
+        public static string DisplayOrderRefusal(string Text, out int Order)
+        {
+            Order = 0;
+            string value = (Text ?? string.Empty).Trim();
+
+            if (value == string.Empty)
+                return DisplayOrderRequiredMessage;
+
+            if (!int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out Order)
+                || Order > 999)
+            {
+                Order = 0;
+                return DisplayOrderRangeMessage;
+            }
+
+            return null;
+        }
+        #endregion
+
         private static string lscryptoKey = "";
         private static byte[] lbtVector = { 240, 3, 45, 29, 0, 76, 173, 59 };
 

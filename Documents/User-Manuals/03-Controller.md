@@ -196,7 +196,7 @@ Work you had not saved is lost.
 | "Confirm Password is required field" | Type the new password again in "Confirm Password". |
 | "The password should contain combination of UpperCase, LowerCase, Number and Special Character" | Add what is missing. See "Password rules". |
 | "Password & Confirm Password must be same" | The two new passwords differ. Both boxes are cleared. Type the new password again in both. |
-| "Plese enter correct old password." | The old password is not right. Type it again in "Old Password". |
+| "Please enter the correct old password." | The old password is not right. Type it again in "Old Password". |
 | "Password length minimum of 6 characters in length" | Use a longer password (at least 7 characters). |
 
 ## Screens
@@ -898,9 +898,9 @@ Messages and what to do:
 - "Incorporation Date is required.": choose the Incorporation Date.
 - "Duplicate Committee Name not allowed": another committee has this name (capital letters make no difference). Choose
   another name.
-- "Meeting starting no must be greater then zero." (the screen's spelling): type 1 or more in Meeting Start No.
+- "Meeting starting no must be greater than zero.": type 1 or more in Meeting Start No.
 - "Record deleted successfully.": the committee was deleted.
-- "This is master record. So you cannot delete.": this committee is a master record and cannot be deleted.
+- "This is a master record, so you cannot delete it.": this committee is a master record and cannot be deleted.
 - "You cannot delete this record, because it has references.": the committee is in use, so it cannot be deleted.
 
 ![Committee Master, the list of the committees](images/controller-committee-master-list.png)
@@ -981,7 +981,7 @@ Fields and buttons:
 
 - The card "Meetings" has the drop-down "Committee Name" ("- Select -", then the active committees) and Add. When you
   choose a committee, its meetings are listed. The columns are S.No., Meeting No, Committee Name, Place, Venue, Meeting
-  Date, MeetingTime (the time, followed by "Hrs."), Agenda Submission Date, Edit and Delete. Click a column heading to
+  Date, Meeting Time (the time, followed by "Hrs."), Agenda Submission Date, Edit and Delete. Click a column heading to
   sort the list. When the committee has no meeting, the list says "No such records found".
 - The card "Meeting details" is the form. A star (*) marks a box you must fill in:
   - Committee Name: the committee you chose; you cannot change it.
@@ -1273,10 +1273,9 @@ Messages and what to do:
 - "The text is too long. Shorten it or attach the document as a file.": shorten the text, or attach the document as a PDF
   file.
 - "An attached file name is not valid. Remove the file and attach it again.": nothing was saved and the form is closed. For a new item press Add and enter it again; for an item you were changing, open it again with Edit. Attach the file again and press Save or Update.
-- "Attachment upload suppport pdf files only.": the file you chose under "Choose a PDF to attach" is not a PDF. Choose a
-  PDF (the screen shows this text with that spelling).
-- "Agenda text upload suppport pdf files only.": the file you chose in "Agenda text file" is not a PDF. Choose a PDF (the
-  screen shows this text with that spelling).
+- "Only PDF files can be attached.": the file you chose under "Choose a PDF to attach" is not a PDF. Choose a PDF.
+- "Only a PDF file can be uploaded as agenda text.": the file you chose in "Agenda text file" is not a PDF. Choose a
+  PDF.
 - "Record Not Saved": nothing was saved. Try again, and tell your Admin if it comes back.
 - "Successfully Saved": the item is saved (green). The mails of the items are described in "Alerts and mails you
   receive".
@@ -1477,7 +1476,7 @@ Fields and buttons:
 
 - The card "Filter" has the drop-down "Committee" ("- All -" first, then the active committees) and the button Submit.
 - The list shows every meeting when the page opens. The columns are S.No., Committee Name, Meeting No, Meeting Date,
-  MeetingTime (the time, followed by "Hrs."), Venue and Agenda Submission Date. When nothing fits, the list says "No such
+  Meeting Time (the time, followed by "Hrs."), Venue and Agenda Submission Date. When nothing fits, the list says "No such
   records found".
 
 Steps: choose the Committee, then press Submit. When you change the Committee, the list is hidden until you press Submit.
@@ -1518,7 +1517,7 @@ Fields and buttons:
   date; Meeting Date lists them by date.
 - The button Submit.
 - The list shows the meetings from the From Date to the To Date, both days included. The columns are S.No., Committee
-  Name (with the committee code in brackets), Meeting No, Meeting Date, MeetingTime (the time, followed by "Hrs.") and
+  Name (with the committee code in brackets), Meeting No, Meeting Date, Meeting Time (the time, followed by "Hrs.") and
   Venue. When nothing fits, the list says "No such records found".
 
 Steps: choose the dates and the Sort Option, then press Submit.

@@ -124,7 +124,7 @@ Work you had not saved is lost.
 | "Confirm Password is required field" | Type the new password again in "Confirm Password". |
 | "The password should contain combination of UpperCase, LowerCase, Number and Special Character" | Add what is missing. See "Password rules". |
 | "Password & Confirm Password must be same" | The two new passwords differ. Both boxes are cleared. Type the new password again in both. |
-| "Plese enter correct old password." | The old password is not right. Type it again in "Old Password". |
+| "Please enter the correct old password." | The old password is not right. Type it again in "Old Password". |
 | "Password length minimum of 6 characters in length" | Use a longer password (at least 7 characters). |
 
 ## Screens
@@ -477,8 +477,8 @@ Steps:
 
 Messages and what to do:
 
-- "New passward was sent through mail.": the password was reset to the default password and the user was sent a mail (the
-  screen shows this text with that spelling).
+- "The password was reset to the default password. A mail was sent to the user.": the password was reset to the default
+  password and the user was sent a mail.
 - "The password was reset to the default password. No mail was sent because the user is inactive.": the user is inactive. The
   password was reset, in green, and no mail was sent.
 - "The password was reset to the default password, but the mail could not be sent. The error is in the error log.": the password
@@ -508,7 +508,7 @@ Fields and buttons:
 - The card "Department details" is the form. A star (*) marks a box you must fill in:
   - Department Code: BMMS fills it in; you cannot change it.
   - Department Name *.
-  - Display Order No *: digits only, at most 3.
+  - Display Order No *: a number from 0 to 999.
   - Status: Active or InActive. It is greyed when you add a department and open when you edit one.
 - The form has the buttons Save and Cancel. When you edit a department, the first button reads Update.
 
@@ -523,7 +523,9 @@ After Save, Update or Delete the list is shown again with the message above it.
 
 Messages and what to do:
 
-- "Department Name is required field" and "Display Order is required field": fill in the box that the message names.
+- "Display Order must be a number from 0 to 999.": type a whole number from 0 to 999 in Display Order No. The form
+  stays open.
+- "Department Name is required field" and "Display Order is a required field.": fill in the box that the message names.
   The form stays open.
 - "Duplicate Department not allowed": another department has this name (capital letters make no difference). Choose
   another name.
@@ -768,9 +770,9 @@ Messages and what to do:
 - "Incorporation Date is required.": choose the Incorporation Date.
 - "Duplicate Committee Name not allowed": another committee has this name (capital letters make no difference). Choose
   another name.
-- "Meeting starting no must be greater then zero." (the screen's spelling): type 1 or more in Meeting Start No.
+- "Meeting starting no must be greater than zero.": type 1 or more in Meeting Start No.
 - "Record deleted successfully.": the committee was deleted.
-- "This is master record. So you cannot delete.": this committee is a master record and cannot be deleted.
+- "This is a master record, so you cannot delete it.": this committee is a master record and cannot be deleted.
 - "You cannot delete this record, because it has references.": the committee is in use, so it cannot be deleted.
 
 ![Committee Master, the list of the committees](images/controller-committee-master-list.png)
@@ -851,7 +853,7 @@ Fields and buttons:
 
 - The card "Meetings" has the drop-down "Committee Name" ("- Select -", then the active committees) and Add. When you
   choose a committee, its meetings are listed. The columns are S.No., Meeting No, Committee Name, Place, Venue, Meeting
-  Date, MeetingTime (the time, followed by "Hrs."), Agenda Submission Date, Edit and Delete. Click a column heading to
+  Date, Meeting Time (the time, followed by "Hrs."), Agenda Submission Date, Edit and Delete. Click a column heading to
   sort the list. When the committee has no meeting, the list says "No such records found".
 - The card "Meeting details" is the form. A star (*) marks a box you must fill in:
   - Committee Name: the committee you chose; you cannot change it.
@@ -1146,12 +1148,12 @@ Open it from the Master menu, item Subject Type. The page is headed "Subject Typ
 Fields and buttons:
 
 - The card "Subject types" shows the list. Add opens an empty form. The columns are S.No., Subject Type Code, Subject
-  Type Name and Status. Each row has Edit and Delete. Click a column heading to sort the list. When there is no subject
-  type, the list says "No such records found".
+  Type Name, Display Order and Status. Each row has Edit and Delete. The list is in display order, lower numbers first;
+  click a column heading to sort it another way. When there is no subject type, the list says "No such records found".
 - The card "Subject type details" is the form. A star (*) marks a box you must fill in:
   - Subject Type Code: BMMS fills it in; you cannot change it.
   - Subject Type Name *.
-  - Display Order No *: digits only, at most 3.
+  - Display Order No *: a number from 0 to 999.
   - Status: Active or InActive. It is greyed when you add a subject type and open when you edit one.
 - The form has the buttons Save and Cancel. When you edit a subject type, the first button reads Update.
 
@@ -1166,7 +1168,9 @@ Messages and what to do:
 
 - "Successfully Saved": the subject type was saved. The list is shown again.
 - "Record Not Saved": the subject type was not saved. Try again.
-- "Subject Type Name is required field" and "Display Order is required field": fill in the box that the message names.
+- "Display Order must be a number from 0 to 999.": type a whole number from 0 to 999 in Display Order No. The form
+  stays open.
+- "Subject Type Name is required field" and "Display Order is a required field.": fill in the box that the message names.
   The form stays open.
 - "Duplicate Subject Type not allowed": another subject type has this name (capital letters make no difference). Choose
   another name.
@@ -1200,7 +1204,7 @@ Steps:
 
 1. To add a decision type, press Add, type the Decision Type Name and press Save.
 2. To change a decision type, press Edit on its row, change the boxes and press Update.
-3. To delete a decision type, press Delete on its row and answer OK to the question that BMMS asks.
+3. To delete a decision type, press Delete on its row and answer OK to "Are you sure you want to delete this decision type?".
 4. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -1406,7 +1410,7 @@ A user with history cannot be deleted: deactivate the user instead. See "User Ma
 
 1. Open "Reset Password" in the Admin menu. Choose the user in the "User :" drop-down.
 2. Press "Reset Password" and answer OK to "Are you sure to reset password?".
-3. BMMS says "New passward was sent through mail." (the screen shows this text with that spelling). The password is now the default password and the user is sent a mail.
+3. BMMS says "The password was reset to the default password. A mail was sent to the user." The password is now the default password and the user is sent a mail.
 
 See "Reset Password" under "Screens" for the other messages.
 

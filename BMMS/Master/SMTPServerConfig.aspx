@@ -85,8 +85,8 @@
             <p class="wb-help">
                 A new or reset database has a safe default that sends no real mail: server localhost, port 25,
                 no login, From noreply@example.invalid, no Bcc. Until real settings are entered here, every
-                mail fails, and a new agenda item is not saved because its mail fails. For testing, run a local
-                mail catcher on port 25.</p>
+                mail fails. A new agenda item is still saved, and the screen says that the mail could not be
+                sent. For testing, run a local mail catcher on port 25.</p>
         </div>
     </div>
 </asp:Content>

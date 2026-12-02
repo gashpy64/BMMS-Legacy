@@ -1457,6 +1457,9 @@ namespace BMMS.Master
         #region rdoAgendaType_SelectedIndexChanged
         protected void rdoAgendaType_SelectedIndexChanged(object sender, EventArgs e)
         {
+            // Step SF3: a message of the earlier choice (for example the PDF-only refusal) does not stay on screen
+            MsgHide();
+
             if (rdoAgendaType.Text == "Entry")
             {
                 ftxtAgendaText.Visible = true;
@@ -1492,6 +1495,9 @@ namespace BMMS.Master
         {
             // Step A2a: rich text over the limit (Web.config): the whole post is refused, no file is kept
             if (RichTextEditor.IsTooLong(this)) { MsgDisplay(RichTextLimits.TooLongMessage); return; }
+
+            // Step SF3: a newly chosen file clears the earlier message (as the agenda text file does)
+            MsgHide();
 
             if (fuAttachment.HasFile)
             {
@@ -1538,7 +1544,7 @@ namespace BMMS.Master
                 }
                 else
                 {
-                    MsgDisplay("Attachment upload suppport pdf files only.");
+                    MsgDisplay("Only PDF files can be attached.");
                     ScriptManager.GetCurrent(this).SetFocus(fuAttachment.ClientID);
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "scroll", "window.scrollTo(0,0); document.getElementById('divProgress').style.visibility = 'hidden'", true);
                 }
@@ -1591,7 +1597,7 @@ namespace BMMS.Master
 
                     ftxtAgendaText.Visible = false;
 
-                    MsgDisplay("Agenda text upload suppport pdf files only.");
+                    MsgDisplay("Only a PDF file can be uploaded as agenda text.");
                     ScriptManager.GetCurrent(this).SetFocus(FileUploadAgendaText.ClientID);
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "scroll", "window.scrollTo(0,0); document.getElementById('divProgress').style.visibility = 'hidden'", true);
                 }

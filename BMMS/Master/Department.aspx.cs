@@ -181,10 +181,10 @@ namespace BMMS.Master
                     myDept.DepartmentId = Convert.ToInt16(hdnDeptId.Value);
                     myDept.DepartmentCode = txtDeptCode.Text.Trim();
                     myDept.DepartmentName = txtDeptName.Text.Trim();
-                    if (txtOrderNo.Text.Trim() == string.Empty)
-                        myDept.OrderNo = 0;
-                    else
-                        myDept.OrderNo = Convert.ToInt16(txtOrderNo.Text.Trim());
+                    // Step SF3: PageValidation has refused an empty or wrong Display Order; no 0 for an empty box
+                    int orderNo;
+                    Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
+                    myDept.OrderNo = orderNo;
                     myDept.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
                     myDept.CreatedOn = System.DateTime.Now;
                     myDept.CreatedBy = int.Parse(Session["UserId"].ToString());
@@ -223,6 +223,15 @@ namespace BMMS.Master
         #region PageValidation
         private bool PageValidation()
         {
+            // Step SF3: the Display Order rule on the server too (the browser checks only that the box is filled)
+            int orderNo;
+            string orderRefusal = Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
+            if (orderRefusal != null)
+            {
+                MsgDisplay(orderRefusal);
+                ScriptManager.GetCurrent(this).SetFocus(txtOrderNo.ClientID);
+                return false;
+            }
 
             DataTable dtDepartment = (DataTable)ViewState["dtDepartment"];
 

@@ -205,7 +205,7 @@ namespace BMMS.Master
                     }
                     else
                     {
-                        sMsg = "Aganda not finalized for this meeting.  So you cannot update minutes.";
+                        sMsg = "The agenda for this meeting is not finalized, so you cannot update the minutes.";
                         MsgDisplay(sMsg);
                     }
 

@@ -101,7 +101,7 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField SortExpression="MeetingTime">
                                         <HeaderTemplate>
-                                            <asp:LinkButton ID="lnk5" runat="server" Text="MeetingTime" CommandName="Sort" CommandArgument="MeetingTime"></asp:LinkButton>
+                                            <asp:LinkButton ID="lnk5" runat="server" Text="Meeting Time" CommandName="Sort" CommandArgument="MeetingTime"></asp:LinkButton>
                                         </HeaderTemplate>
                                         <ItemTemplate>
                                             <asp:Label ID="lblMeetingTime" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("MeetingTime")) %>'></asp:Label> Hrs.

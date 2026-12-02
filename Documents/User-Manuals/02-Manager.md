@@ -115,7 +115,7 @@ Work you had not saved is lost.
 | "Confirm Password is required field" | Type the new password again in "Confirm Password". |
 | "The password should contain combination of UpperCase, LowerCase, Number and Special Character" | Add what is missing. See "Password rules". |
 | "Password & Confirm Password must be same" | The two new passwords differ. Both boxes are cleared. Type the new password again in both. |
-| "Plese enter correct old password." | The old password is not right. Type it again in "Old Password". |
+| "Please enter the correct old password." | The old password is not right. Type it again in "Old Password". |
 | "Password length minimum of 6 characters in length" | Use a longer password (at least 7 characters). |
 
 ## Screens
@@ -447,10 +447,9 @@ Messages and what to do:
 - "The text is too long. Shorten it or attach the document as a file.": shorten the text, or attach the document as a PDF
   file.
 - "An attached file name is not valid. Remove the file and attach it again.": nothing was saved and the form is closed. For a new item press Add and enter it again; for an item you were changing, open it again with Edit. Attach the file again and press Save or Update.
-- "Attachment upload suppport pdf files only.": the file you chose under "Choose a PDF to attach" is not a PDF. Choose a
-  PDF (the screen shows this text with that spelling).
-- "Agenda text upload suppport pdf files only.": the file you chose in "Agenda text file" is not a PDF. Choose a PDF (the
-  screen shows this text with that spelling).
+- "Only PDF files can be attached.": the file you chose under "Choose a PDF to attach" is not a PDF. Choose a PDF.
+- "Only a PDF file can be uploaded as agenda text.": the file you chose in "Agenda text file" is not a PDF. Choose a
+  PDF.
 - "Record Not Saved": nothing was saved. Try again, and tell your Admin if it comes back.
 - "Successfully Saved": the item is saved (green). The mails of your items are described in "Alerts and mails you
   receive".
@@ -754,7 +753,7 @@ unread. If the item no longer exists, BMMS says "This item no longer exists."
 |---|---|---|
 | "Invalid User Id / Password" | The User ID or the password is not right. | Both boxes are cleared. Type them again. Remember that the User ID is case sensitive. If you do not know your password, see "If you forget your password". |
 | "Your account is inactive. Contact the administrator." or "Your access has changed. Please sign in again." | Your account was made inactive, or your role or your departments were changed. BMMS ended your session. | For the first message, contact your Admin. For the second, sign in again. |
-| "Plese enter correct old password." (the screen shows this text with that spelling) | The old password is not right. | Type it again in "Old Password". |
+| "Please enter the correct old password." | The old password is not right. | Type it again in "Old Password". |
 | "Password length minimum of 6 characters in length" | The new password is too short. | Use a longer password (at least 7 characters). See "Password rules". |
 | You pressed Save or Update, the list screen opened again and what you typed is gone | After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept. | Read the message above the list. If the item was not saved, press Add and enter it again, or open it again with Edit. |
 | "The meeting date has passed, so agenda items can no longer be added to this meeting." or "The meeting date has passed, so agenda items can no longer be edited or deleted." | The date of the meeting has passed. | You cannot add an item after the meeting date, and you cannot open or update an item of a meeting whose date has passed. |

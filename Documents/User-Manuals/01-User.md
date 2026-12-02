@@ -114,7 +114,7 @@ Work you had not saved is lost.
 | "Confirm Password is required field" | Type the new password again in "Confirm Password". |
 | "The password should contain combination of UpperCase, LowerCase, Number and Special Character" | Add what is missing. See "Password rules". |
 | "Password & Confirm Password must be same" | The two new passwords differ. Both boxes are cleared. Type the new password again in both. |
-| "Plese enter correct old password." | The old password is not right. Type it again in "Old Password". |
+| "Please enter the correct old password." | The old password is not right. Type it again in "Old Password". |
 | "Password length minimum of 6 characters in length" | Use a longer password (at least 7 characters). |
 
 ## Screens
@@ -334,8 +334,8 @@ are green):
 | "The department does not match your department. Nothing was saved." | The department on the form is not your department. Press Cancel and start again. If the message comes back, tell your Admin. |
 | "The text is too long. Shorten it or attach the document as a file." | Shorten the text, or attach the document as a PDF file. |
 | "An attached file name is not valid. Remove the file and attach it again." | Nothing was saved and the form is closed. For a new item press Add and enter it again; for an item you were changing, open it again with Edit. Attach the file again and press Save or Update. |
-| "Attachment upload suppport pdf files only." | The file you chose under "Choose a PDF to attach" is not a PDF. Choose a PDF (the screen shows this text with that spelling). |
-| "Agenda text upload suppport pdf files only." | The file you chose in "Agenda text file" is not a PDF. Choose a PDF (the screen shows this text with that spelling). |
+| "Only PDF files can be attached." | The file you chose under "Choose a PDF to attach" is not a PDF. Choose a PDF. |
+| "Only a PDF file can be uploaded as agenda text." | The file you chose in "Agenda text file" is not a PDF. Choose a PDF. |
 | "Your manager ([name]) is inactive, so this agenda item cannot be sent for approval. Ask the administrator to assign you an active manager." | The person you report to is not active. Nothing was saved. Ask your Admin to give you an active Reporting Person. |
 | "No Controller is active, so this agenda item cannot be sent for approval. Ask the administrator to activate a Controller." | Your item would go straight to the Controllers, and none is active. Nothing was saved. Ask your Admin to activate a Controller. |
 | "Not saved: the department [department name] has no active Manager. Ask the Admin to nominate a Manager for the department." | Your item was not saved, because its department has no active Manager and BMMS is set to refuse such items. Nothing was sent. Ask the Admin to nominate a Manager for the department, then enter the item again. |
@@ -509,7 +509,7 @@ changed later, the alert comes back, unread. If the item no longer exists, BMMS 
 |---|---|---|
 | "Invalid User Id / Password" | The User ID or the password is not right. | Both boxes are cleared. Type them again. Remember that the User ID is case sensitive. If you do not know your password, see "If you forget your password". |
 | "Your account is inactive. Contact the administrator." or "Your access has changed. Please sign in again." | Your account was made inactive, or your role or your departments were changed. BMMS ended your session. | For the first message, contact your Admin. For the second, sign in again. |
-| "Plese enter correct old password." (the screen shows this text with that spelling) | The old password is not right. | Type it again in "Old Password". |
+| "Please enter the correct old password." | The old password is not right. | Type it again in "Old Password". |
 | "Password length minimum of 6 characters in length" | The new password is too short. | Use a longer password (at least 7 characters). See "Password rules". |
 | You pressed Save or Update, the list screen opened again and what you typed is gone | After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept. | Read the message above the list. If the item was not saved, press Add and enter it again, or open it again with Edit. |
 | "The meeting date has passed, so agenda items can no longer be added to this meeting." or "The meeting date has passed, so agenda items can no longer be edited or deleted." | The date of the meeting has passed. | You cannot add an item after the meeting date, and you cannot open or update an item of a meeting whose date has passed. |

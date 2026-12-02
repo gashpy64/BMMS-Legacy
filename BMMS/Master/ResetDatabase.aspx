@@ -41,8 +41,8 @@
                         <p class="wb-help">
                             Replaced: the mail settings (SMTP Configuration) get a safe default that sends no real
                             mail: server localhost, port 25, no login, From noreply@example.invalid, no Bcc. Until
-                            real settings are entered there, every mail fails, and a new agenda item is not saved
-                            because its mail fails.</p>
+                            real settings are entered there, every mail fails. A new agenda item is still saved,
+                            and the screen says that the mail could not be sent.</p>
                         <p class="wb-help">
                             Afterwards you are signed out. Sign in as <strong>admin</strong> with the default
                             password; you will be asked to choose a new one at once.</p>

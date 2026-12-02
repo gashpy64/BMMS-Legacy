@@ -171,10 +171,10 @@ namespace BMMS.Master
                     mySubjectType.SubjectTypeId = Convert.ToInt16(hdnSubjectTypeId.Value);
                     mySubjectType.SubjectTypeCode = txtSubjectTypeCode.Text.Trim();
                     mySubjectType.SubjectTypeName = txtSubjectTypeName.Text.Trim();
-                    if (txtOrderNo.Text.Trim() == string.Empty)
-                        mySubjectType.OrderNo = 0;
-                    else
-                        mySubjectType.OrderNo = Convert.ToInt16(txtOrderNo.Text.Trim());
+                    // Step SF3: PageValidation has refused an empty or wrong Display Order; no 0 for an empty box
+                    int orderNo;
+                    Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
+                    mySubjectType.OrderNo = orderNo;
                     mySubjectType.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
                     mySubjectType.CreatedOn = System.DateTime.Now;
                     mySubjectType.CreatedBy = int.Parse(Session["UserId"].ToString());
@@ -210,6 +210,15 @@ namespace BMMS.Master
         #region PageValidation
         private bool PageValidation()
         {
+            // Step SF3: the Display Order rule on the server too (the browser checks only that the box is filled)
+            int orderNo;
+            string orderRefusal = Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
+            if (orderRefusal != null)
+            {
+                MsgDisplay(orderRefusal);
+                ScriptManager.GetCurrent(this).SetFocus(txtOrderNo.ClientID);
+                return false;
+            }
 
             DataTable dtSubjectType = (DataTable)ViewState["dtSubjectType"];
 
