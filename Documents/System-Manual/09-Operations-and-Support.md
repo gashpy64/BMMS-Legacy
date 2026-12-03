@@ -3,28 +3,211 @@
 - Title: Operations and Support
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: user-ud1a
-- Last updated by: WF2a, based on 021e946
+- Applies to: SY1 (the chapter written: Daily operation, Backup and restore, Logs, Common support cases, Reset Database, Support contact); the rest user-ud1a
+- Commit: cc84676
+- Last updated by: SY1, based on cc84676 (the whole chapter); WF2a, based on 021e946 (the skeleton)
 - Status: Draft
-- Verified against: none yet
-- To confirm: chapter not written yet (WF2b2)
+- Verified against: for SY1: BMMS/Global.asax.cs (Application_Start, Application_Error, WriteSafeAnswer), BMMS/Master/BackupDatabase.aspx and BackupDatabase.aspx.cs, BMMSBAL/Sql_Backup_Mgr.cs, BMMSBAL/Utilities.cs (LogUnhandledError, DescribeForLog, WriteErrorLog), BMMS/PageAccessModule.cs (Log, LogUser, Clean and the six action words), BMMS/Master/ResetDatabase.aspx.cs (Page_Init, Page_Load, btnResetDatabase_Click), BMMSBAL/Mail_Mgr.cs (AddMailAddresses: the skipped-address entry), BMMS/Report/SendMail.aspx.cs (the Temp clean-up), BMMS/Web.config (hiddenSegments), a search of the .cs, .sql and .ps1 files for a timer or a scheduled job (none in the application); Database/README.md (section "Step 29: Reset Database made safe" and the Known items of steps WF2g, AZ1, GM1a gate B and UN6c1); the "Common problems" tables of User-Manuals/01-User.md, 02-Manager.md, 03-Controller.md and 04-Admin.md; System-Manual 02, 03, 04, 05, 07 and 08 (the sections this chapter points to); the owner's answer in the SY1 plan approval (2026-12-03: the pointer to 03 for a restore on a new server)
+- To confirm: the support contact address (given by the owner; a mail address is refused by Check-Documents); who takes the regular SQL Server backups of BMMS outside the application, how often and where they are kept; the retention period of the error log files and of PageAccessLog.txt; how a client's first install uses Reset Database (or the coming install-all script)
+
+This chapter is for the person who installs and supports BMMS at a client. It says what runs, where
+to look when something goes wrong, and what to do. Where another chapter already holds the details,
+this chapter points to it instead of copying it.
 
 ## Daily operation
 
-[[CONFIRM: not written yet (WF2b2)]]
+BMMS has no scheduled work of its own. `Application_Start` in BMMS/Global.asax.cs is empty, and the
+application code has no timer and no SQL Server Agent job. Everything happens when a user acts:
+
+- Alerts and alert mails are written and sent when an item is saved, approved, rejected or finalised
+  (07-Mail, "When mail is sent").
+- Send Mail removes files older than 24 hours from `Files\Temp` when someone uses Send Mail
+  (03-Deployment-and-Installation, "Folders the application writes to").
+- The session check runs on every signed-in request (08-Security, "Page access").
+
+Regular checks for the support person:
+
+| Check | Where | What to look for |
+|---|---|---|
+| The error log of the day | `<site>\Log\yyyy_MM_dd_ErrorLog.txt` | Any entry: each one is an error a user met (see "Logs") |
+| The page access log | `<site>\App_Data\PageAccessLog.txt` | DENIED and DENIED-PAGE lines (a user tried a page of another role), SESSION-CHECK-ERROR lines (the database could not be read during the session check), POLICY-NOT-LOADED lines (PageAccess.xml could not be read) |
+| A recent backup | Backup Database page, or the SQL Server backup folder | The date of the last backup (see "Backup and restore") |
+| Installed steps | `Database/BMMS-Check-InstalledSteps.sql` on BMMS (it only reads) | Every step Installed (03-Deployment-and-Installation, "Checking installed steps") |
+| Disk space | The disk of the site folder | The two log files grow without limit (see "Logs") |
 
 ## Backup and restore
 
-[[CONFIRM: not written yet (WF2b2)]]
+### The Backup Database page
+
+Backup Database is on the Admin menu and only an Admin can open it or press its button (the page
+checks the role on load and again on the click). What the button does:
+
+1. The browser asks "Are you sure to Create Database Backup?".
+2. The page builds the file name `SqlBakup-yyyy-MM-dd-HH-mm-ss.bak` (the prefix is spelt this way
+   in the code) in the folder `<site>\Files\SqlBackup`.
+3. BMMSBAL/Sql_Backup_Mgr.cs creates the folder when it is missing and runs
+   `BACKUP DATABASE [<current database>] TO DISK = <path> WITH INIT, CHECKSUM, NAME = N'BMMS Archive'`
+   on the application's own connection, with a timeout of 600 seconds. SQL Server itself writes the
+   file, so the SQL Server service account must be able to write to that folder, and the path is a
+   path on the SQL Server machine.
+4. When the backup has returned, one row is written to Audit_Trail_SqlBackup (file name, user, time,
+   IP address, server URL) and the list on the page is refreshed.
+
+On success the page shows no message: the new row at the top of the list is the only sign that the
+backup was made. The note under the button names the full folder on the server.
+
+The folder is hidden from browsers: BMMS/Web.config hides the path segment `SqlBackup` (as it hides
+`Log` and `PDF`), so IIS answers 404 for such a URL. A backup holds all the data of BMMS; keep the
+folder and any copies where only authorised people can read them. Known item WF2g (Database/README.md)
+asks for the backups to move to a folder outside the web root before the fresh install.
+
+On Azure SQL Database the page cannot work (`BACKUP DATABASE TO DISK` does not run there; Known item
+AZ1).
+
+### When the backup fails
+
+`btnBackupDatabase_Click` has no error handling of its own and the page has no UpdatePanel. When the
+backup fails (for example a folder the SQL Server service account cannot write, the 600-second
+timeout, or Azure SQL Database), the error goes to `Application_Error` in BMMS/Global.asax.cs:
+
+- What the user sees: a short fixed page with the heading "Error", HTTP status 500, and the text
+  "This action could not be completed because of an error on the server. The error is in the error
+  log. Open the page again and check what was saved before you try again.", with the links "Open the
+  page again" and "Back to home". Nothing on it says that the backup failed or why.
+- Where it is logged: one entry in the error log of the day (`<site>\Log\yyyy_MM_dd_ErrorLog.txt`)
+  with Class Name "Global", Method Name "Application_Error POST", and in Description the exception
+  text (the SQL Server message), the page path and the user id.
+- What is not written: no Audit_Trail_SqlBackup row, because the row is written only after the
+  backup returned. The list on the page therefore shows no new row.
+
+To find the cause, read the Description of that entry: a message about access to the file or folder
+points to the permissions of the SQL Server service account on `Files\SqlBackup`; a timeout points to
+the size of the database or a busy server. This behaviour is Known item WF2g; a later step is to show
+a message on the page itself.
+
+### Backups outside BMMS and restore
+
+The Backup Database page is a manual button only. Regular backups of BMMS by SQL Server itself (a
+maintenance plan or an Agent job) are not part of the application.
+[[CONFIRM: who takes the regular SQL Server backups of BMMS outside the application, how often, and where they are kept]]
+
+Restore, the backup before every database step and the way back from a step are in other chapters:
+
+- 03-Deployment-and-Installation, "Safe way to install any step": restore a backup under another
+  BMMS name for a test, never over BMMS or an existing test database; back up BMMS before every step.
+- 03-Deployment-and-Installation, "Upgrading an existing installation" and "Rolling back a step":
+  the Rollback scripts of steps 33 to 59, their order and refusals; for steps 1 to 31 and D1 the
+  backup taken before the step is the only way back.
+- 03-Deployment-and-Installation, "Folders the application writes to": `Files\SqlBackup` and who
+  writes it.
+- 04-Database, "Reset Database and backup": the two backup procedures and the table.
+
+A restore on a new server follows the same SSMS steps as in 03 (Restore Database, the database name
+and the two file names), then the connection settings of 02-Development-Environment, "Connection
+settings (placeholders only)".
 
 ## Logs
 
-[[CONFIRM: not written yet (WF2b2)]]
+BMMS writes two log files and several log tables.
+
+| Log | Where | Written by | One entry |
+|---|---|---|---|
+| Error log | `<site>\Log\yyyy_MM_dd_ErrorLog.txt`, one file per day | `Utilities.WriteErrorLog` (BMMSBAL/Utilities.cs) | A line of 125 dashes; "Date & Time : " (long date and long time); "Class  Name : "; "Method Name : "; "Description : "; a closing line of dashes |
+| Page access log | `<site>\App_Data\PageAccessLog.txt`, one file | PageAccessModule (BMMS/PageAccessModule.cs) | One line of six columns separated by tabs: time (yyyy-MM-dd HH:mm:ss), action, user ("Name (login)"), role, page, reason |
+| Mail log | Table Audit_Trail_SendMail | Mail_Mgr after the mail server accepted a mail | 07-Mail, "Mail log" |
+| Audit tables, change log, history tables | Audit_Trial_Login, Audit_Trail_Master, Audit_Trail_SqlBackup, Governance_Change_Log and others | The procedures | 08-Security, "Audit trail"; 04-Database, "The audit tables" |
+
+The error log. Every error a user meets ends here, by one of three paths: an error caught by the page
+(the Error page with Exit), an error not caught (the short fixed page), or an error in an
+UpdatePanel postback (the message bar). The paths and their texts are in 05-Application-Code, "Error
+handling" and "Utilities.WriteErrorLog and the log file". Mail failures are written here too, with
+the cause (07-Mail, "Mail failure after a save"). The folder `Log` is created when it is missing and
+is hidden from browsers (Web.config, segment `Log`). Two requests never write at the same moment (a
+lock), and a failure to write the log never stops the request.
+
+The page access log. The action word of a line is one of: WOULD-DENY (LogOnly mode: a request that
+would be refused), DENIED (a request refused by PageAccess.xml) and DENIED-PAGE (a request refused by
+the page's own role check), both answered with the "Access denied" page,
+SESSION-ENDED (the session check ended a session because the user's status, role or departments
+changed; the reason column says which), SESSION-CHECK-ERROR (the database could not be read during the
+session check; the request got the error page and nothing was ended) and POLICY-NOT-LOADED
+(PageAccess.xml could not be read; only the login rule was applied). Control characters in a value are
+replaced by a space, so one request is always one line. `App_Data` is never served by IIS. The modes
+and the rules are in 08-Security, "Page access".
+
+What the logs never hold:
+
+- The error log: no form values (so no password and no mail password), and the value a user typed
+  that request validation refused is written as "(value not logged)". It does hold the exception text
+  and stack, the page path without the query string, and the user id.
+- The page access log: no form values and no query string; it holds the user's name and login, the
+  role and the page.
+- The mail log: no mail that failed (only the error log has it), and not the Bcc (07-Mail, "Mail
+  log").
+- No log holds a password, a password hash or the SMTP password.
+
+Both log files hold personal data all the same: the error log holds user ids, the exception texts
+(which can quote values from the data) and the mail addresses that were skipped as not valid; the page
+access log holds names and logins. Keep them, and clear them, like the backups: readable by authorised
+people only.
+
+Retention. BMMS never deletes an error log file or PageAccessLog.txt: the error log adds a file every
+day there is an error, and PageAccessLog.txt is one file that grows without limit. Watch the free
+space of the disk that holds the site folder, and clear old files by hand (keep the files of the
+period a support case may still need). [[CONFIRM: the retention period of the error log files and of PageAccessLog.txt: how long they are kept, and who removes them]]
+The log tables have no purge procedure either; Reset Database clears the audit tables and the mail
+log (08-Security, "Audit trail").
 
 ## Common support cases
 
-[[CONFIRM: not written yet (WF2b2)]]
+Users are told in their manuals to tell their Admin, or the organisation's BMMS support, and that the
+details are in the error log. This table is the support side of the same cases.
+
+| Symptom (what the user reports) | Where to look | Cause and fix |
+|---|---|---|
+| "... was saved, but the mail could not be sent. The error is in the error log." (any page), or every mail fails | Error log of the day: the Mail_Mgr entry | The item or decision is saved; only the mail failed. A new or reset database has the safe mail default (localhost, port 25, no login), so every mail fails until real settings are entered on SMTP Configuration. Otherwise the entry names the cause: the settings, skipped addresses, or a recipient procedure that refused (07-Mail, "Mail failure after a save") |
+| "Access denied" with "Your role does not have access to this page." | Page access log: a DENIED or DENIED-PAGE line with the user, role and page | The user's role does not use that page (PageAccess.xml). Nothing to fix unless the role is wrong; the Admin changes the role in User Master |
+| "Your access has changed. Please sign in again." or "Your account is inactive. Contact the administrator." | Page access log: a SESSION-ENDED line; the reason column | The Admin changed the user's status, role or departments, and the session check ended the session. The user signs in again; an inactive user is activated by the Admin |
+| The short "Error" page ("This action could not be completed because of an error on the server ...") or the Error page with Exit | Error log: the entry at that time, with the page and the user id | Read the Description. A database error names the procedure; a missing procedure after a deploy means a database step is not installed (run BMMS-Check-InstalledSteps.sql; 03-Deployment-and-Installation) |
+| A message bar "This action could not be completed ... Reload the page ..." or "The server did not answer in time ..." | Error log: an "AsyncPostBack" entry | An error or a timeout in an UpdatePanel postback; read the Description as above |
+| Backup Database: no new row in the list, or the error page after the button | Error log: Class "Global", Method "Application_Error POST" | The backup failed; see "When the backup fails" above |
+| Reset Database: "The reset did not run; nothing was changed. The error is in the error log." | Error log: Class "ResetDatabase", Method "btnResetDatabase_Click" | Nothing was changed (one transaction). A permission error at DBCC CHECKIDENT means the application login may not reset identity counters (Known item GM1a gate B: do not grant db_ddladmin or db_owner to the application login; the fix is still to be decided). See "Reset Database" |
+| The generic "BMMS - Error" page on every page right after an update | The site's `bin` folder; the error log | The build was not deployed with the update (the DLLs are not in `bin`); deploy the matching build (Known item AZ1, ux) |
+| Every page shows the error page and SESSION-CHECK-ERROR lines appear | Page access log; error log | The site cannot read the database: check the connection settings and that the database is online (02-Development-Environment, "Connection settings (placeholders only)" and "After a database is restored") |
+| "Not saved: this Manager is still needed.", "This is the last active Controller ..." and other refusals | The message itself | These are rules, not errors: nothing was changed. The user manuals give the step to take (04-Admin, "Common problems") |
 
 ## Reset Database
 
-[[CONFIRM: not written yet (WF2b2)]]
+Reset Database (Admin menu) deletes the data of the database the site is connected to and
+re-creates the default data. What it deletes, keeps and seeds is in 04-Database, "Reset Database and
+backup"; the steps of the procedure are not repeated here.
+
+What the page does (BMMS/Master/ResetDatabase.aspx.cs):
+
+- Only an Admin can open the page (anyone else gets "Access denied" before the page runs, and a visitor
+  who is not signed in goes to the sign-in page); the button is shown to an Admin only, and the role is
+  checked again on the click.
+- The page shows the name of the current database and the number of files in the upload and backup
+  folders. A reset does not remove those files.
+- The name of the database must be typed. The browser, the page and the procedure each compare it
+  (without regard to case). A wrong name: "The name you typed is not the name of this database.
+  Nothing was changed."
+- The confirm dialog says what will be deleted, that the organisation settings are kept, that the
+  mail settings are replaced by a safe default (localhost, port 25, no login, a sender address that
+  is not real; 07-Mail, "The safe default (step 30)"), that uploaded files are not removed, and that you then sign in as admin
+  with the default password and choose a new one.
+- On success the session is cleared and the login page opens.
+- On an error or a timeout: "The reset did not run; nothing was changed. The error is in the error
+  log." The reset runs in one transaction, so nothing is half done.
+
+Where it is used today: Database/README.md (step 29) has the real reset through the page tried on a
+separate database, never on BMMS_Test or BMMS; on BMMS_Test only the rolled-back Test script runs. The
+pictures of the user manuals are taken on BMMS_Demo, rebuilt with Reset Database
+(10-Testing-and-Release, "Release checklist for v1.1.0", item 2).
+[[CONFIRM: how a client's first install uses Reset Database (or the coming install-all script): whether the support person runs it on the new database, and when]]
+
+Before a reset on any database with data that matters, take a backup ("Backup and restore").
+
+## Support contact
+
+[[CONFIRM: the support contact address: the owner gave one in the SY1 plan approval, but Check-Documents refuses a real mail address in a document (Documents/_build/DocTools.ps1, Find-DocSecret); how it is to be recorded]]

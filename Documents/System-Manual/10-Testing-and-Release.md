@@ -3,11 +3,11 @@
 - Title: Testing and Release
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: VER1 (the new sections "Tagging and version numbers" in place of "Release tags and versions", and "Release checklist for v1.1.0"); WF4 (the tester waiver for a documents-only step; who writes in the documentation stage, in "Documentation audit"); WF2f (documents only: the step 42 test list, the line on the statistics of the MD Secretariat and the Admin); UD1d (the new section "Step 59 (UD1d): the Test script, the two changed older tests and the tester"; "Upkeep after a new database step": step 59 as the latest example); FU3 (the new section "Step 58 (FU3): the Test script, the changed Test 47, the older tests and the tester"; the Test 47 line of "Step 47 (FU1)"); AZ2 (the new section "Step 57 (AZ2): the Test script, the older tests and the tester"; "Upkeep after a new database step": step 57 as the latest example); AZ1 (the Site row of "What it is" and "How it is run": the build without ReferencePath, the pack order and the two runs); UI2a ("How it is run": the order of the packs); GM1a (the new section "Step 56 (GM1a): the Test script, the older tests, the access-matrix row and the tester"); IU1 (the new section "Step 55 (IU1): the Test script, the older tests and the tester"); UD1c (the new section "Step 54 (UD1c): the Test script, the older tests, the manager-scope pack, the fixture and the changed packs"; the packs row; the fixture notes: eleven qa_ accounts); UD1b (the new section "Step 53 (UD1b): the Test script, the older tests that follow step 53, the two-approvers pack, the changed packs"; the packs row); DA1 (the new section "Documentation audit (step DA1)"); MR1 (the new section "Step 52 (MR1): the Test script, the older tests, the session-check pack check 4b, the repair of BMMS_Test"; the pack line); RA1d (the new section "Step 51 (RA1d): the Test script, the changed expectation of step 18, the session-check pack" and the packs row of "What it is"); UN6e (the section "Step 50 (UN6e): the Test script, the page-assets pack, the results folder (WF3a3)" and the packs row of "What it is"); FU2b (the section "Step 49 (FU2b): the Test script, the changed expectation of step 47, the followup-reports pack"); FU2a (the section "Step 48 (FU2a): the Test script, the changed expectations of steps 43 and 45, the dashboard pack check 18"); FU1 (the section "Step 47 (FU1): the Test script, the followup pack and the run"); UN6d (the step 46 Test script section "Step 46 (UN6d): the Followup saves", the followup pack, the dashboard pack check 8, the packs line of the tester table); UN6c2b (the step 45 Test script section, "The dashboard pack since step UN6c2b", the fixture and baseline notes); UN6c2a (the step 44 Test script section, "The dashboard pack since step UN6c2a", check 4 of the dashboard pack, the fixture and baseline notes); UN6c1 (the step 43 Test script section, "The dashboard pack since step UN6c1", the fixture and baseline notes); UN6b (the step 42 Test script section, the dashboard pack, the memory preflight, the fixture's committee QA2, the baseline upkeep note); the rest RA1c2
-- Commit: 7cccf66
-- Last updated by: VER1, based on 7cccf66 (the two sections; lead 3 removed, leads 1 and 2 kept); WF4, based on 0ca5667 (the tester waiver, the documentation stage sentence); WF2f, based on 3cd5e12 (one line of the step 42 list); UD1d, based on 871901c (the step 59 section and the upkeep example); FU3, based on ae9fbb8 (the step 58 section and the Test 47 line); AZ2, based on 1b5ec0a (the new section for step 57; "Upkeep after a new database step")
+- Applies to: SY1 (the sections "Test database", "Test scripts and how to run them", "Reviewer stage", "Documentation stage" and "Exporting the documents" written; the two leads under "Tagging and version numbers" resolved); VER1 (the new sections "Tagging and version numbers" in place of "Release tags and versions", and "Release checklist for v1.1.0"); WF4 (the tester waiver for a documents-only step; who writes in the documentation stage, in "Documentation audit"); WF2f (documents only: the step 42 test list, the line on the statistics of the MD Secretariat and the Admin); UD1d (the new section "Step 59 (UD1d): the Test script, the two changed older tests and the tester"; "Upkeep after a new database step": step 59 as the latest example); FU3 (the new section "Step 58 (FU3): the Test script, the changed Test 47, the older tests and the tester"; the Test 47 line of "Step 47 (FU1)"); AZ2 (the new section "Step 57 (AZ2): the Test script, the older tests and the tester"; "Upkeep after a new database step": step 57 as the latest example); AZ1 (the Site row of "What it is" and "How it is run": the build without ReferencePath, the pack order and the two runs); UI2a ("How it is run": the order of the packs); GM1a (the new section "Step 56 (GM1a): the Test script, the older tests, the access-matrix row and the tester"); IU1 (the new section "Step 55 (IU1): the Test script, the older tests and the tester"); UD1c (the new section "Step 54 (UD1c): the Test script, the older tests, the manager-scope pack, the fixture and the changed packs"; the packs row; the fixture notes: eleven qa_ accounts); UD1b (the new section "Step 53 (UD1b): the Test script, the older tests that follow step 53, the two-approvers pack, the changed packs"; the packs row); DA1 (the new section "Documentation audit (step DA1)"); MR1 (the new section "Step 52 (MR1): the Test script, the older tests, the session-check pack check 4b, the repair of BMMS_Test"; the pack line); RA1d (the new section "Step 51 (RA1d): the Test script, the changed expectation of step 18, the session-check pack" and the packs row of "What it is"); UN6e (the section "Step 50 (UN6e): the Test script, the page-assets pack, the results folder (WF3a3)" and the packs row of "What it is"); FU2b (the section "Step 49 (FU2b): the Test script, the changed expectation of step 47, the followup-reports pack"); FU2a (the section "Step 48 (FU2a): the Test script, the changed expectations of steps 43 and 45, the dashboard pack check 18"); FU1 (the section "Step 47 (FU1): the Test script, the followup pack and the run"); UN6d (the step 46 Test script section "Step 46 (UN6d): the Followup saves", the followup pack, the dashboard pack check 8, the packs line of the tester table); UN6c2b (the step 45 Test script section, "The dashboard pack since step UN6c2b", the fixture and baseline notes); UN6c2a (the step 44 Test script section, "The dashboard pack since step UN6c2a", check 4 of the dashboard pack, the fixture and baseline notes); UN6c1 (the step 43 Test script section, "The dashboard pack since step UN6c1", the fixture and baseline notes); UN6b (the step 42 Test script section, the dashboard pack, the memory preflight, the fixture's committee QA2, the baseline upkeep note); the rest RA1c2
+- Commit: cc84676
+- Last updated by: SY1, based on cc84676 (the five sections, the two leads, the header); VER1, based on 7cccf66 (the two sections; lead 3 removed, leads 1 and 2 kept); WF4, based on 0ca5667 (the tester waiver, the documentation stage sentence); WF2f, based on 3cd5e12 (one line of the step 42 list); UD1d, based on 871901c (the step 59 section and the upkeep example); FU3, based on ae9fbb8 (the step 58 section and the Test 47 line); AZ2, based on 1b5ec0a (the new section for step 57; "Upkeep after a new database step")
 - Status: Draft
-- Verified against: for VER1: the owner decision of 2026-12-02 and the VER1 plan approval as given, BMMS/Properties/AssemblyInfo.cs, BMMSBAL/Properties/AssemblyInfo.cs and BMMSDAL/Properties/AssemblyInfo.cs (the three version lines), BMMSBAL/Common.cs (the footer version, lines 142 to 146), Documents/_build/DocTools.ps1 (Get-DocLabel); for WF4: CLAUDE.md (development workflow, steps 3, 4, 5 and 7, the agents line) and .claude/agents/doc-writer.md (description and opening text) as changed by the step, the owner decision of 2026-12-02 as given; for WF2f: Database/BMMS-Test-DashboardMeetings-Step42.sql (header lines 14 to 20 and lines 390 to 397); for step UD1d: Database/README.md (section Step UD1d: the Test script description, the two older-test changes, the results, Browser checks, Known items), the diffs of BMMS-Test-UserStatus-Stage2b.sql and BMMS-Test-ManagerScope-Step54.sql (read), the Test, tester (Tests\_results\2026-11-29_123206) and owner results as given; BMMS-Test-ManagerNewItem-Step59.sql was read only at its header and the Finalisation lines (its description is taken from Database/README.md); for step FU3: Database/README.md (section Step FU3: the Test script description, the Test 47 change, the older tests, the results, the tester paragraph, Browser checks), BMMS-Test-FollowupFinal-Step47.sql (diff), the Test, tester (Tests\_results\2026-11-28_223216) and owner results as given; BMMS-Test-ConfirmedDecision-Step58.sql was not read line by line (its description is taken from Database/README.md); for step AZ2: Database/README.md (section Step AZ2: the Test script description, the older tests, the results, the tester paragraph, "What to run where", Known items), Database/BMMS-Test-DatabaseLocal-Step57.sql (header lines), the Test, tester (Tests/_results/2026-11-27_000952) and owner results as given; for step AZ1: git diff HEAD (Tests/_runner/Tester.Common.ps1: the removed /p:ReferencePath line), Database/README.md (section Step AZ1: the tester paragraph), the tester runs 2026-11-26_224034 and 2026-11-26_225141 as given; for step UI2a: Tests/README.md (diff: the pack order note), Database/README.md (Known items of UI2a: the tester entry), the tester runs 2026-11-26_174407, 2026-11-26_175022 and 2026-11-26_213510 as given; for step GM1a: Database/README.md (section Step GM1a: the Test script description, the older tests, the results, the tester paragraph, "What to run where"), Tests/packs/access-matrix/expected.csv (diff), the diff of BMMS-Test-ResetDatabase.sql (listed), the Test and tester results as given (Tests/_results/2026-11-25_170101); the Test script of step 56 was not read line by line; for step IU1: Database/README.md (section Step IU1: the Test script description, the three older expected texts, the results, the tester paragraph, "What to run where"), the diffs of BMMS-Test-SystemAccount-Stage3.sql, BMMS-Test-FK-Procedures.sql and BMMS-Test-UserStatus-Stage2b.sql (listed in the step's diff; not read line by line), the Test and tester results as given (the tester run folder name 2026-11-25_105953 as given in the README); the Test script of step 55 was not read line by line; for step UD1c: Database/README.md (section Step UD1c: the Test script description, older tests, results, "What to run where"), Tests/README.md (diff), Tests/packs/manager-scope/README.md (read in full; pack.js and expected.json not read), Tests/packs/session-check/README.md (diff), Tests/fixture/BMMS-Quality-Fixture.sql and BMMS-Quality-Fixture-Check.sql (diff), Tests/_runner/Setup-Quality.ps1 and Tester.Common.ps1 (diff), Database/BMMS-Test-ManagerDepartment-Step33.sql and BMMS-Test-AgendaWaitingFor-Step44.sql (diff), the Test results and the tester runs as given (the run folder names were not given); the Test script of step 54 was not read line by line; for step UD1b: Database/README.md (section Step UD1b), Tests/README.md (diff), Tests/packs/two-approvers/README.md (read in full), Tests/packs/session-check/README.md and Tests/packs/dashboard/README.md and expected.json (diff), the diffs of the older Test scripts of steps 16, 31, 36, 37, 39 and 52, Tests/fixture/* (listed; the diff not read line by line), the Test results and the tester run 2026-11-23_182026 as given; the step 53 Test script, pack.js and expected.json of two-approvers were not read in full; for step DA1: CLAUDE.md (diff, the documentation audit rules), Documents/Audit/README.md, .claude/agents/doc-auditor.md, the DA1 test result as given (run DA-20261119-5f8c4fe; the run folder's figures taken from the step's record, not re-read); for step MR1: Database/README.md (section Step MR1: the Test script, the older tests, the repair of BMMS_Test, the tester paragraph), Tests/packs/session-check/README.md and pack.js (diff, listed as changed; not read line by line), the Test and tester results as given; the owner's tests of MR1 as given; for step RA1d: Database/README.md (section Step RA1d: the Test script description, the results, the tester paragraph, "What to run where"), Tests/README.md (diff), Tests/packs/session-check/README.md (read), Tests/packs/session-check/pack.js (not read in full), BMMS-Test-SystemAccount-Stage3.sql (diff), BMMS-Test-SessionCheck-Step51.sql (as described in Database/README.md, not read line by line), the Test results, the tester run 2026-11-19_104149 and the owner's tests as given; for step UN6e: Database/README.md (section Step UN6e: the Test script description, the results, the tester paragraph and WF3a3), Tests/README.md and Tests/_runner/Run-Tests.ps1 (diff), Tests/packs/page-assets/README.md (read), the Test results and the tester run 2026-11-18_123549 as given; the step 50 Test script and the pack.js and expected.json of page-assets were not read in full; for step FU2b: Database/README.md (section Step FU2b: the Test script description, the changed expected value, the tester paragraph, "What to run where"), Tests/packs/followup-reports/README.md (read), BMMS-Test-FollowupFinal-Step47.sql (diff), the Test results and the tester runs 2026-11-17_133514 and 2026-11-17_135000 as given; the step 49 Test script and pack.js were not read in full;
+- Verified against: for SY1: the 53 files Database/BMMS-Test-*.sql (headers; a search of each for BEGIN TRANSACTION, ROLLBACK, COMMIT, END CATCH and the database-name guard; the transaction ends of the scripts of steps 20, 34, 44, 51, 52, 55 and 56 read), Tests/README.md (the database BMMS_Quality and the two instances), Tools/Demo/README.md (BMMS_Demo), CLAUDE.md (development workflow, steps 1 to 9; house rules), .claude/agents/security-reviewer.md, ux-reviewer.md and ui-reviewer.md (the record and the severities), Documents/README.md ("Checks and export"), Documents/Standards/documents-spec.md (sections 9 to 11), System-Manual 02 ("The development workflow", "The build checks", "The agents", "Building without touching bin and obj") and 03 ("Safe way to install any step", "The database-name guard", "Upgrading an existing installation"), the owner's SY1 plan approval of 2026-12-03; for VER1: the owner decision of 2026-12-02 and the VER1 plan approval as given, BMMS/Properties/AssemblyInfo.cs, BMMSBAL/Properties/AssemblyInfo.cs and BMMSDAL/Properties/AssemblyInfo.cs (the three version lines), BMMSBAL/Common.cs (the footer version, lines 142 to 146), Documents/_build/DocTools.ps1 (Get-DocLabel); for WF4: CLAUDE.md (development workflow, steps 3, 4, 5 and 7, the agents line) and .claude/agents/doc-writer.md (description and opening text) as changed by the step, the owner decision of 2026-12-02 as given; for WF2f: Database/BMMS-Test-DashboardMeetings-Step42.sql (header lines 14 to 20 and lines 390 to 397); for step UD1d: Database/README.md (section Step UD1d: the Test script description, the two older-test changes, the results, Browser checks, Known items), the diffs of BMMS-Test-UserStatus-Stage2b.sql and BMMS-Test-ManagerScope-Step54.sql (read), the Test, tester (Tests\_results\2026-11-29_123206) and owner results as given; BMMS-Test-ManagerNewItem-Step59.sql was read only at its header and the Finalisation lines (its description is taken from Database/README.md); for step FU3: Database/README.md (section Step FU3: the Test script description, the Test 47 change, the older tests, the results, the tester paragraph, Browser checks), BMMS-Test-FollowupFinal-Step47.sql (diff), the Test, tester (Tests\_results\2026-11-28_223216) and owner results as given; BMMS-Test-ConfirmedDecision-Step58.sql was not read line by line (its description is taken from Database/README.md); for step AZ2: Database/README.md (section Step AZ2: the Test script description, the older tests, the results, the tester paragraph, "What to run where", Known items), Database/BMMS-Test-DatabaseLocal-Step57.sql (header lines), the Test, tester (Tests/_results/2026-11-27_000952) and owner results as given; for step AZ1: git diff HEAD (Tests/_runner/Tester.Common.ps1: the removed /p:ReferencePath line), Database/README.md (section Step AZ1: the tester paragraph), the tester runs 2026-11-26_224034 and 2026-11-26_225141 as given; for step UI2a: Tests/README.md (diff: the pack order note), Database/README.md (Known items of UI2a: the tester entry), the tester runs 2026-11-26_174407, 2026-11-26_175022 and 2026-11-26_213510 as given; for step GM1a: Database/README.md (section Step GM1a: the Test script description, the older tests, the results, the tester paragraph, "What to run where"), Tests/packs/access-matrix/expected.csv (diff), the diff of BMMS-Test-ResetDatabase.sql (listed), the Test and tester results as given (Tests/_results/2026-11-25_170101); the Test script of step 56 was not read line by line; for step IU1: Database/README.md (section Step IU1: the Test script description, the three older expected texts, the results, the tester paragraph, "What to run where"), the diffs of BMMS-Test-SystemAccount-Stage3.sql, BMMS-Test-FK-Procedures.sql and BMMS-Test-UserStatus-Stage2b.sql (listed in the step's diff; not read line by line), the Test and tester results as given (the tester run folder name 2026-11-25_105953 as given in the README); the Test script of step 55 was not read line by line; for step UD1c: Database/README.md (section Step UD1c: the Test script description, older tests, results, "What to run where"), Tests/README.md (diff), Tests/packs/manager-scope/README.md (read in full; pack.js and expected.json not read), Tests/packs/session-check/README.md (diff), Tests/fixture/BMMS-Quality-Fixture.sql and BMMS-Quality-Fixture-Check.sql (diff), Tests/_runner/Setup-Quality.ps1 and Tester.Common.ps1 (diff), Database/BMMS-Test-ManagerDepartment-Step33.sql and BMMS-Test-AgendaWaitingFor-Step44.sql (diff), the Test results and the tester runs as given (the run folder names were not given); the Test script of step 54 was not read line by line; for step UD1b: Database/README.md (section Step UD1b), Tests/README.md (diff), Tests/packs/two-approvers/README.md (read in full), Tests/packs/session-check/README.md and Tests/packs/dashboard/README.md and expected.json (diff), the diffs of the older Test scripts of steps 16, 31, 36, 37, 39 and 52, Tests/fixture/* (listed; the diff not read line by line), the Test results and the tester run 2026-11-23_182026 as given; the step 53 Test script, pack.js and expected.json of two-approvers were not read in full; for step DA1: CLAUDE.md (diff, the documentation audit rules), Documents/Audit/README.md, .claude/agents/doc-auditor.md, the DA1 test result as given (run DA-20261119-5f8c4fe; the run folder's figures taken from the step's record, not re-read); for step MR1: Database/README.md (section Step MR1: the Test script, the older tests, the repair of BMMS_Test, the tester paragraph), Tests/packs/session-check/README.md and pack.js (diff, listed as changed; not read line by line), the Test and tester results as given; the owner's tests of MR1 as given; for step RA1d: Database/README.md (section Step RA1d: the Test script description, the results, the tester paragraph, "What to run where"), Tests/README.md (diff), Tests/packs/session-check/README.md (read), Tests/packs/session-check/pack.js (not read in full), BMMS-Test-SystemAccount-Stage3.sql (diff), BMMS-Test-SessionCheck-Step51.sql (as described in Database/README.md, not read line by line), the Test results, the tester run 2026-11-19_104149 and the owner's tests as given; for step UN6e: Database/README.md (section Step UN6e: the Test script description, the results, the tester paragraph and WF3a3), Tests/README.md and Tests/_runner/Run-Tests.ps1 (diff), Tests/packs/page-assets/README.md (read), the Test results and the tester run 2026-11-18_123549 as given; the step 50 Test script and the pack.js and expected.json of page-assets were not read in full; for step FU2b: Database/README.md (section Step FU2b: the Test script description, the changed expected value, the tester paragraph, "What to run where"), Tests/packs/followup-reports/README.md (read), BMMS-Test-FollowupFinal-Step47.sql (diff), the Test results and the tester runs 2026-11-17_133514 and 2026-11-17_135000 as given; the step 49 Test script and pack.js were not read in full;
   for step FU2a: Database/README.md (section Step FU2a: the Test script description, the changed expected values, the tester paragraph, "What to run where"), Tests/packs/dashboard/README.md (diff), Database/BMMS-Test-DashboardAlerts-Step43.sql and BMMS-Test-DashboardSummary-Step45.sql (diff stat only), the Test script result (43 of 43) and the tester run 2026-11-16_181041 as given; the step 48 Test script and pack.js were not read in full;
   for step FU1: Database/README.md (section Step FU1: the Test script description, the tester paragraph, the changed expected values, "What to run where"), Tests/packs/followup/README.md (read in full), Tests/README.md and Database/BMMS-Check-InstalledSteps.sql (diff), the Test script result (95 of 95) and the tester run 2026-11-16_133023 as given; the Test script itself and pack.js were not read in full;
   for step UN6d: Database/README.md (section Step UN6d: the Test script description, the tester paragraph, the changed expected values), Tests/packs/followup/README.md and expected.json, Tests/packs/dashboard/README.md and expected.json (diff), Tests/packs/access-matrix/README.md and Tests/README.md (diff), the Test script result (56 of 56) and the tester runs of 2026-11-15 as given; the Test script itself (632 lines) and pack.js were not read in full;
@@ -36,17 +36,66 @@
   and the owner's test result of step RA1a; for the step 41 section Database/BMMS-Test-ReportAccess-Step41.sql
   (header), Database/README.md (section RA1b) and the owner's test result of step RA1b
 - To confirm: the figure "Test 44 121/120" (what it counts); the number of checks of Test 53 (70 as given for the step; Database/README.md, section Step UD1b, still says 66); the UN6b tester result (649 checks, access-matrix and dashboard together, run folder 2026-11-12_214642, memory 1522 MB available of 7886 MB) is as given for the step, not re-read from the results folder; the count of the step 42 Test script (71 in the owner's run) is as given, not recounted; the number of checks of the dashboard pack alone and its run time are not recorded here; the fixture check count after QA2 (29 before, three rows added) was not re-run; the counts of the RA1c2 run (477 checks) are as given for the step, not re-read from the results folder; the run time and counts of the RA1c1 run are as given for the step, not re-read from the results folder; the run times and request count of the access matrix are the owner's measurements as given for the step, not re-measured; the count of 44 checks and the counts of the older Test scripts are Database/README.md's, not
-  recounted from the scripts; the three UN6d tester runs (871, 399 and 871 checks) are as given for the step, and which packs each held and the number of checks of the followup pack alone are not recorded here; chapter not written yet (WF2b2); leads from the old Architecture notes to verify
+  recounted from the scripts; the three UN6d tester runs (871, 399 and 871 checks) are as given for the step, and which packs each held and the number of checks of the followup pack alone are not recorded here
 
 ## Test database
 
-[[CONFIRM: not written yet (WF2b2)]]
-[[CONFIRM: lead from old Architecture notes: database tests run on a test copy (BMMS_Test or BMMS_bak1), never first on BMMS]]
+No Test script ever runs on BMMS. Three test databases are in use, each for one purpose:
+
+| Database | Instance | Used for | Source |
+|---|---|---|---|
+| BMMS_Test | `.\SQLEXPRESS` (the owner's instance) | Development, the build checks and every Test script of Database/ ("Test scripts run on BMMS_Test only", CLAUDE.md) | CLAUDE.md; 02-Development-Environment |
+| BMMS_Quality | `.` (the local default instance) | The tester's browser runs only. A restore of BMMS_Test with every database step installed, cleared, given its fixture and baselined; each run restores it first. The name is fixed in Tests/_runner/Tester.Common.ps1 | Tests/README.md; "The tester" below |
+| BMMS_Demo | `.\SQLEXPRESS` | The pictures of the user manuals only (invented data, Tools/Demo/BMMS-Demo-Data.sql runs only there) | Tools/Demo/README.md; 02-Development-Environment, "The demo database BMMS_Demo" |
+
+A new test copy is a restore of a BMMS backup under another name that starts with BMMS, never over BMMS
+and never over an existing test database. The early database steps used the name BMMS_bak1 for that
+copy (03-Deployment-and-Installation, "Safe way to install any step"). The steps then go to BMMS only
+after they passed on the copy, with a backup of BMMS taken first (03, same section, and "Upgrading an
+existing installation").
 
 ## Test scripts and how to run them
 
-[[CONFIRM: not written yet (WF2b2)]]
-[[CONFIRM: lead from old Architecture notes: every step has a test script that runs inside a transaction and rolls back]]
+The Test scripts are the 53 files `Database/BMMS-Test-*.sql`. A numbered database step has its Test
+script (CLAUDE.md, house rules); a few older code steps have one as well. They fall into three kinds:
+
+| Kind | Number | What it does |
+|---|---|---|
+| In a transaction that is rolled back | 44 | Opens one transaction, sets up its own rows where it needs them (many name them ZZ...), calls the procedures and records each check, then rolls the transaction back. Each of the 44 ends with a ROLLBACK that both paths reach: most have one `IF (@@TRANCOUNT > 0) ROLLBACK TRANSACTION` after their END CATCH (the CATCH block records the error and the script goes on to it); a few roll back at the end of the TRY block and again inside the CATCH block. An ordinary error therefore leaves nothing behind; an error that ends the whole batch skips that ROLLBACK and leaves the transaction open in the SSMS window. Several put the identity counters back afterwards as well (a rollback does not reliably), for example BMMS-Test-ResetDatabase.sql and BMMS-Test-AgendaWaitingFor-Step44.sql |
+| Read only | 2 | BMMS-Test-ManagerDepartment-Step33.sql and BMMS-Test-Indexes-Step50.sql change nothing and open no transaction |
+| Browser setup, one part at a time | 7 | BMMS-Test-AgendaDates-M4.sql, CommitteeData-F3.sql, DashboardAlert-F1.sql, MasterHtml-A1b.sql, MeetingDelete-D1.sql, MinutesEditor-A2.sql and StoredHtml-A1.sql. Their header says "Select the lines of ONE part and press F5": a part sets up or removes rows for a browser check and commits them. Never run one of these as a whole file, and leave them out of a run of all the older tests |
+
+So the old lead "every step has a test script that runs inside a transaction and rolls back" holds for
+the 44 scripts of the first kind only.
+
+The database-name guard. Every Test script checks the name of the current database before it does
+anything (the forms of the guard are in 03-Deployment-and-Installation, "The database-name guard"):
+
+- 44 scripts stop unless the name starts with BMMS; 20 of them also refuse the exact name BMMS (the
+  scripts of steps 39 to 57 and BMMS-Test-ResetDatabase.sql). The scripts of steps 58 and 59 and the older ones check only the
+  pattern BMMS%.
+- 9 scripts run only on the database named exactly BMMS_Test: those of steps 33 and 34 and the seven
+  browser-setup scripts.
+
+The guard is a second layer: the rule is that Test scripts run on BMMS_Test only (CLAUDE.md), whatever
+the guard of the script allows.
+
+How to run one:
+
+1. In SSMS connect to the owner's instance and select BMMS_Test (the scripts have no USE line).
+2. Open the step's Test script and run the whole file (F5); for a browser-setup script, select one
+   part only.
+3. Read the result grid: each check has its expected and actual value and the status PASS, FAIL or
+   SKIPPED. Every check must read PASS (or SKIPPED, 03-Deployment-and-Installation, "Safe way to install any step"); the expected number of
+   checks of each step is in its section below and in the step's section of Database/README.md.
+4. After a new database step, run the older Test scripts again that the step's README section names
+   ("the older tests"), leaving out the seven browser-setup scripts.
+5. If a run stops with an error instead of the result grid, run `SELECT @@TRANCOUNT;` in the same
+   window; if it is above 0, run `ROLLBACK TRANSACTION;` before closing the window or running
+   anything else.
+
+The Test script is one of the build checks of every step (02-Development-Environment, "The build
+checks"). The tester's browser packs are a separate check on BMMS_Quality ("The tester" below).
 
 ### Step 40 (RA1a): role access
 
@@ -1277,11 +1326,48 @@ Remove from my list, no Approve or Reject); the creator has no row; after an edi
 
 ## Reviewer stage
 
-[[CONFIRM: not written yet (WF2b2)]]
+After the build checks of every step, three read-only reviewer agents review the step in parallel:
+security-reviewer, ux-reviewer and ui-reviewer (CLAUDE.md, development workflow step 3;
+02-Development-Environment, "The agents").
+
+- What each gets: the step's git diff and its new untracked files, named one by one, and the step's
+  requirement, not the reasoning behind the code.
+- What each returns, in a fixed form: a verdict (Pass, Pass with notes, Block, or Not applicable with
+  the reason) and its findings, each with its severity, file and line, how it fails and the fix.
+  High is data loss, a rule bypassed, injection or exposure of secrets or another user's data; Medium
+  is wrong or confusing behaviour, weak validation or a missing audit row; Low is polish. Block means
+  at least one High. A reviewer with nothing in its area says Not applicable (ui-reviewer does so
+  when no markup, CSS or script changed).
+- What follows (step 4): High and Medium findings are fixed or listed as open with a reason. A Low
+  that is only manual wording is fixed in the step; other Low findings go to "Known items for later
+  steps" in Database/README.md. After a fix the build checks run again and only the reviewer that
+  raised the finding is run again, on the changed lines.
+- Where the records go: verbatim into part 3 of the owner's report (step 6).
+
+For a documents-only step the reviewers still run on the diff; the step says which of them are Not
+applicable.
 
 ## Documentation stage
 
-[[CONFIRM: not written yet (WF2b2)]]
+The documentation stage comes after the owner's tests pass and before the owner's commit (CLAUDE.md,
+development workflow step 7; 02-Development-Environment, "The development workflow").
+
+1. Who writes: the main session writes the mechanical and small changes itself (picture links,
+   shot-list rows, register entries, CHANGELOG, Known items, reviewer fixes, wording corrections).
+   The doc-writer agent is used only for large new prose (a new manual or chapter), given an exact
+   list, the step's requirement, the diff and the test result.
+2. Only files inside Documents/ may change in this stage. `git status --short --ignored` is taken
+   before and after, whoever writes, and must show no other file added or changed. The doc-writer's
+   guard hook is a second layer (02-Development-Environment, "The agents").
+3. The two checks run: `pwsh -File Documents/_build/Check-Documents.ps1` and
+   `pwsh -File Documents/_build/Check-UserManuals.ps1`. The second must find nothing in a manual that
+   is to be exported (Documents/README.md, "Checks and export").
+4. The owner is shown the documents changed (and the doc-writer's record when it ran) and the output
+   of the checks. The documents go into the same commit as the step.
+
+Which documents a step changes is decided in its plan, by the update matrix in Documents/README.md. A
+step whose plan says "documents affected: none" still gets its CHANGELOG entry. A documentation audit
+is not part of this stage ("Documentation audit (step DA1)" below).
 
 ## Documentation audit (step DA1)
 
@@ -1340,8 +1426,15 @@ BMMS. Today all three projects carry 1.1.0.0 and BMMS carries 1.1.0.
     (Documents/Export/ is ignored).
 - Not covered: the Blazor build (repository BMMS_Blazor, a separate team) has its own numbering.
 
-[[CONFIRM: lead from old Architecture notes: build with Visual Studio, Rebuild Solution (BMMS.sln), 0 errors]]
-[[CONFIRM: lead from old Architecture notes: release order is back up BMMS, run the step's script, then deploy the matching build straight away (the scripts say when the order matters)]]
+The build of a release is the same as the build of a step: Build (not Rebuild), 0 errors, with bin
+and obj untouched for the checks (CLAUDE.md; 02-Development-Environment, "Building without touching
+bin and obj"). The old Architecture notes said "Rebuild Solution"; that is no longer the rule.
+
+The order at an installation is: back up BMMS, run for each missing step the Check script, the Fix
+script and the Check script again, then deploy the matching build in the relation to the SQL that the
+step's README section gives (for most steps the SQL first; for some straight after, in a quiet
+period). The full procedure is 03-Deployment-and-Installation, "Upgrading an existing installation";
+it confirms the lead of the old Architecture notes.
 
 ## Release checklist for v1.1.0
 
@@ -1374,7 +1467,16 @@ before the tag so that no later commit moves HEAD off the tag.
 
 ## Exporting the documents
 
-[[CONFIRM: not written yet (WF2b2)]]
+Exports (Word and PDF) are made per release with `pwsh -File Documents/_build/Export-Documents.ps1`
+into `Documents/Export/<label>/`, and are never committed (Documents/Export/ is ignored in git). The
+label is "Version X.Y.Z" only when HEAD carries the tag vX.Y.Z equal to AssemblyInformationalVersion;
+any other export is a draft ("Tagging and version numbers" above). A draft export (`-Draft`) may run
+while register "To confirm" points are open; a release export refuses them, refuses a document without
+its Commit field, and refuses every file under Audit/. Only the user manuals are shipped.
+
+The switches, the refusals, the layout rules and the tools the script needs are in Documents/README.md,
+"Checks and export"; the rules are in Documents/Standards/documents-spec.md, section 11. The order of
+the export within a release is items 7 and 10 of "Release checklist for v1.1.0" above.
 
 ## Change record (WF2f)
 
