@@ -3,11 +3,11 @@
 - Title: Overview and Architecture
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2f (style only: one diagram changed from flowchart LR to flowchart TB, nothing else); AZ1 (section "Third-party components"); RA1b (step 41)
-- Commit: 3cd5e12
-- Last updated by: WF2f, based on 3cd5e12 (the diagram direction only); AZ1, based on 00838ed (the third-party components, Office and Word, the origin of the DLLs, the licences)
+- Applies to: LR1 (the page access log file name in "Page access" point 5); WF2f (style only: one diagram changed from flowchart LR to flowchart TB, nothing else); AZ1 (section "Third-party components"); RA1b (step 41)
+- Commit: 32a068b
+- Last updated by: LR1, based on 32a068b (one file name); WF2f, based on 3cd5e12 (the diagram direction only); AZ1, based on 00838ed (the third-party components, Office and Word, the origin of the DLLs, the licences)
 - Status: Draft
-- Verified against: for WF2f: the diagram header line only (style change, the text of the chapter was not re-verified); for AZ1: git diff HEAD (BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSBAL/WordUtilities.cs, the deleted BMMSBAL/DocToString.cs, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1 and Known items), the build and owner results as given; before: BMMS.sln, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSDAL/BMMSDAL.csproj,
+- Verified against: for LR1: git diff of BMMS/PageAccessModule.cs (the monthly file name); for WF2f: the diagram header line only (style change, the text of the chapter was not re-verified); for AZ1: git diff HEAD (BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSBAL/WordUtilities.cs, the deleted BMMSBAL/DocToString.cs, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1 and Known items), the build and owner results as given; before: BMMS.sln, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSDAL/BMMSDAL.csproj,
   BMMS/Web.config (structure), BMMS/Global.asax.cs, BMMS/PageAccessModule.cs,
   BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMS/Default.aspx.cs,
   BMMS/Master/Department.aspx(.cs), BMMSDAL/CommonDB.cs, BMMSDAL/ConnectDB.cs,
@@ -176,7 +176,8 @@ looks at `.aspx` requests only. In order:
    logged-in user). A page that is not in the file is not allowed.
 5. The mode is the `mode` attribute of the root element of PageAccess.xml. In `Enforce` mode a
    denied request gets an "Access denied" page with HTTP 403. In `LogOnly` mode nothing is blocked
-   for role reasons and the request that would be denied is written to `App_Data\PageAccessLog.txt`.
+   for role reasons and the request that would be denied is written to the page access log,
+   `App_Data\PageAccessLog-yyyy-MM.txt` (one file per month since step LR1).
    The file in the repository has `mode="Enforce"`. The policy file is cached and reloaded when it
    changes; when it cannot be read, only the login requirement applies.
 

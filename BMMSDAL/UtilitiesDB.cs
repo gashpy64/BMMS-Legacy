@@ -126,6 +126,19 @@ namespace BMMSDAL
         }
         #endregion
 
+        #region SetLogRetentionDays
+        // Step LR1 (BMMS-Fix-LogRetention-Step60.sql): the setting LogRetentionDays, 30 to 730.
+        // One row: Result, Reason, ReasonDetail; only an active Admin; a change is written to Audit_Trail_Master
+        public static DataTable SetLogRetentionDays(int Days, int ActingUserId)
+        {
+            SqlParameter[] parameter = new SqlParameter[2];
+            parameter[0] = new SqlParameter("@Days", Days);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
+
+            return CommonDB.GetDataTable("spr_SetLogRetentionDays", parameter);
+        }
+        #endregion
+
         #region GetOrganisationSettings
         // Seq, SettingCode, SettingValue, LastChangedOn, LastChangedBy; always the 12 rows in a fixed
         // order, '' for a setting that is not stored (BMMS-Fix-OrganisationSettings-Step19.sql)

@@ -343,7 +343,7 @@ function Get-QaSyncArgs {
     return @($src, $QaSiteDir, '/MIR',
         '/XD', (Join-Path $src 'bin'), (Join-Path $src 'obj'), (Join-Path $src 'Log'), (Join-Path $src 'Files'), (Join-Path $src 'Properties'),
                (Join-Path $QaSiteDir 'bin'), (Join-Path $QaSiteDir 'Log'), (Join-Path $QaSiteDir 'Files'),
-        '/XF', '*.cs', '*.csproj', '*.user', '*.resx', '*.pdb', 'connectionStrings.config', 'connectionStrings.config.example', 'PageAccessLog.txt',
+        '/XF', '*.cs', '*.csproj', '*.user', '*.resx', '*.pdb', 'connectionStrings.config', 'connectionStrings.config.example', 'PageAccessLog*.txt',
         '/R:1', '/W:1', '/NJH', '/NJS', '/NDL', '/NP', '/NS', '/NC')
 }
 

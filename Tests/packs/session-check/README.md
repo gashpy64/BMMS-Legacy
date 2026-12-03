@@ -50,7 +50,7 @@ through User Master, the Admin's own page, so they go through the same procedure
    department waiting): give the department another active Manager first." and "Nothing was changed."; no
    past-meeting line. qa_manager2 stays a Manager. (Before step UD1c: 2 items, QA1-00001-006 too, and the HRD line.)
 5. qa_ctrl, unchanged, opens Meeting, Reports (Minutes) and the Dashboard between the changes: each opens.
-6. App_Data\PageAccessLog.txt (the site copy's): exactly one SESSION-ENDED line for each of the three, with
+6. The page access log of the site copy (App_Data\PageAccessLog-yyyy-MM.txt, one file per month since step LR1): exactly one SESSION-ENDED line for each of the three, with
    "UserId [n]; " and the reason (`role md_sect to mgmt`, `departments changed`, `inactive`); none for qa_ctrl
    or qa_admin; no SESSION-CHECK-ERROR line.
 7. Finally, also after a failed check above: the four users are put back through User Master (qa_manager2 by

@@ -3,11 +3,11 @@
 - Title: Program to Program: Login and Session
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: SF3 (the old-password refusal text of both change-password pages); WF2e3 (the new sections "Sign-in", "First sign-in and default password", "Change Password", "Reset Password (the Login side)" and "Sign-out"; Scope, Programs involved, Refusal paths, Where each rule lives, Tables read and written and Drawn from extended; one From/To row corrected); RA1d (the session check: what the session keeps at sign-in and the check on every request); the rest user-ud1a
-- Commit: 7aff295
-- Last updated by: SF3, based on 7aff295 (the old-password refusal text of both change-password pages); WF2e3, based on dcc4cf8; RA1d, based on d642746
+- Applies to: LR1 (the page access log is one file per month: App_Data/PageAccessLog-yyyy-MM.txt in Programs involved, the diagram, the Flows table and Tables read and written); SF3 (the old-password refusal text of both change-password pages); WF2e3 (the new sections "Sign-in", "First sign-in and default password", "Change Password", "Reset Password (the Login side)" and "Sign-out"; Scope, Programs involved, Refusal paths, Where each rule lives, Tables read and written and Drawn from extended; one From/To row corrected); RA1d (the session check: what the session keeps at sign-in and the check on every request); the rest user-ud1a
+- Commit: 32a068b
+- Last updated by: LR1, based on 32a068b (the log file name in four places); SF3, based on 7aff295 (the old-password refusal text of both change-password pages); WF2e3, based on dcc4cf8; RA1d, based on d642746
 - Status: Draft
-- Verified against: for SF3: the step's diff (git diff of 7aff295 against the working tree) and the changed page code; for WF2e3: BMMS/Default.aspx.cs (read in full), BMMS/ChangePasswordFirst.aspx.cs, BMMS/Master/ChangePassword.aspx.cs, BMMS/Logout.aspx.cs, BMMS/Master/ResetPassword.aspx.cs (read in full), BMMS/Global.asax.cs (Session_End), BMMS/MasterPage/Main.Master and MainNoMenu.Master (the Change Password and Logout links), BMMS/JScript/Validation.js (ChangePasswordValidation, ChkPasswordRules), BMMS/XML/PageAccess.xml and AppSettings.xml (the setting names only), BMMSBAL/UserMgr.cs (GetUserByLoginName, RecordLogin, GetUserAccessState, ResetPasswordByUserId, GetUserDataTableByUserId), BMMSBAL/Common.cs (HashPassword, VerifyPassword, DefaultPassword, IsLoggedIn: function names only, no value), BMMSBAL/Utilities.cs (AddEditAuditTrialLogin, GetLocalIPAddress), BMMSDAL/UserDB.cs and UtilitiesDB.cs, Database/BMMS-Fix-Login-Procedures.sql (spr_GetUserByLoginName), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_RecordLoginByUserId, spr_AddEditAuditTrialLogin, spr_ResetPasswordByUserId, fn_UserChangeRefusal, spr_GetUserAccessState), System-Manual/08-Security.md (sections "Sign-in and passwords" and "Session", read for consistency); for RA1d: BMMS/PageAccessModule.cs, BMMS/Default.aspx.cs, BMMS/Global.asax.cs (diff), BMMSBAL/UserMgr.cs and BMMSDAL/UserDB.cs (diff), Database/BMMS-Fix-SessionCheck-Step51.sql (read in full), Database/README.md (section Step RA1d), Tests/packs/session-check/README.md
+- Verified against: for LR1: git diff of BMMS/PageAccessModule.cs (Log: the file name from LogRetention.PageAccessLogFileName, the clean-up after the line); for SF3: the step's diff (git diff of 7aff295 against the working tree) and the changed page code; for WF2e3: BMMS/Default.aspx.cs (read in full), BMMS/ChangePasswordFirst.aspx.cs, BMMS/Master/ChangePassword.aspx.cs, BMMS/Logout.aspx.cs, BMMS/Master/ResetPassword.aspx.cs (read in full), BMMS/Global.asax.cs (Session_End), BMMS/MasterPage/Main.Master and MainNoMenu.Master (the Change Password and Logout links), BMMS/JScript/Validation.js (ChangePasswordValidation, ChkPasswordRules), BMMS/XML/PageAccess.xml and AppSettings.xml (the setting names only), BMMSBAL/UserMgr.cs (GetUserByLoginName, RecordLogin, GetUserAccessState, ResetPasswordByUserId, GetUserDataTableByUserId), BMMSBAL/Common.cs (HashPassword, VerifyPassword, DefaultPassword, IsLoggedIn: function names only, no value), BMMSBAL/Utilities.cs (AddEditAuditTrialLogin, GetLocalIPAddress), BMMSDAL/UserDB.cs and UtilitiesDB.cs, Database/BMMS-Fix-Login-Procedures.sql (spr_GetUserByLoginName), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_RecordLoginByUserId, spr_AddEditAuditTrialLogin, spr_ResetPasswordByUserId, fn_UserChangeRefusal, spr_GetUserAccessState), System-Manual/08-Security.md (sections "Sign-in and passwords" and "Session", read for consistency); for RA1d: BMMS/PageAccessModule.cs, BMMS/Default.aspx.cs, BMMS/Global.asax.cs (diff), BMMSBAL/UserMgr.cs and BMMSDAL/UserDB.cs (diff), Database/BMMS-Fix-SessionCheck-Step51.sql (read in full), Database/README.md (section Step RA1d), Tests/packs/session-check/README.md
 - To confirm: nothing open
 - Change record (WF2e3): the skeleton is written in full; the RA1d session-check part (diagram, From/To table, refusal table for the check) is kept. Corrected: the From/To row "The password check is not described here" now points to the section "Sign-in"; the Scope paragraph "This file holds, so far, ..." is replaced; the old To confirm line and the CONFIRM line on the password check, the first-login password change and the sign-out are closed; the table row "Database error at sign-in" is kept and the refusal table is extended; the System-Manual link is in one form and the system account is worded the same way throughout; security wording reduced to the pointer to System-Manual 08; review fixes applied.
 
@@ -51,7 +51,7 @@ files. The project has no .ashx or .asmx.
 | spr_GetUserAccessState | The read-only procedure (step 51) |
 | Global.asax.cs | `Session_End` closes the open login rows; `WriteSafeAnswer` is the safe error page |
 | spr_AddEditAuditTrialLogin | Closes the open login rows of a user (called by Logout.aspx and Session_End) |
-| App_Data/PageAccessLog.txt | SESSION-ENDED and SESSION-CHECK-ERROR lines |
+| App_Data/PageAccessLog-yyyy-MM.txt | SESSION-ENDED and SESSION-CHECK-ERROR lines, in the file of the month (since step LR1; the files older than the retention are deleted once a day, System-Manual/09-Operations-and-Support.md, "Logs") |
 
 ## Main flow
 
@@ -66,7 +66,7 @@ sequenceDiagram
     participant S as spr_GetUserAccessState
     participant P as Any checked page
     participant G as Global Session_End
-    participant L as PageAccessLog.txt
+    participant L as PageAccessLog-yyyy-MM.txt
 
     U->>D: login ID, password
     D->>B: UserId
@@ -99,7 +99,7 @@ sequenceDiagram
 | Default.aspx | Session | RoleCode, RoleName, DepartmentSet | The other session keys are unchanged |
 | User | PageAccessModule | A checked request | On PostAcquireRequestState, before any page, master page or menu code |
 | PageAccessModule | spr_GetUserAccessState | UserId | One call per request; the result is kept in HttpContext.Items and reused by RequireRole and HasRole |
-| PageAccessModule | PageAccessLog.txt | SESSION-ENDED line | User, role, page without query string, "UserId [n]; [reason]" with the reason "missing", "inactive", "role X to Y" or "departments changed" |
+| PageAccessModule | PageAccessLog-yyyy-MM.txt | SESSION-ENDED line | User, role, page without query string, "UserId [n]; [reason]" with the reason "missing", "inactive", "role X to Y" or "departments changed" |
 | PageAccessModule | Session | Session.Abandon without Clear | So Session_End still finds the UserId |
 | Global Session_End | Audit_Trial_Login | Close the open login rows of the user | Through the audit procedure; inside a try/catch with an error log line; the UserId is read with int.TryParse |
 | PageAccessModule | User | Redirect to Default.aspx with `?status=inactive` or `?status=changed`; the session cookie expired | An UpdatePanel postback gets the AJAX pageRedirect answer, the pop-up and the exports no half page or file |
@@ -331,7 +331,7 @@ Unsaved work in the ended session is lost.
 | View_Users (Users, Roles and others) | Yes | No | spr_GetUserAccessState |
 | User_Department | Yes (open rows, EffectiveTo NULL) | No | spr_GetUserAccessState |
 | Audit_Trial_Login | No | Yes (earlier rows closed, one open row written at sign-in; open rows closed with a logout time at sign-out and at Session_End) | spr_RecordLoginByUserId, spr_AddEditAuditTrialLogin (called by Logout.aspx and Session_End) |
-| App_Data/PageAccessLog.txt | No | Yes (SESSION-ENDED, SESSION-CHECK-ERROR) | PageAccessModule |
+| App_Data/PageAccessLog-yyyy-MM.txt | No | Yes (SESSION-ENDED, SESSION-CHECK-ERROR) | PageAccessModule |
 
 ## Drawn from
 

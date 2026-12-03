@@ -63,6 +63,26 @@ namespace BMMS.Master {
         protected global::System.Web.UI.WebControls.Button btnSaveDeptRule;
 
         /// <summary>
+        /// pnlLogRetention control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlLogRetention;
+
+        /// <summary>
+        /// txtLogRetentionDays control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txtLogRetentionDays;
+
+        /// <summary>
+        /// litLogRetentionLastChanged control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Literal litLogRetentionLastChanged;
+
+        /// <summary>
+        /// btnSaveLogRetention control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnSaveLogRetention;
+
+        /// <summary>
         /// btnCancel control.
         /// </summary>
         protected global::System.Web.UI.WebControls.Button btnCancel;

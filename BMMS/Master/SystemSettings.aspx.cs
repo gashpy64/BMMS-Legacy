@@ -1,5 +1,6 @@
 using System;
 using System.Data;
+using System.Globalization;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -26,6 +27,7 @@ namespace BMMS.Master
                     MsgHide();
                     LoadSettings();
                     LoadDeptRule();
+                    LoadLogRetention();
                     LoadOrganisation();
                     LoadLogo();
                 }
@@ -105,6 +107,67 @@ namespace BMMS.Master
             catch (Exception ex)
             {
                 Utilities.GoToErrPage(className, "btnSaveDeptRule_Click", ex);
+            }
+        }
+        #endregion
+
+        #region LoadLogRetention
+        // Step LR1 (BMMS-Fix-LogRetention-Step60.sql): the card is shown only when step 60 has added the setting
+        // row. The box shows the value BMMS uses (a value that is not 30 to 730 is used as 90).
+        private void LoadLogRetention()
+        {
+            DataTable dt = Utilities.GetAppSetting(LogRetention.SettingCode);
+
+            pnlLogRetention.Visible = dt.Rows.Count > 0;
+            if (dt.Rows.Count == 0)
+                return;
+
+            txtLogRetentionDays.Text = LogRetention.ParseOrDefault(dt.Rows[0]["SettingValue"].ToString()).ToString(CultureInfo.InvariantCulture);
+
+            litLogRetentionLastChanged.Text = string.Empty;
+            if (dt.Rows[0]["LastChangedOn"] != DBNull.Value)
+            {
+                litLogRetentionLastChanged.Text = "Last changed by " + HttpUtility.HtmlEncode(dt.Rows[0]["LastChangedBy"].ToString())
+                    + " on " + Convert.ToDateTime(dt.Rows[0]["LastChangedOn"]).ToString("dd-MMM-yyyy HH:mm") + ".";
+            }
+        }
+        #endregion
+
+        #region btnSaveLogRetention_Click
+        protected void btnSaveLogRetention_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int ActingUserId = int.Parse(Session["UserId"].ToString());
+
+                // A whole number from 30 to 730 only (digits, no sign); spr_SetLogRetentionDays checks again (Reason 3)
+                int days;
+                if (!int.TryParse(txtLogRetentionDays.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out days)
+                    || !LogRetention.IsValid(days))
+                {
+                    MsgDisplay("Not saved: enter a whole number of days from " + LogRetention.MinDays + " to " + LogRetention.MaxDays + ".");
+                    return;
+                }
+
+                MeetingChangeResult result = Utilities.SetLogRetentionDays(days, ActingUserId);
+
+                if (result.Result == 1)
+                {
+                    // The log writers use the new value from now on (they never read the database)
+                    LogRetention.Set(days);
+                    MsgDisplay("Saved: log files older than " + days + " days are deleted from now on.", MessageKind.Success);
+                    LoadLogRetention();
+                }
+                else if (result.Reason == MeetingChangeReason.ActingUserInvalid)
+                    MsgDisplay(result.RefusalMessage());
+                else if (result.Reason == MeetingChangeReason.NotFound)
+                    MsgDisplay("Not saved: only an Admin can change system settings.");
+                else
+                    MsgDisplay("Not saved: enter a whole number of days from " + LogRetention.MinDays + " to " + LogRetention.MaxDays + ".");
+            }
+            catch (Exception ex)
+            {
+                Utilities.GoToErrPage(className, "btnSaveLogRetention_Click", ex);
             }
         }
         #endregion

@@ -14,7 +14,9 @@ namespace BMMS
 
         protected void Application_Start(object sender, EventArgs e)
         {
-
+            // Step LR1: the setting LogRetentionDays for the clean-up of the two log files. Never throws; when the
+            // database cannot be read, no log file is deleted until a later read (LogRetention).
+            BMMSBAL.LogRetention.Load();
         }
 
         protected void Application_End(object sender, EventArgs e)

@@ -66,7 +66,8 @@ class Tester {
     this.shotPrefix = this.phase === 'main' ? '' : 'p';
     this.siteDir = path.resolve(SITE_DIR);
     this.repo = path.resolve(TESTS, '..');
-    this.accessLog = path.join(SITE_DIR, 'App_Data', 'PageAccessLog.txt');
+    // Step LR1: the page access log is one file per month, App_Data\PageAccessLog-yyyy-MM.txt
+    this.accessLogDir = path.join(SITE_DIR, 'App_Data');
     fs.mkdirSync(this.shotDir, { recursive: true });
   }
 
@@ -166,17 +167,35 @@ class Tester {
     return { kind, status, path: finalPath, note: body.slice(0, 120) };
   }
 
-  logMark() { try { return fs.statSync(this.accessLog).size; } catch (e) { return 0; } }
+  // Step LR1: the sizes of every monthly page access log file (PageAccessLog-yyyy-MM.txt), so a check that runs
+  // across the turn of a month still sees its lines; a file that is new since the mark is read from its start
+  accessLogFiles() {
+    try { return fs.readdirSync(this.accessLogDir).filter((n) => /^PageAccessLog-[0-9]{4}-[0-9]{2}\.txt$/.test(n)).sort(); }
+    catch (e) { return []; }
+  }
+  logMark() {
+    const mark = {};
+    for (const name of this.accessLogFiles()) {
+      try { mark[name] = fs.statSync(path.join(this.accessLogDir, name)).size; } catch (e) { mark[name] = 0; }
+    }
+    return mark;
+  }
   logSince(mark) {
-    try {
-      const size = fs.statSync(this.accessLog).size;
-      if (size <= mark) return [];
-      const fd = fs.openSync(this.accessLog, 'r');
-      const buffer = Buffer.alloc(size - mark);
-      fs.readSync(fd, buffer, 0, size - mark, mark);
-      fs.closeSync(fd);
-      return buffer.toString('utf8').split(/\r?\n/).filter((l) => l.trim() !== '');
-    } catch (e) { return []; }
+    const lines = [];
+    for (const name of this.accessLogFiles()) {
+      try {
+        const file = path.join(this.accessLogDir, name);
+        const from = (mark && mark[name]) || 0;
+        const size = fs.statSync(file).size;
+        if (size <= from) continue;
+        const fd = fs.openSync(file, 'r');
+        const buffer = Buffer.alloc(size - from);
+        fs.readSync(fd, buffer, 0, size - from, from);
+        fs.closeSync(fd);
+        for (const l of buffer.toString('utf8').split(/\r?\n/)) { if (l.trim() !== '') lines.push(l); }
+      } catch (e) { /* a file that cannot be read adds no line */ }
+    }
+    return lines;
   }
 
   async shot(page, name) {

@@ -269,6 +269,11 @@
    step 59 again (after step 58). After
    BMMS-Rollback-ManagerNewItem-Step59.sql it reads Partly, 1 of 6 (the
    column and the alert type stay).
+   Step 60 (step LR1) adds spr_SetLogRetentionDays and the App_Setting row
+   LogRetentionDays (a whole number from 30 to 730): 2 markers. It replaces
+   nothing, so re-running an earlier step does not touch it. After
+   BMMS-Rollback-LogRetention-Step60.sql it reads Partly, 1 of 2 (the row
+   stays).
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -712,6 +717,20 @@ INSERT INTO @M VALUES
            AND OBJECT_ID('dbo.FK_Alert_User_Map_RowAlertType', 'F') IS NOT NULL
            AND EXISTS (SELECT 1 FROM dbo.Alert_Type WHERE AlertTypeCode = 'AMN') THEN 1 ELSE 0 END);
 
+-- 60. BMMS-Fix-LogRetention-Step60.sql, installed after step 59 (one new procedure; the setting row)
+DECLARE @LR60Row INT = 0;
+IF (OBJECT_ID('dbo.App_Setting', 'U') IS NOT NULL)
+    EXEC sp_executesql N'
+        SELECT @r = COUNT(*) FROM dbo.App_Setting
+        WHERE SettingCode = ''LogRetentionDays''
+          AND CASE WHEN LEN(SettingValue) BETWEEN 2 AND 3 AND SettingValue NOT LIKE ''%[^0-9]%''
+                   THEN CAST(SettingValue AS INT) ELSE 0 END BETWEEN 30 AND 730;',
+        N'@r INT OUTPUT', @r = @LR60Row OUTPUT;
+INSERT INTO @M VALUES
+(60, 'spr_SetLogRetentionDays (LogRetention-Step60)',
+ CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_SetLogRetentionDays')), '') LIKE '%LogRetention-Step60%' THEN 1 ELSE 0 END),
+(60, 'App_Setting row LogRetentionDays, a whole number from 30 to 730 (LogRetention-Step60)', CASE WHEN @LR60Row = 1 THEN 1 ELSE 0 END);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -772,6 +791,7 @@ INSERT INTO @Steps VALUES
 (57, 'BMMS-Fix-DatabaseLocal-Step57.sql', 'step 19, 21 or 40 was re-run, or step 40 was rolled back, after step 57: run step 57 again (after step 56)'),
 (58, 'BMMS-Fix-ConfirmedDecision-Step58.sql', 'step 6, 16, 17, 18, 23, 31 or 38 was re-run after step 58 (1 of 2): run step 58 again (after steps 38 and 47)'),
 (59, 'BMMS-Fix-ManagerNewItem-Step59.sql', 'an earlier step that holds one of its four replaced objects was re-run, or step 59 was rolled back (1 of 6: the column and the alert type stay): run step 59 again (after step 58)'),
+(60, 'BMMS-Fix-LogRetention-Step60.sql', 'step 60 was rolled back (1 of 2: the setting row stays), or the row holds a value outside 30 to 730 (1 of 2): run step 60 again (after step 59), or save the value on System Settings'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

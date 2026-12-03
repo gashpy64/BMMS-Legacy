@@ -181,8 +181,9 @@ try {
 
     # ----- 5. start ---------------------------------------------------------------------------
     Write-QaStep "5. Site copy started on $QaBaseUrl"
-    $accessLog = Join-Path $QaSiteDir 'App_Data\PageAccessLog.txt'
-    $logMarks[$accessLog] = $(if (Test-Path -LiteralPath $accessLog) { (Get-Item -LiteralPath $accessLog).Length } else { 0 })
+    # Step LR1: the page access log is one file per month (App_Data\PageAccessLog-yyyy-MM.txt); every such file is marked
+    $accessDir = Join-Path $QaSiteDir 'App_Data'
+    foreach ($f in @(Get-ChildItem -LiteralPath $accessDir -File -Filter 'PageAccessLog-*.txt' -ErrorAction SilentlyContinue | Where-Object { $_.Name -cmatch '^PageAccessLog-[0-9]{4}-[0-9]{2}\.txt$' })) { $logMarks[$f.FullName] = $f.Length }
     foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $QaSiteDir 'Log') -File -ErrorAction SilentlyContinue)) { $logMarks[$f.FullName] = $f.Length }
     $null = Start-QaSite
     $run.proofs.process = $true
@@ -229,7 +230,11 @@ try {
         try { if ($fs.Length -le $from) { return @() }; $null = $fs.Seek($from, 'Begin'); $sr = [IO.StreamReader]::new($fs); return @($sr.ReadToEnd() -split "`r?`n" | Where-Object { $_.Trim() }) }
         finally { $fs.Dispose() }
     }
-    $accessNew = @(Read-NewLines $accessLog $logMarks[$accessLog])
+    $accessNew = @()
+    foreach ($f in @(Get-ChildItem -LiteralPath $accessDir -File -Filter 'PageAccessLog-*.txt' -ErrorAction SilentlyContinue | Where-Object { $_.Name -cmatch '^PageAccessLog-[0-9]{4}-[0-9]{2}\.txt$' } | Sort-Object Name)) {
+        $from = $(if ($logMarks.ContainsKey($f.FullName)) { $logMarks[$f.FullName] } else { 0 })
+        $accessNew += @(Read-NewLines $f.FullName $from)
+    }
     foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $QaSiteDir 'Log') -File -ErrorAction SilentlyContinue)) {
         $from = $(if ($logMarks.ContainsKey($f.FullName)) { $logMarks[$f.FullName] } else { 0 })
         $errorNew += @(Read-NewLines $f.FullName $from)
@@ -470,7 +475,7 @@ try {
 
     $md.Add('## New lines in the logs of the site copy'); $md.Add('')
     $md.Add('A refusal ("Access denied") writes a DENIED line to the page access log, so new DENIED lines are normal for checks that expect a refusal. The self-test adds two for Master/User.aspx (its control and its planted check); the access matrix adds one for every "Access denied" cell, the standing proof''s cells first.'); $md.Add('')
-    $md.Add("- Page access log (``Tests\_site\App_Data\PageAccessLog.txt``): $($accessNew.Count) new line(s)" + $(if ($accessNew.Count -gt 0) { ', all in `page-access-log-new.txt`:' } else { '.' }))
+    $md.Add("- Page access log (``Tests\_site\App_Data\PageAccessLog-yyyy-MM.txt``): $($accessNew.Count) new line(s)" + $(if ($accessNew.Count -gt 0) { ', all in `page-access-log-new.txt`:' } else { '.' }))
     if ($accessNew.Count -gt 0) { $md.Add(''); $md.Add('```'); foreach ($l in ($accessNew | Select-Object -First 40)) { $md.Add($l) }; if ($accessNew.Count -gt 40) { $md.Add("... and $($accessNew.Count - 40) more") }; $md.Add('```') }
     $errEntries = @($errorNew | Where-Object { $_ -match '^Date & Time\s*:' }).Count
     $md.Add("- Error log (``Tests\_site\Log``): $($errorNew.Count) new line(s), $errEntries entr$(if ($errEntries -eq 1) { 'y' } else { 'ies' })" + $(if ($errorNew.Count -gt 0) { ', all in `error-log-new.txt`. Every new line counts as a failure:' } else { '.' }))

@@ -198,14 +198,17 @@ namespace BMMSBAL
         // Never throws: a logging failure must not hide the caller's own error. File.AppendText creates the
         // file when it is missing; the File.Create used before left a stream open on the new file, so the
         // first entry of each day was lost (step 28)
+        // Step LR1: after the first entry of each day, the files older than the setting LogRetentionDays are
+        // deleted (LogRetention.AfterErrorLogLine: never the database, never throws)
         public static void WriteErrorLog(string ClassName, string MethodName, string ErrorMessage)
         {
             try
             {
                 lock (ErrorLogLock)
                 {
-                    if (!Directory.Exists(AppDomain.CurrentDomain.BaseDirectory + "Log"))
-                        Directory.CreateDirectory(AppDomain.CurrentDomain.BaseDirectory + "Log");
+                    string _Folder = AppDomain.CurrentDomain.BaseDirectory + "Log";
+                    if (!Directory.Exists(_Folder))
+                        Directory.CreateDirectory(_Folder);
 
                     string _FileName = DateTime.Now.ToString("yyyy_MM_dd") + "_ErrorLog";
                     string _FilePath = AppDomain.CurrentDomain.BaseDirectory + "Log\\" + _FileName + ".txt";
@@ -220,6 +223,8 @@ namespace BMMSBAL
                         SW.WriteLine("Description : " + ErrorMessage);
                         SW.WriteLine(_LineRow);
                     }
+
+                    LogRetention.AfterErrorLogLine(_Folder);
                 }
             }
             catch (Exception ex)
@@ -330,6 +335,12 @@ namespace BMMSBAL
         public static MeetingChangeResult SetDepartmentManagerRule(string SettingValue, int ActingUserId)
         {
             return MeetingChangeResult.FromTable(UtilitiesDB.SetDepartmentManagerRule(SettingValue, ActingUserId));
+        }
+
+        // Step LR1 (BMMS-Fix-LogRetention-Step60.sql): the setting LogRetentionDays, 30 to 730 (LogRetention)
+        public static MeetingChangeResult SetLogRetentionDays(int Days, int ActingUserId)
+        {
+            return MeetingChangeResult.FromTable(UtilitiesDB.SetLogRetentionDays(Days, ActingUserId));
         }
         #endregion
 

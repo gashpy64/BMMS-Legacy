@@ -31,7 +31,8 @@ namespace BMMS.Security
     ///
     /// Mode (attribute on the root element of PageAccess.xml):
     ///   LogOnly - nothing is blocked for role reasons; each request that WOULD be
-    ///             denied is written to App_Data\PageAccessLog.txt. Use this first.
+    ///             denied is written to the page access log (App_Data\PageAccessLog-yyyy-MM.txt,
+    ///             one file per month since step LR1). Use this first.
     ///   Enforce - denied requests get an "Access denied" page (HTTP 403).
     /// The login requirement in step 2 applies in both modes.
     ///
@@ -502,6 +503,10 @@ namespace BMMS.Security
         }
 
         // Written to App_Data, which IIS/ASP.NET never serves to browsers.
+        // Step LR1: one file per month, PageAccessLog-yyyy-MM.txt (the line format is unchanged; the single
+        // PageAccessLog.txt of before is no longer written and never deleted by BMMS). After the first line of
+        // each day the monthly files older than the setting LogRetentionDays are deleted
+        // (LogRetention.AfterPageAccessLogLine: never the database, never throws).
         private static void Log(HttpContext ctx, string action, string page, string role, string reason)
         {
             try
@@ -509,11 +514,14 @@ namespace BMMS.Security
                 string dir = ctx.Server.MapPath("~/App_Data");
                 Directory.CreateDirectory(dir);
                 string user = LogUser(ctx);
-                string line = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\t" + action + "\t" + Clean(user) + "\t" + Clean(role) +
+                DateTime now = DateTime.Now;
+                string line = now.ToString("yyyy-MM-dd HH:mm:ss") + "\t" + action + "\t" + Clean(user) + "\t" + Clean(role) +
                               "\t" + Clean(page) + "\t" + Clean(reason) + Environment.NewLine;
                 lock (LogLock)
                 {
-                    File.AppendAllText(Path.Combine(dir, "PageAccessLog.txt"), line, Encoding.UTF8);
+                    File.AppendAllText(Path.Combine(dir, BMMSBAL.LogRetention.PageAccessLogFileName(now)), line, Encoding.UTF8);
+
+                    BMMSBAL.LogRetention.AfterPageAccessLogLine(dir);
                 }
             }
             catch

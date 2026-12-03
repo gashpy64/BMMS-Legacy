@@ -87,6 +87,7 @@
     <Compile Include="AuditTrail_Mgr.cs" />
     <Compile Include="HTML_Report.cs" />
     <Compile Include="HtmlCleaner.cs" />
+    <Compile Include="LogRetention.cs" />
     <Compile Include="SafeFileName.cs" />
     <Compile Include="RichTextLimits.cs" />
     <Compile Include="RichTextPost.cs" />

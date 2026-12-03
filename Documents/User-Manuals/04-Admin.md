@@ -333,10 +333,10 @@ Messages and what to do:
 
 ### System Settings
 
-Purpose: the settings that apply to the whole of BMMS. The screen has four cards, one under the other: "Agenda",
-"Department without an active Manager", "Organisation details (printed on notices, minutes, reports and certificates)"
-and "Organisation logo (printed at the top of PDFs and reports)". Each card has its own buttons: saving one card does
-not save the others.
+Purpose: the settings that apply to the whole of BMMS. The screen has five cards, one under the other: "Agenda",
+"Department without an active Manager", "Log files", "Organisation details (printed on notices, minutes, reports and
+certificates)" and "Organisation logo (printed at the top of PDFs and reports)". Each card has its own buttons: saving
+one card does not save the others.
 
 Who sees it: only you, the Admin.
 
@@ -394,6 +394,33 @@ Messages and what to do:
   Controller: the department had no active Manager."
 
 ![System Settings, the card Department without an active Manager](images/admin-system-settings-dept-rule.png)
+
+#### Log files
+
+Purpose: tells BMMS how long to keep its log files on the server: the error log and the page access log. Your
+organisation's BMMS support reads these files when something goes wrong. They hold names, logins and details of
+errors, so BMMS does not keep them for ever.
+
+Fields and buttons: the card "Log files" has the box "Keep log files for", followed by the word "days", and a Save
+button for the card. The card says "The error log and the page access log on the server. Each day BMMS deletes the
+files older than this. 30 to 730 days; recommended: 90." and, once the value has been changed, "Last changed by [name]
+on [dd-MMM-yyyy HH:mm]." Until someone changes it, the box shows 90.
+
+Steps: type a whole number of days from 30 to 730 and press Save, or press Enter in the box.
+
+Messages and what to do:
+
+- "Saved: log files older than [number] days are deleted from now on.": the value was saved.
+- "Not saved: enter a whole number of days from 30 to 730.": nothing was saved. Type digits only, for example 90 (not
+  "90 days"), and press Save again.
+- "Not saved: only an Admin can change system settings.": nothing was saved.
+- "Your session is no longer valid. Please log in again.": sign in again.
+
+Notes: BMMS deletes the old files once a day, the first time it writes to the log that day. A file is deleted only when
+all of its days are older than the number you set. If your organisation's BMMS support needs the logs of a longer
+period, for example for a problem that is still open, ask them before you lower the number.
+
+[Screenshot: System Settings, the card Log files (file admin-system-settings-log-files.png) - supplied by Gashpy Software]
 
 #### Organisation details
 
@@ -1253,6 +1280,10 @@ Messages and what to do:
 Notes: the backup file stays in the folder that the note names. Reset Database deletes the list but not the files: see
 "Reset Database". A backup holds all the data of BMMS: keep the folder and any copies where only authorised people can
 read them. If the backup fails, BMMS shows its error page; tell your organisation's BMMS support.
+
+Regular backups: your organisation owns the regular backups of BMMS. Make one every day at a fixed time. Your
+organisation's BMMS support can set up a daily backup on the server that runs by itself; this screen is for a backup
+made by hand, for example before a big change.
 
 ### SMTP Configuration
 

@@ -61,6 +61,28 @@
                 </div>
             </div>
         </asp:Panel>
+        <%-- Step LR1 (BMMS-Fix-LogRetention-Step60.sql): hidden until step 60 has added the setting row --%>
+        <asp:Panel ID="pnlLogRetention" runat="server" CssClass="wb-card" Visible="false" DefaultButton="btnSaveLogRetention">
+            <div class="wb-card-header">
+                Log files</div>
+            <div class="wb-card-body">
+                <div class="wb-row">
+                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtLogRetentionDays">
+                        Keep log files for</label>
+                    <div class="wb-field wb-field-short">
+                        <asp:TextBox ID="txtLogRetentionDays" runat="server" MaxLength="4"></asp:TextBox>
+                        <span class="wb-unit">days</span>
+                    </div>
+                </div>
+                <p class="wb-help">
+                    The error log and the page access log on the server. Each day BMMS deletes the files
+                    older than this. 30 to 730 days; recommended: 90.
+                    <asp:Literal ID="litLogRetentionLastChanged" runat="server"></asp:Literal></p>
+                <div class="wb-actions">
+                    <asp:Button ID="btnSaveLogRetention" runat="server" CssClass="wb-btn" Text="Save" OnClick="btnSaveLogRetention_Click" />
+                </div>
+            </div>
+        </asp:Panel>
         <div class="wb-card">
             <div class="wb-card-header">
                 Organisation details (printed on notices, minutes, reports and certificates)</div>
