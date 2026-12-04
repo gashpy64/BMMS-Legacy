@@ -1372,11 +1372,13 @@ Fields and buttons: the screen has three cards.
 
 - "What a reset does". It names the database that will be reset (in bold). A reset permanently deletes every committee,
   meeting, agenda item, minute, action item, alert, member, user, role and master record, and the login, backup, mail and
-  change audit. It then makes the default data again: the four default users, the roles, departments, designations,
-  member, decision and subject types, and the two default committees. It keeps the organisation settings and logo, and
-  the other system settings. It replaces the mail settings (SMTP Configuration) by the default that sends no real mail
-  (the standard setting). Afterwards you are signed out. Sign in as admin with the default password: BMMS asks you to
-  choose a new one at once. If anything goes wrong during the reset, nothing is changed.
+  change audit. It then makes the default data again: one default user for each role, the default department Admin,
+  the roles, designations, member, decision and subject types, and the committee Board of Directors. It keeps the
+  organisation settings and logo, and the other system settings. It replaces the mail settings (SMTP Configuration) by
+  the default that sends no real mail (the standard setting). Afterwards you are signed out. Sign in as admin with the
+  default password: BMMS asks you to choose a new one at once. The other default users also start with the default
+  password and belong to the department Admin: before the site opens to users, sign in as each of them and choose a new
+  password, or deactivate the ones you do not need. If anything goes wrong during the reset, nothing is changed.
 - "Files that a reset does not remove". A reset does not remove the uploaded files. A list with the columns Folder and
   Files shows how many files each of five upload folders holds: the agenda attachments, the agenda texts, the member
   photos, the member resumes and the database backups. After a reset the agenda numbers and the member codes start
@@ -1404,9 +1406,11 @@ Messages and what to do:
 - "Only an Admin can reset the database. Nothing was changed." and "Your session is no longer valid. Please log in
   again.": sign in again as an Admin.
 
-Notes: after a reset only the default users exist, and every mail fails until you enter real settings on SMTP
-Configuration. After a reset, add your own Controller on User Master, then Deactivate the other default users before
-anyone else uses BMMS.
+Notes: after a reset only the default users exist: you (admin) and one user for each of the other roles, all in the
+department Admin and all with the default password. Before anyone else uses BMMS, sign in as each of them and choose a
+new password, or Deactivate on User Master the ones you do not need. Every mail fails until you enter real settings on
+SMTP Configuration. Before the first meeting, the members must be created on Member Master and tagged to the Board of
+Directors on Committee Member Tag / UnTag.
 
 ## Tasks by goal
 

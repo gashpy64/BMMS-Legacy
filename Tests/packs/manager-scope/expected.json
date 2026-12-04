@@ -20,7 +20,7 @@
   "agendaSummaryAll": ["QA1-00001-003 | Credit", "QA1-00003-001 | Credit", "QA1-00004-001 | Credit", "QA1-00004-002 | Credit",
                        "QA1-00005-001 | Credit", "QA1-00005-002 | Credit", "QA1-00006-001 | Credit"],
   "minutesAll": ["QA1-00005-001 | Credit", "QA1-00005-002 | Credit", "QA1-00006-001 | Credit"],
-  "reportingHrd": ["- Select -", "Controller (secuser)", "QA Controller (qa_ctrl)", "QA Manager Four (qa_manager4)", "QA Manager Two (qa_manager2)"],
-  "reportingCredit": ["- Select -", "Controller (secuser)", "Manager (credmanager)", "QA Controller (qa_ctrl)", "QA Manager (qa_manager)",
+  "reportingHrd": ["- Select -", "Controller (controller)", "QA Controller (qa_ctrl)", "QA Manager Four (qa_manager4)", "QA Manager Two (qa_manager2)"],
+  "reportingCredit": ["- Select -", "Controller (controller)", "QA Controller (qa_ctrl)", "QA Manager (qa_manager)",
                       "QA Manager Four (qa_manager4)", "QA Manager Three (qa_manager3)"]
 }

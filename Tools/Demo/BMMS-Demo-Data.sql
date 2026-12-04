@@ -10,7 +10,8 @@
        sqlcmd -S .\SQLEXPRESS -E -C -d BMMS_Demo -b -i Tools\Demo\BMMS-Demo-Data.sql
 
    Guard: refused (nothing changed) unless DB_NAME() is exactly BMMS_Demo and the database is exactly
-   as the reset left it (the four seeded accounts, two committees, no meeting, agenda item or member,
+   as the reset left it (step 61: the six seeded accounts, one per role, one department and one committee,
+   no meeting, agenda item or member,
    the reset's audit row, step 59 installed). A second run is refused: to rebuild, restore and reset
    again.
 
@@ -94,16 +95,18 @@ BEGIN
 END
 
 IF NOT (
-	    (SELECT COUNT(*) FROM dbo.Users) = 4
+	    (SELECT COUNT(*) FROM dbo.Users) = 6
 	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 1 AND LoginName = 'admin' AND IsSystem = 1 AND AccountStatus = 1)
-	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 2 AND LoginName = 'secuser')
-	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 3 AND LoginName = 'credmanager')
-	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 4 AND LoginName = 'creduser')
-	AND (SELECT COUNT(*) FROM dbo.Committee) = 2
+	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 2 AND LoginName = 'controller')
+	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 3 AND LoginName = 'manager')
+	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 4 AND LoginName = 'user')
+	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 5 AND LoginName = 'management')
+	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 6 AND LoginName = 'mdsect')
+	AND (SELECT COUNT(*) FROM dbo.Committee) = 1
 	AND NOT EXISTS (SELECT 1 FROM dbo.Meeting)
 	AND NOT EXISTS (SELECT 1 FROM dbo.Agenda)
 	AND NOT EXISTS (SELECT 1 FROM dbo.Member)
-	AND (SELECT COUNT(*) FROM dbo.Department) = 4
+	AND (SELECT COUNT(*) FROM dbo.Department) = 1
 	AND (SELECT COUNT(*) FROM dbo.Audit_Trail_Master) = 1
 	AND EXISTS (SELECT 1 FROM dbo.Audit_Trail_Master WHERE Audit_Table = 'Database' AND Field_Name = 'Reset')
 	AND NOT EXISTS (SELECT 1 FROM dbo.Governance_Change_Log))
@@ -112,9 +115,10 @@ BEGIN
 	RETURN;
 END
 
-IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_AddEditAgendaByManager')), N'') NOT LIKE N'%ManagerNewItem-Step59%')
+IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_AddEditAgendaByManager')), N'') NOT LIKE N'%ManagerNewItem-Step59%'
+    OR ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_sys_ResetDatabase')), N'') NOT LIKE N'%DefaultLogins-Step61%')
 BEGIN
-	RAISERROR('REFUSED: step 59 is not installed in BMMS_Demo (restore a BMMS_Test that has it). Nothing was changed.', 16, 1);
+	RAISERROR('REFUSED: step 59 or step 61 is not installed in BMMS_Demo (install steps 60 and 61 before the reset). Nothing was changed.', 16, 1);
 	RETURN;
 END
 
@@ -141,16 +145,18 @@ INSERT INTO #Dept VALUES (3, 'Human Resources', 2);
 INSERT INTO #Dept VALUES (2, 'Legal and Secretarial', 3);
 INSERT INTO #Dept VALUES (1, 'Operations', 4);
 
--- Users: Seq 1 to 3 rename the seeded accounts 2, 3 and 4; Seq 4 on are new, in this order (Rajesh
--- becomes user 5 and Vikram user 6, so the setting MailSenderUserId (6) names an active Controller)
+-- Users: Seq 1 to 5 rename the seeded accounts 2 to 6 (step 61); Seq 6 on are new, in this order. Rajesh is user 5
+-- (the seeded Management account, made a Manager) and Vikram user 6 (the seeded MD Secretariat account, made a
+-- Controller), so the setting MailSenderUserId (6) names an active Controller and every user keeps the id he had
+-- before step 61. DeptList is passed on the update too, so a renamed Manager manages only the listed departments.
 CREATE TABLE #U (Seq INT PRIMARY KEY, SeedUserId INT NULL, LoginName VARCHAR(50), UserName VARCHAR(50),
                  RoleCode VARCHAR(50), HomeDeptId INT, DeptList VARCHAR(50) NULL, Designation VARCHAR(50),
                  RPLogin VARCHAR(50) NULL, UserId INT NULL);
 INSERT INTO #U VALUES (1, 2, 'anitaramesh', 'Anita Ramesh', 'controller', 2, NULL, 'Company Secretary', NULL, NULL);
-INSERT INTO #U VALUES (2, 3, 'mkrishnan', 'Meena Krishnan', 'manager', 4, NULL, 'Deputy General Manager', 'anitaramesh', NULL);
+INSERT INTO #U VALUES (2, 3, 'mkrishnan', 'Meena Krishnan', 'manager', 4, '4', 'Deputy General Manager', 'anitaramesh', NULL);
 INSERT INTO #U VALUES (3, 4, 'priyababu', 'Priya Babu', 'user', 4, NULL, 'Assistant Manager', 'mkrishnan', NULL);
-INSERT INTO #U VALUES (4, NULL, 'rajeshkumar', 'Rajesh Kumar', 'manager', 2, '2,4', 'General Manager', 'anitaramesh', NULL);
-INSERT INTO #U VALUES (5, NULL, 'vikramkumar', 'Vikram Kumar', 'controller', 1, NULL, 'Chief Operating Officer', NULL, NULL);
+INSERT INTO #U VALUES (4, 5, 'rajeshkumar', 'Rajesh Kumar', 'manager', 2, '2,4', 'General Manager', 'anitaramesh', NULL);
+INSERT INTO #U VALUES (5, 6, 'vikramkumar', 'Vikram Kumar', 'controller', 1, NULL, 'Chief Operating Officer', NULL, NULL);
 INSERT INTO #U VALUES (6, NULL, 'sureshbabu', 'Suresh Babu', 'manager', 3, '3', 'Manager', 'anitaramesh', NULL);
 INSERT INTO #U VALUES (7, NULL, 'karthikraman', 'Karthik Raman', 'user', 3, NULL, 'Assistant Manager', 'sureshbabu', NULL);
 INSERT INTO #U VALUES (8, NULL, 'draghavan', 'Deepa Raghavan', 'user', 2, NULL, 'Assistant Manager', 'rajeshkumar', NULL);
@@ -161,7 +167,7 @@ INSERT INTO #U VALUES (11, NULL, 'rameshselvam', 'Ramesh Selvam', 'user', 3, NUL
 CREATE TABLE #C (Seq INT PRIMARY KEY, CommitteeCode VARCHAR(10) NULL, CommitteeName VARCHAR(50), Board INT,
                  IncDays INT, ExistingId INT NULL, CommitteeId INT NULL);
 INSERT INTO #C VALUES (1, 'C01', 'Board of Directors', 1, -3650, 1, NULL);
-INSERT INTO #C VALUES (2, 'C02', 'Audit Committee', 0, -3000, 2, NULL);
+INSERT INTO #C VALUES (2, NULL, 'Audit Committee', 0, -3000, NULL, NULL);   -- step 61: no longer seeded; new, it gets C02 and id 2
 INSERT INTO #C VALUES (3, NULL, 'Nomination and Remuneration Committee', 0, -2500, NULL, NULL);
 INSERT INTO #C VALUES (4, NULL, 'CSR Committee', 0, -2000, NULL, NULL);
 INSERT INTO #C VALUES (5, NULL, 'Risk Management Committee', 0, -1500, NULL, NULL);
@@ -335,6 +341,26 @@ WHERE Audit_Trail_Maser_Id > @A0 AND Audit_Table = 'App_Setting'
   AND (Key_Value LIKE 'Organisation%' OR Key_Value LIKE 'RegisteredOffice%' OR Key_Value = 'CertificateSignOff');
 SET @Org = @@ROWCOUNT;
 
+-- Step 61: Reset Database seeds department 1 only; departments 2 to 4 are added first, in this order, so they keep
+-- the ids of #Dept (renamed below with the others: the same name again)
+DECLARE cNewDept CURSOR LOCAL FAST_FORWARD FOR SELECT DepartmentId FROM #Dept WHERE DepartmentId > 1 ORDER BY DepartmentId;
+OPEN cNewDept;
+FETCH NEXT FROM cNewDept INTO @DeptId;
+WHILE (@@FETCH_STATUS = 0)
+BEGIN
+	SELECT @CCode = 'D00' + CAST(x.DepartmentId AS VARCHAR(1)), @CName = x.DepartmentName, @i = x.OrderNo FROM #Dept x WHERE x.DepartmentId = @DeptId;
+	DELETE FROM #r;
+	INSERT INTO #r EXEC dbo.spr_AddEditDepartment @Code = 'Save', @DepartmentId = 0,
+		@DepartmentCode = @CCode, @DepartmentName = @CName, @OrderNo = @i, @StatusId = 1,
+		@CreatedOn = @Now, @CreatedBy = @Admin, @UpdatedOn = @Now, @UpdatedBy = @Admin, @ActingUserId = @Admin;
+	IF (ISNULL((SELECT TOP 1 Result FROM #r), 0) <> 1
+	    OR NOT EXISTS (SELECT 1 FROM dbo.Department WHERE DepartmentId = @DeptId AND DepartmentCode = @CCode))
+	BEGIN SET @Err = N'Department ' + @CName + N' not added with id ' + CAST(@DeptId AS NVARCHAR(12)); GOTO Failed; END
+	FETCH NEXT FROM cNewDept INTO @DeptId;
+END
+CLOSE cNewDept;
+DEALLOCATE cNewDept;
+
 -- Departments: renamed, with their order
 DECLARE cDept CURSOR LOCAL FAST_FORWARD FOR SELECT DepartmentId FROM #Dept ORDER BY OrderNo;
 OPEN cDept;
@@ -354,7 +380,7 @@ END
 CLOSE cDept;
 DEALLOCATE cDept;
 
--- Users: the three seeded accounts renamed (role and home department kept), then the new users
+-- Users: the five seeded accounts renamed (step 61: role, home department and departments as #U says), then the new users
 SET @StateId = NULL;
 DECLARE cUser CURSOR LOCAL FAST_FORWARD FOR SELECT Seq FROM #U ORDER BY Seq;
 OPEN cUser;
@@ -377,7 +403,7 @@ BEGIN
 		INSERT INTO #r EXEC dbo.spr_AddEditUser @Code = 'Update', @UserId = @UserId, @UserName = @UserName,
 			@DepartmentId = @Home, @DesignationId = @DesigId, @ManagerId = @RP, @RoleId = @RoleId, @EmailId = @Mail,
 			@LoginName = @LoginName, @Password = NULL, @CreatedOn = NULL, @CreatedBy = NULL,
-			@UpdatedOn = @Now, @UpdatedBy = @Admin, @OutResult = @Res OUTPUT, @OutReason = @Rsn OUTPUT, @DepartmentIds = NULL;
+			@UpdatedOn = @Now, @UpdatedBy = @Admin, @OutResult = @Res OUTPUT, @OutReason = @Rsn OUTPUT, @DepartmentIds = @DeptList;
 	ELSE
 		INSERT INTO #r EXEC dbo.spr_AddEditUser @Code = 'Save', @UserId = 0, @UserName = @UserName,
 			@DepartmentId = @Home, @DesignationId = @DesigId, @ManagerId = @RP, @RoleId = @RoleId, @EmailId = @Mail,
@@ -897,7 +923,7 @@ ELSE IF (SELECT COUNT(*) FROM dbo.fn_DashboardActionItems(@Anita, @D) WHERE IsOv
 	SET @Err = N'the overdue and reopened action items are not as planned';
 ELSE IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = @Ramesh AND AccountStatus = 0)
 	SET @Err = N'Ramesh Selvam is not inactive';
-ELSE IF EXISTS (SELECT 1 FROM dbo.Users WHERE LoginName IN ('secuser', 'credmanager', 'creduser'))
+ELSE IF EXISTS (SELECT 1 FROM dbo.Users WHERE LoginName IN ('controller', 'manager', 'user', 'management', 'mdsect'))
 	SET @Err = N'a seeded test login is still present';
 IF (@Err IS NOT NULL)
 BEGIN SET @Err = N'Check failed: ' + @Err; GOTO Failed; END

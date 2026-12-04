@@ -201,8 +201,9 @@ BMMS_Quality holds only the seed rows of Reset Database and the fixture
 | qa_mdsec | MD Secretariat | Secretarial |
 | qa_inactive | User, inactive | Credit |
 
-The four seeded users (admin, secuser, credmanager, creduser) are there too, with the default
-password; the tester never signs in as them. Login names and passwords have at most 12
+The six seeded users of Reset Database (step 61: one per role, all of department Admin, D001) are
+there too, with the default password; the tester never signs in as them. The fixture adds the
+departments Secretarial, HRD and Credit itself (D002 to D004, in that order). Login names and passwords have at most 12
 characters, because the sign-in page takes no more (the product's limit, recorded in "Known
 items for later steps" in `Database\README.md`).
 

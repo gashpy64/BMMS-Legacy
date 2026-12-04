@@ -35,9 +35,9 @@ checks qa_manager4 and his departments (D004 home, D003).
    approved Credit items; with HRD: the grid with its "no records" text and no rows. Minutes of QA1, View: the three
    minutes rows (Credit); with HRD: the same "no records" grid. Each time the grid must be shown and no message line
    (a page that failed or showed no grid does not pass).
-5. User Master as qa_admin, Add: Department HRD gives the Reporting Person list "- Select -", "Controller (secuser)",
+5. User Master as qa_admin, Add: Department HRD gives the Reporting Person list "- Select -", "Controller (controller)",
    "QA Controller (qa_ctrl)", "QA Manager Four (qa_manager4)", "QA Manager Two (qa_manager2)"; Department Credit gives
-   "- Select -", "Controller (secuser)", "Manager (credmanager)", "QA Controller (qa_ctrl)", "QA Manager (qa_manager)",
+   "- Select -", "Controller (controller)", "QA Controller (qa_ctrl)", "QA Manager (qa_manager)",
    "QA Manager Four (qa_manager4)", "QA Manager Three (qa_manager3)"; after each change "- Select -" is chosen; no entry
    reads "(not allowed now)"; Cancel.
 

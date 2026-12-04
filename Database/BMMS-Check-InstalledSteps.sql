@@ -274,6 +274,12 @@
    nothing, so re-running an earlier step does not touch it. After
    BMMS-Rollback-LogRetention-Step60.sql it reads Partly, 1 of 2 (the row
    stays).
+   Step 61 (step RD1) replaces spr_sys_ResetDatabase (the step 59 text with
+   one default login per role, the department Admin and one committee); the
+   text keeps the markers of steps 18 to 59: 1 marker. Re-running an earlier
+   step that replaces spr_sys_ResetDatabase (3, 18, 21, 29, 30, 39, 56, 59)
+   brings back an older text: step 61 reads Missing; run step 61 again (after
+   step 60). After BMMS-Rollback-DefaultLogins-Step61.sql it reads Missing.
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -731,6 +737,11 @@ INSERT INTO @M VALUES
  CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_SetLogRetentionDays')), '') LIKE '%LogRetention-Step60%' THEN 1 ELSE 0 END),
 (60, 'App_Setting row LogRetentionDays, a whole number from 30 to 730 (LogRetention-Step60)', CASE WHEN @LR60Row = 1 THEN 1 ELSE 0 END);
 
+-- 61. BMMS-Fix-DefaultLogins-Step61.sql, installed after step 60 (spr_sys_ResetDatabase replaced)
+INSERT INTO @M VALUES
+(61, 'spr_sys_ResetDatabase (DefaultLogins-Step61)',
+ CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_sys_ResetDatabase')), '') LIKE '%DefaultLogins-Step61%' THEN 1 ELSE 0 END);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -792,6 +803,7 @@ INSERT INTO @Steps VALUES
 (58, 'BMMS-Fix-ConfirmedDecision-Step58.sql', 'step 6, 16, 17, 18, 23, 31 or 38 was re-run after step 58 (1 of 2): run step 58 again (after steps 38 and 47)'),
 (59, 'BMMS-Fix-ManagerNewItem-Step59.sql', 'an earlier step that holds one of its four replaced objects was re-run, or step 59 was rolled back (1 of 6: the column and the alert type stay): run step 59 again (after step 58)'),
 (60, 'BMMS-Fix-LogRetention-Step60.sql', 'step 60 was rolled back (1 of 2: the setting row stays), or the row holds a value outside 30 to 730 (1 of 2): run step 60 again (after step 59), or save the value on System Settings'),
+(61, 'BMMS-Fix-DefaultLogins-Step61.sql', ''),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

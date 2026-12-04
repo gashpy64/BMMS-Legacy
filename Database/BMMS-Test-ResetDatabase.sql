@@ -22,9 +22,9 @@
 
    Part 1, checked while the database is in its reset state:
      * the procedure runs to completion with all keys in place
-     * the 4 default users exist, admin is user 1, and the seeded manager link
-       points at a real user
-     * the seeded committees point at a real user
+     * the 6 default users exist (step 61: one per role), admin is user 1,
+       and the seeded manager link points at a real user
+     * the seeded committee (step 61: one) points at a real user
      * no user-id column covered by a key holds an unknown user
      * all 21 keys still exist and are trusted
      * a new user and a new committee can be added by user 1
@@ -34,16 +34,17 @@
        scope, display order and reserved flag
      * step 29: the reset (database name typed in lower case) returns
        Result 1; one audit row names the acting user; the send-mail audit is
-       cleared; the four seeded users have the hashes of the new default
-       password (the stored strings are compared; the hashes themselves are
-       checked against the password in C#, outside SQL)
+       cleared; the six seeded users (step 61) have the hashes of the
+       default password (the stored strings are compared; the hashes
+       themselves are checked against the password in C#, outside SQL)
 
    Part 2 (step 29), each inside a rolled-back transaction:
      * the procedure text keeps the texts of steps 3, 18 and 21
      * refused without changing anything: a wrong database name (Reason 3),
        an empty name (3), a user who is not an Admin (4), an unknown user (8)
      * a forced failure (a test trigger on Committee that raises an error on
-       the last seed insert): the error reaches the caller, the procedure has
+       the last seed insert): the error reaches the caller (since step 61 as
+       error 50000 whose text names the trigger's error 50029), the procedure has
        rolled back, every table has its rows and every identity counter its
        value again (put back by the procedure itself), and the trigger is gone
 
@@ -342,17 +343,19 @@ BEGIN TRY
     IF (@Step30 = 1)
         EXEC #ZZ_Step30_Smtp @Rows = @SmtpRowsAfterReset OUTPUT, @Snapshot = @SmtpAfterReset OUTPUT;
 
-    INSERT INTO @T SELECT 'Default users re-created', '4', CAST(COUNT(*) AS VARCHAR(12)) FROM Users;
+    INSERT INTO @T SELECT 'Default users re-created (one per role) [step 61]', '6', CAST(COUNT(*) AS VARCHAR(12)) FROM Users;
 
     -- Step 29: the seeds carry the hashes of the new default password (Common.DefaultPassword)
     INSERT INTO @T
-    SELECT 'Seeded users: password hashes of the default password [step 29]', '4', CAST(COUNT(*) AS VARCHAR(12))
+    SELECT 'Seeded users: password hashes of the default password [steps 29, 61]', '6', CAST(COUNT(*) AS VARCHAR(12))
     FROM Users u
     JOIN (VALUES
-        ('admin',       '100000.gURba0Xwa3iXhBwkFEi/hA==.yxFedi3Cfs3FLcDlU7oWXp94eY15AGoU4AN+c3tf8j0='),
-        ('secuser',     '100000.QcDvazIat4fcHJw+tivVTg==.dLQDFP7A1cYcAcaYsIvwlXFsZv8lAYDJIVqwDUWNBJ8='),
-        ('credmanager', '100000.pJ5r7xUvCSnGHp+32dpp4w==.ity6i4nc8MrUUoy2nnHfxy17AZp61+bNYkvs1gYQLhI='),
-        ('creduser',    '100000.UfrmZn5v9zOs6DlxPdFy9Q==.qHS0QM1qZuYJfnITWbrNUucDryAyVLNz1HdnnDcxLbc=')
+        ('admin',      '100000.gURba0Xwa3iXhBwkFEi/hA==.yxFedi3Cfs3FLcDlU7oWXp94eY15AGoU4AN+c3tf8j0='),
+        ('controller', '100000.QcDvazIat4fcHJw+tivVTg==.dLQDFP7A1cYcAcaYsIvwlXFsZv8lAYDJIVqwDUWNBJ8='),
+        ('manager',    '100000.pJ5r7xUvCSnGHp+32dpp4w==.ity6i4nc8MrUUoy2nnHfxy17AZp61+bNYkvs1gYQLhI='),
+        ('user',       '100000.UfrmZn5v9zOs6DlxPdFy9Q==.qHS0QM1qZuYJfnITWbrNUucDryAyVLNz1HdnnDcxLbc='),
+        ('management', '100000.ZAgTswwZ/PKcC/YsbYP44A==.vdTBmLhiQa1gUbJIce9l+otVWMeFzh30ZgKBMZQC7dY='),
+        ('mdsect',     '100000.ml5alHyS6e4UtnqkXtJf0Q==.GNtpN1QX4BKhsXBLWGyWFk8FhjMD4T7nk5rNy1n59Ts=')
     ) AS h (LoginName, PasswordHash)
       -- Exact comparison: base64 and the login name are case sensitive
       ON CAST(u.LoginName AS VARCHAR(50)) COLLATE Latin1_General_BIN2 = h.LoginName COLLATE Latin1_General_BIN2
@@ -361,7 +364,7 @@ BEGIN TRY
     INSERT INTO @T
     SELECT 'User 1 is admin', 'admin', ISNULL((SELECT LoginName FROM Users WHERE UserId = 1), 'no user 1');
 
-    -- Step 18: the "admin" seed is the protected system account, the other three are not
+    -- Step 18: the "admin" seed is the protected system account, the other seeds are not
     DECLARE @Step18 INT = CASE WHEN COL_LENGTH('dbo.Users', 'IsSystem') IS NOT NULL THEN 1 ELSE 0 END;
     DECLARE @SystemAfterReset VARCHAR(40) = 'step 18 not installed';
     IF (@Step18 = 1)
@@ -403,7 +406,7 @@ BEGIN TRY
     INSERT INTO @T
     SELECT 'Seeded users: one has a manager', '1', CAST(COUNT(*) AS VARCHAR(12)) FROM Users WHERE ManagerId IS NOT NULL;
 
-    INSERT INTO @T SELECT 'Seeded committees re-created', '2', CAST(COUNT(*) AS VARCHAR(12)) FROM Committee;
+    INSERT INTO @T SELECT 'Seeded committee re-created (Board of Directors only) [step 61]', '1', CAST(COUNT(*) AS VARCHAR(12)) FROM Committee;
 
     -- Every column that has a key to Users: no value without a matching user.
     SET @Orphans = 0;
@@ -640,8 +643,8 @@ IF (@@TRANCOUNT > 0)
 -- Measured before the test puts any counter back: the procedure must have done it itself
 EXEC #ZZ_Step29_Changed @Tables = @Tables OUTPUT, @Counters = @Counters OUTPUT;
 
-INSERT INTO @T SELECT 'Forced failure: the error reaches the caller (50029; 266 accepted) [step 29]', 'error',
-       CASE WHEN @ErrNo IN (50029, 266) THEN 'error' ELSE 'no error / ' + CAST(@ErrNo AS VARCHAR(12)) + ' ' + LEFT(@ErrMsg, 200) END;
+INSERT INTO @T SELECT 'Forced failure: the error reaches the caller (50000 naming 50029; 266 accepted) [steps 29, 61]', 'error',
+       CASE WHEN (@ErrNo = 50000 AND @ErrMsg LIKE N'%error 50029:%') OR @ErrNo = 266 THEN 'error' ELSE 'no error / ' + CAST(@ErrNo AS VARCHAR(12)) + ' ' + LEFT(@ErrMsg, 200) END;
 INSERT INTO @T SELECT 'Forced failure: the procedure rolled back (open transactions afterwards) [step 29]', '0', CAST(@TranAfter AS VARCHAR(12));
 INSERT INTO @T SELECT 'Forced failure: tables whose row count changed [step 29]', '0', CAST(@Tables AS VARCHAR(12));
 INSERT INTO @T SELECT 'Forced failure: identity counters put back by the procedure (changed) [step 29]', '0', CAST(@Counters AS VARCHAR(12));

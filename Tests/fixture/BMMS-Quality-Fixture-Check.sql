@@ -63,7 +63,7 @@ SELECT 'Accounts with a password hash of the application (100000.salt.hash)', '1
 INSERT INTO @T (Name, Expected, Actual)
 SELECT 'qa_ accounts in all', '11', CAST((SELECT COUNT(*) FROM Users WHERE LoginName LIKE 'qa[_]%') AS VARCHAR(12));
 INSERT INTO @T (Name, Expected, Actual)
-SELECT 'Users in all (four seeded and eleven qa_)', '15', CAST((SELECT COUNT(*) FROM Users) AS VARCHAR(12));
+SELECT 'Users in all (six seeded of step 61 and eleven qa_)', '17', CAST((SELECT COUNT(*) FROM Users) AS VARCHAR(12));
 INSERT INTO @T (Name, Expected, Actual)
 SELECT 'qa_user reports to qa_manager; qa_user2 to qa_manager2', 'yes',
        CASE WHEN EXISTS (SELECT 1 FROM Users u JOIN Users m ON m.UserId = u.ManagerId WHERE u.LoginName = 'qa_user' AND m.LoginName = 'qa_manager')

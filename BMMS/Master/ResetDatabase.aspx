@@ -34,8 +34,9 @@
                             Permanently deletes every committee, meeting, agenda item, minute, action item, alert,
                             member, user, role and master record, and the login, backup, mail and change audit, in
                             database <strong><asp:Literal ID="litDatabaseName" runat="server"></asp:Literal></strong>.
-                            It then re-creates the default data: the four default users, the roles, departments,
-                            designations, member, decision and subject types, and the two default committees.</p>
+                            It then re-creates the default data: one default user for each role, the default
+                            department Admin, the roles, designations, member, decision and subject types, and the
+                            committee Board of Directors.</p>
                         <p class="wb-help">
                             Kept: the organisation settings and logo, and the other system settings.</p>
                         <p class="wb-help">
@@ -46,6 +47,10 @@
                         <p class="wb-help">
                             Afterwards you are signed out. Sign in as <strong>admin</strong> with the default
                             password; you will be asked to choose a new one at once.</p>
+                        <p class="wb-help">
+                            The other default users, one for each role, also start with the default password and
+                            belong to department Admin. Before the site opens to users, sign in as each of them and
+                            choose a new password, or deactivate the ones you do not need.</p>
                         <p class="wb-help">
                             If anything goes wrong during the reset, nothing is changed.</p>
                     </div>

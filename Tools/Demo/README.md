@@ -73,7 +73,22 @@ After a successful restore, delete the backup file `BMMS_Test-for-Demo.bak` from
 default backup folder (`SELECT SERVERPROPERTY('InstanceDefaultBackupPath')` names it). It is a
 full copy of BMMS_Test, with its real organisation details. The next rebuild writes a new one.
 
-### 2.2 Reset (database `BMMS_Demo`)
+### 2.2 Steps 60 and 61 (database `BMMS_Demo`)
+
+If the restored copy does not have them yet (BMMS-Check-InstalledSteps.sql shows step 60 or 61
+Missing), install them on BMMS_Demo before the reset, in this order:
+
+```powershell
+sqlcmd -S .\SQLEXPRESS -E -C -I -d BMMS_Demo -b -i Database\BMMS-Fix-LogRetention-Step60.sql
+sqlcmd -S .\SQLEXPRESS -E -C -I -d BMMS_Demo -b -i Database\BMMS-Fix-DefaultLogins-Step61.sql
+```
+
+Since step 61 (RD1) the reset seeds one login per role, one department and one committee; the
+data script renames the five seeded logins into Anita Ramesh, Meena Krishnan, Priya Babu, Rajesh
+Kumar and Vikram Kumar (the last two with a new role), adds the departments 2 to 4 and the Audit
+Committee itself, and so builds the same demo world, with the same user ids, as before step 61.
+
+### 2.3 Reset (database `BMMS_Demo`)
 
 ```sql
 -- in BMMS_Demo
@@ -85,9 +100,9 @@ EXEC dbo.spr_sys_ResetDatabase @ActingUserId = @admin, @ConfirmDatabaseName = N'
 ```
 
 The reset must end with Result 1. Then run `Database\BMMS-Check-InstalledSteps.sql` on
-BMMS_Demo: it must show step 59 Installed.
+BMMS_Demo: it must show steps 59, 60 and 61 Installed.
 
-### 2.3 The demo data
+### 2.4 The demo data
 
 ```powershell
 sqlcmd -S .\SQLEXPRESS -E -C -d BMMS_Demo -b -i Tools\Demo\BMMS-Demo-Data.sql
@@ -400,5 +415,5 @@ switch. The site then works on BMMS_Test as before.
 
 ## 7. Rebuild
 
-Run section 2 again: backup and restore, reset, the demo data. Running the demo data on a
+Run section 2 again: backup and restore, steps 60 and 61 if missing, reset, the demo data. Running the demo data on a
 BMMS_Demo that already has it is refused ("demo data is already present"), and nothing is changed.

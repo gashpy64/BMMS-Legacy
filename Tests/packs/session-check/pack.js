@@ -21,7 +21,7 @@
     qa_user2, who cannot sign in.
     4b. Step MR1 (database step 52), rewritten in step UD1b (database step 53): the Admin tries to make qa_manager2
        a User. Since step 53 every Manager of a department decides its items, and Credit has other active Managers
-       (qa_manager3, credmanager), so the
+       (qa_manager3, qa_manager4), so the
        refusal is shown on qa_manager2, the only Manager of HRD and of Secretarial (step 3 gave him Credit too).
        Refused (rule 12): the message box has the header, the line of the 2 items routed to him that are still open
        for approval (QA1-00001-006 of HRD and QA2-00001-2 of Secretarial), the department line (last active Manager

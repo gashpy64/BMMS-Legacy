@@ -40,7 +40,7 @@ through User Master, the Admin's own page, so they go through the same procedure
    cookie was expired, answer C): qa_mdsec and qa_manager2 sign in again in the same browser and reach the
    Dashboard; qa_user2, who cannot sign in, is checked on the sign-in page.
 4b. Step MR1 (database step 52), rewritten in step UD1b (database step 53): since step 53 every active Manager of a
-   department decides its items, and Credit has other active Managers (qa_manager3, credmanager), so a change of qa_manager to User is
+   department decides its items, and Credit has other active Managers (qa_manager3, qa_manager4), so a change of qa_manager to User is
    allowed. The refusal is shown on qa_manager2 instead, the only Manager of Secretarial (step 3 gave him Credit too).
    Step UD1c (database step 54, owner 2026-11-24): the fixture's qa_manager4 is a second active Manager of HRD, so the
    HRD item QA1-00001-006 no longer needs qa_manager2 (qa_manager4 can decide it) and HRD drops out of the message.

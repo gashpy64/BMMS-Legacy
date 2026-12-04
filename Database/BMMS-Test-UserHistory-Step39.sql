@@ -601,7 +601,7 @@ BEGIN TRY
          @Result = @ResetResult OUTPUT, @Reason = @ResetReason OUTPUT;
 
     INSERT INTO @T3 SELECT 'Reset Database: Result', '1', CAST(ISNULL(@ResetResult, -1) AS VARCHAR(12));
-    INSERT INTO @T3 SELECT 'Reset: users, role rows, open role rows, department rows, open home rows', '4 4 4 4 4',
+    INSERT INTO @T3 SELECT 'Reset: users, role rows, open role rows, department rows, open home rows [step 61: six seeds]', '6 6 6 6 6',
            CAST((SELECT COUNT(*) FROM Users) AS VARCHAR(12)) + ' ' + CAST((SELECT COUNT(*) FROM User_Role) AS VARCHAR(12)) + ' '
          + CAST((SELECT COUNT(*) FROM User_Role WHERE EffectiveTo IS NULL) AS VARCHAR(12)) + ' '
          + CAST((SELECT COUNT(*) FROM User_Department) AS VARCHAR(12)) + ' '

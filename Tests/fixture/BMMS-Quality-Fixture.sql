@@ -12,8 +12,14 @@
 
    Guards (nothing is changed when one stops the script)
      * the current database must be exactly BMMS_Quality;
-     * the database must be in the cleared state: the four seeded users only,
-       no qa_ account, no meeting.
+     * the database must be in the cleared state: the six seeded users only
+       (one per role, step 61), one department (D001), no qa_ account, no
+       meeting.
+
+   Departments (step RD1, database step 61): Reset Database seeds only D001
+   Admin. The fixture adds D002 Secretarial, D003 HRD and D004 Credit first,
+   in this order, with spr_AddEditDepartment as the seeded Admin, so they get
+   the ids 2, 3 and 4 the packs knew before step 61.
 
    What it creates
      Accounts (created with spr_AddEditUser as the seeded Admin, so the role and
@@ -119,10 +125,12 @@ BEGIN
 END
 ELSE IF (EXISTS (SELECT 1 FROM Users WHERE LoginName LIKE 'qa[_]%')
          OR EXISTS (SELECT 1 FROM Meeting)
-         OR (SELECT COUNT(*) FROM Users) <> 4
+         OR (SELECT COUNT(*) FROM Users) <> 6
+         OR (SELECT COUNT(*) FROM Department) <> 1
+         OR NOT EXISTS (SELECT 1 FROM Department WHERE DepartmentId = 1 AND DepartmentCode = 'D001')
          OR NOT EXISTS (SELECT 1 FROM Users WHERE LoginName = 'admin' AND IsSystem = 1 AND AccountStatus = 1))
 BEGIN
-    RAISERROR('BMMS_Quality is not in the cleared state (four seeded users, no qa_ account, no meeting). Clear it first (Setup-Quality.ps1). Nothing was changed.', 16, 1);
+    RAISERROR('BMMS_Quality is not in the cleared state (six seeded users of step 61, one department, no qa_ account, no meeting). Clear it first (Setup-Quality.ps1). Nothing was changed.', 16, 1);
     SET NOEXEC ON;
 END
 GO
@@ -172,6 +180,23 @@ BEGIN TRY
     SET @RoleMgmt = (SELECT RoleId FROM Roles WHERE RoleCode = 'mgmt');
     SET @RoleMdSec = (SELECT RoleId FROM Roles WHERE RoleCode = 'md_sect');
     SET @DeptAdmin = (SELECT DepartmentId FROM Department WHERE DepartmentCode = 'D001');
+
+    -- Step RD1: the three departments Reset Database no longer seeds, in this order (ids 2, 3 and 4)
+    SET @Step = 'departments D002 to D004 (step RD1)';
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditDepartment @Code = 'Save', @DepartmentId = 0, @DepartmentCode = 'D002',
+        @DepartmentName = 'Secretarial', @OrderNo = 2, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now,
+        @UpdatedBy = @Sys, @ActingUserId = @Sys;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditDepartment @Code = 'Save', @DepartmentId = 0, @DepartmentCode = 'D003',
+        @DepartmentName = 'HRD', @OrderNo = 3, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now,
+        @UpdatedBy = @Sys, @ActingUserId = @Sys;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditDepartment @Code = 'Save', @DepartmentId = 0, @DepartmentCode = 'D004',
+        @DepartmentName = 'Credit', @OrderNo = 4, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now,
+        @UpdatedBy = @Sys, @ActingUserId = @Sys;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+
+    SET @Step = 'lookups';
     SET @DeptSec = (SELECT DepartmentId FROM Department WHERE DepartmentCode = 'D002');
     SET @DeptHrd = (SELECT DepartmentId FROM Department WHERE DepartmentCode = 'D003');
     SET @DeptCredit = (SELECT DepartmentId FROM Department WHERE DepartmentCode = 'D004');

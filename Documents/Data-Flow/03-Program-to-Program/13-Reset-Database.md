@@ -3,12 +3,13 @@
 - Title: Program to Program: Reset Database
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2e3 (the whole file: Scope, Programs involved, Main flow, Refusal paths, Where each rule lives, Tables read and written, Drawn from); user-ud1a
-- Commit: dcc4cf8
-- Last updated by: WF2e3, based on dcc4cf8
+- Applies to: RD1 (step 61: the card text on the default users, the seed by group (one department, one default user per role, one committee), the error raised again with RAISERROR, the first install as dbo); WF2e3 (the whole file: Scope, Programs involved, Main flow, Refusal paths, Where each rule lives, Tables read and written, Drawn from); user-ud1a
+- Commit: 4b97448
+- Last updated by: RD1, based on 4b97448 (the parts named under Applies to); WF2e3, based on dcc4cf8
 - Status: Draft
-- Verified against: for WF2e3: BMMS/Master/ResetDatabase.aspx and ResetDatabase.aspx.cs (read in full), BMMSBAL/Utilities.cs (ResetDatabase, GetDatabaseName), BMMSBAL/MeetingMgr.cs (MeetingChangeResult.RefusalMessage, MeetingChangeReason: the constants 4 and 8), BMMSDAL/UtilitiesDB.cs (ResetDatabase, GetDatabaseName), BMMS/XML/PageAccess.xml, the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_sys_ResetDatabase and spr_sys_SetSmtpDefault read in full for table names and the order of the steps only, fn_GovernanceHistoryStart, columns.txt and foreign-keys.txt for the tables and the cascade of Action_Item_Status_History), Database/BMMS-Fix-GovernanceLog-Step56.sql (the replaced reset text carries GovernanceLog-Step56) and Database/BMMS-Fix-DatabaseLocal-Step57.sql (read at its header and prechecks: it does not replace spr_sys_ResetDatabase), Database/README.md (sections Step 29, Step 30, Step UD1a and the Step FU1 known item on the reset), Documents/System-Manual/04-Database.md (section "Reset Database and backup")
+- Verified against: for RD1: BMMS/Master/ResetDatabase.aspx (diff: the card "What a reset does"), Database/BMMS-Fix-DefaultLogins-Step61.sql (the seed block and the CATCH block read for groups and the error text; no seed value copied), Database/README.md (section Step RD1 and Known items), the owner's tests of 2026-12-04 on a throw-away copy; for WF2e3: BMMS/Master/ResetDatabase.aspx and ResetDatabase.aspx.cs (read in full), BMMSBAL/Utilities.cs (ResetDatabase, GetDatabaseName), BMMSBAL/MeetingMgr.cs (MeetingChangeResult.RefusalMessage, MeetingChangeReason: the constants 4 and 8), BMMSDAL/UtilitiesDB.cs (ResetDatabase, GetDatabaseName), BMMS/XML/PageAccess.xml, the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_sys_ResetDatabase and spr_sys_SetSmtpDefault read in full for table names and the order of the steps only, fn_GovernanceHistoryStart, columns.txt and foreign-keys.txt for the tables and the cascade of Action_Item_Status_History), Database/BMMS-Fix-GovernanceLog-Step56.sql (the replaced reset text carries GovernanceLog-Step56) and Database/BMMS-Fix-DatabaseLocal-Step57.sql (read at its header and prechecks: it does not replace spr_sys_ResetDatabase), Database/README.md (sections Step 29, Step 30, Step UD1a and the Step FU1 known item on the reset), Documents/System-Manual/04-Database.md (section "Reset Database and backup")
 - To confirm: nothing open
+- Change record (RD1): the seed by group (one department, one default user per role, the committee Board of Directors), the card text on the default users and their passwords, the error raised again with RAISERROR since step 61, the first install as dbo; no login name copied.
 - Change record (WF2e3): the skeleton is written in full; nothing earlier existed. The CONFIRM lines of every section and the old To confirm text are closed. The procedure text was read for table names, the order of its steps and its Reasons only: no seed row, login name, password or hash is copied here. Old wording in System-Manual/04-Database.md (section "Reset Database and backup") is listed in the WF2e3 record, not changed here. WF2e3 correction (consistency pass): the later mention of the protected system account reads "the system account"; the System-Manual link in Drawn from is in one form.
 
 ## Scope
@@ -127,7 +128,7 @@ The Admin sees the name of the database the application is connected to and type
 | A database error, a timeout or a failed mail default inside the transaction | spr_sys_ResetDatabase (rolls back and raises the error), the button handler | none | "The reset did not run; nothing was changed. The error is in the error log." (error kind) | Nothing: one transaction, every row rolled back; the identity counters are put back to their saved values |
 | The browser gets no answer | The page script | none | A message that the page got no answer and the reset may have finished; sign in again to check | Unknown to the page: the reset may have finished |
 
-The prechecks run before anything is cleared, so a refusal by Reason 8, 4 or 3 changes nothing. An error is written to the error log by the button handler (class ResetDatabase, `btnResetDatabase_Click`); the procedure raises the original error again after the rollback.
+The prechecks run before anything is cleared, so a refusal by Reason 8, 4 or 3 changes nothing. An error is written to the error log by the button handler (class ResetDatabase, `btnResetDatabase_Click`); the procedure raises the error again after the rollback (since step 61 with RAISERROR: "Reset Database failed; nothing was changed (all rolled back): error [n]: [message]", the original number and message in the text).
 After a refusal or an error the Admin stays signed in. After a success the session is ended.
 
 ## What is emptied, kept and re-created
@@ -136,9 +137,9 @@ By table group (the procedure names the tables; "Tables read and written" lists 
 
 | Group | Emptied | Re-created |
 |---|---|---|
-| Workflow | Agenda items, meetings, committees, members, the member rows of committees and meetings, attendance, minutes, action items (and their followup status history, through the cascading key of the action item), alerts and the alert rows of users, the action item read rows | The default committees |
-| Masters and codes | Roles, departments, designations, member types, decision types, subject types, alert types, agenda statuses, the status and sex lookup rows | The default rows of each, member types with their scope, display order and reserved flag, roles with their role codes |
-| Users and their history | Users, User_Role and User_Department | The default users (one of them the system account), each with one open role row and one open home department row dated the day of the reset, created by the system account |
+| Workflow | Agenda items, meetings, committees, members, the member rows of committees and meetings, attendance, minutes, action items (and their followup status history, through the cascading key of the action item), alerts and the alert rows of users, the action item read rows | One committee, Board of Directors (since step 61; two before) |
+| Masters and codes | Roles, departments, designations, member types, decision types, subject types, alert types, agenda statuses, the status and sex lookup rows | The default rows of each (since step 61 one department, Admin), member types with their scope, display order and reserved flag, roles with their role codes |
+| Users and their history | Users, User_Role and User_Department | The default users: the system account and, since step 61, one default login for each of the other five roles, all in the department Admin; each with one open role row and one open home department row dated the day of the reset, created by the system account |
 | Audit | The audit trail of changes, the backup audit, the login audit, the governance change log and the mail audit | One audit row (below) |
 | Mail settings | The mail settings row | The one safe default row that cannot send real mail (written by spr_sys_SetSmtpDefault inside the transaction) |
 
@@ -148,7 +149,10 @@ After a reset agenda numbers and member codes start again, so a new upload with 
 Identity counters: the procedure saves every counter first, restarts the counters of the cleared tables after all clearing (a used counter of the tables that TRUNCATE once cleared, of the two history tables and of the governance change log starts again at its seed; the other listed tables restart at zero),
 and after a rollback puts every counter back to its saved value. The counter of the followup status history table is not in the procedure's list (Database/README.md, Known items, step FU1).
 
-The default users can sign in with the default password and are then sent to ChangePasswordFirst.aspx (01-Login-and-Session, "First sign-in and default password").
+The default users can sign in with the default password and are then sent to ChangePasswordFirst.aspx (01-Login-and-Session, "First sign-in and default password"). Since step 61 the card
+"What a reset does" says that the other default users start with the default password and belong to the department Admin, and that each must get a new password, or be deactivated, before the
+site opens to users; the server does not force the change (Database/README.md, Known items). A first install runs the reset once as dbo from SQL Server Management Studio, because as the
+application login it stops at its first DBCC CHECKIDENT and changes nothing (System-Manual/09-Operations-and-Support.md, "First install").
 
 ## The audit row
 
@@ -193,4 +197,4 @@ Only the Admin's own session is ended by the page. The reset does not touch the 
 BMMS/Master/ResetDatabase.aspx (the cards, the box, the button, the dialog text, the progress overlay, the script ResetDatabaseConfirm and the no-answer handler), BMMS/Master/ResetDatabase.aspx.cs (Page_Init, Page_Load, btnResetDatabase_Click, Render,
 BindFileCounts, IsAdministrator, DenyAccess), BMMSBAL/Utilities.cs (ResetDatabase, GetDatabaseName), BMMSBAL/MeetingMgr.cs (MeetingChangeResult.RefusalMessage, MeetingChangeReason), BMMSDAL/UtilitiesDB.cs (ResetDatabase, GetDatabaseName), BMMS/XML/PageAccess.xml,
 the catalog of BMMS_Test at step 57 (spr_sys_ResetDatabase and spr_sys_SetSmtpDefault: table names, order, Reasons; fn_GovernanceHistoryStart; foreign-keys.txt), Database/BMMS-Fix-GovernanceLog-Step56.sql (the marker and the clearing of the log), Database/BMMS-Fix-DatabaseLocal-Step57.sql
-(its precheck only), Database/README.md (sections Step 29, Step 30, Step UD1a, Step FU1 known item), `System-Manual/04-Database.md, section "Reset Database and backup"`.
+(its precheck only), Database/BMMS-Fix-DefaultLogins-Step61.sql (the seed groups and the error text), Database/README.md (sections Step 29, Step 30, Step UD1a, Step FU1 known item, Step RD1), `System-Manual/04-Database.md, section "Reset Database and backup"`.
