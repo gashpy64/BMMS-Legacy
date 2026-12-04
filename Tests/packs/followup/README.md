@@ -25,22 +25,22 @@ meeting date boxes are not used by the list's query; see "Known items for later 
 1. qa_ctrl (Controller), first:
    - View: the five rows, each Pending with the Status drop-down (Pending chosen), no Reopen, "Edit" on each
      row; Submit; no read-only line.
-   - The action text of QA1-00005-001: ":: Edit Action Text", Save and Cancel; Save with the text unchanged
+   - The action text of QA1-00005-001: "Edit Action Text", Save and Cancel; Save with the text unchanged
      closes the panel and shows "The action text was saved." as a success.
    - Submit with no row changed: "No followup was changed to Confirmed. Nothing was saved."; every row Pending.
    - Confirmed chosen on QA1-00005-001, Submit: "1 followup was confirmed." as a success; that row "Confirmed",
      "Confirmed by QA Controller (qa_ctrl) on [dd-MMM-yyyy HH:mm]", no drop-down, Reopen, "View"; the other
      four rows Pending.
-   - Its action text: ":: View Action Text", no Save, Close, the line "This followup is confirmed and can no
+   - Its action text: "View Action Text", no Save, Close, the line "This followup is confirmed and can no
      longer be changed. Reopen it to change the action text."
    - Filter Confirmed, View: that row only, and no Submit.
-   - Reopen: ":: Reopen Followup" naming the item; Save with no reason: "Enter the reason for reopening." in
+   - Reopen: "Reopen Followup" naming the item; Save with no reason: "Enter the reason for reopening." in
      the panel; a reason with "<b": `Remove the "<" or "&#" from the reason, then save again.` in the panel (the browser's check; nothing is sent); the reason `QA reopen & "check" 'quotes'` with spaces around it: "The followup was
      reopened." as a success; the row Pending with the drop-down, "Reopened by QA Controller (qa_ctrl) on
      [date]: QA reopen & "check" 'quotes'" (the text as typed, trimmed, shown as text), "Edit", no Reopen.
 2. qa_executive (Executive), after the Controller: the five rows, the line "You can read the followups. Your
    role cannot change them." above the list, no Submit, no drop-down and no Reopen anywhere, "View" on each
-   row, every row "Pending", the reopen line on QA1-00005-001. The action text of the first row: ":: View
+   row, every row "Pending", the reopen line on QA1-00005-001. The action text of the first row: "View
    Action Text", no Save, Close, the read-only line inside the panel; Close closes the panel without a message.
 
 Not in the pack:

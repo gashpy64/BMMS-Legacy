@@ -296,6 +296,15 @@ body.wb .ddsubmenustyle li a:focus
 {
 	min-height: 0;
 }
+/* Step CAL1 (with UI3a): the calendar pop-up of the AJAX toolkit (CalendarExtender, every page with a date box) in
+   front of the fields below it. The toolkit (1.0.20229) means to give it z-index 1000 but sets a script property,
+   not the style, so the pop-up has none; a field drawn after it in its own layer (a disabled drop-down: the
+   browser draws it at opacity 0.7, for example Status on Committee Master under Cessation Date) covered it. The
+   value the toolkit meant: under the panels and the "Loading" box (z-index 10000). */
+body.wb .ajax__calendar_container
+{
+	z-index: 1000;
+}
 .wb-page *,
 .wb-page *::before,
 .wb-page *::after
@@ -566,6 +575,15 @@ body.wb .bmms-comment-by-line
 {
 	width: 150px;
 }
+/* Step UI3a (D4): a date box that only its calendar fills (class wb-date-picker and the HTML attribute readonly,
+   Followup) looks like the other date boxes, not like a greyed read-only field (a read-only date box without a
+   calendar, such as the Dashboard's, keeps the grey) */
+.wb-page input.wb-date-picker[readonly]
+{
+	background: var(--wb-surface);
+	border-color: var(--wb-border-input);
+	color: var(--wb-text);
+}
 .wb-page input[type="text"][id$="Time"]
 {
 	width: 96px;
@@ -829,6 +847,12 @@ body.wb .bmms-comment-by-line
 	color: var(--bmms-table-head-text);
 	font-weight: 700;
 	white-space: nowrap;
+}
+/* Step UI3a: a grid whose headings may take two lines, so it fits its card (as the User Master grid, step G1);
+   Followup: with one-line headings the list needed 1192 px of the 1166 px card at 1366 px */
+.wb-table.wb-table-wrap-head > tbody > tr > th
+{
+	white-space: normal;
 }
 /* sort links: underlined, so they read as links without relying on colour (step B3) */
 .wb-table > tbody > tr > th a,
@@ -1588,41 +1612,84 @@ body.wb .wb-dash-status-line
 		text-align: left;
 	}
 }
-/* Step UN6d: the Followup page (Master/Followup.aspx) only; the shared classes (.divRow, .MyPopupContentInner,
-   .formPanel, .rte) are not changed.
-   .wb-followup-row: the wrapper of a message line among the floated .divRow rows (CommonHTML.css). It floats too,
-   as wide as its row, so the line sits below the row before it; a plain block would start at the top of that
-   floated row with its background drawn under it. No padding, so an empty wrapper adds no gap. */
-.wb-followup-row
+/* Step UI3a: the panels of a page in the Masters' look (Followup: Actual Resolution, Action Text, Reopen). The shared
+   popup frame (.MyPopupOuter / .MyPopupContent / .MyPopupContentInner, CommonHTML.css, also the Dashboard's) is
+   kept; .wb-dialog on the inner box drops its own border and background, because the card inside it
+   (.wb-page > .wb-card) draws them. The editor (.rte, RichTextEditor.css) starts at the left like the Masters'
+   fields; a message line under it is as wide as the editor. Width 600px: the same width is the Width of
+   ftxtActionText in Master/Followup.aspx; change both together. */
+.MyPopupContentInner.wb-dialog
 {
-	float: left;
-	width: 100%;
+	background: transparent;
+	border: 0;
 }
-/* .wb-followup-popup (Actual Resolution and Action Text panels): the editor is a block (.rte, RichTextEditor.css),
-   which text-align does not centre; auto margins do. The message line is as wide as the editor and centred
-   under it. Width 600px: the same width is the Width of ftxtActionText in Master/Followup.aspx; change both
-   together. */
-.wb-followup-popup .rte
+.wb-dialog .wb-card
 {
-	margin-left: auto;
-	margin-right: auto;
+	margin: 0;
 }
-.wb-followup-popup .wb-dash-message
+.wb-dialog .wb-dash-message
 {
-	box-sizing: border-box;
 	width: 600px;
 	max-width: 100%;
-	margin: 0 auto var(--wb-space-3);
-	text-align: left;
+	margin: var(--wb-space-3) 0 0;
 }
-/* Step FU1: the Status cell of the Followup list. The status word, then one line of who and when (or of the reopen
-   and its reason), each on a line of its own; a long reason wraps inside the cell. The drop-down and the Reopen
-   button sit on their own line too. */
+/* the line naming the item a panel is for (Reopen: "Agenda No. ..., Subject No. ..., meeting ...") */
+.wb-dialog-text
+{
+	margin: 0 0 var(--wb-space-4);
+}
+/* Step UI3a: a button row without the label column's indent, for buttons under a block as wide as the card body
+   (the editor of a panel); .wb-actions alone lines the buttons up with the fields of a label and field form */
+.wb-actions.wb-actions-flush
+{
+	padding-left: 0;
+}
+/* Step UI3a: a toolbar that holds nothing takes no room (the list card of Followup: the read-only line and Submit
+   are not rendered for every role and state) */
+.wb-toolbar:not(:has(*))
+{
+	display: none;
+}
+.wb-toolbar > .wb-dash-message
+{
+	margin: 0;
+}
+/* Step UI3a: a field's own hint ("At most 500 characters.", Followup Reopen; "Followup confirmed" under the
+   greyed Decision of Update Minutes, step FU3) and a message block in a field: on a line of their own */
+.wb-hint
+{
+	display: block;
+	margin-top: var(--wb-space-1);
+	color: var(--wb-text-muted);
+}
+.wb-field > .wb-hint,
+.wb-field > .wb-field-full
+{
+	flex: 1 0 100%;
+	min-width: 0;
+}
+.wb-field > .wb-field-full .wb-dash-message
+{
+	margin: 0;
+}
+/* Step FU1: the Status cell of the Followup list (Master/Followup.aspx: wb-col-status since step UI3a; the Followup
+   reports keep wb-followup-status-cell). The status word, then one line of who and when (or of the reopen and its
+   reason), each on a line of its own; a long reason wraps inside the cell. The drop-down and the Reopen button sit
+   on their own line too. */
+.wb-col-status,
 .wb-followup-status-cell,
 .wb-followup-status-line
 {
 	overflow-wrap: anywhere;   /* a long unbroken reason breaks inside the cell; the grid's auto layout does not widen */
 	word-break: break-word;
+}
+/* Step UI3a: the Status column of Master/Followup.aspx (was Width="220px" in the markup). Measured with the longest
+   lines (see Database/README.md, step UI3a) */
+.wb-table > tbody > tr > td.wb-col-status
+{
+	width: 260px;
+	min-width: 200px;
+	white-space: normal;
 }
 .wb-followup-status
 {
@@ -1641,39 +1708,9 @@ body.wb .wb-dash-status-line
 	display: block;
 	max-width: 100%;
 }
-.wb-followup-status-cell .wb-followup-reopen-button
+.wb-col-status .wb-link-btn
 {
 	margin-top: var(--wb-space-1);
-}
-/* Step FU1: the Reopen panel. The item it is for, the reason box and its hint, as wide as the Action Text editor
-   (600px, see .wb-followup-popup .wb-dash-message) and centred like it. */
-.wb-followup-reopen-item,
-.wb-followup-reopen
-{
-	box-sizing: border-box;
-	width: 600px;
-	max-width: 100%;
-	margin: 0 auto var(--wb-space-3);
-	text-align: left;
-}
-.wb-followup-reopen .Lable
-{
-	display: inline-block;
-	margin-bottom: var(--wb-space-1);
-}
-.wb-followup-reopen-text
-{
-	box-sizing: border-box;
-	display: block;
-	width: 100%;
-	min-height: 96px;
-	resize: vertical;
-}
-.wb-followup-reopen-hint
-{
-	display: block;
-	margin-top: var(--wb-space-1);
-	color: var(--wb-text-muted);
 }
 /* ==========================================================================
    Narrow windows

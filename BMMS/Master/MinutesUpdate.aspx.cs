@@ -40,7 +40,8 @@ namespace BMMS.Master
         #region InitCtrlAttributes
         private void InitCtrlAttributes()
         {
-            btnUpdateMinutes.Attributes.Add("onclick", "return MinutesFinalizeValidation()");
+            // Step UI3a: the onclick "return MinutesFinalizeValidation()" is gone: the function was defined nowhere, so
+            // every click threw an error in the browser and posted anyway; Update Minutes posts the same without it.
             //ddlMemberName.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + ddlMemberName.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
 
         }

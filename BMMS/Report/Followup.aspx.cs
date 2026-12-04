@@ -82,7 +82,8 @@ namespace BMMS.Report
         #region InitCtrlAttributes
         private void InitCtrlAttributes()
         {
-            btnViewFollowup.Attributes.Add("onclick", "return MinutesFinalizeValidation()");
+            // Step UI3a: the onclick "return MinutesFinalizeValidation()" of View is gone: the function was defined
+            // nowhere, so every View threw an error in the browser and posted anyway; View posts the same without it.
             //ddlMemberName.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + ddlMemberName.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
 
         }

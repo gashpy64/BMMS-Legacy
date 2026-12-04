@@ -353,10 +353,11 @@ confirmed minutes only.
 
 Executive opens the Followup page to read it, and views agenda items on the dashboard without approving
 them. On the Followup page Executive cannot change anything: the line "You can read the followups. Your
-role cannot change them." stands above the list, the Status column shows "Pending" or "Confirmed" as text (no
-drop-down), there is no Submit button and no Reopen button, and each row has the button "View" in place of "Edit" in
-the Action Text column. "View" opens the panel ":: View Action Text", which shows the text to read, with the same
-line and the button Close. The button "View" in the Actual Resolution column opens the panel ":: View Minute Actual
+role cannot change them." stands above the list (the two date boxes of the filter are filled with the calendar
+buttons, as the line "Pick the dates with the calendar buttons." under them says), the Status column shows
+"Pending" or "Confirmed" as text (no drop-down), there is no Submit button and no Reopen button, and each row has the button "View" in place of "Edit" in
+the Action Text column. "View" opens the panel "View Action Text", which shows the text to read, with the same
+line and the button Close. The button "View" in the Actual Resolution column opens the panel "View Minute Actual
 Resolution", which shows the resolution as read-only text, with the button Cancel. A confirmed row shows who confirmed it and when ("Confirmed by [name (login)] on [date
 and time]"), and a row that was reopened shows "Reopened by [name (login)] on [date and time]: [reason]". Only the
 Controller changes, confirms and reopens followups. A confirmed followup is final: it cannot be changed until the
@@ -364,7 +365,7 @@ Controller reopens it with a reason.
 
 ![Followup as Executive, the read-only line, the list with View buttons and the Status column](images/executive-followup-read-only.png)
 
-![Followup as Executive, the panel ":: View Action Text" with Close](images/executive-followup-view-action-text.png)
+![Followup as Executive, the panel "View Action Text" with Close](images/executive-followup-view-action-text.png)
 
 ![Dashboard, Action Item Details panel as Management, read-only line and Close](images/management-dashboard-action-item-read-only.png)
 
@@ -488,7 +489,7 @@ flowchart TB
     status is "Confirmed" and the Dashboard shows "Minutes confirmed".
 11. Follow up. The action items show in the Action Items card of the Dashboard. On the Followup page (Minutes menu) the
     Controller sets the Status of a followup to Confirmed and presses Submit. To change a confirmed followup, the
-    Controller presses Reopen, types the reason for reopening in the panel ":: Reopen Followup" and presses Save. A followup is "Pending"
+    Controller presses Reopen, types the reason for reopening in the panel "Reopen Followup" and presses Save. A followup is "Pending"
     or "Confirmed". Executive reads the Followup page, and Management reads the Followup reports and the Action
     Items card.
 

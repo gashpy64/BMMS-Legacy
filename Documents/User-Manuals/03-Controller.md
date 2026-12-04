@@ -373,22 +373,24 @@ Open it from the Minutes menu, item Followup. The breadcrumb reads "Minutes / Fo
 Fields and buttons:
 
 - The filter at the top, in a box headed "Find followups", is one column of rows, in this order:
-  Meeting Date From (a from date, "to" and a to date; the * mark stands in this label), Committee Name, Department,
+  Meeting Date From / To * (a from date, the word "to", and a to date), Committee Name, Department,
   Meeting No. Search (Particular or Between), Meeting No., and Confirmed Status (Both, Confirmed or Pending).
   The labels have no colon. Under the rows are the buttons View (the main button) and Cancel.
-- The list shows, for each decision, the Committee Name, Meeting No, Meeting Date, Agenda No., Subject No. and
-  Decision. The column Actual Resolution has a View button that opens the actual resolution to read. The column
+- The two date boxes take no typing. Press the small calendar picture beside each box and choose the date; the line
+  "Pick the dates with the calendar buttons." stands under the boxes.
+- The list stands in a second box, headed "Followups", under the filter. It shows, for each decision, the Committee
+  Name, Meeting No, Meeting Date, Agenda No., Subject No. and Decision. The column Actual Resolution has a View button that opens the actual resolution to read. The column
   Action Text has an Edit button on a Pending decision and a View button on a confirmed one. The column Status
   shows where the decision stands:
   - A Pending decision has a drop-down with Pending and Confirmed. Pending is chosen when the list appears.
   - A confirmed decision is final. It has no drop-down. The Status column reads "Confirmed" and a line "Confirmed by [name (login)] on [date and time]", with the date as day, month and year and the time as hours and minutes. A decision that was confirmed before BMMS kept this record reads "Confirmed (before history)". A confirmed decision has a Reopen button.
   - A decision that was reopened is Pending again. Under its drop-down a line reads "Reopened by [name (login)] on [date and time]: [reason]", the reason shown as plain text.
-- The Submit button under the list confirms the decisions you changed to Confirmed. It is hidden while the list has no Pending decision.
+- The Submit button stands under the list, inside the box "Followups". It confirms the decisions you changed to Confirmed. It is hidden while the list has no Pending decision.
 
 Steps:
 
 1. Choose the filter and press View. The list appears.
-2. To change the action text of a Pending decision, press Edit on the row. The panel ":: Edit Action Text" opens.
+2. To change the action text of a Pending decision, press Edit on the row. The panel "Edit Action Text" opens.
    Change the text and press Save, or press Cancel to leave it unchanged. After Save the panel closes and BMMS says
    "The action text was saved."
 3. To mark decisions as Confirmed, choose Confirmed in the Status drop-down of each of them and press Submit. Submit saves
@@ -396,13 +398,15 @@ Steps:
    example, "3 followups were confirmed." or "1 followup was confirmed." If another Controller confirmed some of
    them in the meantime, BMMS leaves those as they are and adds "[m] had already been confirmed." If nothing was
    confirmed now, BMMS says "No followup was confirmed. [m] had already been confirmed." Once confirmed, a decision
-   can no longer be changed, except by reopening it.
-4. To read a confirmed decision's action text, press View on its row. The panel ":: View Action Text" opens with the
+   can no longer be changed, except by reopening it. The message stands at the top of the page, and BMMS brings it into
+   view after Submit, also when you had scrolled down the list.
+4. To read a confirmed decision's action text, press View on its row. The panel "View Action Text" opens with the
    line "This followup is confirmed and can no longer be changed. Reopen it to change the action text." Press Close.
-5. To reopen a confirmed decision, press Reopen on its row. The panel ":: Reopen Followup" opens and names the
-   decision (agenda number, subject number and meeting). Type the reason for reopening (it must be filled in, at most
-   500 characters) and press Save, or press Cancel. After Save BMMS says "The followup was reopened." and the decision
-   is Pending again, with the line that tells who reopened it, when and why. You can then change its action text or
+5. To reopen a confirmed decision, press Reopen on its row. The panel "Reopen Followup" opens and names the
+   decision (agenda number, subject number and meeting). Type the reason for reopening in its box (marked *, it must be
+   filled in; the line under the box says "At most 500 characters.") and press Save, or press Cancel. After Save BMMS
+   says "The followup was reopened." (BMMS brings the message into view, as after Submit) and the decision is
+   Pending again, with the line that tells who reopened it, when and why. You can then change its action text or
    confirm it again. Each confirming and each reopening is recorded with the person, the date and time.
 
 Messages and what to do:
@@ -437,11 +441,11 @@ Messages and what to do:
 
 ![Followup as the Controller, the list with the Status drop-downs, a confirmed row and Submit](images/controller-followup-list-status.png)
 
-![Followup as the Controller, the panel ":: Edit Action Text"](images/controller-followup-edit-action-text.png)
+![Followup as the Controller, the panel "Edit Action Text"](images/controller-followup-edit-action-text.png)
 
-![Followup as the Controller, the panel ":: View Action Text" of a confirmed followup](images/controller-followup-view-action-text-confirmed.png)
+![Followup as the Controller, the panel "View Action Text" of a confirmed followup](images/controller-followup-view-action-text-confirmed.png)
 
-![Followup as the Controller, the panel ":: Reopen Followup"](images/controller-followup-reopen-panel.png)
+![Followup as the Controller, the panel "Reopen Followup"](images/controller-followup-reopen-panel.png)
 
 ![Followup as the Controller, a reopened row with its Reopened by line](images/controller-followup-reopened-row.png)
 
@@ -1784,7 +1788,7 @@ See "Minutes Confirmation" under "Screens".
 
 1. Open "Followup" in the Minutes menu. Choose the filter and press View. The list appears.
 2. To mark followups as confirmed, choose Confirmed in the Status drop-down of each of them and press Submit. BMMS says, for example, "3 followups were confirmed."
-3. To reopen a confirmed followup, press Reopen on its row. In the panel ":: Reopen Followup" type the reason for reopening (it must be filled in, at most 500 characters) and press Save. BMMS says "The followup was reopened." and the followup is Pending again.
+3. To reopen a confirmed followup, press Reopen on its row. In the panel "Reopen Followup" type the reason for reopening (it must be filled in, at most 500 characters) and press Save. BMMS says "The followup was reopened." and the followup is Pending again.
 
 Once confirmed, a followup can no longer be changed, except by reopening it. See "Followup" under "Screens".
 

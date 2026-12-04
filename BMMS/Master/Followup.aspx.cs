@@ -90,12 +90,19 @@ namespace BMMS.Master
         #region InitCtrlAttributes
         private void InitCtrlAttributes()
         {
-            btnViewFollowup.Attributes.Add("onclick", "return MinutesFinalizeValidation()");
+            // Step UI3a: the onclick "return MinutesFinalizeValidation()" of View is gone: the function was defined
+            // nowhere, so every View threw an error in the browser and posted anyway; View posts the same without it.
             //ddlMemberName.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + ddlMemberName.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
 
             // Step FU1 (decision D5): the reason is checked in the browser before the post (FollowupReopenCheck in the page)
             btnReopenSave.OnClientClick = "return FollowupReopenCheck();";
             txtReopenReason.Attributes["maxlength"] = ActionItemMgr.ReopenReasonMaxLength.ToString(CultureInfo.InvariantCulture);
+
+            // Step UI3a (D4): the date boxes take the focus (they were blurred and out of the Tab order) and stay closed
+            // to typing: the HTML attribute readonly, not the ReadOnly property, which would make ASP.NET drop the value
+            // the calendar writes into the box. The calendar still fills them and the value is posted.
+            txtFromDate.Attributes["readonly"] = "readonly";
+            txtToDate.Attributes["readonly"] = "readonly";
         }
         #endregion
 
@@ -477,7 +484,7 @@ namespace BMMS.Master
                     ftxtActionText.ReadOnly = !canSave;
                     btnActionTextSave.Visible = canSave;
                     btnActionTextCancel.Text = canSave ? "Cancel" : "Close";
-                    litActionTextTitle.Text = canSave ? ":: Edit Action Text" : ":: View Action Text";
+                    litActionTextTitle.Text = canSave ? "Edit Action Text" : "View Action Text";
                     if (canSave)
                         HideActionTextPanelMessage();
                     else if (CanSave)
@@ -587,6 +594,7 @@ namespace BMMS.Master
         protected void btnSubmit_Click(object sender, EventArgs e)
         {
             MsgHide();
+            focusMessage = true;   // step UI3a (D5)
 
             int UserId;
             if (!HasSessionUser(out UserId))
@@ -651,8 +659,6 @@ namespace BMMS.Master
                 MsgDisplay(InactiveMessage);
             else
                 MsgDisplay(NotSavedMessage);
-
-            ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
         }
         #endregion
 
@@ -678,6 +684,7 @@ namespace BMMS.Master
         protected void btnReopenSave_Click(object sender, EventArgs e)
         {
             MsgHide();
+            focusMessage = true;   // step UI3a (D5)
 
             int UserId;
             if (!HasSessionUser(out UserId))
@@ -736,8 +743,6 @@ namespace BMMS.Master
                 MsgDisplay(ReopenNotConfirmedMessage);
             else
                 MsgDisplay(NotSavedMessage);
-
-            ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
         }
         #endregion
 
@@ -875,6 +880,21 @@ namespace BMMS.Master
         {
             divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
+            if (focusMessage)
+                FocusMessage();
+        }
+        #endregion
+
+        #region FocusMessage
+        // Step UI3a (D5): Submit and Reopen show their message in the message box above the filter, far from Submit
+        // after a long list (the focus went to the Committee Name drop-down before). Every message these two buttons
+        // show in that box now moves the focus to it (divErrLogin has tabindex -1), so it is in view. The texts are
+        // unchanged. The messages inside the Reopen panel (blank, too long, failed) keep the focus in the panel.
+        private bool focusMessage;
+
+        private void FocusMessage()
+        {
+            ScriptManager.RegisterStartupScript(this, typeof(Followup), "FollowupFocusMessage", "FollowupFocusMessage();", true);
         }
         #endregion
 

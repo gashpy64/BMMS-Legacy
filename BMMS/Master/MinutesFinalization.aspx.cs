@@ -32,7 +32,8 @@ namespace BMMS.Master
         #region InitCtrlAttributes
         private void InitCtrlAttributes()
         {
-            btnFinalize.Attributes.Add("onclick", "return MinutesFinalizeValidation()");
+            // Step UI3a: the onclick "return MinutesFinalizeValidation()" is gone: the function was defined nowhere and
+            // was never reached (the confirm of OnClientClick is written first and returns). Finalize is unchanged.
             //ddlMemberName.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + ddlMemberName.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
 
         }

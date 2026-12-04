@@ -79,7 +79,7 @@
                                             <asp:Label ID="lblDecisionTypeId" runat="server" Text='<%#Eval("DecisionTypeId") %>'
                                                 Visible="false"></asp:Label>
                                             <%-- Step FU3: shown under the disabled drop-down of a minute whose followup is confirmed --%>
-                                            <asp:Label ID="lblConfirmedHint" runat="server" CssClass="wb-followup-reopen-hint"
+                                            <asp:Label ID="lblConfirmedHint" runat="server" CssClass="wb-hint"
                                                 Text="Followup confirmed" Visible="false"></asp:Label>
                                         </ItemTemplate>
                                     </asp:TemplateField>

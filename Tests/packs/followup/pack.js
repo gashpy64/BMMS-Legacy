@@ -11,24 +11,24 @@
     1. The Controller (qa_ctrl):
        - View: every row Pending with the Status drop-down (Pending chosen), no Reopen, "Edit" on each row, the
          Submit button, no read-only line.
-       - The action text of a row: ":: Edit Action Text", Save and Cancel; Save unchanged: "The action text was
+       - The action text of a row: "Edit Action Text", Save and Cancel; Save unchanged: "The action text was
          saved." as a success.
        - Submit with no row changed: "No followup was changed to Confirmed. Nothing was saved."; every row still
          Pending.
        - Confirmed chosen on one row, Submit: "1 followup was confirmed." as a success; that row: "Confirmed",
          "Confirmed by QA Controller (qa_ctrl) on dd-MMM-yyyy HH:mm", no drop-down, Reopen, "View"; the other
          rows as before.
-       - The action text of the confirmed row: ":: View Action Text", no Save, Close, the line that it is
+       - The action text of the confirmed row: "View Action Text", no Save, Close, the line that it is
          confirmed.
        - Filter Confirmed: only that row, and no Submit (no Pending row).
-       - Reopen: ":: Reopen Followup" with the item; Save with no reason: "Enter the reason for reopening." in
+       - Reopen: "Reopen Followup" with the item; Save with no reason: "Enter the reason for reopening." in
          the panel; a reason with "<b": the browser's message about "<" and "&#" (reopenCheck) in the panel, nothing sent; a reason
          with & and quotes: "The followup was reopened." as a success; the row Pending again with the drop-down,
          "Reopened by QA Controller (qa_ctrl) on [date]: [reason]" (the text exactly as typed), "Edit", no
          Reopen.
     2. The Executive (qa_executive), after the Controller: every row, the read-only line, no Submit, no
        drop-down and no Reopen anywhere, "View" on each row, every row "Pending", the reopened row with its
-       reopen line; the action text: ":: View Action Text", no Save, Close, the read-only line; Close.
+       reopen line; the action text: "View Action Text", no Save, Close, the read-only line; Close.
 
   A post forged for the Executive (a Save, Submit or Reopen the page does not render) cannot be sent:
   ASP.NET's event validation refuses it before the page runs, and that writes the error log. The server's
@@ -105,12 +105,12 @@ async function readPage(page) {
       message: !box || /divErrorHide/.test(box.className) ? '' : txt(span),
       kind: !box || /divErrorHide/.test(box.className) ? 'none' : (/msg-success/.test(box.className) ? 'success' : 'warning'),
       panel: !!panel && !!cancel,
-      title: panel ? txt(panel.querySelector('.divHeader')) : '',
+      title: panel ? txt(panel.querySelector('.wb-card-header')) : '',
       save: shown(save),
       cancel: cancel ? cancel.value : '',
       panelLine: shown(panelLine) ? txt(panelLine) : '',
       reopenPanel: !!reopenPanel && !!document.querySelector('input[id$="btnReopenSave"]'),
-      reopenTitle: reopenPanel ? txt(reopenPanel.querySelector('.divHeader')) : '',
+      reopenTitle: reopenPanel ? txt(reopenPanel.querySelector('.wb-card-header')) : '',
       reopenItem: txt(reopenItem),
       reopenLine: shown(reopenLine) ? txt(reopenLine) : '',
       reopenCheck: shown(reopenCheck) ? txt(reopenCheck) : '',
@@ -154,8 +154,8 @@ module.exports = {
       if (p.list.length) {
         await postBack(page, () => rowLocator(page, target).locator('input[id*="btnActionText"]').click());
         p = await readPage(page);
-        rec(role, role + ' opens the action text of a Pending row: ":: Edit Action Text", Save and Cancel, no line in the panel',
-          { panel: true, title: ':: Edit Action Text', save: true, cancel: 'Cancel', panelLine: '' },
+        rec(role, role + ' opens the action text of a Pending row: "Edit Action Text", Save and Cancel, no line in the panel',
+          { panel: true, title: 'Edit Action Text', save: true, cancel: 'Cancel', panelLine: '' },
           { panel: p.panel, title: p.title, save: p.save, cancel: p.cancel, panelLine: p.panelLine });
         await postBack(page, () => page.locator('input[id$="btnActionTextSave"]').click());
         p = await readPage(page);
@@ -184,8 +184,8 @@ module.exports = {
       // The action text of the confirmed row is View for the Controller too
       await postBack(page, () => rowLocator(page, target).locator('input[id*="btnActionText"]').click());
       p = await readPage(page);
-      rec(role, role + ' opens the action text of the confirmed row: ":: View Action Text", no Save, Close, the confirmed line in the panel',
-        { panel: true, title: ':: View Action Text', save: false, cancel: 'Close', panelLine: data.confirmedReadLine },
+      rec(role, role + ' opens the action text of the confirmed row: "View Action Text", no Save, Close, the confirmed line in the panel',
+        { panel: true, title: 'View Action Text', save: false, cancel: 'Close', panelLine: data.confirmedReadLine },
         { panel: p.panel, title: p.title, save: p.save, cancel: p.cancel, panelLine: p.panelLine });
       await postBack(page, () => page.locator('input[id$="btnActionTextCancel"]').click());
 
@@ -241,8 +241,8 @@ module.exports = {
       if (p.list.length) {
         await postBack(page, () => page.locator('table[id$="grvFollowup"] input[id*="btnActionText"]').first().click());
         p = await readPage(page);
-        rec(role, role + ' opens the action text of a row: ":: View Action Text", no Save, Close, the read-only line in the panel',
-          { panel: true, title: ':: View Action Text', save: false, cancel: 'Close', panelLine: data.readOnlyLine },
+        rec(role, role + ' opens the action text of a row: "View Action Text", no Save, Close, the read-only line in the panel',
+          { panel: true, title: 'View Action Text', save: false, cancel: 'Close', panelLine: data.readOnlyLine },
           { panel: p.panel, title: p.title, save: p.save, cancel: p.cancel, panelLine: p.panelLine });
         await postBack(page, () => page.locator('input[id$="btnActionTextCancel"]').click());
         p = await readPage(page);
