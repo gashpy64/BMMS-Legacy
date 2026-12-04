@@ -3,13 +3,13 @@
   session-check - a change of role, departments or status ends the session at the user's next click (step RA1d).
 
   The rules are in README.md (this folder). In short:
-    0. The Admin (qa_admin) reads User Master: qa_mdsec is MD Secretariat, qa_manager2 is a Manager of HRD and
+    0. The Admin (qa_admin) reads User Master: qa_executive is Executive, qa_manager2 is a Manager of HRD and
        Secretarial, qa_user2 is an active User, as the fixture has them. Otherwise a fixture user was left changed
        (by an earlier pack of this run: the runner restores BMMS_Quality before every run) and the pack stops
        with a failed check, changing nothing.
-    1. qa_mdsec, qa_manager2, qa_user2 and qa_ctrl sign in and open the Dashboard.
-    2. The Admin changes qa_mdsec's role to Management in User Master. qa_mdsec's next click lands on the sign-in
-       page with "Your access has changed. Please sign in again."; one SESSION-ENDED line "role md_sect to mgmt".
+    1. qa_executive, qa_manager2, qa_user2 and qa_ctrl sign in and open the Dashboard.
+    2. The Admin changes qa_executive's role to Management in User Master. qa_executive's next click lands on the sign-in
+       page with "Your access has changed. Please sign in again."; one SESSION-ENDED line "role executive to mgmt".
     3. The Admin adds Credit to qa_manager2 (a removal of Secretarial is refused by step 39 rule 12: qa_manager2
        is the last active Manager of Secretarial with an item waiting). qa_manager2's next Dashboard filter (an
        UpdatePanel postback) lands on the sign-in page with the same text, with no script error and no error bar;
@@ -17,7 +17,7 @@
     4. The Admin deactivates qa_user2. qa_user2's next click lands on the sign-in page with the inactive text;
        one SESSION-ENDED line "inactive".
     After each ended session the ASP.NET_SessionId cookie of that browser differs from the one before (the ended
-    session's cookie was expired): after a fresh sign-in for qa_mdsec and qa_manager2; on the sign-in page for
+    session's cookie was expired): after a fresh sign-in for qa_executive and qa_manager2; on the sign-in page for
     qa_user2, who cannot sign in.
     4b. Step MR1 (database step 52), rewritten in step UD1b (database step 53): the Admin tries to make qa_manager2
        a User. Since step 53 every Manager of a department decides its items, and Credit has other active Managers
@@ -154,10 +154,10 @@ module.exports = {
   title: 'Session check: a change of role, departments or status ends the session at the next click',
   async run(t) {
     const acc = t.creds.accounts;
-    const L = { mdsec: acc.mdsec.login, manager2: acc.manager2.login, user2: acc.user2.login, ctrl: acc.controller.login, admin: acc.admin.login,
+    const L = { executive: acc.executive.login, manager2: acc.manager2.login, user2: acc.user2.login, ctrl: acc.controller.login, admin: acc.admin.login,
       manager: acc.manager.login };
     const fixture = {
-      [L.mdsec]: { role: 'MD Secretariat', active: true, departments: [] },
+      [L.executive]: { role: 'Executive', active: true, departments: [] },
       [L.manager2]: { role: 'Manager', active: true, departments: ['HRD', 'Secretarial'], only: 2 },
       [L.user2]: { role: 'User', active: true, departments: [] },
       [L.manager]: { role: 'Manager', active: true, departments: ['Credit'], only: 1 },   // step MR1 (4b)
@@ -174,16 +174,16 @@ module.exports = {
     const before = await readUsers(admin);
     const start = {};
     Object.keys(fixture).forEach((login) => { start[login] = ok(before[login], fixture[login]); });
-    rec('admin', 'Before any change: User Master shows qa_mdsec, qa_manager2, qa_user2 and qa_manager as the fixture has them (a fixture user left changed by an earlier pack of this run fails here)',
-      { [L.mdsec]: true, [L.manager2]: true, [L.user2]: true, [L.manager]: true }, start,
-      { detail: JSON.stringify(before[L.mdsec]) + ' ' + JSON.stringify(before[L.manager2]) + ' ' + JSON.stringify(before[L.user2]) + ' ' + JSON.stringify(before[L.manager]) });
-    if (!start[L.mdsec] || !start[L.manager2] || !start[L.user2] || !start[L.manager]) return;
+    rec('admin', 'Before any change: User Master shows qa_executive, qa_manager2, qa_user2 and qa_manager as the fixture has them (a fixture user left changed by an earlier pack of this run fails here)',
+      { [L.executive]: true, [L.manager2]: true, [L.user2]: true, [L.manager]: true }, start,
+      { detail: JSON.stringify(before[L.executive]) + ' ' + JSON.stringify(before[L.manager2]) + ' ' + JSON.stringify(before[L.user2]) + ' ' + JSON.stringify(before[L.manager]) });
+    if (!start[L.executive] || !start[L.manager2] || !start[L.user2] || !start[L.manager]) return;
 
     const changed = { role: false, dept: false, status: false };
     try {
       // 1. The users sign in and open the Dashboard
       const pages = {};
-      for (const role of ['mdsec', 'manager2', 'user2', 'controller']) {
+      for (const role of ['executive', 'manager2', 'user2', 'controller']) {
         pages[role] = await t.session(role);
         const v = await t.visit(pages[role], DASH);
         rec(role, role + ' signs in and opens the Dashboard', 'opens', v.kind, { address: DASH });
@@ -194,26 +194,26 @@ module.exports = {
       };
       const mark = t.logMark();
 
-      // 2. Role changed: MD Secretariat to Management
+      // 2. Role changed: Executive to Management
       await openUsers(t, admin);
-      await editUser(admin, L.mdsec);
+      await editUser(admin, L.executive);
       await setRole(admin, 'Management');
       let msg = await save(admin);
       changed.role = msg === 'Successfully Saved';
-      rec('admin', 'The Admin changes qa_mdsec to Management: "Successfully Saved"', 'Successfully Saved', msg);
-      let cookieBefore = await sessionCookie(pages.mdsec);
-      let v = await t.visit(pages.mdsec, DASH);
-      let text = await pageMessage(pages.mdsec);
-      rec('mdsec', 'qa_mdsec\'s next click: the sign-in page with "' + CHANGED_TEXT + '"',
-        { kind: 'signin', status: 'changed', message: CHANGED_TEXT }, { kind: v.kind, status: signinStatus(pages.mdsec), message: text },
-        { address: DASH, screenshot: await t.shot(pages.mdsec, 'mdsec-role-changed') });
-      let landed = await signInHere(pages.mdsec, acc.mdsec);
-      let cookieAfter = await sessionCookie(pages.mdsec);
-      rec('mdsec', 'qa_mdsec signs in again in the same browser: the Dashboard, with another ASP.NET_SessionId than before (the ended session\'s cookie was expired)',
+      rec('admin', 'The Admin changes qa_executive to Management: "Successfully Saved"', 'Successfully Saved', msg);
+      let cookieBefore = await sessionCookie(pages.executive);
+      let v = await t.visit(pages.executive, DASH);
+      let text = await pageMessage(pages.executive);
+      rec('executive', 'qa_executive\'s next click: the sign-in page with "' + CHANGED_TEXT + '"',
+        { kind: 'signin', status: 'changed', message: CHANGED_TEXT }, { kind: v.kind, status: signinStatus(pages.executive), message: text },
+        { address: DASH, screenshot: await t.shot(pages.executive, 'executive-role-changed') });
+      let landed = await signInHere(pages.executive, acc.executive);
+      let cookieAfter = await sessionCookie(pages.executive);
+      rec('executive', 'qa_executive signs in again in the same browser: the Dashboard, with another ASP.NET_SessionId than before (the ended session\'s cookie was expired)',
         { dashboard: true, hadCookie: true, newCookie: true, differs: true },
         { dashboard: /\/dashboard\/dashboard\.aspx$/i.test(landed), hadCookie: cookieBefore !== '', newCookie: cookieAfter !== '', differs: cookieAfter !== cookieBefore },
         { address: 'Default.aspx' });
-      await t.endSession('mdsec');
+      await t.endSession('executive');
       await ctrlClick('Master/Meeting.aspx', 'after the role change');
 
       // 3. Department added (a removal of Secretarial is refused by step 39 rule 12 in the fixture); the next
@@ -289,8 +289,8 @@ module.exports = {
         return l.length === 1 && pattern.test(l[0]) && /\tUserId \d+; /.test(l[0]);
       };
       rec('admin', 'PageAccessLog: exactly one SESSION-ENDED line per ended session (user id, login, page, reason); none for qa_ctrl and qa_admin',
-        { [L.mdsec]: true, [L.manager2]: true, [L.user2]: true, [L.ctrl]: 0, [L.admin]: 0, checkErrors: 0, [L.manager]: 0 },
-        { [L.mdsec]: one(L.mdsec, /role md_sect to mgmt$/), [L.manager2]: one(L.manager2, /departments changed$/), [L.user2]: one(L.user2, /inactive$/),
+        { [L.executive]: true, [L.manager2]: true, [L.user2]: true, [L.ctrl]: 0, [L.admin]: 0, checkErrors: 0, [L.manager]: 0 },
+        { [L.executive]: one(L.executive, /role executive to mgmt$/), [L.manager2]: one(L.manager2, /departments changed$/), [L.user2]: one(L.user2, /inactive$/),
           [L.ctrl]: endedLines(lines, L.ctrl).length, [L.admin]: endedLines(lines, L.admin).length,
           checkErrors: lines.filter((l) => /\tSESSION-CHECK-ERROR\t/.test(l)).length,
           [L.manager]: endedLines(lines, L.manager).length },
@@ -301,8 +301,8 @@ module.exports = {
       const attempt = async (name, fn) => { try { await fn(); } catch (e) { problems.push(name + ': ' + String(e.message || e).split('\n')[0].slice(0, 160)); } };
       await attempt('admin page', async () => { await openUsers(t, admin); });
       let now = await readUsers(admin).catch(() => ({}));
-      if (!ok(now[L.mdsec], fixture[L.mdsec])) {
-        await attempt(L.mdsec, async () => { await openUsers(t, admin); await editUser(admin, L.mdsec); await setRole(admin, 'MD Secretariat'); await save(admin); });
+      if (!ok(now[L.executive], fixture[L.executive])) {
+        await attempt(L.executive, async () => { await openUsers(t, admin); await editUser(admin, L.executive); await setRole(admin, 'Executive'); await save(admin); });
       }
       now = await readUsers(admin).catch(() => ({}));
       if (!ok(now[L.manager2], fixture[L.manager2])) {
@@ -323,10 +323,10 @@ module.exports = {
       await attempt('admin page', async () => { await openUsers(t, admin); });
       const after = await readUsers(admin).catch(() => ({}));
       const same = (login) => JSON.stringify(after[login] || null) === JSON.stringify(before[login]);
-      rec('admin', 'Finally: qa_mdsec, qa_manager2, qa_user2 and qa_manager are as before the pack (a user left changed is named here)',
-        { [L.mdsec]: true, [L.manager2]: true, [L.user2]: true, [L.manager]: true, problems: [] },
-        { [L.mdsec]: same(L.mdsec), [L.manager2]: same(L.manager2), [L.user2]: same(L.user2), [L.manager]: same(L.manager), problems },
-        { detail: 'changed during the pack: ' + JSON.stringify(changed) + '; after: ' + JSON.stringify(after[L.mdsec]) + ' ' + JSON.stringify(after[L.manager2]) + ' '
+      rec('admin', 'Finally: qa_executive, qa_manager2, qa_user2 and qa_manager are as before the pack (a user left changed is named here)',
+        { [L.executive]: true, [L.manager2]: true, [L.user2]: true, [L.manager]: true, problems: [] },
+        { [L.executive]: same(L.executive), [L.manager2]: same(L.manager2), [L.user2]: same(L.user2), [L.manager]: same(L.manager), problems },
+        { detail: 'changed during the pack: ' + JSON.stringify(changed) + '; after: ' + JSON.stringify(after[L.executive]) + ' ' + JSON.stringify(after[L.manager2]) + ' '
           + JSON.stringify(after[L.user2]) + ' ' + JSON.stringify(after[L.manager]) });
     }
   },

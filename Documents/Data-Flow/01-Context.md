@@ -3,9 +3,9 @@
 - Title: Data-Flow Context Diagram
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2e4 (the whole file: Context diagram, Flows, Drawn from); user-ud1a
+- Applies to: RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); WF2e4 (the whole file: Context diagram, Flows, Drawn from); user-ud1a
 - Commit: fc7320a
-- Last updated by: WF2e4, based on fc7320a
+- Last updated by: RN1, based on 59d93af (the role name and code); WF2e4, based on fc7320a
 - Status: Draft
 - Verified against: BMMS/XML/PageAccess.xml (which role opens which page), BMMSBAL/Mail_Mgr.cs and BMMSBAL/Common.cs (SaveSendMail), the callers of Mail_Mgr.SendWebEmail (Agenda.aspx.cs, DashBoard.aspx.cs, AgendaFinalization.aspx.cs, Meeting.aspx.cs, Committee.aspx.cs, ResetPassword.aspx.cs, Notice.aspx.cs, SendMail.aspx.cs, Report/Followup.aspx.cs), the catalog of BMMS_Test at step 57 (spr_sys_ResetDatabase for the role names; the module texts named in 02-Level1-Modules.md), System-Manual/03-Deployment-and-Installation.md (the table of the Files folders), System-Manual/06-Configuration-and-Settings.md and 07-Mail.md (where the SMTP settings live)
 - To confirm: none
@@ -24,7 +24,7 @@ flowchart TB
     aManager(["Manager"])
     aController(["Controller"])
     aAdmin(["Admin"])
-    aMdSec(["MD Secretariat"])
+    aExec(["Executive"])
     aMgmt(["Management"])
 
     bSite["BMMS web site"]
@@ -41,8 +41,8 @@ flowchart TB
     bSite -->|"dashboard, alerts, reports, notices, minutes, mail"| aController
     aAdmin -->|"sign-in, users, code masters, settings, mail server settings, backup and reset requests"| bSite
     bSite -->|"audit trail, governance matrix, backup record, messages"| aAdmin
-    aMdSec -->|"sign-in, Followup view"| bSite
-    bSite -->|"dashboard meeting statistics, Followup list"| aMdSec
+    aExec -->|"sign-in, Followup view"| bSite
+    bSite -->|"dashboard meeting statistics, Followup list"| aExec
     aMgmt -->|"sign-in, report requests"| bSite
     bSite -->|"dashboard, minutes and Followup reports"| aMgmt
 
@@ -67,8 +67,8 @@ flowchart TB
 | BMMS web site | Controller | Dashboard, alerts, reports, notices, minutes, mail | |
 | Admin | BMMS web site | Sign-in details, users, code masters (Department, Designation, Member Type, Subject Type, Decision Type), System Settings, mail server settings, database backup and reset requests | The Admin also opens Committee, Member, Meeting, Meeting Member and Attendance (with the Controller) and the Governance Matrix |
 | BMMS web site | Admin | Audit trail, governance matrix and change log, backup record, messages | Reset Database and Backup Database: P2P/13-Reset-Database.md, P2P/11-Audit-Trail.md |
-| MD Secretariat | BMMS web site | Sign-in details, Followup view | The role opens the Dashboard and the Followup page |
-| BMMS web site | MD Secretariat | Dashboard meeting statistics (read only), the Followup list | No Action Items card for this role |
+| Executive | BMMS web site | Sign-in details, Followup view | The role opens the Dashboard and the Followup page |
+| BMMS web site | Executive | Dashboard meeting statistics (read only), the Followup list | No Action Items card for this role |
 | Management | BMMS web site | Sign-in details, report requests | Reports and the Followup reports only (BMMS/XML/PageAccess.xml) |
 | BMMS web site | Management | Dashboard, minutes report, Followup and Followup Summary reports | |
 | BMMS web site | BMMS database | Every save and delete, audit rows, login rows, the mail log row of each send | The site reaches the database through stored procedures; the tables are in 02-Level1-Modules.md |
@@ -86,6 +86,6 @@ business data. The Files/PDF folder is no longer written by the report pages (Sy
 
 BMMS/XML/PageAccess.xml (the role of each page), BMMSBAL/Mail_Mgr.cs (SendWebEmail, the call of Common.SaveSendMail), BMMSBAL/Common.cs
 (SaveSendMail), the callers of Mail_Mgr.SendWebEmail named in "Verified against", the catalog of BMMS_Test at step 57 (spr_sys_ResetDatabase:
-the role names Management and MD Secretariat; spr_SaveSendMail), System-Manual/03-Deployment-and-Installation.md (the table of the Files folders),
+the role names Management and Executive; spr_SaveSendMail), System-Manual/03-Deployment-and-Installation.md (the table of the Files folders),
 System-Manual/06-Configuration-and-Settings.md, System-Manual/07-Mail.md, Data-Flow/03-Program-to-Program/01 to 15 (the data kinds of each
 role).

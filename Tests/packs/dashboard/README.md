@@ -16,7 +16,7 @@ still show what they showed, and that the page fits the window.
 `committee | No meeting number | colour | label | Items Approved Rejected Pending`
 
 - colour: grey, red, green, orange or blue (the class of the status chip); label: the chip's text.
-- The four counts only where statistics are shown. For MD Secretariat and Admin the shared lists
+- The four counts only where statistics are shown. For Executive and Admin the shared lists
   (`rowsScheduledAll`, `rowsCompletedAll`) are compared without them, and the pack also checks that no
   statistics word (Items, Approved, Rejected, Pending, In progress) is anywhere in the Meetings card.
 - Scheduled rows by meeting date, oldest first; Completed rows newest first, at most 10 for every role.
@@ -88,7 +88,7 @@ the run):
    success (`savedMessage`; step UN6d; before: no message), the panel closes and the list is read again with Read
    still chosen and the item in it.
 9. My approvals (step UN6c2a; `approvals`, `approvalFilters`, `approvalOpen`): the panel per account and its rows,
-   newest meeting first; no panel for qa_user, qa_user2, qa_mgmt, qa_mdsec and qa_admin. With committee QA Dashboard
+   newest meeting first; no panel for qa_user, qa_user2, qa_mgmt, qa_executive and qa_admin. With committee QA Dashboard
    Committee chosen qa_ctrl sees QA2-00001-1 only; qa_manager2 with HRD chosen sees his item, with Secretarial
    chosen QA2-00001-2 (step UD1b, database step 53: it is Secretarial and at AC, and every Manager of the department
    decides it; before step 53 it was routed to nobody and the panel read "Nothing is waiting for your approval.").
@@ -109,9 +109,9 @@ the run):
    and no message in the panel.
 12. The summary cards (step UN6c2b, `summary`): per account the In progress and Rejected cards (value, label, the
    scope line "Scheduled meetings, all committees"), the meaning of "In progress" on the In progress card, Unread
-   alerts equal to the header count, no message; qa_mdsec and qa_admin have no cards. The note of the Alerts card
+   alerts equal to the header count, no message; qa_executive and qa_admin have no cards. The note of the Alerts card
    ("Your own alerts, for every committee. The filters at the top do not apply."). The meaning of "In progress" as a
-   visible line under the lists only for qa_mdsec (statistics, no cards; `inProgressLine`). In check 1 the In progress header of
+   visible line under the lists only for qa_executive (statistics, no cards; `inProgressLine`). In check 1 the In progress header of
    every list with statistics has the same sentence as its tooltip.
 13. The filters reach every card (step UN6c2b, `summaryFilters`): one committee or one department chosen, then the
    two item cards (with the committee in the scope line), the My approvals heading with its count, the Action Items
@@ -168,7 +168,7 @@ the tables, not by the step 45 objects): scheduled meetings QA1 00001 to 00003 a
 | qa_manager, qa_user (Credit) | 4 (QA1: 3) | 2 |
 | qa_manager2 (HRD, Secretarial) | 2 (HRD 1, Secretarial 1; QA2: 1) | 0 |
 | qa_user2 (HRD) | 1 | 0 |
-| qa_mdsec, qa_admin | no cards | no cards |
+| qa_executive, qa_admin | no cards | no cards |
 
 My approvals per account, by the rule "Controller: items approved by the Manager; Manager: items waiting for the
 Manager that are routed to him (since step UD1b: of his departments); meetings with an open agenda whose date has not passed":
@@ -178,10 +178,10 @@ Manager that are routed to him (since step UD1b: of his departments); meetings w
 | qa_ctrl | QA1-00001-002 (meeting QA1 00001), QA2-00001-1 (QA2 00001, dated today) |
 | qa_manager | QA1-00001-001 (QA1 00001), QA1-00002-001 (QA1 00002): both saved by qa_user, whose manager he is |
 | qa_manager2 | QA1-00001-006 (the HRD item saved by qa_user2), QA2-00001-2 (the Secretarial item saved by qa_ctrl; step UD1b) |
-| qa_user, qa_user2, qa_mgmt, qa_mdsec, qa_admin | no panel |
+| qa_user, qa_user2, qa_mgmt, qa_executive, qa_admin | no panel |
 
 The Action Items card per account (check 2), by the rule "Controller and Management: every item that is not
-confirmed; Manager and User: the items of their departments with finalised or confirmed minutes; MD Secretariat and
+confirmed; Manager and User: the items of their departments with finalised or confirmed minutes; Executive and
 Admin: no card", newest meeting first:
 
 | Account | Card |
@@ -190,7 +190,7 @@ Admin: no card", newest meeting first:
 | qa_manager, qa_user (Credit) | QA1-00005-001, QA1-00005-002, QA1-00006-001 |
 | qa_manager2 (HRD, Secretarial) | QA2-00003-1 |
 | qa_user2 (HRD) | the card, no rows |
-| qa_admin, qa_mdsec | no card |
+| qa_admin, qa_executive | no card |
 
 In check 2 the Alerts card is on Recent, the header reads "Alerts (n)" with the unread alerts of the account, and
 the Admin has no rows, the text "No alerts." and "Alerts (0)" (the Admin role gets no functional alerts; its rows

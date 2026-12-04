@@ -101,7 +101,7 @@ IF NOT (
 	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 3 AND LoginName = 'manager')
 	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 4 AND LoginName = 'user')
 	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 5 AND LoginName = 'management')
-	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 6 AND LoginName = 'mdsect')
+	AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = 6 AND LoginName = 'executive')
 	AND (SELECT COUNT(*) FROM dbo.Committee) = 1
 	AND NOT EXISTS (SELECT 1 FROM dbo.Meeting)
 	AND NOT EXISTS (SELECT 1 FROM dbo.Agenda)
@@ -146,7 +146,7 @@ INSERT INTO #Dept VALUES (2, 'Legal and Secretarial', 3);
 INSERT INTO #Dept VALUES (1, 'Operations', 4);
 
 -- Users: Seq 1 to 5 rename the seeded accounts 2 to 6 (step 61); Seq 6 on are new, in this order. Rajesh is user 5
--- (the seeded Management account, made a Manager) and Vikram user 6 (the seeded MD Secretariat account, made a
+-- (the seeded Management account, made a Manager) and Vikram user 6 (the seeded Executive account, made a
 -- Controller), so the setting MailSenderUserId (6) names an active Controller and every user keeps the id he had
 -- before step 61. DeptList is passed on the update too, so a renamed Manager manages only the listed departments.
 CREATE TABLE #U (Seq INT PRIMARY KEY, SeedUserId INT NULL, LoginName VARCHAR(50), UserName VARCHAR(50),
@@ -161,7 +161,7 @@ INSERT INTO #U VALUES (6, NULL, 'sureshbabu', 'Suresh Babu', 'manager', 3, '3', 
 INSERT INTO #U VALUES (7, NULL, 'karthikraman', 'Karthik Raman', 'user', 3, NULL, 'Assistant Manager', 'sureshbabu', NULL);
 INSERT INTO #U VALUES (8, NULL, 'draghavan', 'Deepa Raghavan', 'user', 2, NULL, 'Assistant Manager', 'rajeshkumar', NULL);
 INSERT INTO #U VALUES (9, NULL, 'arunprakash', 'Arun Prakash', 'mgmt', 1, NULL, 'Managing Director', NULL, NULL);
-INSERT INTO #U VALUES (10, NULL, 'ksundaram', 'Kavitha Sundaram', 'md_sect', 1, NULL, 'Assistant General Manager', NULL, NULL);
+INSERT INTO #U VALUES (10, NULL, 'ksundaram', 'Kavitha Sundaram', 'executive', 1, NULL, 'Assistant General Manager', NULL, NULL);
 INSERT INTO #U VALUES (11, NULL, 'rameshselvam', 'Ramesh Selvam', 'user', 3, NULL, 'Assistant Manager', 'sureshbabu', NULL);
 
 CREATE TABLE #C (Seq INT PRIMARY KEY, CommitteeCode VARCHAR(10) NULL, CommitteeName VARCHAR(50), Board INT,
@@ -923,7 +923,7 @@ ELSE IF (SELECT COUNT(*) FROM dbo.fn_DashboardActionItems(@Anita, @D) WHERE IsOv
 	SET @Err = N'the overdue and reopened action items are not as planned';
 ELSE IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE UserId = @Ramesh AND AccountStatus = 0)
 	SET @Err = N'Ramesh Selvam is not inactive';
-ELSE IF EXISTS (SELECT 1 FROM dbo.Users WHERE LoginName IN ('controller', 'manager', 'user', 'management', 'mdsect'))
+ELSE IF EXISTS (SELECT 1 FROM dbo.Users WHERE LoginName IN ('controller', 'manager', 'user', 'management', 'executive'))
 	SET @Err = N'a seeded test login is still present';
 IF (@Err IS NOT NULL)
 BEGIN SET @Err = N'Check failed: ' + @Err; GOTO Failed; END

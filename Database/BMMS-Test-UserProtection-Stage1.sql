@@ -4,13 +4,13 @@
    Run AFTER BMMS-Fix-UserProtection-Stage1.sql, on the TEST COPY only.
 
    Creates eight test users (2 Admins, 2 Controllers, a Manager, a User, a
-   Management and an MD Secretariat user) and calls the real procedures:
+   Management and an Executive user) and calls the real procedures:
      * Admin acting on every role: edit, role change, reset password,
        delete, deactivate, create
      * Controller acting on Admin / Controller: every action refused
        (Reason 4), including each detail edit (email, department,
        designation, manager), and the row is unchanged
-     * Controller acting on Manager / User / Management / MD Secretariat:
+     * Controller acting on Manager / User / Management / Executive:
        allowed until step 40; since step 40 (RA1a) refused (Reason 4), as is
        creating any account; promoting to Admin / Controller refused
      * own account: details and password allowed; role change, delete and
@@ -66,7 +66,7 @@ DECLARE @rCtl INT = (SELECT RoleId FROM Roles WHERE RoleCode = 'controller');
 DECLARE @rMgr INT = (SELECT RoleId FROM Roles WHERE RoleCode = 'manager');
 DECLARE @rUser INT = (SELECT RoleId FROM Roles WHERE RoleCode = 'user');
 DECLARE @rMgmt INT = (SELECT RoleId FROM Roles WHERE RoleCode = 'mgmt');
-DECLARE @rMd INT = (SELECT RoleId FROM Roles WHERE RoleCode = 'md_sect');
+DECLARE @rMd INT = (SELECT RoleId FROM Roles WHERE RoleCode = 'executive');
 
 DECLARE @UsersBefore INT = (SELECT COUNT(*) FROM Users);
 DECLARE @UsersChecksumBefore INT = (SELECT CHECKSUM_AGG(CHECKSUM(UserId, UserName, DepartmentId, DesignationId, ManagerId, RoleId,
@@ -102,7 +102,7 @@ IF (@Step14 = 1)
 
 IF (@rAdmin IS NULL OR @rCtl IS NULL OR @rMgr IS NULL OR @rUser IS NULL OR @rMgmt IS NULL OR @rMd IS NULL OR @Dept1 IS NULL OR @Desig1 IS NULL)
 BEGIN
-    INSERT INTO @T VALUES ('A role (admin, controller, manager, user, mgmt, md_sect), department or designation is missing', 'PASS', 'SKIPPED');
+    INSERT INTO @T VALUES ('A role (admin, controller, manager, user, mgmt, executive), department or designation is missing', 'PASS', 'SKIPPED');
     GOTO Report;
 END
 
@@ -135,7 +135,7 @@ BEGIN TRY
     VALUES ('ZZ prot management', @Dept1, @Desig1, NULL, @rMgmt, 'zz@test', 'zzprotg', 'not-a-login', 1, @Now);
     SET @G = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
-    VALUES ('ZZ prot md secretariat', @Dept1, @Desig1, NULL, @rMd, 'zz@test', 'zzprots', 'not-a-login', 1, @Now);
+    VALUES ('ZZ prot executive', @Dept1, @Desig1, NULL, @rMd, 'zz@test', 'zzprots', 'not-a-login', 1, @Now);
     SET @S = SCOPE_IDENTITY();
 
     ---------------------------------------------------------------------------
@@ -156,7 +156,7 @@ BEGIN TRY
     ('Admin edits department of a Manager', 'A1', 'M', 'EditDepartment', NULL, 0),
     ('Admin changes role of a User to Controller', 'A1', 'U', 'RoleChange', @rCtl, 0),
     ('Admin deletes a Management user', 'A1', 'G', 'Delete', NULL, 0),
-    ('Admin deactivates an MD Secretariat user', 'A1', 'S', 'Deactivate', NULL, 0),
+    ('Admin deactivates an Executive user', 'A1', 'S', 'Deactivate', NULL, 0),
     ('Admin creates an Admin', 'A1', '', 'Create', @rAdmin, 0),
     ('Admin creates a Controller', 'A1', '', 'Create', @rCtl, 0),
     -- Admin, own account
@@ -175,12 +175,12 @@ BEGIN TRY
                        ('RoleChange', 'changes role (to User) of', @rUser), ('ResetPassword', 'resets password of', NULL),
                        ('Delete', 'deletes', NULL), ('Deactivate', 'deactivates', NULL)) a (Act, Txt, NewRole);
 
-    -- Controller acting on Manager, User, Management, MD Secretariat: allowed until step 40;
+    -- Controller acting on Manager, User, Management, Executive: allowed until step 40;
     -- Step 40 (RA1a): only an Admin changes other accounts, so every one of these is refused (Reason 4)
     INSERT INTO @Cases (Label, Actor, Target, Act, NewRole, ExpReason)
     SELECT 'Controller ' + a.Txt + ' ' + t.Txt, 'C1', t.K, a.Act,
            CASE WHEN a.Act = 'RoleChange' THEN CASE WHEN t.K = 'U' THEN @rMgr ELSE @rUser END END, 4
-    FROM (VALUES ('M', 'a Manager'), ('U', 'a User'), ('G', 'a Management user'), ('S', 'an MD Secretariat user')) t (K, Txt)
+    FROM (VALUES ('M', 'a Manager'), ('U', 'a User'), ('G', 'a Management user'), ('S', 'an Executive user')) t (K, Txt)
     CROSS JOIN (VALUES ('EditEmail', 'edits email of'), ('EditDepartment', 'edits department of'),
                        ('EditDesignation', 'edits designation of'), ('EditManager', 'edits manager of'),
                        ('RoleChange', 'changes role of'), ('ResetPassword', 'resets password of'),
@@ -196,7 +196,7 @@ BEGIN TRY
     ('Controller creates a Manager', 'C1', '', 'Create', @rMgr, 4),
     ('Controller creates a User', 'C1', '', 'Create', @rUser, 4),
     ('Controller creates a Management user', 'C1', '', 'Create', @rMgmt, 4),
-    ('Controller creates an MD Secretariat user', 'C1', '', 'Create', @rMd, 4),
+    ('Controller creates an Executive user', 'C1', '', 'Create', @rMd, 4),
     -- Controller, own account
     ('Controller edits own email', 'C1', 'C1', 'EditEmail', NULL, 0),
     ('Controller edits own department', 'C1', 'C1', 'EditDepartment', NULL, 0),
@@ -330,7 +330,7 @@ BEGIN TRY
            ISNULL((SELECT CAST(CanEdit AS VARCHAR(1)) + ' ' + CAST(CanChangeRole AS VARCHAR(1)) + ' ' + CAST(CanDelete AS VARCHAR(1)) FROM #List WHERE UserId = @C1), 'row missing');
     INSERT INTO @T
     -- Step 40 (RA1a): a Controller may change no other account
-    SELECT 'List for a Controller: MD Secretariat row (edit, role, delete)', '0 0 0',
+    SELECT 'List for a Controller: Executive row (edit, role, delete)', '0 0 0',
            ISNULL((SELECT CAST(CanEdit AS VARCHAR(1)) + ' ' + CAST(CanChangeRole AS VARCHAR(1)) + ' ' + CAST(CanDelete AS VARCHAR(1)) FROM #List WHERE UserId = @S), 'row missing');
 
     -- Every row, for an Admin, a Controller and a Manager acting

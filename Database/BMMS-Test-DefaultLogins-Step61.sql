@@ -26,7 +26,7 @@
      * the procedure text: the marker DefaultLogins-Step61, the markers of
        steps 18 to 59, no THROW, the four parameters
      * after the (rolled-back) reset: Result 1; six users, UserId 1 to 6 in
-       role order (admin, controller, manager, user, management, mdsect),
+       role order (admin, controller, manager, user, management, executive),
        the admin the only system account, all active, all of department
        D001; their designations; only the User has a Reporting Person, the
        Manager
@@ -215,14 +215,14 @@ BEGIN TRY
                     FROM Users u JOIN Roles r ON r.RoleId = u.RoleId LEFT JOIN Department d ON d.DepartmentId = u.DepartmentId
                     ORDER BY u.UserId FOR XML PATH(''), TYPE).value('.', 'VARCHAR(400)'), 1, 1, '');
     INSERT INTO @T SELECT 'Seed users: id, login, role, IsSystem, status, department (one per role, in order)',
-           '1 admin admin 1 1 D001|2 controller controller 0 1 D001|3 manager manager 0 1 D001|4 user user 0 1 D001|5 management mgmt 0 1 D001|6 mdsect md_sect 0 1 D001',
+           '1 admin admin 1 1 D001|2 controller controller 0 1 D001|3 manager manager 0 1 D001|4 user user 0 1 D001|5 management mgmt 0 1 D001|6 executive executive 0 1 D001',
            ISNULL(@S, 'none');
 
     SET @S = STUFF((SELECT '|' + CAST(u.UserId AS VARCHAR(12)) + ' ' + CAST(u.UserName AS VARCHAR(50)) + ' / ' + g.DesignationName
                     FROM Users u JOIN Designation g ON g.DesignationId = u.DesignationId
                     ORDER BY u.UserId FOR XML PATH(''), TYPE).value('.', 'VARCHAR(400)'), 1, 1, '');
     INSERT INTO @T SELECT 'Seed users: name and designation',
-           '1 admin / Administrator|2 Controller / Company Secretary|3 Manager / Manager|4 User / Assistant Manager|5 Management / Managing Director|6 MD Secretariat / Assistant General Manager',
+           '1 admin / Administrator|2 Controller / Company Secretary|3 Manager / Manager|4 User / Assistant Manager|5 Management / Managing Director|6 Executive / Assistant General Manager',
            ISNULL(@S, 'none');
 
     INSERT INTO @T SELECT 'Seed users: Reporting Person (only the User has one: the Manager)', '1 user -> manager',
@@ -278,7 +278,7 @@ BEGIN TRY
 
     SET @S = STUFF((SELECT '|' + CAST(RoleId AS VARCHAR(4)) + ' ' + RTRIM(RoleCode) FROM Roles ORDER BY RoleId
                     FOR XML PATH(''), TYPE).value('.', 'VARCHAR(400)'), 1, 1, '');
-    INSERT INTO @T SELECT 'Kept: Roles with their ids', '1 admin|2 controller|3 manager|4 user|5 mgmt|6 md_sect', ISNULL(@S, 'none');
+    INSERT INTO @T SELECT 'Kept: Roles with their ids', '1 admin|2 controller|3 manager|4 user|5 mgmt|6 executive', ISNULL(@S, 'none');
 
     INSERT INTO @T SELECT 'Kept: Member_Type rows; reserved ids', '6 2,3,6',
            CAST((SELECT COUNT(*) FROM Member_Type) AS VARCHAR(4)) + ' '

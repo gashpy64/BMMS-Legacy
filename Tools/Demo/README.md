@@ -179,7 +179,7 @@ seeded admin account.
 | karthikraman | Karthik Raman | User | Human Resources | (Admin: Reporting Person) |
 | draghavan | Deepa Raghavan | User | Legal and Secretarial | - |
 | arunprakash | Arun Prakash | Management | Operations | Management shots |
-| ksundaram | Kavitha Sundaram | MD Secretariat | Operations | MD Secretariat shots |
+| ksundaram | Kavitha Sundaram | Executive | Operations | Executive shots |
 | rameshselvam | Ramesh Selvam | User, inactive | Human Resources | (Admin: Reset Password) |
 
 Every demo account starts with the application's default password, and the first sign-in asks
@@ -271,7 +271,7 @@ are agenda numbers, for example C01-00003-004 (committee C01, meeting 00003, ite
 - 14 Dashboard, open C01-00002-001: "You can read this action item. Your role cannot change it."
   and Close.
 
-**MD Secretariat (ksundaram)**
+**Executive (ksundaram)**
 
 - 12 Followup, Board of Directors meeting 00001: the read-only line, View buttons, the Status
   column.

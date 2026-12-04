@@ -114,7 +114,7 @@
                      no empty frame shows before View --%>
                 <div class="formContent">
                     <div class="formPanel">
-                        <%-- Step UN6d: a role that can only read the followups (MD Secretariat) is told so above the list.
+                        <%-- Step UN6d: a role that can only read the followups (Executive) is told so above the list.
                              The wrapper is a floated row like the .divRow rows around it (wb-followup-row), so the line
                              stays below the filter rows --%>
                         <div class="wb-followup-row">

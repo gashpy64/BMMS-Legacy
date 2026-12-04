@@ -26,11 +26,11 @@
          with & and quotes: "The followup was reopened." as a success; the row Pending again with the drop-down,
          "Reopened by QA Controller (qa_ctrl) on [date]: [reason]" (the text exactly as typed), "Edit", no
          Reopen.
-    2. The MD Secretariat (qa_mdsec), after the Controller: every row, the read-only line, no Submit, no
+    2. The Executive (qa_executive), after the Controller: every row, the read-only line, no Submit, no
        drop-down and no Reopen anywhere, "View" on each row, every row "Pending", the reopened row with its
        reopen line; the action text: ":: View Action Text", no Save, Close, the read-only line; Close.
 
-  A post forged for the MD Secretariat (a Save, Submit or Reopen the page does not render) cannot be sent:
+  A post forged for the Executive (a Save, Submit or Reopen the page does not render) cannot be sent:
   ASP.NET's event validation refuses it before the page runs, and that writes the error log. The server's
   refusal of every role but the Controller is proven by BMMS-Test-FollowupFinal-Step47.sql.
 
@@ -125,7 +125,7 @@ const rowLocator = (page, no) => page.locator('table[id$="grvFollowup"] > tbody 
   .filter({ has: page.locator('[id*="lblAgendaNo"]', { hasText: no }) });
 
 module.exports = {
-  title: 'Followup: the Controller confirms and reopens, the MD Secretariat reads only',
+  title: 'Followup: the Controller confirms and reopens, the Executive reads only',
   async run(t) {
     const data = readExpected();
     const rec = (role, title, expected, seen) => {
@@ -226,7 +226,7 @@ module.exports = {
       await t.visit(page, 'DashBoard/DashBoard.aspx');
     }
 
-    // 2. The MD Secretariat
+    // 2. The Executive
     {
       const role = data.readOnlyAccount;
       const page = await t.session(role);

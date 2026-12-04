@@ -146,7 +146,7 @@
                     </div>
                 </div>
                 <%-- Step UN6c1: the card is hidden when the server answers that the role has no Action Items card
-                     (MD Secretariat, Admin; Reason 4 of spr_GetDashboardActionItems) --%>
+                     (Executive, Admin; Reason 4 of spr_GetDashboardActionItems) --%>
                 <div id="cardActionItems" runat="server" class="wb-card wb-dash-actions">
                     <div class="wb-card-header wb-dash-card-header">
                         <h2 class="wb-dash-card-title">Action Items</h2>

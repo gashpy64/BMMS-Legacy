@@ -599,7 +599,7 @@ namespace BMMSDAL
         #region GetDashboardSummary
         // Step UN6c2b (BMMS-Fix-DashboardSummary-Step45.sql): the two summary cards of the Dashboard, the items of
         // scheduled meetings in progress and rejected (fn_AgendaStatusGroup), for the Committee and Department filters
-        // chosen. Reason 0 when allowed, with both counts; 12, 8 or 4 (a role without the cards: MD Secretariat, Admin;
+        // chosen. Reason 0 when allowed, with both counts; 12, 8 or 4 (a role without the cards: Executive, Admin;
         // a committee that is not active; a department outside the scope), and then both counts null.
         public static int GetDashboardSummary(int ActingUserId, int CommitteeId, int DepartmentId, out int? InProgress, out int? Rejected)
         {

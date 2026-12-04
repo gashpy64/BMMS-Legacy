@@ -351,7 +351,7 @@ DECLARE @rCtl INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'controller
 DECLARE @rMgr INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'manager' ORDER BY RoleId);
 DECLARE @rUser INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'user' ORDER BY RoleId);
 DECLARE @rMgmt INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'mgmt' ORDER BY RoleId);
-DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'md_sect' ORDER BY RoleId);
+DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'executive' ORDER BY RoleId);
 DECLARE @Followup INT = (SELECT TOP 1 DecisionTypeId FROM Decision_Type WHERE DecisionTypeId = 1);
 DECLARE @Desig INT = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
@@ -408,7 +408,7 @@ BEGIN TRY
     VALUES ('ZZ49 management', @DeptA, @Desig, NULL, @rMgmt, 'zz49g@example.invalid', 'zz49gmt', 'not-a-login', 1, @Now);
     SET @Gmt = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
-    VALUES ('ZZ49 md secretariat', @DeptA, @Desig, NULL, @rMd, 'zz49s@example.invalid', 'zz49mds', 'not-a-login', 1, @Now);
+    VALUES ('ZZ49 executive', @DeptA, @Desig, NULL, @rMd, 'zz49s@example.invalid', 'zz49mds', 'not-a-login', 1, @Now);
     SET @Mds = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
     VALUES ('ZZ49 inactive controller', @DeptA, @Desig, NULL, @rCtl, 'zz49i@example.invalid', 'zz49off', 'not-a-login', 0, @Now);

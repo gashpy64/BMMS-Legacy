@@ -18,7 +18,7 @@
 
    Part 2 runs in ONE transaction that is ROLLED BACK, with made-up data ZZ55:
    a department; a Controller who saves (C), a second Controller, an Admin
-   (A), an inactive Admin, an MD Secretariat user, a User (U), a User without
+   (A), an inactive Admin, an Executive user, a User (U), a User without
    an address, an inactive User (creator of an agenda item), an inactive
    Manager; the protected system account of the database. Checked:
      R1  Committee Save (CC) and Update (CU), Meeting Save (MC) and Update
@@ -27,8 +27,8 @@
          inactive users and the system account; spr_GetMeetingCommitteeMailId
          for C equals the addresses of those alert users that have one (both
          directions), never C's address; for the Admin A the same rule
-         without A; refused for an inactive acting user (8) and for MD
-         Secretariat (4), with no rows
+         without A; refused for an inactive acting user (8) and for
+         Executive (4), with no rows
      R2  minutes finalisation: the rows of every action item of the meeting
          equal fn_FunctionalUsers (both directions); none for the Admins, the
          inactive users and the system account; a user made active after the
@@ -159,7 +159,7 @@ DECLARE @rAdmin INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'admin');
 DECLARE @rCtl INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'controller');
 DECLARE @rMgr INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'manager');
 DECLARE @rUser INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'user');
-DECLARE @rMds INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'md_sect');
+DECLARE @rMds INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'executive');
 DECLARE @Desig INT = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
 DECLARE @OtherDecision INT = (SELECT TOP 1 DecisionTypeId FROM Decision_Type WHERE DecisionTypeId <> 1 ORDER BY DecisionTypeId);
@@ -205,7 +205,7 @@ BEGIN TRY
     VALUES ('ZZ55 admin inactive', @Dept, @Desig, NULL, @rAdmin, 'zz55adm0@example.invalid', 'zz55adm0', 'not-a-login', 0, @Now);
     SET @Adm0 = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
-    VALUES ('ZZ55 md secretariat', @Dept, @Desig, NULL, @rMds, 'zz55mds@example.invalid', 'zz55mds', 'not-a-login', 1, @Now);
+    VALUES ('ZZ55 executive', @Dept, @Desig, NULL, @rMds, 'zz55mds@example.invalid', 'zz55mds', 'not-a-login', 1, @Now);
     SET @Mds = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
     VALUES ('ZZ55 user', @Dept, @Desig, NULL, @rUser, 'zz55usr@example.invalid', 'zz55usr', 'not-a-login', 1, @Now);
@@ -270,7 +270,7 @@ BEGIN TRY
                      AND NOT EXISTS (SELECT 1 FROM Roles ar WHERE ar.RoleId = u.RoleId AND ar.RoleCode = 'admin')
                      AND NOT EXISTS (SELECT 1 FROM Alert_User_Map m WHERE m.AlertId = @A AND m.UserId = u.UserId)) AS VARCHAR(12));
 
-        INSERT INTO @T SELECT @Code + ': rows of the saver, Admin, inactive Admin, inactive User, inactive Manager, system account / User, User without address, Controller two, MD Secretariat',
+        INSERT INTO @T SELECT @Code + ': rows of the saver, Admin, inactive Admin, inactive User, inactive Manager, system account / User, User without address, Controller two, Executive',
                '0 0 0 0 0 0 / 1 1 1 1',
                CAST((SELECT COUNT(*) FROM Alert_User_Map WHERE AlertId = @A AND UserId = @Ctl) AS VARCHAR(12)) + ' '
              + CAST((SELECT COUNT(*) FROM Alert_User_Map WHERE AlertId = @A AND UserId = @Adm) AS VARCHAR(12)) + ' '
@@ -328,7 +328,7 @@ BEGIN TRY
 
     DELETE FROM @Mail; SET @Rsn = NULL;
     INSERT INTO @Mail EXEC spr_GetMeetingCommitteeMailId @ActingUserId = @Mds, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Mail list for MD Secretariat (not a role of the two pages): Reason 4, no rows', '4 0',
+    INSERT INTO @T SELECT 'Mail list for Executive (not a role of the two pages): Reason 4, no rows', '4 0',
            ISNULL(CAST(@Rsn AS VARCHAR(4)), '-') + ' ' + CAST((SELECT COUNT(*) FROM @Mail) AS VARCHAR(12));
 
     DELETE FROM @Mail; SET @Rsn = NULL;
@@ -385,7 +385,7 @@ BEGIN TRY
            CAST((SELECT COUNT(*) FROM dbo.fn_FunctionalUsers() fu
                  WHERE NOT EXISTS (SELECT 1 FROM ActionItem_User_Map m WHERE m.ActionItemId = @AI1 AND m.UserId = fu.UserId)) AS VARCHAR(12));
 
-    INSERT INTO @T SELECT 'R2: new item: rows of the Admin, inactive Admin, inactive User, inactive Manager, system account / Controller, User, MD Secretariat',
+    INSERT INTO @T SELECT 'R2: new item: rows of the Admin, inactive Admin, inactive User, inactive Manager, system account / Controller, User, Executive',
            '0 0 0 0 0 / 1 1 1',
            CAST((SELECT COUNT(*) FROM ActionItem_User_Map WHERE ActionItemId = @AI2 AND UserId = @Adm) AS VARCHAR(12)) + ' '
          + CAST((SELECT COUNT(*) FROM ActionItem_User_Map WHERE ActionItemId = @AI2 AND UserId = @Adm0) AS VARCHAR(12)) + ' '

@@ -19,10 +19,10 @@
    the objects step 44 does not change carry no marker; that every database
    user who can run step 42's procedure can run the procedures of this step.
 
-   Step 45 (step UN6c2b) replaced spr_GetDashboardMeetings again: the MD
-   Secretariat gets the statistics. The comparison of the meeting list with
+   Step 45 (step UN6c2b) replaced spr_GetDashboardMeetings again: the
+   Executive gets the statistics. The comparison of the meeting list with
    the earlier text (the eleven calls and every active user) follows that:
-   with step 45 installed an MD Secretariat user must have StatisticsShown 1
+   with step 45 installed an Executive user must have StatisticsShown 1
    and the counts of Management; those are then compared as "no
    statistics". Every
    other check is as it was (the step 44 markers stay in the step 45 texts).
@@ -223,7 +223,7 @@ GO
 -- Part 2
 -------------------------------------------------------------------------------
 DECLARE @T TABLE (TestNo INT IDENTITY(1,1), Test VARCHAR(300), Expected VARCHAR(1000), Actual VARCHAR(1000));
--- Step 45: the meeting list of the made-up Management user, for the MD Secretariat comparison
+-- Step 45: the meeting list of the made-up Management user, for the Executive comparison
 DECLARE @MG45 TABLE (MeetingId INT, CommitteeId INT, CommitteeCode VARCHAR(50), CommitteeName NVARCHAR(200), MeetingNo VARCHAR(50),
                      MeetingDate DATETIME, MeetingTime VARCHAR(50), AgendaSubmissionDate DATETIME, ListCode CHAR(1), StateCode VARCHAR(50),
                      StateLabel VARCHAR(100), Items INT, Approved INT, Rejected INT, Pending INT, WaitingForMe INT);
@@ -249,7 +249,7 @@ DECLARE @rCtl INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'controller
 DECLARE @rMgr INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'manager' ORDER BY RoleId);
 DECLARE @rUser INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'user' ORDER BY RoleId);
 DECLARE @rMgmt INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'mgmt' ORDER BY RoleId);
-DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'md_sect' ORDER BY RoleId);
+DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'executive' ORDER BY RoleId);
 DECLARE @Desig INT = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
 DECLARE @DA INT, @DB INT, @Com INT, @MOpen INT, @MPast INT, @MFin INT, @MNull INT;
@@ -876,6 +876,8 @@ BEGIN
 	SELECT @Result AS Result, @Reason AS Reason, CAST(@Detail AS NVARCHAR(2000)) AS ReasonDetail;
 END
 ';
+-- Step 62 (step RN1): this comparison copy uses the role code of today, executive; the stored text @OldMeet above
+-- stays letter for letter (it names the role code md_sect).
 SET @OldMeetTmp = N'
 -- Dashboard meeting list (DashboardMeetings-Step42, step UN6b), for all six roles. The role and the departments come
 -- from the database (the acting user id); the two filters are checked against them:
@@ -886,7 +888,7 @@ SET @OldMeetTmp = N'
 -- no rows. Rows: every scheduled meeting (no cap), then the last 10 completed meetings for EVERY role (for a Manager
 -- and a User only completed meetings with an item of the chosen department(s)). Statistics (fn_AgendaStatusGroup,
 -- Pending = AC + AMA) for the Controller, Management, the Manager and the User (for the last two over the chosen
--- department(s) only); NULL and @StatisticsShown 0 for MD Secretariat and Admin.
+-- department(s) only); NULL and @StatisticsShown 0 for Executive and Admin.
 CREATE OR ALTER PROCEDURE [dbo].[spr_ZZ44_MeetingsOld]
 @ActingUserId INT = NULL,
 @CommitteeId INT = 0,
@@ -918,7 +920,7 @@ BEGIN
 
 	IF (@ActingRole IS NULL)
 		SET @Reason = 8;
-	ELSE IF (@ActingRole NOT IN (''admin'', ''controller'', ''manager'', ''user'', ''mgmt'', ''md_sect''))
+	ELSE IF (@ActingRole NOT IN (''admin'', ''controller'', ''manager'', ''user'', ''mgmt'', ''executive''))
 		SET @Reason = 4;
 	ELSE IF (@CommitteeId < 0
 	         OR (@CommitteeId > 0 AND NOT EXISTS (SELECT 1 FROM Committee WHERE CommitteeId = @CommitteeId)))
@@ -935,7 +937,7 @@ BEGIN
 	END
 
 	-- The role of an active user is returned even when a filter is refused (the page words its message by it)
-	IF (@ActingRole IN (''admin'', ''controller'', ''manager'', ''user'', ''mgmt'', ''md_sect''))
+	IF (@ActingRole IN (''admin'', ''controller'', ''manager'', ''user'', ''mgmt'', ''executive''))
 		SET @ActingRoleCode = @ActingRole;
 
 	IF (@Result = 1 AND @DeptScoped = 1)
@@ -1168,7 +1170,7 @@ END');
     VALUES ('ZZ44 management', @DA, @Desig, NULL, @rMgmt, 'zz44g@example.invalid', 'zz44gmt', 'not-a-login', 1, @Now);
     SET @Gmt = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
-    VALUES ('ZZ44 md secretariat', @DA, @Desig, NULL, @rMd, 'zz44s@example.invalid', 'zz44mds', 'not-a-login', 1, @Now);
+    VALUES ('ZZ44 executive', @DA, @Desig, NULL, @rMd, 'zz44s@example.invalid', 'zz44mds', 'not-a-login', 1, @Now);
     SET @Mds = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
     VALUES ('ZZ44 admin', @DA, @Desig, NULL, @rAdmin, 'zz44a@example.invalid', 'zz44adm', 'not-a-login', 1, @Now);
@@ -1253,7 +1255,7 @@ END');
           UNION ALL SELECT 5, 'the Controller: AMA approve and reject, AC reject only', @Ctl, 'fAC=01010; fAMA=11010; nAC=01110; oAC=01110; oAMA=11111; pAC=01100; pAMA=11100; xAC=01110'
           UNION ALL SELECT 6, 'the user (the creator)', @Usr, 'no rows'
           UNION ALL SELECT 7, 'Management', @Gmt, 'no rows'
-          UNION ALL SELECT 8, 'MD Secretariat', @Mds, 'no rows'
+          UNION ALL SELECT 8, 'Executive', @Mds, 'no rows'
           UNION ALL SELECT 9, 'the Admin', @Adm, 'no rows'
           UNION ALL SELECT 10, 'the inactive manager (he has alert rows)', @Off, 'no rows'
           UNION ALL SELECT 11, 'the system account (it has alert rows)', @Sys, 'no rows') x
@@ -1405,7 +1407,7 @@ END');
           UNION ALL SELECT 19, 'no acting user is refused', 'none', 'oAC', 'mgr approve', 'Result 0, Reason 8'
           UNION ALL SELECT 20, 'the user (creator) is refused', 'usr', 'oAC', 'mgr approve', 'Result 0, Reason 14'
           UNION ALL SELECT 21, 'Management is refused', 'gmt', 'oAMA', 'ctl approve', 'Result 0, Reason 14'
-          UNION ALL SELECT 22, 'MD Secretariat is refused', 'mds', 'oAMA', 'ctl approve', 'Result 0, Reason 14'
+          UNION ALL SELECT 22, 'Executive is refused', 'mds', 'oAMA', 'ctl approve', 'Result 0, Reason 14'
           UNION ALL SELECT 23, 'the Admin is refused', 'adm', 'oAC', 'mgr approve', 'Result 0, Reason 14'
           UNION ALL SELECT 24, 'a finalised agenda refuses the routed manager', 'mg1', 'fAC', 'mgr approve', 'Result 0, Reason 5'
           UNION ALL SELECT 25, 'a finalised agenda refuses the Controller', 'ctl', 'fAMA', 'ctl approve', 'Result 0, Reason 5'
@@ -1476,7 +1478,7 @@ END');
               UNION ALL SELECT 5, 'the manager not routed [step 53: the items of A]', @Mg4, @Com, 0, CASE WHEN @S53 = 1 THEN 'Result 1, Reason 0, shown 1: 94401:S:1; 94402:C:-; 94403:S:0; 94404:S:1' ELSE 'Result 1, Reason 0, shown 1: 94401:S:0; 94402:C:-; 94403:S:0; 94404:S:0' END
               UNION ALL SELECT 6, 'the user: the column is not shown', @Usr, @Com, 0, 'Result 1, Reason 0, shown 0: 94401:S:-; 94402:C:-; 94403:S:-; 94404:S:-'
               UNION ALL SELECT 7, 'Management: not shown', @Gmt, @Com, 0, 'Result 1, Reason 0, shown 0: 94401:S:-; 94402:C:-; 94403:S:-; 94404:S:-'
-              UNION ALL SELECT 8, 'MD Secretariat: not shown', @Mds, @Com, 0, 'Result 1, Reason 0, shown 0: 94401:S:-; 94402:C:-; 94403:S:-; 94404:S:-'
+              UNION ALL SELECT 8, 'Executive: not shown', @Mds, @Com, 0, 'Result 1, Reason 0, shown 0: 94401:S:-; 94402:C:-; 94403:S:-; 94404:S:-'
               UNION ALL SELECT 9, 'the Admin: not shown', @Adm, @Com, 0, 'Result 1, Reason 0, shown 0: 94401:S:-; 94402:C:-; 94403:S:-; 94404:S:-'
               UNION ALL SELECT 11, 'the inactive manager', @Off, @Com, 0, 'Result 0, Reason 8, shown 0: no rows'
               UNION ALL SELECT 12, 'an unknown committee', @Ctl, -5, 0, 'Result 0, Reason 4, shown 0: no rows') x
@@ -1501,7 +1503,7 @@ END');
         INSERT INTO #MO EXEC dbo.spr_ZZ44_MeetingsOld @ActingUserId = @cUser, @CommitteeId = @Id, @DepartmentId = @N, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT,
             @StatisticsShown = @Shown OUTPUT, @ActingRoleCode = @Role OUTPUT;
         SET @NewRR = 'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', statistics ' + ISNULL(CAST(@Shown AS VARCHAR(2)), '-') + ', role ' + ISNULL(@Role, '-');
-        -- Replaced by step 45 (step UN6c2b): with step 45 installed the MD Secretariat has the statistics. They must be
+        -- Replaced by step 45 (step UN6c2b): with step 45 installed the Executive has the statistics. They must be
         -- those of Management (the made-up Management user, same filters); then they are compared with the earlier
         -- text as "no statistics", as in the comparison for every active user below.
         IF (@cUser = @Mds AND ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetDashboardMeetings')), '') LIKE '%DashboardSummary-Step45%')
@@ -1509,13 +1511,13 @@ END');
             DELETE FROM @MG45;
             INSERT INTO @MG45 EXEC spr_GetDashboardMeetings @ActingUserId = @Gmt, @CommitteeId = @Id, @DepartmentId = @N, @Result = @Res45 OUTPUT, @Reason = @Rsn45 OUTPUT,
                 @StatisticsShown = @Shown45 OUTPUT, @ActingRoleCode = @Role45 OUTPUT, @WaitingShown = @Wait45 OUTPUT;
-            IF (@OldRR = 'Result 1, Reason 0, statistics 1, role md_sect'
+            IF (@OldRR = 'Result 1, Reason 0, statistics 1, role executive'
                 AND NOT EXISTS (SELECT MeetingId, ListCode, Items, Approved, Rejected, Pending FROM #MT
                                 EXCEPT SELECT MeetingId, ListCode, Items, Approved, Rejected, Pending FROM @MG45)
                 AND NOT EXISTS (SELECT MeetingId, ListCode, Items, Approved, Rejected, Pending FROM @MG45
                                 EXCEPT SELECT MeetingId, ListCode, Items, Approved, Rejected, Pending FROM #MT))
             BEGIN
-                SET @OldRR = 'Result 1, Reason 0, statistics 0, role md_sect';
+                SET @OldRR = 'Result 1, Reason 0, statistics 0, role executive';
                 UPDATE #MT SET Items = NULL, Approved = NULL, Rejected = NULL, Pending = NULL;
             END
         END
@@ -1547,21 +1549,21 @@ END');
         INSERT INTO #MO EXEC dbo.spr_ZZ44_MeetingsOld @ActingUserId = @cUser, @CommitteeId = 0, @DepartmentId = 0, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT,
             @StatisticsShown = @Shown OUTPUT, @ActingRoleCode = @Role OUTPUT;
         SET @NewRR = ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ISNULL(CAST(@Shown AS VARCHAR(2)), '-') + ISNULL(@Role, '-');
-        -- Replaced by step 45 (step UN6c2b): with step 45 installed the MD Secretariat has the statistics. They must be
+        -- Replaced by step 45 (step UN6c2b): with step 45 installed the Executive has the statistics. They must be
         -- those of Management (the made-up Management user, same filters); then they are compared with the earlier
         -- text as "no statistics" (StatisticsShown 0, counts NULL). Every other role is compared as before.
-        IF (@Role = 'md_sect' AND ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetDashboardMeetings')), '') LIKE '%DashboardSummary-Step45%')
+        IF (@Role = 'executive' AND ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetDashboardMeetings')), '') LIKE '%DashboardSummary-Step45%')
         BEGIN
             DELETE FROM @MG45;
             INSERT INTO @MG45 EXEC spr_GetDashboardMeetings @ActingUserId = @Gmt, @CommitteeId = 0, @DepartmentId = 0, @Result = @Res45 OUTPUT, @Reason = @Rsn45 OUTPUT,
                 @StatisticsShown = @Shown45 OUTPUT, @ActingRoleCode = @Role45 OUTPUT, @WaitingShown = @Wait45 OUTPUT;
-            IF (@OldRR = '101md_sect'
+            IF (@OldRR = '101executive'
                 AND NOT EXISTS (SELECT MeetingId, ListCode, Items, Approved, Rejected, Pending FROM #MT
                                 EXCEPT SELECT MeetingId, ListCode, Items, Approved, Rejected, Pending FROM @MG45)
                 AND NOT EXISTS (SELECT MeetingId, ListCode, Items, Approved, Rejected, Pending FROM @MG45
                                 EXCEPT SELECT MeetingId, ListCode, Items, Approved, Rejected, Pending FROM #MT))
             BEGIN
-                SET @OldRR = '100md_sect';
+                SET @OldRR = '100executive';
                 UPDATE #MT SET Items = NULL, Approved = NULL, Rejected = NULL, Pending = NULL;
             END
         END
@@ -1599,7 +1601,7 @@ END');
               UNION ALL SELECT 9, 'the manager not routed: allowed, nothing waits [step 53: the items of A wait]', @Mg4, 0, 0, 1, CASE WHEN @S53 = 1 THEN 'Result 1, Reason 0, total 2, page 1: oAC, nAC' ELSE 'Result 1, Reason 0, total 0, page 1: no rows' END
               UNION ALL SELECT 10, 'the user: no panel', @Usr, 0, 0, 1, 'Result 0, Reason 4, total 0, page 1: no rows'
               UNION ALL SELECT 11, 'Management: no panel', @Gmt, 0, 0, 1, 'Result 0, Reason 4, total 0, page 1: no rows'
-              UNION ALL SELECT 12, 'MD Secretariat: no panel', @Mds, 0, 0, 1, 'Result 0, Reason 4, total 0, page 1: no rows'
+              UNION ALL SELECT 12, 'Executive: no panel', @Mds, 0, 0, 1, 'Result 0, Reason 4, total 0, page 1: no rows'
               UNION ALL SELECT 13, 'the Admin: no panel', @Adm, 0, 0, 1, 'Result 0, Reason 4, total 0, page 1: no rows'
               UNION ALL SELECT 14, 'the system account: refused as a system account', @Sys, 0, 0, 1, 'Result 0, Reason 12, total 0, page 1: no rows'
               UNION ALL SELECT 15, 'the inactive manager', @Off, 0, 0, 1, 'Result 0, Reason 8, total 0, page 1: no rows'

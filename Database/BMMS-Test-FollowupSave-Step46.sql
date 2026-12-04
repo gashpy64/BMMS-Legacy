@@ -32,7 +32,7 @@
        a mapping row already at StatusId 0), the Action Text on a confirmed
        pair with a Unicode text; every column of Action_Item, the mapping
        rows and Minutes; and the values expected by name;
-     - each role refused (Manager, User, Management, MD Secretariat, Admin:
+     - each role refused (Manager, User, Management, Executive, Admin:
        Reason 4), the system account (12), an inactive Controller, a missing
        user, 0 and NULL (8), for both procedures, and nothing written;
      - Submit by the Controller refused as a whole when one row is bad:
@@ -222,7 +222,7 @@ DECLARE @rCtl INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'controller
 DECLARE @rMgr INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'manager' ORDER BY RoleId);
 DECLARE @rUser INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'user' ORDER BY RoleId);
 DECLARE @rMgmt INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'mgmt' ORDER BY RoleId);
-DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'md_sect' ORDER BY RoleId);
+DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'executive' ORDER BY RoleId);
 DECLARE @Desig INT = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
 DECLARE @Followup INT = (SELECT TOP 1 DecisionTypeId FROM Decision_Type ORDER BY DecisionTypeId);
@@ -269,7 +269,7 @@ BEGIN TRY
     VALUES ('ZZ46 management', @DA, @Desig, NULL, @rMgmt, 'zz46g@example.invalid', 'zz46gmt', 'not-a-login', 1, @Now);
     SET @Gmt = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
-    VALUES ('ZZ46 md secretariat', @DA, @Desig, NULL, @rMd, 'zz46s@example.invalid', 'zz46mds', 'not-a-login', 1, @Now);
+    VALUES ('ZZ46 executive', @DA, @Desig, NULL, @rMd, 'zz46s@example.invalid', 'zz46mds', 'not-a-login', 1, @Now);
     SET @Mds = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
     VALUES ('ZZ46 admin', @DA, @Desig, NULL, @rAdmin, 'zz46a@example.invalid', 'zz46adm', 'not-a-login', 1, @Now);
@@ -446,7 +446,7 @@ BEGIN TRY
     -- Refused acting users, for both procedures; nothing written
     ---------------------------------------------------------------------------
     INSERT INTO @Case (Label, UserId, Expected) VALUES
-    ('a Manager', @Mgr, 4), ('a User', @Usr, 4), ('Management', @Gmt, 4), ('MD Secretariat', @Mds, 4), ('an Admin', @Adm, 4),
+    ('a Manager', @Mgr, 4), ('a User', @Usr, 4), ('Management', @Gmt, 4), ('Executive', @Mds, 4), ('an Admin', @Adm, 4),
     ('the system account', @Sys, 12), ('an inactive Controller', @Off, 8), ('a user id that does not exist', @Missing, 8),
     ('acting user 0', 0, 8), ('acting user NULL', NULL, 8);
 

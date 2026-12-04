@@ -23,7 +23,7 @@ change anything, and "Cannot" means your role has no access to it.
 | Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Cannot | The Controller and the Admin use these screens. |
 | Notice and Send Mail (Reports menu) | Cannot | The Controller uses these screens. |
 | Update Minutes, Finalize Minutes, Minutes Confirmation (Minutes menu) | Cannot | The Controller uses these screens. |
-| Followup | Cannot | The Controller changes followups. MD Secretariat reads them. |
+| Followup | Cannot | The Controller changes followups. Executive reads them. |
 | Reports (Reports menu) | Cannot | You have no Reports menu. |
 | Department Master, Designation Master, Member Type, Subject Type, Decision Type and User Master (Master menu) | Cannot | The Admin uses these screens. |
 | The Admin menu: Reset Password, Backup Database, SMTP Configuration, System Settings, Audit Trail, Reset Database | Cannot | The Admin uses these screens. |

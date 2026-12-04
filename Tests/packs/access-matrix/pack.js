@@ -20,8 +20,8 @@ const fs = require('fs');
 const path = require('path');
 
 const DIR = __dirname;
-const COLUMNS = ['admin', 'controller', 'manager', 'user', 'mgmt', 'mdsec', 'inactive', 'visitor'];
-const SIGNED_IN = ['admin', 'controller', 'manager', 'user', 'mgmt', 'mdsec'];
+const COLUMNS = ['admin', 'controller', 'manager', 'user', 'mgmt', 'executive', 'inactive', 'visitor'];
+const SIGNED_IN = ['admin', 'controller', 'manager', 'user', 'mgmt', 'executive'];
 const WORDS = {
   'opens': 'opens', 'Access denied': 'denied', 'sign-in page': 'signin', 'Page not found': 'notfound',
   'owner to decide': 'decide',
@@ -72,7 +72,7 @@ function readPageAccess(file) {
 }
 
 // Role codes of the database for the columns (PageAccess.xml speaks in these).
-const ROLE_CODE = { admin: 'admin', controller: 'controller', manager: 'manager', user: 'user', mgmt: 'mgmt', mdsec: 'md_sect' };
+const ROLE_CODE = { admin: 'admin', controller: 'controller', manager: 'manager', user: 'user', mgmt: 'mgmt', executive: 'executive' };
 
 // What the module lets through, by PageAccess.xml only: 'allowed' | 'refused' | 'signin'.
 function xmlVerdict(xml, address, column) {

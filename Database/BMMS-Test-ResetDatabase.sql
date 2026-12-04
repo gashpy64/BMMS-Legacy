@@ -355,7 +355,7 @@ BEGIN TRY
         ('manager',    '100000.pJ5r7xUvCSnGHp+32dpp4w==.ity6i4nc8MrUUoy2nnHfxy17AZp61+bNYkvs1gYQLhI='),
         ('user',       '100000.UfrmZn5v9zOs6DlxPdFy9Q==.qHS0QM1qZuYJfnITWbrNUucDryAyVLNz1HdnnDcxLbc='),
         ('management', '100000.ZAgTswwZ/PKcC/YsbYP44A==.vdTBmLhiQa1gUbJIce9l+otVWMeFzh30ZgKBMZQC7dY='),
-        ('mdsect',     '100000.ml5alHyS6e4UtnqkXtJf0Q==.GNtpN1QX4BKhsXBLWGyWFk8FhjMD4T7nk5rNy1n59Ts=')
+        ('executive',  '100000.ml5alHyS6e4UtnqkXtJf0Q==.GNtpN1QX4BKhsXBLWGyWFk8FhjMD4T7nk5rNy1n59Ts=')
     ) AS h (LoginName, PasswordHash)
       -- Exact comparison: base64 and the login name are case sensitive
       ON CAST(u.LoginName AS VARCHAR(50)) COLLATE Latin1_General_BIN2 = h.LoginName COLLATE Latin1_General_BIN2

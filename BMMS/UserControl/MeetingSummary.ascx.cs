@@ -73,10 +73,10 @@ namespace BMMS.UserControl
             { "controller", new RoleView(true, false, false, "In progress") },
             { "manager", new RoleView(true, true, true, "In progress") },
             { "user", new RoleView(true, false, true, "In progress") },
-            // Committee drop-down only, title "Meetings"; the statistics come from the server (step UN6c2b: the MD
-            // Secretariat has them, read-only, as Management; the Admin has none)
+            // Committee drop-down only, title "Meetings"; the statistics come from the server (step UN6c2b: the
+            // Executive has them, read-only, as Management; the Admin has none)
             { "mgmt", new RoleView(true, false, false, "In progress") },
-            { "md_sect", new RoleView(true, false, false, "In progress") },
+            { "executive", new RoleView(true, false, false, "In progress") },
             { "admin", new RoleView(true, false, false, "In progress") },
         };
 

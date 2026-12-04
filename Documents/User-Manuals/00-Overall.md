@@ -19,15 +19,15 @@ BMMS tells people what is waiting for them with alerts on the Dashboard and with
 
 Six roles use BMMS. Users and Managers enter agenda items, and Managers approve the items of their departments. The
 Controller approves items after the Manager, runs the meetings and the minutes and follows up the decisions. The Admin
-looks after the user accounts and the settings. Management and MD Secretariat read: Management reads the Dashboard and
-three reports, and MD Secretariat reads the Dashboard and the Followup page.
+looks after the user accounts and the settings. Management and Executive read: Management reads the Dashboard and
+three reports, and Executive reads the Dashboard and the Followup page.
 
 ## Roles and who does what
 
 "Yes" means the role uses the screen and may change data on it. "Read" means the role may look but cannot change.
 "-" means the role has no access to it.
 
-| Task | User | Manager | Controller | Admin | Management | MD Secretariat |
+| Task | User | Manager | Controller | Admin | Management | Executive |
 |---|---|---|---|---|---|---|
 | Sign in and change your own password | Yes | Yes | Yes | Yes | Yes | Yes |
 | Dashboard | Yes | Yes | Yes | Read | Read | Read |
@@ -62,7 +62,7 @@ What each role sees:
 |---|---|---|---|---|---|---|---|---|
 | Controller | Yes | No | Title "Meetings" | Yes, every item | In progress | Yes | Yes | Yes |
 | Management | Yes | No | Title "Meetings" | Yes, every item | In progress | No | No | Yes |
-| MD Secretariat | Yes | No | Title "Meetings" | Yes, every item, to read only | In progress | No | No | No |
+| Executive | Yes | No | Title "Meetings" | Yes, every item, to read only | In progress | No | No | No |
 | Admin | Yes | No | Title "Meetings" | No | - | No | No | No |
 | Manager | Yes | Only when you look after two or more departments | Subtitle "Departments: [list of your departments]" (or "Department: [name]" with one); title "Meetings, items of my departments", or "Meetings, [department] items" when you choose one department | Yes, the items of your departments | In progress | Yes | Yes | Yes |
 | User | Yes | No | Subtitle "Department: [name]"; title "Meetings, [department] items" | Yes, the items of your department | In progress | No | No | Yes |
@@ -87,7 +87,7 @@ only. Admin sees the meetings and their Status but no counts.
 
 ### The summary cards
 
-Above the Meetings card the Controller, Management, the Manager and the User see three cards. MD Secretariat and
+Above the Meetings card the Controller, Management, the Manager and the User see three cards. Executive and
 the Admin have no cards.
 
 - Items in progress: the items of the scheduled meetings that are not yet approved or rejected. The card carries
@@ -109,7 +109,7 @@ counts cannot be shown, a line under the cards says "The counts could not be loa
 again.", or "The server is busy and the counts could not be loaded. Wait a moment, then reload the page.". If the
 choice in the drop-downs cannot be used it says "The counts cannot be shown for this choice. Choose All committees."
 (a Manager with two or more departments sees "Choose All committees or All my departments.").
-MD Secretariat has no cards, so a line under the lists, "In progress: Items not yet approved or rejected.", gives
+Executive has no cards, so a line under the lists, "In progress: Items not yet approved or rejected.", gives
 the meaning of the column.
 
 ![Dashboard, the three summary cards above the Meetings card](images/controller-dashboard-summary-cards.png)
@@ -138,7 +138,7 @@ of the person's department, never the person themselves.
 
 The panel follows the Committee drop-down, and the Manager's Department drop-down. It lists only items of a meeting
 whose agenda is open and whose date has not passed. When nothing waits for you it says "Nothing is waiting for
-your approval." The User, Management, MD Secretariat and the Admin have no panel.
+your approval." The User, Management, Executive and the Admin have no panel.
 
 Click the agenda number to open the item in the Agenda Alert panel, as an alert does. If you have an alert about
 the item, it is marked read, and the number in the header "Alerts (n)" goes down; only your own alert is marked,
@@ -247,7 +247,7 @@ Who sees which action items is decided from your own sign-in:
 | Management | The same as the Controller | No: you can open an item and read it. The panel "Action Item Details" shows Close only, with the line "You can read this action item. Your role cannot change it." |
 | Manager | Items of your departments whose minutes are finalised or confirmed | Yes, for an item of your department |
 | User | Items of your department whose minutes are finalised or confirmed | Yes, for an item of your department |
-| MD Secretariat | No Action Items card | - |
+| Executive | No Action Items card | - |
 | Admin | No Action Items card | - |
 
 The action items given when the minutes are finalised: see stage 9 of "From meeting to minutes".
@@ -302,7 +302,7 @@ page itself never scrolls sideways.
 
 ![Dashboard, the message "This followup is confirmed and can no longer be changed. Nothing was saved." in the panel](images/controller-dashboard-action-item-confirmed-refused.png)
 
-## MD Secretariat and Management
+## Executive and Management
 
 Management reads reports. You sign in to the dashboard, where you
 view the agenda items and alerts that concern you but do not approve them. Your menu has a Reports
@@ -351,8 +351,8 @@ You have no Minutes Extract, no agenda reports and no other report. If you open 
 its address, BMMS shows "Access denied". The Manager and every other role see finalised and
 confirmed minutes only.
 
-MD Secretariat opens the Followup page to read it, and views agenda items on the dashboard without approving
-them. On the Followup page MD Secretariat cannot change anything: the line "You can read the followups. Your
+Executive opens the Followup page to read it, and views agenda items on the dashboard without approving
+them. On the Followup page Executive cannot change anything: the line "You can read the followups. Your
 role cannot change them." stands above the list, the Status column shows "Pending" or "Confirmed" as text (no
 drop-down), there is no Submit button and no Reopen button, and each row has the button "View" in place of "Edit" in
 the Action Text column. "View" opens the panel ":: View Action Text", which shows the text to read, with the same
@@ -362,9 +362,9 @@ and time]"), and a row that was reopened shows "Reopened by [name (login)] on [d
 Controller changes, confirms and reopens followups. A confirmed followup is final: it cannot be changed until the
 Controller reopens it with a reason.
 
-![Followup as MD Secretariat, the read-only line, the list with View buttons and the Status column](images/mdsecretariat-followup-read-only.png)
+![Followup as Executive, the read-only line, the list with View buttons and the Status column](images/executive-followup-read-only.png)
 
-![Followup as MD Secretariat, the panel ":: View Action Text" with Close](images/mdsecretariat-followup-view-action-text.png)
+![Followup as Executive, the panel ":: View Action Text" with Close](images/executive-followup-view-action-text.png)
 
 ![Dashboard, Action Item Details panel as Management, read-only line and Close](images/management-dashboard-action-item-read-only.png)
 
@@ -374,16 +374,16 @@ Controller reopens it with a reason.
 
 On the Dashboard, the Meetings card of both roles has a Committee drop-down and the title "Meetings".
 Both roles see the counts (Items, Approved, Rejected, In progress) over every item, to read only. Management has the
-three summary cards (Items in progress, Items rejected, Unread alerts); MD Secretariat has no cards, and a line
+three summary cards (Items in progress, Items rejected, Unread alerts); Executive has no cards, and a line
 under the lists says what "In progress" means. Neither role has the My approvals panel or the Waiting for me column.
 See "The Dashboard meeting list, by role" for the columns.
 Management sees every action item that is not confirmed and can open it, but cannot change it (the panel never
 shows Submit, and for a confirmed item it shows the line "This followup is confirmed and can no longer be
-changed."). MD
-Secretariat has no Action Items card. The Committee drop-down narrows the Meetings card, and for Management the
+changed."). Executive
+has no Action Items card. The Committee drop-down narrows the Meetings card, and for Management the
 summary cards and the Action Items card.
 
-MD Secretariat uses three screens: the Dashboard, Followup (to read only) and Change Password. It uses no other screen.
+Executive uses three screens: the Dashboard, Followup (to read only) and Change Password. It uses no other screen.
 
 ## From meeting to minutes
 
@@ -420,7 +420,7 @@ flowchart TB
     cMinFin(["Controller: Finalize Minutes"])
     cConfirm(["Controller: Minutes Confirmation"])
     cFollow(["Controller: Followup, Confirm or Reopen"])
-    rRead(["MD Secretariat and Management: read the Followup"])
+    rRead(["Executive and Management: read the Followup"])
 
     cFinalize --> cAttend
     cAttend --> cUpdate
@@ -489,7 +489,7 @@ flowchart TB
 11. Follow up. The action items show in the Action Items card of the Dashboard. On the Followup page (Minutes menu) the
     Controller sets the Status of a followup to Confirmed and presses Submit. To change a confirmed followup, the
     Controller presses Reopen, types the reason for reopening in the panel ":: Reopen Followup" and presses Save. A followup is "Pending"
-    or "Confirmed". MD Secretariat reads the Followup page, and Management reads the Followup reports and the Action
+    or "Confirmed". Executive reads the Followup page, and Management reads the Followup reports and the Action
     Items card.
 
 For the words of the statuses see "Statuses" below.

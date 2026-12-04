@@ -13,10 +13,10 @@
    with step 44 installed they expect the step 44 shape, without it the
    shape of step 42. Every other check is as it was.
 
-   Step 45 (step UN6c2b) replaced spr_GetDashboardMeetings again: the MD
-   Secretariat gets the statistics (as Management). Two cases of Part 2
-   follow that: with step 45 installed "MD Secretariat, Z42: allowed"
-   expects Shown 1 (not 0) and "MD Secretariat, Z42: every count NULL"
+   Step 45 (step UN6c2b) replaced spr_GetDashboardMeetings again: the
+   Executive gets the statistics (as Management). Two cases of Part 2
+   follow that: with step 45 installed "Executive, Z42: allowed"
+   expects Shown 1 (not 0) and "Executive, Z42: every count NULL"
    expects all 15 rows with counts (not 0). Every other check is as it was.
 
    Part 1, read only: the five markers, the parameters, the result columns
@@ -39,8 +39,8 @@
        first, for EVERY role (13 completed test meetings: exactly 10 shown,
        with one committee and with all committees); for a Manager and a User
        only completed meetings with an item of their department(s); the
-       statistics per role and department filter; NULL statistics for MD
-       Secretariat and Admin; the refused filters (another department for a
+       statistics per role and department filter; NULL statistics for
+       Executive and Admin; the refused filters (another department for a
        User or a Manager, a closed mapping, any department for the other
        roles, a committee that does not exist)
      * spr_GetDashboardDepartments: a Manager's departments, home first; a
@@ -151,7 +151,7 @@ DECLARE @rCtl INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'controller
 DECLARE @rMgr INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'manager' ORDER BY RoleId);
 DECLARE @rUser INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'user' ORDER BY RoleId);
 DECLARE @rMgmt INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'mgmt' ORDER BY RoleId);
-DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'md_sect' ORDER BY RoleId);
+DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'executive' ORDER BY RoleId);
 DECLARE @rOther INT;
 DECLARE @Desig INT = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
@@ -204,7 +204,7 @@ BEGIN TRY
     VALUES ('ZZ42 management', @DeptA, @Desig, NULL, @rMgmt, 'zz42g@example.invalid', 'zz42gmt', 'not-a-login', 1, @Now);
     SET @Gmt = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
-    VALUES ('ZZ42 md secretariat', @DeptA, @Desig, NULL, @rMd, 'zz42s@example.invalid', 'zz42md', 'not-a-login', 1, @Now);
+    VALUES ('ZZ42 executive', @DeptA, @Desig, NULL, @rMd, 'zz42s@example.invalid', 'zz42md', 'not-a-login', 1, @Now);
     SET @Md = SCOPE_IDENTITY();
     -- Manager of A (home) and B; a closed row for C
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
@@ -355,11 +355,11 @@ BEGIN TRY
     ('Management, Z42: allowed, statistics, 5 and 10', @Gmt, @CZ, 0, 'call', '', 'Result 1, Reason 0, Shown 1, Role mgmt, S 5, C 10'),
     ('Management, Z42, meeting 94201', @Gmt, @CZ, 0, 'stats', '94201', '4 1 1 2'),
     ('Management, all committees: exactly 10 completed', @Gmt, 0, 0, 'ccount', '', '10'),
-    ('MD Secretariat, Z42: allowed, no statistics, 5 and 10', @Md, @CZ, 0, 'call', '', 'Result 1, Reason 0, Shown 0, Role md_sect, S 5, C 10'),
-    ('MD Secretariat, Z42: every count NULL', @Md, @CZ, 0, 'nulls', '', '0'),
-    ('MD Secretariat, Z42: the same states as the Controller', @Md, @CZ, 0, 'cstate', '',
+    ('Executive, Z42: allowed, no statistics, 5 and 10', @Md, @CZ, 0, 'call', '', 'Result 1, Reason 0, Shown 0, Role executive, S 5, C 10'),
+    ('Executive, Z42: every count NULL', @Md, @CZ, 0, 'nulls', '', '0'),
+    ('Executive, Z42: the same states as the Controller', @Md, @CZ, 0, 'cstate', '',
         '94211 red, 94212 red, 94213 grey, 94214 grey, 94215 grey, 94216 grey, 94217 grey, 94218 grey, 94219 grey, 94220 grey'),
-    ('MD Secretariat, all committees: exactly 10 completed', @Md, 0, 0, 'ccount', '', '10'),
+    ('Executive, all committees: exactly 10 completed', @Md, 0, 0, 'ccount', '', '10'),
     ('Admin, Z42: allowed, no statistics, 5 and 10', @Adm, @CZ, 0, 'call', '', 'Result 1, Reason 0, Shown 0, Role admin, S 5, C 10'),
     ('Admin, Z42: every count NULL', @Adm, @CZ, 0, 'nulls', '', '0'),
     ('Admin, all committees: exactly 10 completed', @Adm, 0, 0, 'ccount', '', '10'),
@@ -387,13 +387,13 @@ BEGIN TRY
     ('Acting user 0: Reason 8', 0, 0, 0, 'call', '', 'Result 0, Reason 8, Shown 0, Role -, S 0, C 0'),
     ('No acting user: Reason 8', NULL, 0, 0, 'call', '', 'Result 0, Reason 8, Shown 0, Role -, S 0, C 0');
 
-    -- Replaced by step 45: with step 45 installed the MD Secretariat has the statistics (5 scheduled + 10 completed rows)
+    -- Replaced by step 45: with step 45 installed the Executive has the statistics (5 scheduled + 10 completed rows)
     IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetDashboardMeetings')), '') LIKE '%DashboardSummary-Step45%')
     BEGIN
-        UPDATE @Cases SET Expected = 'Result 1, Reason 0, Shown 1, Role md_sect, S 5, C 10' WHERE Label = 'MD Secretariat, Z42: allowed, no statistics, 5 and 10';
-        UPDATE @Cases SET Label = 'MD Secretariat, Z42: allowed, statistics (step 45), 5 and 10' WHERE Label = 'MD Secretariat, Z42: allowed, no statistics, 5 and 10';
-        UPDATE @Cases SET Expected = '15' WHERE Label = 'MD Secretariat, Z42: every count NULL';
-        UPDATE @Cases SET Label = 'MD Secretariat, Z42: no count NULL (step 45: every row has its counts)' WHERE Label = 'MD Secretariat, Z42: every count NULL';
+        UPDATE @Cases SET Expected = 'Result 1, Reason 0, Shown 1, Role executive, S 5, C 10' WHERE Label = 'Executive, Z42: allowed, no statistics, 5 and 10';
+        UPDATE @Cases SET Label = 'Executive, Z42: allowed, statistics (step 45), 5 and 10' WHERE Label = 'Executive, Z42: allowed, no statistics, 5 and 10';
+        UPDATE @Cases SET Expected = '15' WHERE Label = 'Executive, Z42: every count NULL';
+        UPDATE @Cases SET Label = 'Executive, Z42: no count NULL (step 45: every row has its counts)' WHERE Label = 'Executive, Z42: every count NULL';
     END
 
     SET @Seq = 1;
@@ -471,7 +471,7 @@ BEGIN TRY
 
     DELETE FROM #DD; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO #DD EXEC spr_GetDashboardDepartments @ActingUserId = @Md, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Departments: MD Secretariat refused', 'Result 0, Reason 4, 0 rows',
+    INSERT INTO @T SELECT 'Departments: Executive refused', 'Result 0, Reason 4, 0 rows',
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', ' + CAST((SELECT COUNT(*) FROM #DD) AS VARCHAR(12)) + ' rows';
 
     DELETE FROM #DD; SET @Res = NULL; SET @Rsn = NULL;

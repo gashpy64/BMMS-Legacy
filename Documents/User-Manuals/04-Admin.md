@@ -28,7 +28,7 @@ change anything, and "Cannot" means your role has no access to it.
 | Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Can | You share these screens with the Controller. |
 | Notice and Send Mail (Reports menu) | Cannot | You have no Reports menu. |
 | Update Minutes, Finalize Minutes, Minutes Confirmation (Minutes menu) | Cannot | The Controller uses these screens. |
-| Followup | Cannot | The Controller changes followups. MD Secretariat reads them. |
+| Followup | Cannot | The Controller changes followups. Executive reads them. |
 | Reports (Reports menu) | Cannot | You have no Reports menu. |
 | Department Master, Designation Master, Member Type, Subject Type, Decision Type and User Master (Master menu) | Can | Only you use these screens. |
 | The Admin menu: Reset Password, Backup Database, SMTP Configuration, System Settings, Audit Trail, Reset Database | Can | Only you use these screens. |
@@ -198,8 +198,8 @@ Fields and buttons:
   account". You cannot edit, deactivate or delete it.
 - The card "User details" is the form, in two groups. A star (*) marks a box you must fill in.
   - Profile: User Name *; Department * (the box reads "Home department" when the Role is Manager); Departments managed
-    (only when the Role is Manager, see below); Role * (Admin, Controller, Manager, User, Management or MD
-    Secretariat); Designation * (the active designations); Reporting Person (see "Managers and their departments");
+    (only when the Role is Manager, see below); Role * (Admin, Controller, Manager, User, Management or Executive);
+    Designation * (the active designations); Reporting Person (see "Managers and their departments");
     Email Id * (letters, digits and the signs . @ _ - only, at most 50 characters).
   - Login: User ID * (no space, no full stop and no semicolon; at most 12 characters (the standard setting)); Password *
     and Confirm Password * (only when you add a user; they are not shown when you edit one). Under Password the line
@@ -613,8 +613,9 @@ buttons "Print", "Export to Excel (CSV)" and "Export to PDF" above them:
   "Controller(s)" and "Rule note". Managers who approve are listed as "Any one of: [names]", because any one of them
   can decide.
 - "Read-only access": the roles that only read, with the people who hold each role and what each can read. Management
-  reads "Dashboard (read only), Minutes report, Followup report, Followup Summary report". MD Secretariat reads
-  "Dashboard, Followup page (read only)". These roles approve nothing.
+  reads "Dashboard (read only), Minutes report, Followup report, Followup Summary report". Executive reads
+  "Dashboard, Followup page (read only)". These roles approve nothing. The role names are read as they are today, so
+  the matrix shows Executive for earlier dates as well, also for dates when the role was named MD Secretariat.
 
 How to read the rows:
 
@@ -654,6 +655,9 @@ The columns are "Changed on", "Changed by", "Change", "User", "Department or set
 trail" for a change taken from older records when the log was started. A save that changes nothing leaves no row. A
 change of the setting "Department without an active Manager" or "Controller changes the agenda after finalisation" is
 listed as "Setting changed".
+
+Change log rows saved before the role MD Secretariat was renamed Executive keep the old name; they are not changed
+afterwards.
 
 Print, Export to Excel (CSV) and Export to PDF work for the view you are in, with the rows you chose. Print uses a
 landscape page without the header, the menu, the filters and the buttons. In the Excel (CSV) file a cell that starts

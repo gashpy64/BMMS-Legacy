@@ -32,7 +32,7 @@
      7 Pending although its latest history row is a Confirm
    - the card (spr_GetDashboardActionItems) per role: no confirmed item for
      any role (R20); the reopened item with IsReopened 1 and its status
-     columns (R19); MD Secretariat, Admin, the system account, an inactive
+     columns (R19); Executive, Admin, the system account, an inactive
      and no user refused;
    - fn_DashboardActionItems gives the rows of the step 43 rule for every
      user of the database (the step 43 text is installed under another name
@@ -44,7 +44,7 @@
      outside the scope, the other roles, Reasons 4 and 8 (R18, R21);
    - saving (spr_SaveDashboardActionText): Reason 26 for a confirmed item in
      the scope (Controller, Manager, User); Reason 4 first for Management,
-     MD Secretariat, Admin, the system account, outside the scope or
+     Executive, Admin, the system account, outside the scope or
      unknown; Reason 8; a Pending and a reopened item still save; the
      caller's transaction is left open (R16).
 
@@ -180,7 +180,7 @@ DECLARE @rCtl INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'controller
 DECLARE @rMgr INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'manager' ORDER BY RoleId);
 DECLARE @rUser INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'user' ORDER BY RoleId);
 DECLARE @rMgmt INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'mgmt' ORDER BY RoleId);
-DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'md_sect' ORDER BY RoleId);
+DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'executive' ORDER BY RoleId);
 DECLARE @Followup INT = (SELECT TOP 1 DecisionTypeId FROM Decision_Type WHERE DecisionTypeId = 1);
 DECLARE @Desig INT = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
@@ -235,7 +235,7 @@ BEGIN TRY
     VALUES ('ZZ48 management', @DeptA, @Desig, NULL, @rMgmt, 'zz48g@example.invalid', 'zz48gmt', 'not-a-login', 1, @Now);
     SET @Gmt = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
-    VALUES ('ZZ48 md secretariat', @DeptA, @Desig, NULL, @rMd, 'zz48s@example.invalid', 'zz48mds', 'not-a-login', 1, @Now);
+    VALUES ('ZZ48 executive', @DeptA, @Desig, NULL, @rMd, 'zz48s@example.invalid', 'zz48mds', 'not-a-login', 1, @Now);
     SET @Mds = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
     VALUES ('ZZ48 inactive controller', @DeptA, @Desig, NULL, @rCtl, 'zz48i@example.invalid', 'zz48off', 'not-a-login', 0, @Now);
@@ -360,7 +360,7 @@ BEGIN TRY
     DELETE FROM #AI; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO #AI EXEC spr_GetDashboardActionItems @ActingUserId = NULL, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
     SET @Txt = @Txt + ', none ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ' ' + CAST((SELECT COUNT(*) FROM #AI) AS VARCHAR(12));
-    INSERT INTO @T SELECT 'Card refused, no rows (Reason, rows): MD Secretariat, Admin, the system account, an inactive user, no user',
+    INSERT INTO @T SELECT 'Card refused, no rows (Reason, rows): Executive, Admin, the system account, an inactive user, no user',
            'md 4 0, admin 4 0, system 4 0, inactive 8 0, none 8 0', @Txt;
 
     -- R20: fn_DashboardActionItems gives the rows of the step 43 rule, for every user of the database. The step 43
@@ -430,7 +430,7 @@ SELECT @N = @N - COUNT(*) FROM Users u CROSS APPLY dbo.fn_ZZ48_ActionItemsOld(u.
          + CAST((SELECT COUNT(*) FROM dbo.fn_DashboardActionItems(@Ctl, @TodayD) f
                  WHERE NOT EXISTS (SELECT 1 FROM dbo.fn_DashboardActionItemScope(@Ctl, @TodayD) s WHERE s.ActionItemId = f.ActionItemId)) AS VARCHAR(12));
 
-    INSERT INTO @T SELECT 'The scope function: the ZZ48 items each person may open (confirmed ones too): Controller, Management, Manager, User, MD Secretariat, inactive',
+    INSERT INTO @T SELECT 'The scope function: the ZZ48 items each person may open (confirmed ones too): Controller, Management, Manager, User, Executive, inactive',
            'ctl 1234567, mgmt 1234567, mgr 12347, usr 12347, md -, off -',
            'ctl ' + ISNULL((SELECT LEFT(CAST(ActionText AS VARCHAR(10)), 1) FROM dbo.fn_DashboardActionItemScope(@Ctl, @TodayD) WHERE Directions = N'ZZ48' ORDER BY ActionItemId FOR XML PATH('')), '-')
          + ', mgmt ' + ISNULL((SELECT LEFT(CAST(ActionText AS VARCHAR(10)), 1) FROM dbo.fn_DashboardActionItemScope(@Gmt, @TodayD) WHERE Directions = N'ZZ48' ORDER BY ActionItemId FOR XML PATH('')), '-')
@@ -609,7 +609,7 @@ SELECT @N = @N - COUNT(*) FROM Users u CROSS APPLY dbo.fn_ZZ48_ActionItemsOld(u.
     SET @Res = NULL; SET @Rsn = NULL;
     EXEC spr_SaveDashboardActionText @ActingUserId = NULL, @ActionItemId = @I2, @ActionText = N'ZZ48 by nobody', @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
     SET @Txt = @Txt + ', none 2: ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ' ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-');
-    INSERT INTO @T SELECT 'Save refused before the confirmed check: Management (confirmed 2 and Pending 1), MD Secretariat, Admin, the system account Reason 4; outside the scope and unknown Reason 4; inactive and no user Reason 8',
+    INSERT INTO @T SELECT 'Save refused before the confirmed check: Management (confirmed 2 and Pending 1), Executive, Admin, the system account Reason 4; outside the scope and unknown Reason 4; inactive and no user Reason 8',
            'mgmt 2: 0 4, mgmt 1: 0 4, md 2: 0 4, admin 2: 0 4, system 2: 0 4, usr 5: 0 4, usr 6: 0 4, unknown: 0 4, inactive 2: 0 8, none 2: 0 8', @Txt;
 
     INSERT INTO @T SELECT 'Nothing of the refused saves was written (texts of 1, 2, 4, 5 and 6 as made)',

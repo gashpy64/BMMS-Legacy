@@ -103,7 +103,7 @@ namespace BMMSDAL
         // role from the acting user id: a Controller and Management get every item that is not confirmed, a Manager
         // and a User those of their departments with finalised or confirmed minutes; each row with the person's own
         // read state and IsOverdue (due date before the database server's date, not complied, not confirmed).
-        // Reason 0 when allowed; 8 (user missing or inactive) or 4 (a role without the card: MD Secretariat, Admin),
+        // Reason 0 when allowed; 8 (user missing or inactive) or 4 (a role without the card: Executive, Admin),
         // and then no rows.
         public static DataTable GetDashboardActionItems(int ActingUserId, out int Reason)
         {
@@ -161,7 +161,7 @@ namespace BMMSDAL
         #region SaveDashboardActionText
         // Step UN6c1 (step 43): the Submit of the Dashboard's Action Item Details panel. The procedure saves the
         // action text only for a Controller, a Manager or a User and only for an item in the acting user's scope.
-        // Returns 0 when saved; 8, or 4 (Management, MD Secretariat, Admin, or an item outside the scope), and then
+        // Returns 0 when saved; 8, or 4 (Management, Executive, Admin, or an item outside the scope), and then
         // nothing was saved.
         public static int SaveDashboardActionText(int ActingUserId, int ActionItemId, string ActionText)
         {
@@ -324,8 +324,8 @@ namespace BMMSDAL
         #region GetFollowupList
         // Step FU1 (step 47): the Followup page's list. The rows and the order of the query ReportsMgr.GetFollowupReport
         // builds (it stays for the Followup reports), with the latest history row of each item (StatusAction, StatusReason,
-        // StatusOn) and the user who acted (StatusByName, StatusByLogin, StatusByActive). Only an active Controller or MD
-        // Secretariat gets rows; Reason 0 when allowed, 12, 8 or 4 otherwise (then no rows).
+        // StatusOn) and the user who acted (StatusByName, StatusByLogin, StatusByActive). Only an active Controller or
+        // Executive gets rows; Reason 0 when allowed, 12, 8 or 4 otherwise (then no rows).
         public static DataTable GetFollowupList(int ActingUserId, int CommitteeId, int MeetingNoSearch, int MeetingId, int FromMeetingId,
             int ToMeetingId, int DepartmentId, int ConfirmStatus, out int Reason)
         {

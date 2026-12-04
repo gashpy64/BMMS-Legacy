@@ -30,7 +30,7 @@
      * the acting user of spr_UpdateMinutes as today (no role check)
      * spr_GetConfirmedFollowupMinutes: the confirmed minutes for an active
        Controller; Reason 8 for a missing, inactive or system user; Reason 4
-       for a Manager and an MD Secretariat user; no rows when refused
+       for a Manager and an Executive user; no rows when refused
      * confirmed minutes (C) are still refused first (Reason 7)
      * afterwards Minutes, Action_Item, ActionItem_User_Map,
        Action_Item_Status_History, Agenda and Audit_Trail_Master as before,
@@ -114,7 +114,7 @@ DECLARE @Ctl2 INT = (SELECT TOP 1 u.UserId FROM Users u JOIN Roles r ON r.RoleId
 DECLARE @Mgr INT = (SELECT TOP 1 u.UserId FROM Users u JOIN Roles r ON r.RoleId = u.RoleId
                     WHERE r.RoleCode = 'manager' AND u.AccountStatus = 1 AND u.IsSystem = 0 ORDER BY u.UserId);
 DECLARE @Mds INT = (SELECT TOP 1 u.UserId FROM Users u JOIN Roles r ON r.RoleId = u.RoleId
-                    WHERE r.RoleCode = 'md_sect' AND u.AccountStatus = 1 AND u.IsSystem = 0 ORDER BY u.UserId);
+                    WHERE r.RoleCode = 'executive' AND u.AccountStatus = 1 AND u.IsSystem = 0 ORDER BY u.UserId);
 DECLARE @Usr INT = (SELECT TOP 1 u.UserId FROM Users u JOIN Roles r ON r.RoleId = u.RoleId
                     WHERE r.RoleCode = 'user' AND u.AccountStatus = 1 AND u.IsSystem = 0 ORDER BY u.UserId);
 DECLARE @Sys INT = (SELECT TOP 1 UserId FROM Users WHERE IsSystem = 1 ORDER BY UserId);
@@ -132,7 +132,7 @@ DECLARE @DueArg DATETIME;
 IF (@Ctl IS NULL OR @Ctl2 IS NULL OR @Mgr IS NULL OR @Mds IS NULL OR @Usr IS NULL OR @Sys IS NULL OR @Dept IS NULL
     OR @SubjectTypeId IS NULL OR @Followup IS NULL OR @Other IS NULL)
 BEGIN
-    INSERT INTO @T VALUES ('Two active Controllers, a Manager, an MD Secretariat, a User, the system account, a department, a subject type, DT001 and one other decision', 'PASS', 'SKIPPED');
+    INSERT INTO @T VALUES ('Two active Controllers, a Manager, an Executive, a User, the system account, a department, a subject type, DT001 and one other decision', 'PASS', 'SKIPPED');
     GOTO Report;
 END
 
@@ -379,7 +379,7 @@ BEGIN TRY
     DELETE FROM @G; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO @G EXEC dbo.spr_GetConfirmedFollowupMinutes @ActingUserId = @Mds, @MeetingId = @Mt, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
     SET @Txt = @Txt + ', ' + CAST(@Res AS VARCHAR(4)) + ' ' + CAST(@Rsn AS VARCHAR(4)) + ' ' + CAST((SELECT COUNT(*) FROM @G) AS VARCHAR(4));
-    INSERT INTO @T SELECT 'A Manager and an MD Secretariat user: refused (Result, Reason 4, rows)', '0 4 0, 0 4 0', @Txt;
+    INSERT INTO @T SELECT 'A Manager and an Executive user: refused (Result, Reason 4, rows)', '0 4 0, 0 4 0', @Txt;
     DELETE FROM @G; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO @G EXEC dbo.spr_GetConfirmedFollowupMinutes @ActingUserId = @Sys, @MeetingId = @Mt, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
     SET @Txt = CAST(@Res AS VARCHAR(4)) + ' ' + CAST(@Rsn AS VARCHAR(4)) + ' ' + CAST((SELECT COUNT(*) FROM @G) AS VARCHAR(4));

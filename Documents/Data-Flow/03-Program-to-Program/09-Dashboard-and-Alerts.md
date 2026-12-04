@@ -3,9 +3,9 @@
 - Title: Program to Program: Dashboard and Alerts
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2f (the "Tables read and written" tables: fn_AgendaWaitingFor, spr_UpdateAlertByUserId, spr_SaveFollowupConfirmed (steps 46 and 47), spr_UpdateActionItem); UD1d (step 59: the new section "The AMN row: a Manager's new item shown to the other Managers" and the listing rule row of fn_DashboardAlerts); WF2e1 (the new section "The Agenda Alert panel and the Approve and Reject flow, end to end"; two corrections, see the change record); UD1b (step 53): the new section "Handled alert rows: one Manager decides, the others' alerts are closed" and two rows of the UN6c1 and UN6c2a rule tables; MR1 (step 52): Reason 28 in the refusal paths and the rule row for the meeting date in the database; UN6e (step 50): two rows of the Action Items tables (the list is no longer kept in ViewState); FU2a (step 48): the new section "The Action Items card and panel: a confirmed followup is final, the status line, Reopened"; FU1 (step 47): the Followup page (list, Submit, Reopen, status history) in the new section after the UN6d section; UN6d (step 46): the Action Item Details panel Submit and the Followup page saves; UN6c2b (step 45): the summary cards, the Committee filter on every card, the Action Items filters; UN6c2a (step 44): the My approvals panel, the Waiting for me column and the Approve and Reject buttons; UN6c1 (step 43): the Alerts card, the header count and the Action Items card; UN6b (step 42): the Meetings card; the rest not written yet
+- Applies to: RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); WF2f (the "Tables read and written" tables: fn_AgendaWaitingFor, spr_UpdateAlertByUserId, spr_SaveFollowupConfirmed (steps 46 and 47), spr_UpdateActionItem); UD1d (step 59: the new section "The AMN row: a Manager's new item shown to the other Managers" and the listing rule row of fn_DashboardAlerts); WF2e1 (the new section "The Agenda Alert panel and the Approve and Reject flow, end to end"; two corrections, see the change record); UD1b (step 53): the new section "Handled alert rows: one Manager decides, the others' alerts are closed" and two rows of the UN6c1 and UN6c2a rule tables; MR1 (step 52): Reason 28 in the refusal paths and the rule row for the meeting date in the database; UN6e (step 50): two rows of the Action Items tables (the list is no longer kept in ViewState); FU2a (step 48): the new section "The Action Items card and panel: a confirmed followup is final, the status line, Reopened"; FU1 (step 47): the Followup page (list, Submit, Reopen, status history) in the new section after the UN6d section; UN6d (step 46): the Action Item Details panel Submit and the Followup page saves; UN6c2b (step 45): the summary cards, the Committee filter on every card, the Action Items filters; UN6c2a (step 44): the My approvals panel, the Waiting for me column and the Approve and Reject buttons; UN6c1 (step 43): the Alerts card, the header count and the Action Items card; UN6b (step 42): the Meetings card; the rest not written yet
 - Commit: 3cd5e12
-- Last updated by: WF2f, based on 3cd5e12 (the four table rows named in Applies to); UD1d, based on 871901c (the AMN section); WF2e1, based on 31c81ab (earlier: UD1b, based on db1d641)
+- Last updated by: RN1, based on 59d93af (the role name and code); WF2f, based on 3cd5e12 (the four table rows named in Applies to); UD1d, based on 871901c (the AMN section); WF2e1, based on 31c81ab (earlier: UD1b, based on db1d641)
 - Status: Draft
 - Verified against: for WF2f: the module texts of fn_AgendaWaitingFor, fn_DepartmentManagers, spr_UpdateAlertByUserId, spr_UpdateActionItem and spr_SaveFollowupConfirmed in the catalog export of BMMS_Test of 2026-11-29 at 3cd5e12, Database/BMMS-Fix-FollowupSave-Step46.sql (the update of the map rows); for step UD1d: Database/BMMS-Fix-ManagerNewItem-Step59.sql (fn_DashboardAlerts read in full, the insert of spr_AddEditAgendaByManager and the move in spr_AddEditAgendaByController) and Database/README.md (section Step UD1d); for step WF2e1: BMMS/DashBoard/DashBoard.aspx.cs (BindAgendaDetails, lnkSource_Click, lnkApproval_Click, btnApprove_Click, btnReject_Click, TryGetAgenda, TryGetApprovalState, GenerateMail, ShowAgendaPanelMessage, ShowItemGone, ShowAlert, ShowCommentCaptions, HandledCaption, btnDeleteAlert_Click, ClearAgendaEditors) and BMMS/DashBoard/DashBoard.aspx (the Agenda Alert panel, its fields and buttons), BMMSBAL/AgendaMgr.cs, MeetingMgr.cs (IsAgendaOpen, RefusalMessage, MeetingChangeReason) and AlertMgr.cs, BMMSDAL/AgendaDB.cs (GetAgendaApprovalState) and AlertDB.cs (GetAlertMailId), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_GetAgendaApprovalState, fn_AgendaWaitingFor, spr_UpdateAgendaByAgendaId, spr_GetAlertMailId, spr_GetMeetingStatusByMeetingId, spr_CheckAgendaFinalizeByMeetingId; parameters.txt for spr_GetDashboardAlerts; indexes.txt for Agenda); no Test script was read; for the two drift corrections: Documents/Audit/DA-20261119-5f8c4fe/Drift-Register.md; for step UD1b: BMMS/DashBoard/DashBoard.aspx and .aspx.cs and BMMS/CSS/bmms-workbench.css (diff), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_DashboardAlerts, spr_SetManagerAlertRows, spr_GetDashboardAlerts, spr_GetAlertCount read), Database/README.md (section Step UD1b), Tests/packs/two-approvers/README.md; for step MR1: BMMSBAL/MeetingMgr.cs (diff: Reason 28 text), Database/README.md (section Step MR1: spr_UpdateAgendaByAgendaId); the Fix script itself was not read line by line; for step UN6e: BMMS/DashBoard/DashBoard.aspx.cs (diff: LoadActionItemGRV, OnPagingAction), Database/README.md (section Step UN6e); for the step FU2a section: BMMS/DashBoard/DashBoard.aspx and .aspx.cs (diff), BMMS/FollowupStatusText.cs, BMMS/Master/Followup.aspx.cs (diff), BMMS/CSS/bmms-workbench.css (diff), Database/BMMS-Fix-DashboardFollowupFinal-Step48.sql (the Reason lines of the three procedures), Database/README.md (section Step FU2a and its Known items), the Test result of step 48 (43 of 43) and the tester run 2026-11-16_181041 as given;
   for the step FU1 section: BMMS/Master/Followup.aspx and .aspx.cs (read in full), BMMSBAL/ActionItemMgr.cs and BMMSDAL/ActionItemDB.cs (diff), Database/README.md (section Step FU1 and its Known items), the Test result of step 47 (95 of 95) and the tester run of 2026-11-16 as given;
@@ -121,7 +121,7 @@ sequenceDiagram
 | MeetingDB | MeetingSummary | Table, Reason, StatisticsShown, ActingRoleCode | StatisticsShown is true only when the Reason is 0 and the procedure said 1 |
 | MeetingSummary | DashBoard.aspx (the card) | The two grids, the subtitle, the card title, the messages | The role code from the procedure picks the view in the role table, not the session role |
 | spr_GetDashboardMeetings | MeetingSummary | Reason 8 | Refusal: acting user missing, 0 or inactive |
-| spr_GetDashboardMeetings | MeetingSummary | Reason 4 | Refusal: a role outside admin, controller, manager, user, mgmt, md_sect; a committee that does not exist; a department that is not one of a Manager's or a User's, or any department for another role |
+| spr_GetDashboardMeetings | MeetingSummary | Reason 4 | Refusal: a role outside admin, controller, manager, user, mgmt, executive; a committee that does not exist; a department that is not one of a Manager's or a User's, or any department for another role |
 
 ## Refusal paths
 
@@ -140,7 +140,7 @@ filter is refused, so the page can word its message by the role.
 
 | Rule | C# | Procedure or function |
 |---|---|---|
-| Who may call, and which role gets which statistics (Controller, Management, Manager, User: yes; MD Secretariat: yes since step 45, read-only; Admin: no) | MeetingSummary.ascx.cs reads StatisticsShown from the answer | spr_GetDashboardMeetings (role read from Users and Roles for an active user; @StatisticsShown) |
+| Who may call, and which role gets which statistics (Controller, Management, Manager, User: yes; Executive: yes since step 45, read-only; Admin: no) | MeetingSummary.ascx.cs reads StatisticsShown from the answer | spr_GetDashboardMeetings (role read from Users and Roles for an active user; @StatisticsShown) |
 | Scheduled means the meeting date is today or later, or there is no date (today is the database server's date) | none | fn_MeetingDashboardState (IsScheduled) |
 | Status colour and label, the first rule that fits: grey (minutes F or C), red (date before today), green (agenda not Open), orange (submission date before today), blue | MeetingSummary.StateCssClass turns the colour name into the chip class | fn_MeetingDashboardState (StateCode, StateLabel) |
 | A user's departments: open User_Department rows and the home department | none | fn_UserDepartmentScope |
@@ -225,7 +225,7 @@ sequenceDiagram
     U->>P: Submit in the Action Item Details panel
     P->>B: SaveDashboardActionText(acting user id, item id, text)
     B->>SS: ActingUserId, ActionItemId, ActionText
-    alt Reason 4 - Management, MD Secretariat, Admin, or an item outside the scope
+    alt Reason 4 - Management, Executive, Admin, or an item outside the scope
         SS-->>P: nothing saved
         P-->>U: "You cannot change this action item: your role can only read it, or it is not an item of your department. Nothing was saved."
     else Reason 8 - acting user missing or inactive
@@ -257,9 +257,9 @@ sequenceDiagram
 | 8 | spr_GetDashboardAlerts, spr_GetAlertCount, spr_RemoveAlertForUser, spr_GetDashboardActionItems, spr_OpenDashboardActionItem, spr_SaveDashboardActionText | The acting user is missing, 0 or inactive; no rows, nothing changes | Alerts: "The alerts are not available: your account is not active. Sign in again."; Action Items: "The action items are not available: your account is not active. Sign in again."; Submit: "Your account is not active. Nothing was saved. Sign in again."; the header: "Alerts" without a number |
 | 4 | spr_GetDashboardAlerts | A mode other than R, U or A, or a page number below 1 | "The alerts could not be loaded. Reload the page to try again." (the page only sends R, U or A) |
 | 4 | spr_RemoveAlertForUser | The alert row is another user's, or does not exist | "This alert is not in your list." |
-| 4 | spr_GetDashboardActionItems | A role without the card (MD Secretariat, Admin, the system account) | None: the page hides the Action Items card; the Alerts card, the Meetings card and the header are not touched |
+| 4 | spr_GetDashboardActionItems | A role without the card (Executive, Admin, the system account) | None: the page hides the Action Items card; the Alerts card, the Meetings card and the header are not touched |
 | 4 | spr_OpenDashboardActionItem | Such a role, or an item outside the acting user's scope, confirmed or unknown; no row, nothing written | "This item no longer exists." (`ShowItemGone`) |
-| 4 | spr_SaveDashboardActionText | Management, MD Secretariat or Admin, or an item outside the scope, confirmed or unknown; nothing saved | "You cannot change this action item: your role can only read it, or it is not an item of your department. Nothing was saved." |
+| 4 | spr_SaveDashboardActionText | Management, Executive or Admin, or an item outside the scope, confirmed or unknown; nothing saved | "You cannot change this action item: your role can only read it, or it is not an item of your department. Nothing was saved." |
 | (none) | The page | A database error, a timeout, no free connection or no memory | Alerts: "The alerts could not be loaded. Reload the page to try again." or, when the server is busy, "The server is busy and the alerts could not be loaded. Wait a moment, then reload the page."; the same two for the Action Items card ("The action items ..."); a failed Remove: "The alert could not be removed from your list. Try again."; a failed save: "The action text could not be saved. Nothing was saved. Try again." (busy: "The server is busy and the action text could not be saved. Nothing was saved. Wait a moment, then try again."). The grid and its pager are hidden |
 
 ### Where each rule lives
@@ -272,7 +272,7 @@ sequenceDiagram
 | A page of 10, the page after the last gives the last | `AllowCustomPaging`, `VirtualItemCount` | spr_GetDashboardAlerts (ROW_NUMBER, @PageShown) |
 | The header count | Main.Master.cs `ShowAlertCount`, `RefreshAlertCount`; DashBoard.aspx.cs `RefreshHeaderCount` | spr_GetAlertCount |
 | Remove from my list: only the person's own row | `hdnAlertUserId` carries the row id | spr_RemoveAlertForUser |
-| Action Items scope: not confirmed; Controller and Management every item; Manager and User the items of their departments whose minutes are finalised or confirmed; MD Secretariat and Admin none | `cardActionItems` hidden on Reason 4 | fn_DashboardActionItems, spr_GetDashboardActionItems |
+| Action Items scope: not confirmed; Controller and Management every item; Manager and User the items of their departments whose minutes are finalised or confirmed; Executive and Admin none | `cardActionItems` hidden on Reason 4 | fn_DashboardActionItems, spr_GetDashboardActionItems |
 | Unread for a person without a read row; opening creates the row | `LoadActionItemGRV`, bold row | spr_OpenDashboardActionItem, fn_DashboardActionItems (ReadStatus) |
 | Overdue: due date before the database server's date and the item neither complied nor confirmed | `IsOverdue` shows the red chip | fn_DashboardActionItems (IsOverdue) |
 | Who may change the action text: Controller, Manager and User, inside the scope | `ActionItemNotSavedMessage` and the other save messages | spr_SaveDashboardActionText |
@@ -508,7 +508,7 @@ When Approve and Reject show (the one rule is the server's, spr_GetAgendaApprova
 | Role controller or manager, the state could not be read | Hidden | Read-only, and in the panel: "Whether you may approve this item could not be checked, so it is shown read-only. Close it and open it again." |
 | Role controller, item not at AMA (for example at AC) | Hidden: CanApprove is 0 there | The Controller's Short Text and Proposed Resolution are not set read-only, although at this stage no button saves them (the Approve button is what saves them, and it is not shown) |
 | Role manager who is not a Manager of the item's department, or the creator, or an item not at AC | Hidden | Read-only |
-| Role user, mgmt, md_sect, admin | Hidden | Read-only, "Remove from my list" shown |
+| Role user, mgmt, executive, admin | Hidden | Read-only, "Remove from my list" shown |
 | The protected system account (`Common.IsSystemAccountSession`) | Hidden | "Remove from my list" shown; no panel message |
 
 ### The decision from the open panel
@@ -627,7 +627,7 @@ Department filter. The page sends the acting user id; the role and the departmen
 | AgendaMgr.GetDashboardSummary, AgendaDB.GetDashboardSummary | BAL, DAL | Call spr_GetDashboardSummary; return the Reason and two nullable counts (null unless the Reason is 0) |
 | ActionItemMgr.GetDashboardActionItems, ActionItemDB.GetDashboardActionItems | BAL, DAL | The new overload with committee id and department id; the old one sends 0 and 0 |
 | spr_GetDashboardSummary | Procedure | The counts of items in progress and rejected of scheduled meetings |
-| spr_GetDashboardMeetings, spr_GetDashboardApprovals, spr_GetDashboardActionItems | Procedures | Replaced: they read the committee rule; the meeting list also gives the MD Secretariat the statistics; the Action Items procedure has the two new filters |
+| spr_GetDashboardMeetings, spr_GetDashboardApprovals, spr_GetDashboardActionItems | Procedures | Replaced: they read the committee rule; the meeting list also gives the Executive the statistics; the Action Items procedure has the two new filters |
 | fn_DashboardCommitteeFilter | Inline table function | Allowed 1 for committee 0 or an active committee |
 | fn_AgendaStatusGroup, fn_MeetingDashboardState, fn_UserDepartmentScope | Inline table functions | As in step 42: the item groups, the Scheduled rule, a user's departments |
 
@@ -680,7 +680,7 @@ sequenceDiagram
 | MeetingSummary | DashBoard.aspx | Event `FiltersChanged` | The page reloads My approvals from page 1 and the Action Items card from its first page |
 | DashBoard.aspx | ActionItemMgr.GetDashboardActionItems | Acting user id, committee id, department id | The old call without filters gave the rows of step 43; with 0 and 0 the new call gives the same rows |
 | ActionItemMgr / ActionItemDB | spr_GetDashboardActionItems | @ActingUserId, @CommitteeId, @DepartmentId | The two new parameters are last and optional (default 0) |
-| spr_GetDashboardMeetings | MeetingSummary | The statistics also for the MD Secretariat | StatisticsShown 1, no WaitingForMe; the page shows a line "In progress: ..." under the lists where no card carries the meaning |
+| spr_GetDashboardMeetings | MeetingSummary | The statistics also for the Executive | StatisticsShown 1, no WaitingForMe; the page shows a line "In progress: ..." under the lists where no card carries the meaning |
 
 ### Refusal paths
 
@@ -688,9 +688,9 @@ sequenceDiagram
 |---|---|---|---|
 | 12 | spr_GetDashboardSummary | The protected system account | No cards |
 | 8 | spr_GetDashboardSummary | The acting user is missing, 0 or inactive | No cards; the meeting list shows its Reason 8 message |
-| 4 | spr_GetDashboardSummary | A role without the cards (MD Secretariat, Admin); a committee that is not active, unknown or below 0; a department below 0, for a Controller or Management, or not one of the user's | A role without cards: none (hidden). Where the cards were already shown (`HasSummaryCards`): dashes and "The counts cannot be shown for this choice." followed by the hint |
+| 4 | spr_GetDashboardSummary | A role without the cards (Executive, Admin); a committee that is not active, unknown or below 0; a department below 0, for a Controller or Management, or not one of the user's | A role without cards: none (hidden). Where the cards were already shown (`HasSummaryCards`): dashes and "The counts cannot be shown for this choice." followed by the hint |
 | 4 | spr_GetDashboardMeetings, spr_GetDashboardApprovals | A committee that is not active (since step 45; before, any existing committee) | The meeting list: "The meeting list is not shown for this choice." and the hint; My approvals: "The approvals cannot be shown for this choice." and the hint |
-| 4 | spr_GetDashboardActionItems | A role without the card (MD Secretariat, Admin, the system account); since step 45 also a committee that is not active, or a department outside the scope | A role without the card: the card is hidden. A person who has it (`HasActionItemsCard`): "The action items cannot be shown for this choice." followed by the hint |
+| 4 | spr_GetDashboardActionItems | A role without the card (Executive, Admin, the system account); since step 45 also a committee that is not active, or a department outside the scope | A role without the card: the card is hidden. A person who has it (`HasActionItemsCard`): "The action items cannot be shown for this choice." followed by the hint |
 | (none) | The page | The summary cannot be loaded (error, timeout, no memory) | Dashes and "The counts could not be loaded. Reload the page to try again." or "The server is busy and the counts could not be loaded. Wait a moment, then reload the page."; the cards keep their place for the four roles that have them |
 
 The hint (`ChoiceHint`) is " Choose All committees." for every role, and " Choose All committees or All my
@@ -835,7 +835,7 @@ are unchanged.
 ## The Followup page: a confirmed followup is final, Reopen, the status history (step FU1)
 
 Added in step FU1 (database step 47). The page Master/Followup.aspx lists the followups, and the Controller confirms
-them, reopens them and saves their Action Text; the MD Secretariat reads the list. Every call sends the acting user
+them, reopens them and saves their Action Text; the Executive reads the list. Every call sends the acting user
 id (`Session["UserId"]`); the role is read from the database. A confirmed followup is final: the only way back is
 Reopen, with a reason, and each confirm and each reopen is recorded in Action_Item_Status_History.
 
@@ -845,7 +845,7 @@ Reopen, with a reason, and each confirm and each reopen is recorded in Action_It
 |---|---|---|
 | Master/Followup.aspx(.cs) | Page | The filter, the list with the Status column, the Action Text panel, the Reopen panel; `BindFollowup`, `grvFollowup_RowDataBound`, `btnSubmit_Click`, `btnReopenSave_Click`, `btnActionTextSave_Click`; the script `FollowupReopenCheck` in the page |
 | ActionItemMgr, ActionItemDB | BAL, DAL | GetFollowupList, SaveFollowupConfirmed (the list of ids, out Saved and Skipped), ReopenFollowup (the BAL trims the reason and never sends a blank one or one over 500 characters), SaveFollowupActionText |
-| spr_GetFollowupList | Procedure | New in step 47: the list for the Controller and the MD Secretariat |
+| spr_GetFollowupList | Procedure | New in step 47: the list for the Controller and the Executive |
 | spr_SaveFollowupConfirmed, spr_SaveFollowupActionText | Procedures | Replaced in step 47 |
 | spr_ReopenFollowup | Procedure | New in step 47: only an active Controller |
 | Action_Item_Status_History | Table | New in step 47: one row per confirm and per reopen |
@@ -863,7 +863,7 @@ sequenceDiagram
     participant RO as spr_ReopenFollowup
     participant H as Action_Item_Status_History
 
-    U->>F: View (Controller or MD Secretariat)
+    U->>F: View (Controller or Executive)
     F->>B: GetFollowupList(acting user id, filters)
     B->>GL: ActingUserId, filters
     GL-->>F: Reason 0 and the rows with the latest history row of each item, or Reason 12, 8, 4 and no rows
@@ -894,7 +894,7 @@ sequenceDiagram
 
 | From | To | Data | Notes |
 |---|---|---|---|
-| Role | Followup.aspx | View | The Controller and the MD Secretariat get rows; the page shows the Status drop-down, Submit, Reopen and Save only when the session role is controller (display only) |
+| Role | Followup.aspx | View | The Controller and the Executive get rows; the page shows the Status drop-down, Submit, Reopen and Save only when the session role is controller (display only) |
 | Followup.aspx | ActionItemMgr.GetFollowupList | Acting user id, the seven filter values kept at View | The meeting date boxes are not used, as before |
 | ActionItemMgr / ActionItemDB | spr_GetFollowupList | @ActingUserId, the filters | OUTPUT @Result, @Reason; always one result set; the rows are those of View_Action_Item with the filters and order of the earlier query, plus StatusAction, StatusReason, StatusOn, StatusByName, StatusByLogin, StatusByActive |
 | Followup.aspx | ActionItemMgr.SaveFollowupConfirmed | Acting user id, the ids of the rows changed to Confirmed | One call; rows left Pending and rows already confirmed (as read) are not sent |
@@ -909,7 +909,7 @@ sequenceDiagram
 | Reason | Raised by | Meaning | Message the page shows |
 |---|---|---|---|
 | 4 | spr_SaveFollowupActionText; spr_SaveFollowupConfirmed; spr_ReopenFollowup | A role other than Controller, or an item that does not exist; for the Submit also a list that cannot be read, including an attribute other than id (the build of step 46 sent c, so its Submit is refused); for Reopen also a NULL or blank reason | "You cannot change the followups: your role can only read them, or an item on the list no longer exists. Nothing was saved. Click View to read the list again." |
-| 4, 12, 8 | spr_GetFollowupList | A role other than Controller and MD Secretariat; the system account; an inactive or unknown user: no rows | "You cannot read the followups: your role has no access to them."; Reason 8: "Your account is not active. Sign in again." |
+| 4, 12, 8 | spr_GetFollowupList | A role other than Controller and Executive; the system account; an inactive or unknown user: no rows | "You cannot read the followups: your role has no access to them."; Reason 8: "Your account is not active. Sign in again." |
 | 12 | the three saves | The protected system account | The same text as Reason 4 |
 | 8 | the three saves | The acting user is missing, 0, NULL or inactive | "Your account is not active. Nothing was saved. Sign in again." |
 | 26 | spr_SaveFollowupActionText | The item is confirmed (confirmed in between, or before a stale page was read); nothing saved | "This followup is confirmed and can no longer be changed. Nothing was saved. Click View to read the list again." |
@@ -923,7 +923,7 @@ sequenceDiagram
 
 | Rule | C# | Procedure or function |
 |---|---|---|
-| Only an active Controller saves; only an active Controller or MD Secretariat reads the list | `HasSessionUser`; `CanSave` decides only what is shown | spr_GetFollowupList, spr_SaveFollowupConfirmed, spr_SaveFollowupActionText, spr_ReopenFollowup |
+| Only an active Controller saves; only an active Controller or Executive reads the list | `HasSessionUser`; `CanSave` decides only what is shown | spr_GetFollowupList, spr_SaveFollowupConfirmed, spr_SaveFollowupActionText, spr_ReopenFollowup |
 | A confirmed followup is final | `grvFollowup_RowDataBound` (no drop-down, View), `grvFollowup_RowCommand` (read-only panel) | spr_SaveFollowupActionText (Reason 26), spr_SaveFollowupConfirmed (skips), spr_ReopenFollowup is the only way back |
 | Submit writes only the rows changed to Confirmed; none changed sends nothing | `btnSubmit_Click` | spr_SaveFollowupConfirmed (UPDLOCK, HOLDLOCK; Saved and Skipped) |
 | The reason is mandatory and at most 500 characters | `btnReopenSave_Click`, `ActionItemMgr.ReopenReasonMaxLength`, `FollowupReopenCheck` for "<" and "&#" | spr_ReopenFollowup (Reason 4 for a blank reason; a longer text is cut by the parameter type) |
@@ -1024,7 +1024,7 @@ sequenceDiagram
 | Reason | Raised by | Meaning | What the page shows |
 |---|---|---|---|
 | 8 | spr_GetDashboardActionItems, spr_OpenDashboardActionItem, spr_SaveDashboardActionText | The acting user is missing, 0 or inactive | As in step 43 |
-| 4 | spr_SaveDashboardActionText | Role Management, MD Secretariat or Admin (checked first); an item outside the person's scope or unknown, whether confirmed or not | "You cannot change this action item: your role can only read it, or it is not an item of your department. Nothing was saved." |
+| 4 | spr_SaveDashboardActionText | Role Management, Executive or Admin (checked first); an item outside the person's scope or unknown, whether confirmed or not | "You cannot change this action item: your role can only read it, or it is not an item of your department. Nothing was saved." |
 | 26 | spr_SaveDashboardActionText | The item is confirmed (in scope); nothing saved, for every role that may save | "This followup is confirmed and can no longer be changed. Nothing was saved." in the open panel (read-only, with the status line) |
 | 4 | spr_OpenDashboardActionItem | A role without the card, or an item outside the scope or unknown (a confirmed item in the scope is no longer refused) | "This item no longer exists." |
 | (none) | The page | A database error while the item is read again after Reason 26 | The panel stays open, read-only, with the Reason 26 message and no status line |

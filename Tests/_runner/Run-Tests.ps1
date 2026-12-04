@@ -412,9 +412,9 @@ try {
         }
         $grid = @($real | Where-Object { & $isGrid $_ })
         if ($grid.Count -gt 0) {
-            $cols = @('admin', 'controller', 'manager', 'user', 'mgmt', 'mdsec', 'inactive', 'visitor')
+            $cols = @('admin', 'controller', 'manager', 'user', 'mgmt', 'executive', 'inactive', 'visitor')
             $md.Add('## Access matrix'); $md.Add('')
-            $md.Add('Columns: admin = qa_admin (Admin), controller = qa_ctrl (Controller), manager = qa_manager, user = qa_user, mgmt = qa_mgmt (Management), mdsec = qa_mdsec (MD Secretariat), inactive = qa_inactive (an inactive account: its sign-in is refused), visitor = a browser that is not signed in.'); $md.Add('')
+            $md.Add('Columns: admin = qa_admin (Admin), controller = qa_ctrl (Controller), manager = qa_manager, user = qa_user, mgmt = qa_mgmt (Management), executive = qa_executive (Executive), inactive = qa_inactive (an inactive account: its sign-in is refused), visitor = a browser that is not signed in.'); $md.Add('')
             $noteCells = @($grid | Where-Object { $_.expected -in 'remove', 'pending' })
             $okCells = @($grid | Where-Object { $_.pass -and $_.expected -notin 'remove', 'pending' }).Count
             $failCells = @($failed | Where-Object { & $isGrid $_ }).Count

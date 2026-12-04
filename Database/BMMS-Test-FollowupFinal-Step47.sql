@@ -32,10 +32,10 @@
        27 when not confirmed; Reason 4 for a blank, NULL or tab-only reason
        and an unknown item; the mapping rows and IsComplied left as they are;
        a reopened item is editable and can be confirmed again;
-     - every role refused (Manager, User, Management, MD Secretariat, Admin:
+     - every role refused (Manager, User, Management, Executive, Admin:
        4; the system account 12; an inactive Controller, a missing user, 0
        and NULL: 8) for the three saves, and the list for every role but the
-       Controller and the MD Secretariat; nothing written;
+       Controller and the Executive; nothing written;
      - the list: the latest history row per item and who acted; an item
        confirmed before step 47 has none; parity with the query of
        ReportsMgr.GetFollowupReport for 24 filter combinations;
@@ -379,7 +379,7 @@ DECLARE @rCtl INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'controller
 DECLARE @rMgr INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'manager' ORDER BY RoleId);
 DECLARE @rUser INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'user' ORDER BY RoleId);
 DECLARE @rMgmt INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'mgmt' ORDER BY RoleId);
-DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'md_sect' ORDER BY RoleId);
+DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'executive' ORDER BY RoleId);
 DECLARE @Desig INT = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
 DECLARE @Other INT = (SELECT TOP 1 DecisionTypeId FROM Decision_Type WHERE DecisionTypeId <> 1 ORDER BY DecisionTypeId);
@@ -436,7 +436,7 @@ BEGIN TRY
     VALUES ('ZZ47 management', @DA, @Desig, NULL, @rMgmt, 'zz47g@example.invalid', 'zz47gmt', 'not-a-login', 1, @Now);
     SET @Gmt = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
-    VALUES ('ZZ47 md secretariat', @DA, @Desig, NULL, @rMd, 'zz47s@example.invalid', 'zz47mds', 'not-a-login', 1, @Now);
+    VALUES ('ZZ47 executive', @DA, @Desig, NULL, @rMd, 'zz47s@example.invalid', 'zz47mds', 'not-a-login', 1, @Now);
     SET @Mds = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
     VALUES ('ZZ47 admin', @DA, @Desig, NULL, @rAdmin, 'zz47a@example.invalid', 'zz47adm', 'not-a-login', 1, @Now);
@@ -734,10 +734,10 @@ BEGIN TRY
     UPDATE Action_Item SET IsConfirmed = 1 WHERE ActionItemId = @I7;
 
     ---------------------------------------------------------------------------
-    -- Every role refused for the three saves; the list for every role but the Controller and the MD Secretariat
+    -- Every role refused for the three saves; the list for every role but the Controller and the Executive
     ---------------------------------------------------------------------------
     INSERT INTO @Case (Label, UserId, Expected) VALUES
-    ('a Manager', @Mgr, 4), ('a User', @Usr, 4), ('Management', @Gmt, 4), ('MD Secretariat', @Mds, 4), ('an Admin', @Adm, 4),
+    ('a Manager', @Mgr, 4), ('a User', @Usr, 4), ('Management', @Gmt, 4), ('Executive', @Mds, 4), ('an Admin', @Adm, 4),
     ('the system account', @Sys, 12), ('an inactive Controller', @Off, 8), ('a user id that does not exist', @Missing, 8),
     ('acting user 0', 0, 8), ('acting user NULL', NULL, 8);
 
@@ -758,7 +758,7 @@ BEGIN TRY
              @Ids = @Ids OUTPUT, @Rows = @N OUTPUT, @Status = @St OUTPUT, @R = @R4 OUTPUT, @Rs = @Rs4 OUTPUT;
         INSERT INTO @T SELECT 'Refused: ' + @Label + ' (Action Text; Submit Saved Skipped; Reopen; ZZ47 rows; list Result Reason rows)',
                '0 ' + CAST(@Expected AS VARCHAR(2)) + '; 0 ' + CAST(@Expected AS VARCHAR(2)) + ' 0 0; 0 ' + CAST(@Expected AS VARCHAR(2)) + '; unchanged; '
-             + CASE WHEN @Label = 'MD Secretariat' THEN '1 0 22' ELSE '0 ' + CAST(@Expected AS VARCHAR(2)) + ' 0' END,
+             + CASE WHEN @Label = 'Executive' THEN '1 0 22' ELSE '0 ' + CAST(@Expected AS VARCHAR(2)) + ' 0' END,
                CAST(@R2 AS VARCHAR(12)) + ' ' + CAST(@Rs2 AS VARCHAR(12)) + '; ' + CAST(@R AS VARCHAR(12)) + ' ' + CAST(@Rs AS VARCHAR(12)) + ' '
              + CAST(@Sv AS VARCHAR(12)) + ' ' + CAST(@Sk AS VARCHAR(12)) + '; ' + CAST(@R3 AS VARCHAR(12)) + ' ' + CAST(@Rs3 AS VARCHAR(12)) + '; '
              + CASE WHEN CAST(@Before AS VARBINARY(MAX)) = CAST(@After AS VARBINARY(MAX)) THEN 'unchanged' ELSE 'CHANGED' END + '; '
@@ -788,7 +788,7 @@ BEGIN TRY
          @Ids = @Ids OUTPUT, @Rows = @N OUTPUT, @Status = @St OUTPUT, @R = @R OUTPUT, @Rs = @Rs OUTPUT;
     EXEC #ZZ47List @Acting = @Mds, @Committee = @CZ, @Search = 0, @Meeting = @M1, @From = 0, @To = 0, @Dept = @DA, @Confirm = 0,
          @Ids = @Ids2 OUTPUT, @Rows = @N2 OUTPUT, @Status = @St OUTPUT, @R = @R2 OUTPUT, @Rs = @Rs2 OUTPUT;
-    INSERT INTO @T SELECT 'List, Confirmed (Controller) and Pending (MD Secretariat), meeting M1, department A: rows each (K 1, 3, 4, 6, 7, 8 confirmed)', '6, 12',
+    INSERT INTO @T SELECT 'List, Confirmed (Controller) and Pending (Executive), meeting M1, department A: rows each (K 1, 3, 4, 6, 7, 8 confirmed)', '6, 12',
            CAST(@N AS VARCHAR(12)) + ', ' + CAST(@N2 AS VARCHAR(12));
     INSERT INTO @T SELECT 'List, Pending: the reopened K 2 and K 5 are in it, the confirmed K 1 is not', '1 1 0',
            CASE WHEN N',' + @Ids2 + N',' LIKE N'%,' + CAST(@I2 AS NVARCHAR(12)) + N',%' THEN '1' ELSE '0' END + ' '

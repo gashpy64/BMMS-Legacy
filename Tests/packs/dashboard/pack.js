@@ -22,7 +22,7 @@
 
   What it checks
     1. Every case of expected.json: the rows in order, with colour class and label, the counts or no counts at
-       all (MD Secretariat, Admin), the drop-downs, subtitle, title and header; the dates in dd-MMM-yyyy.
+       all (Executive, Admin), the drop-downs, subtitle, title and header; the dates in dd-MMM-yyyy.
     2. The Alert and Action Item lists: the number of rows on their first page (an Alerts row is a compact row,
        .wb-dash-alert; the Alerts card opens on Recent), and the header "Alerts (n)" per account. The Admin: no
        rows, "No alerts.", "Alerts (0)".
@@ -46,7 +46,7 @@
        has Submit and Cancel and no Close; a Submit with the id of another department's item is refused and the
        list is read again; a Submit inside the scope saves with "The action text was saved." and the list is read
        again with the link chosen (step UN6d).
-    9. My approvals (step UN6c2a): the panel per account (no panel for the User, Management, MD Secretariat and
+    9. My approvals (step UN6c2a): the panel per account (no panel for the User, Management, Executive and
        the Admin), its rows, the filters at the top; opening a row shows the Agenda Alert panel with Approve and
        Reject and marks the person's own alert read; a User who opens an alert of an item sees neither button.
        In check 1 the cases of the Controller and the Managers also check the "Waiting for me" column. (Approve and
@@ -60,7 +60,7 @@
        not covered; an item he can decide, opened from My approvals, shows the buttons and no message.
    12. The summary cards (step UN6c2b): per account the In progress and Rejected cards (value, label, scope line), the
        meaning of "In progress" on the In progress card, Unread alerts equal to the header count, no message; no cards
-       for the MD Secretariat and the Admin; the note of the Alerts card. In check 1 the In progress header has the
+       for the Executive and the Admin; the note of the Alerts card. In check 1 the In progress header has the
        same sentence as its tooltip.
    13. The filters reach every card (step UN6c2b): per case of summaryFilters, after the choice: the two item cards,
        My approvals (heading with its count), the Action Items card; the Alerts card's rows and Unread alerts as before.
@@ -105,7 +105,7 @@ function readExpected() {
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);   // a byte order mark, if an editor wrote one
   const data = JSON.parse(text);
   // A named list (rowsScheduledAll, rowsCompletedAll) is shared by several cases; where no statistics are shown
-  // (MD Secretariat, Admin) its rows are compared without their counts (the fifth part)
+  // (Executive, Admin) its rows are compared without their counts (the fifth part)
   const rows = (v, statistics) => ((typeof v === 'string' ? data[v] : v) || [])
     .map((r) => (statistics ? r : r.split(' | ').slice(0, 4).join(' | ')));
   for (const c of data.cases) { c.scheduledRows = rows(c.scheduled, c.statistics); c.completedRows = rows(c.completed, c.statistics); }
@@ -909,7 +909,7 @@ async function summaryChecks(t, data) {
         expected: 'Alerts (' + unread + ')', seen: (s.cards[2] ? 'card ' + s.cards[2].value + ', ' : 'no card, ') + 'header ' + String(header), pass: !!same && header === 'Alerts (' + unread + ')' });
     }
     // The meaning of "In progress" as a visible line under the lists: only where the statistics are shown and no card
-    // carries it (the MD Secretariat)
+    // carries it (the Executive)
     const line = await page.evaluate(() => { const n = document.querySelector('[id$="_pInProgressNote"]'); return n ? n.textContent.replace(/\s+/g, ' ').trim() : 'no line'; });
     const wantLine = data.inProgressLine.includes(account) ? 'In progress: ' + meaningFor(data, account) : 'no line';
     t.record({ title: 'Meetings card of ' + account + ': the meaning of In progress as a visible line ' + (wantLine === 'no line' ? 'not shown (a card carries it, or no statistics)' : 'under the lists'),

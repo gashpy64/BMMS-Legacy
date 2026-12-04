@@ -3,9 +3,9 @@
 - Title: Workflow: User Life Cycle
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2e3 (the whole workflow: the lanes of every role, the account life, what each other role may do, the Manager release redrawn top-down, the extended decision points); UD1c (step 54: one decision-points row, the Reporting Person); UD1b (step 53: a Manager leaving or joining a department); user-ud1a
+- Applies to: RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); WF2e3 (the whole workflow: the lanes of every role, the account life, what each other role may do, the Manager release redrawn top-down, the extended decision points); UD1c (step 54: one decision-points row, the Reporting Person); UD1b (step 53: a Manager leaving or joining a department); user-ud1a
 - Commit: dcc4cf8
-- Last updated by: WF2e3, based on dcc4cf8; UD1c, based on 42cb88c
+- Last updated by: RN1, based on 59d93af (the role name and code); WF2e3, based on dcc4cf8; UD1c, based on 42cb88c
 - Status: Draft
 - Verified against: for WF2e3: BMMS/XML/PageAccess.xml, BMMS/Master/User.aspx.cs and ResetPassword.aspx.cs (the actions, the messages), BMMS/Default.aspx.cs, BMMS/ChangePasswordFirst.aspx.cs, BMMS/Master/ChangePassword.aspx.cs, BMMS/Logout.aspx.cs, BMMSBAL/UserMgr.cs (RefusalMessage, UserChangeReason), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: fn_UserChangeRefusal, spr_AddEditUser, spr_SetUserStatusByUserId, spr_DeleteUserByUserId, spr_ResetPasswordByUserId, spr_GetResetPasswordMail, spr_GetUserListForUserPage), Database/README.md (sections Step 13, 14, 18, UD1a, RA1a), 03-Program-to-Program/01-Login-and-Session.md and 02-User-Master.md (read for consistency); for UD1c: Database/BMMS-Fix-ManagerScope-Step54.sql (fn_ReportingPersonAllowed, the two Reason 31 checks of spr_AddEditUser), BMMS/Master/User.aspx.cs (diff), Database/README.md (section Step UD1c); for UD1b: BMMS/Master/User.aspx.cs and BMMSBAL/UserMgr.cs (diff), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_ManagerReleaseRefusal, spr_SetManagerAlertRows, the comment blocks of spr_AddEditUser and spr_SetUserStatusByUserId), Database/README.md (section Step UD1b)
 - To confirm: nothing open
@@ -24,7 +24,7 @@
   Manager of the department (dd-MMM-yyyy)"); the alerts of the waiting items of a department he joined appear unread. Changes only his own password.
 - Other Managers of the department: keep their alerts and may decide the waiting items.
 - Controller: opens neither User Master nor Reset Password. Since step 40 (RA1a) the rule gives the Controller only its own Edit and its own password (Change Password); every other account action is refused (Reason 4). A Controller may be a user's Reporting Person (UD1c); the last active Controller cannot be deleted, deactivated or given another role.
-- MD Secretariat and Management: open neither page; change only their own password. No rule of their own.
+- Executive and Management: open neither page; change only their own password. No rule of their own.
 - Database: checks the rules of fn_UserChangeRefusal, rule 12 and the Reporting Person rule, writes the user, the history rows and the governance change log rows, closes or gives the alert rows, decides which user can be deleted.
 
 ## Workflow diagram 1: the account life (Admin and the user)
@@ -108,7 +108,7 @@ flowchart TB
         c2(["Own account: Edit or password"])
         c3(["Another account: any action"])
     end
-    subgraph Others["Manager, User, MD Secretariat, Management"]
+    subgraph Others["Manager, User, Executive, Management"]
         o1(["Opens User Master or Reset Password"])
         o2(["Own password on Change Password"])
     end
@@ -130,9 +130,9 @@ flowchart TB
 
 | From | To | Data | Notes |
 |---|---|---|---|
-| Controller, Manager, User, MD Secretariat, Management | Database | Opens User Master or Reset Password | PageAccess.xml opens both pages to the role admin only; the pages call `RequireRole("admin")` again |
+| Controller, Manager, User, Executive, Management | Database | Opens User Master or Reset Password | PageAccess.xml opens both pages to the role admin only; the pages call `RequireRole("admin")` again |
 | Any signed-in role | Database | Own password (Change Password, ChangePasswordFirst) | spr_ResetPasswordByUserId under fn_UserChangeRefusal action ResetPassword: an own account is allowed for every role |
-| Controller (since step 40), Manager, User, MD Secretariat, Management | Database | Create, Edit, RoleChange, Deactivate, Activate, Delete or ResetPassword of another account | Reason 4. Before step 40 a Controller could change accounts other than Admin and Controller (Database/README.md, step 13); the rule of every role other than Admin applies to it now |
+| Controller (since step 40), Manager, User, Executive, Management | Database | Create, Edit, RoleChange, Deactivate, Activate, Delete or ResetPassword of another account | Reason 4. Before step 40 a Controller could change accounts other than Admin and Controller (Database/README.md, step 13); the rule of every role other than Admin applies to it now |
 | Any role | Database | Anything on the system account | Reason 7; its password only by the account itself |
 
 ## Workflow diagram 3: a Manager leaves or joins a department
@@ -193,7 +193,7 @@ flowchart TB
 | Whether a user can be deleted | Database | Refused when another user has him as Reporting Person or was created or last updated by him (Reason 5), or when he has history in any group (Reason 6), including login history; a database key the checks do not know gives Reason 9 | spr_DeleteUserByUserId |
 | Whether a Reset Password mail is sent | Reset Password page, database | The rule allows the reset; the user is active (read by spr_GetResetPasswordMail); the mail holds no password. An inactive user is reset without a mail; a failed mail does not undo the reset | ResetPassword.aspx.cs; spr_GetResetPasswordMail |
 | Who may reset which password | Database | An Admin for any account except the system account; every other role only its own; the system account only itself | fn_UserChangeRefusal (action ResetPassword), spr_ResetPasswordByUserId |
-| What the Controller, MD Secretariat, Management, Manager and User may do to accounts | Page access, database | Neither page opens for them; the rule allows only their own Edit and password (Reason 4 for anything else); since step 40 the Controller has no rule of its own | PageAccess.xml; fn_UserChangeRefusal |
+| What the Controller, Executive, Management, Manager and User may do to accounts | Page access, database | Neither page opens for them; the rule allows only their own Edit and password (Reason 4 for anything else); since step 40 the Controller has no rule of its own | PageAccess.xml; fn_UserChangeRefusal |
 
 ## Drawn from
 

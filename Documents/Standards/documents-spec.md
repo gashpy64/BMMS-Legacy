@@ -3,9 +3,9 @@
 - Title: BMMS Documents Standard
 - Audience: Gashpy Software (owner, developers, doc-writer, doc-auditor)
 - Shipped: No
-- Applies to: VER1 (section 11: what the version in an export is; the change record); WF4 (the master as updated 2026-12-02: who writes, decisions 7 and 8, section 11, principle 7, picture names, Common problems, dictated wording); DA1 (copy of the owner's project document claude/documents-spec.md)
+- Applies to: RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); VER1 (section 11: what the version in an export is; the change record); WF4 (the master as updated 2026-12-02: who writes, decisions 7 and 8, section 11, principle 7, picture names, Common problems, dictated wording); DA1 (copy of the owner's project document claude/documents-spec.md)
 - Commit: 7cccf66
-- Last updated by: VER1, based on 7cccf66; WF4, based on 0ca5667; DA1, based on 5f8c4fe
+- Last updated by: RN1, based on 59d93af (the role name and code); VER1, based on 7cccf66; WF4, based on 0ca5667; DA1, based on 5f8c4fe
 - Status: Draft
 - Verified against: for VER1: the owner's VER1 plan approval of 2026-12-02 (C4: the version wording of section 11), Documents/_build/DocTools.ps1 (Get-DocLabel); for WF4: the owner's WF4 plan approval of 2026-12-02 (the three lines on who writes) and the owner's list of the master's changes of 2026-12-02, applied below with the repository copy's backtick formatting kept; for DA1: the owner's text of claude/documents-spec.md (updated 2026-11-19 for DA1), copied below unchanged (DA1 gate B, 2026-11-20)
 - To confirm:
@@ -38,7 +38,7 @@ A copy of this specification is kept in the repository as Documents/Standards/do
 Documents/
   README.md                      internal index, how to update
   User-Manuals/                  SHIPPED
-    00-Overall.md                what BMMS is, roles (including MD Secretariat and Management), login, common screens, who does what, every workflow in plain words
+    00-Overall.md                what BMMS is, roles (including Executive and Management), login, common screens, who does what, every workflow in plain words
     01-User.md
     02-Manager.md
     03-Controller.md
@@ -106,7 +106,7 @@ Screenshots: the step's documents list the screens needed (a shot list with the 
 - Manager (02): everything a User sees plus approve or reject items of the department (and, from UD1b, any Manager of the department can act; first decision wins), alerts and "handled by another approver", Agenda Entry for the department (later: all managed departments), Reports.
 - Controller (03): agenda approval at the Controller stage, reject rules, meetings (create, update, finalise, notice, send mail), minutes (update, confirm), Dashboard, Reports, User Master and Department/Member/Committee masters as allowed, Governance Matrix (from GM1).
 - Admin (04): masters, User Master (roles, departments, multi-department Managers from UD1a), System Settings (mail, organisation, no-active-Manager rule), Reset Database (where allowed), Audit Trail, SMTP configuration, user protection rules.
-- Overall (00): purpose and scope of BMMS; the roles and a one-page "who does what" matrix; the meeting-to-minutes life cycle in plain words with simplified workflow diagrams; statuses and what they mean; glossary; where to get help. MD Secretariat and Management have a short section each here, because their roles are not yet defined in detail. Own manuals for them are a later decision.
+- Overall (00): purpose and scope of BMMS; the roles and a one-page "who does what" matrix; the meeting-to-minutes life cycle in plain words with simplified workflow diagrams; statuses and what they mean; glossary; where to get help. Executive and Management have a short section each here, because their roles are not yet defined in detail. Own manuals for them are a later decision.
 - A user manual may describe what a screen does and refuses ("The item cannot be changed after the minutes are confirmed") but never says how (no procedure names, Reason codes or table names).
 
 ## 5. Data flow diagrams - INTERNAL
@@ -167,7 +167,7 @@ Developer and installer audience. Each chapter lists "Verified against" files.
 - Wording Claude dictates gets the same code evidence as written wording.
 
 ## 10. Decisions (owner)
-1. (2026-11-09) MD Secretariat and Management: kept in the Overall manual for now; own manuals later.
+1. (2026-11-09) Executive and Management: kept in the Overall manual for now; own manuals later.
 2. (2026-11-09) Plain English, second person.
 3. (2026-11-09) Screenshots: the owner takes them (starting now); the doc-writer supplies the shot list and leaves placeholders. (Who writes the shot list and placeholders: superseded by decision 7.)
 4. (2026-11-09) Exports: Word and PDF with the "Gashpy Software" label. A client label is decided later.

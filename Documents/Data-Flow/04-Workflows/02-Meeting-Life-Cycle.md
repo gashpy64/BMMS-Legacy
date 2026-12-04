@@ -3,9 +3,9 @@
 - Title: Workflow: Meeting Life Cycle
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2e2 (the whole life cycle: the lanes of the Admin, MD Secretariat and Management, meeting created to Followup, the mails per stage, more decision points; the drift on the counts for MD Secretariat corrected); FU2a (step 48): two decision points on the Action Items card and panel; UN6c2b (step 45): the decision points for the statistics, the summary cards and the Committee filter; UN6b (step 42): the meeting status on the Dashboard
+- Applies to: RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); WF2e2 (the whole life cycle: the lanes of the Admin, MD Secretariat and Management, meeting created to Followup, the mails per stage, more decision points; the drift on the counts for MD Secretariat corrected); FU2a (step 48): two decision points on the Action Items card and panel; UN6c2b (step 45): the decision points for the statistics, the summary cards and the Committee filter; UN6b (step 42): the meeting status on the Dashboard
 - Commit: 8a1f3b7
-- Last updated by: WF2e2, based on 8a1f3b7
+- Last updated by: RN1, based on 59d93af (the role name and code); WF2e2, based on 8a1f3b7
 - Status: Draft
 - Verified against: for WF2e2: Data-Flow/03-Program-to-Program/07-Meeting.md (as written in WF2e2, from BMMS/Master/Meeting.aspx.cs, MeetingMember.aspx.cs, Attendance.aspx.cs, BMMS/Report/Notice.aspx.cs, BMMSBAL/MeetingMgr.cs), BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, catalog of BMMS_Test at step 57 (spr_AddEditMeeting, spr_DeleteMeetingByMeetingId, spr_AgendaFinalizeByMeetingId, spr_MinutesFinalizeByMeetingId, spr_MinutesConfirmByMeetingId, spr_UpdateMinutes, spr_UpdateMeetingChairman, spr_UpdateAttendance, fn_WorkflowState, fn_FunctionalUsers, fn_DashboardAlerts, fn_DashboardActionItemScope, spr_GetMeetingCommitteeMailId, spr_GetDashboardMeetings), BMMS/Master/Agenda.aspx.cs, AgendaFinalization.aspx.cs and DashBoard.aspx.cs (the mail calls, by a search for SendWebEmail), System-Manual/07-Mail.md ("When mail is sent", "Who gets which mail"), Database/README.md (sections Step 23, Step M4, Step D1), Data-Flow/04-Workflows/01-Agenda-Life-Cycle.md;
   for step FU2a: Database/BMMS-Fix-DashboardFollowupFinal-Step48.sql (the Reason lines), BMMS/DashBoard/DashBoard.aspx.cs (diff), Database/README.md (section Step FU2a);
@@ -32,11 +32,11 @@ The life cycle below runs from the meeting created to the Followup. Seven lanes;
 - Manager and User: enter agenda items on Agenda Entry (the Manager also approves or rejects the items of his department at the first
   step); see the Meetings card of the Dashboard for their departments; get the Meeting alert and mail; enter the action text of their
   action items after the minutes are finalised. The agenda detail is in 01-Agenda-Life-Cycle.md.
-- MD Secretariat: lands on the Dashboard, which gives it the meetings with the four counts, read-only, and no Waiting for me column (since
+- Executive: lands on the Dashboard, which gives it the meetings with the four counts, read-only, and no Waiting for me column (since
   step 45); opens Followup (Master/Followup.aspx) to read it; has no Agenda, minutes or Attendance page. It is a recipient of the Meeting alert
   and mail and of the action item rows of a minutes finalisation (fn_FunctionalUsers leaves out only the Admin role).
 - Management: the Dashboard with the counts, read-only; the Reports menu (Minutes, Followup, Followup Summary; Report/Followup.aspx and the
-  minutes report, PageAccess.xml and the menu). It is a recipient of the Meeting alert and mail like MD Secretariat, and the Action Items
+  minutes report, PageAccess.xml and the menu). It is a recipient of the Meeting alert and mail like Executive, and the Action Items
   card lists every item for Management.
 - Dashboard (every role): the meeting status in the Meetings card.
 - Database: decides every refusal, writes the alerts, locks the meeting, copies the approved items to the minutes at finalisation.
@@ -61,7 +61,7 @@ flowchart TB
     subgraph ManagerUser["Manager and User"]
         m1(["Enter agenda items; the Manager approves or rejects at the first step"])
     end
-    subgraph MDS["MD Secretariat"]
+    subgraph MDS["Executive"]
         s1(["Reads the Dashboard: meetings and counts, read-only. Gets the Meeting alert and mail"])
     end
     subgraph Mgmt["Management"]
@@ -102,7 +102,7 @@ flowchart TB
 | Controller or Admin | Database | The meeting fields | Meeting Master; the committee must have at least one committee member before Add opens the form. The rules are in 07-Meeting.md |
 | Database | Controller or Admin | Refusal | Reason 4, 6, 10, 16 on save; the page rules (previous meeting, closed meeting date) give no Reason; texts in 07-Meeting.md, "Refusal paths of the save" |
 | Database | Mail | Created or Updated mail | Sent after Result 1 only; a failed mail never undoes the save |
-| Database | MD Secretariat, Management, Manager, User, Controller | Alert row MC or MU | Not to the person who saved, not to the Admin role, not to the system account |
+| Database | Executive, Management, Manager, User, Controller | Alert row MC or MU | Not to the person who saved, not to the Admin role, not to the system account |
 | Controller | Meeting Member | Invitees | No alert and no mail; refused once the minutes are finalised (Reason 1) |
 | Controller | Mail | Notice | One mail for each committee member with an address; nothing is written to the alert tables |
 | Manager and User | Database | Agenda items | Routing, approval and the mails are in 01-Agenda-Life-Cycle.md; a new item is refused after the meeting date has passed (page, step M4) |
@@ -126,7 +126,7 @@ flowchart TB
     subgraph ManagerUser["Manager and User"]
         u1(["Enter the action text of their action items on the Dashboard"])
     end
-    subgraph MDS["MD Secretariat"]
+    subgraph MDS["Executive"]
         s1(["Reads Followup: no Submit, no Reopen"])
     end
     subgraph Mgmt["Management"]
@@ -170,7 +170,7 @@ flowchart TB
 | Controller | Database | Finalize Minutes | spr_MinutesFinalizeByMeetingId: status must be Open (Reason 3 otherwise); for a new meeting the agenda finalised (17), attendance entered (18), every minute updated and at least one minute (19). Sets status F, creates the Followup action items and one row for each functional user. No mail |
 | Controller | Database | Minutes Confirmation | spr_MinutesConfirmByMeetingId: only from F (Reason 3 with the status otherwise); sets C. No mail |
 | Manager, User, Controller | Database | Action text | On the Dashboard (Action Items card) or, for the Controller, on Followup; see 03-Minutes-Life-Cycle.md and 09-Dashboard-and-Alerts.md |
-| MD Secretariat, Management | Followup, reports | Read | MD Secretariat: Master/Followup.aspx; Management: Report/Followup.aspx and the minutes report; neither can save |
+| Executive, Management | Followup, reports | Read | Executive: Master/Followup.aspx; Management: Report/Followup.aspx and the minutes report; neither can save |
 
 ## Meeting status on the Dashboard
 
@@ -226,7 +226,7 @@ date has passed and the minutes are not finalised or confirmed (also if the agen
 the agenda is finalised, orange when the Submit agenda by date has passed, blue otherwise. The arrows between the
 Controller and Manager lanes show who does the work, the arrows into the Dashboard lane show which label follows.
 The last arrow is dashed: the Meetings card is read again after a successful Approve or Reject, so the four counts
-follow the decision (counts are shown to the Controller, Management, MD Secretariat (read-only, since step 45), the Manager and the
+follow the decision (counts are shown to the Controller, Management, Executive (read-only, since step 45), the Manager and the
 User; not to the Admin).
 
 | From | To | Data | Notes |
@@ -270,7 +270,7 @@ address and failure rules are in System-Manual/07-Mail.md. The Admin role is in 
 | Until when may a meeting be edited or deleted? | The page; the database on Delete | The rule and its open status are in 07-Meeting.md, "Date rules". Delete is refused after the meeting date by the procedure too (Reason 20) | Meeting.aspx.cs; MeetingMgr.IsMeetingOpenForChange; spr_DeleteMeetingByMeetingId |
 | What stops the date or committee of a meeting from changing? | The database | Attendance recorded: date and committee (Reason 6); agenda items: committee (Reason 10) | spr_AddEditMeeting |
 | What stops a meeting from being deleted? | The database | Members, agenda items or attendance (Reason 21); a deleted meeting takes its MC and MU alerts with it | spr_DeleteMeetingByMeetingId |
-| Who is alerted and mailed when a meeting is saved? | The database | Every active user except the person who saved, the system account and the Admin role, so the Controller, Manager, User, Management and MD Secretariat; a user without an address keeps the alert and gets no mail | fn_FunctionalUsers; spr_AddEditMeeting; spr_GetMeetingCommitteeMailId |
+| Who is alerted and mailed when a meeting is saved? | The database | Every active user except the person who saved, the system account and the Admin role, so the Controller, Manager, User, Management and Executive; a user without an address keeps the alert and gets no mail | fn_FunctionalUsers; spr_AddEditMeeting; spr_GetMeetingCommitteeMailId |
 | Who gets the notice? | The page | Each committee member of the meeting with an address (on the committee on the meeting date, or with an attendance row); members without an address are named in the message | Notice.aspx.cs; spr_GetCommitteeMemberByMeetingId |
 | When may the Chairman and the attendance be entered? | The page and the database | The meeting is dated today or earlier (database server date); the minutes are not finalised or confirmed (Reason 1); for a new meeting the agenda is finalised (Reason 17); a changed Chairman was on the committee on the meeting date (Reason 9) | Attendance.aspx.cs; spr_UpdateMeetingChairman; spr_UpdateAttendance; spr_CheckMeetingHeldByMeetingId |
 | Which meetings are new, so that the order applies? | The database | Created on or after the setting WorkflowOrderFrom (written once by step 23 as the date and time of its first run, read in fn_WorkflowState); an older meeting, or one without a creation date, keeps the earlier checks | fn_WorkflowState; Database/BMMS-Fix-WorkflowOrder-Step23.sql |
@@ -279,15 +279,15 @@ address and failure rules are in System-Manual/07-Mail.md. The Admin role is in 
 | When may the minutes be confirmed? | The database | Only from F (Reason 3 with the status otherwise) | spr_MinutesConfirmByMeetingId |
 | What may change after the minutes are finalised? | The database | Invitees, Chairman and attendance: nothing (Reason 1). Update Minutes stays allowed at F and is refused at C | spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman, spr_UpdateAttendance, spr_UpdateMinutes |
 | Which meetings does a page offer? | The page | Agenda Finalize: agenda still Open; Finalize Minutes: minutes not F or C; Minutes Confirmation: minutes F. The procedures still decide | MeetingMgr.GetMeetingsToActOn; spr_CheckAgendaFinalizeByMeetingId, spr_CheckMinutesFinalizeByMeetingId, spr_CheckMinutesConfirmByMeetingId |
-| What do the Admin, MD Secretariat and Management do in the life cycle? | The page access and the database | Admin: the three Meeting pages, no alerts or Bcc mail, no counts. MD Secretariat: Dashboard with read-only counts, Followup read-only, alerts and mail of a meeting. Management: Dashboard with read-only counts, the reports, alerts and mail of a meeting | PageAccess.xml; MenuUserControl.ascx; fn_FunctionalUsers; spr_GetDashboardMeetings |
+| What do the Admin, Executive and Management do in the life cycle? | The page access and the database | Admin: the three Meeting pages, no alerts or Bcc mail, no counts. Executive: Dashboard with read-only counts, Followup read-only, alerts and mail of a meeting. Management: Dashboard with read-only counts, the reports, alerts and mail of a meeting | PageAccess.xml; MenuUserControl.ascx; fn_FunctionalUsers; spr_GetDashboardMeetings |
 | What does a failed mail do? | The page | Nothing is undone; the page says the mail could not be sent | Meeting.aspx.cs, Notice.aspx.cs, the agenda pages |
 | Is the meeting in the Scheduled or the Completed list? | The database, for every role | The meeting date is today or later (or there is no date): Scheduled; before today: Completed. Today is the database server's date, so a meeting dated today is Scheduled until the end of that day | fn_MeetingDashboardState (IsScheduled) |
 | Which label does the meeting carry? | The database, for every role | The first rule that fits: grey (minutes F or C), red (date before today), green (agenda not Open), orange (submission date before today; the submission date itself is still open), blue | fn_MeetingDashboardState (StateCode, StateLabel); MeetingSummary.StateCssClass for the chip |
 | How many completed meetings are listed? | The database | The last 10, newest first, for every role | spr_GetDashboardMeetings (TOP 10) |
 | Does a Manager or a User see a completed meeting? | The database, from the acting user id | Only when the meeting has at least one item of one of their departments | spr_GetDashboardMeetings with fn_UserDepartmentScope |
-| Are the counts shown? | The database | Controller, Management, Manager, User: yes; MD Secretariat: yes since step 45, read-only; Admin: no | spr_GetDashboardMeetings (@StatisticsShown) |
-| Which items does a count cover? | The database | Controller, Management and MD Secretariat: every item; Manager and User: the items of their department(s). Approved is ACA, Rejected is AMR and ACR, In progress (column Pending) is AC and AMA | fn_AgendaStatusGroup; spr_GetDashboardMeetings |
-| Who has the summary cards, and what do they count? (step 45) | The database | Controller, Management, Manager, User: the items of Scheduled meetings in progress (AC, AMA) and rejected (AMR, ACR), for the committee and department chosen; MD Secretariat and Admin: no cards. Each equals the total of its column in the Scheduled list | spr_GetDashboardSummary; fn_AgendaStatusGroup |
+| Are the counts shown? | The database | Controller, Management, Manager, User: yes; Executive: yes since step 45, read-only; Admin: no | spr_GetDashboardMeetings (@StatisticsShown) |
+| Which items does a count cover? | The database | Controller, Management and Executive: every item; Manager and User: the items of their department(s). Approved is ACA, Rejected is AMR and ACR, In progress (column Pending) is AC and AMA | fn_AgendaStatusGroup; spr_GetDashboardMeetings |
+| Who has the summary cards, and what do they count? (step 45) | The database | Controller, Management, Manager, User: the items of Scheduled meetings in progress (AC, AMA) and rejected (AMR, ACR), for the committee and department chosen; Executive and Admin: no cards. Each equals the total of its column in the Scheduled list | spr_GetDashboardSummary; fn_AgendaStatusGroup |
 | Which committee may be chosen? (step 45) | The database | All committees (0), or an active committee; an inactive or unknown one is refused (Reason 4) by the meeting list, the summary, My approvals and the Action Items card | fn_DashboardCommitteeFilter |
 | When are the counts read again? | The Dashboard | After a successful Approve or Reject on the Dashboard | DashBoard.aspx.cs (MeetingSummary1.Reload) |
 | May the action text of a followup be changed on the Dashboard? (step FU2a) | The database, for every role | Not when the followup is confirmed: Reason 26, nothing saved; the role checks (Reason 8, 4) and the scope (Reason 4) come first. A confirmed followup is final until the Controller reopens it on the Followup page | spr_SaveDashboardActionText |

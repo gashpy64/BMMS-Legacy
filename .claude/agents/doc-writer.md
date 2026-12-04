@@ -73,7 +73,7 @@ User manuals (Documents/User-Manuals/)
 - No internal material: no table names, procedure or function names, step numbers or step
   codes, Reason codes, file paths, unfixed weaknesses, reviewer findings or internal decisions.
   Describe what the user sees and what to do, not how it is built.
-- MD Secretariat and Management have a short section in 00-Overall only.
+- Executive and Management have a short section in 00-Overall only.
 
 Data flow and workflows (Documents/Data-Flow/)
 - Data flow is the flow of data from one program to another. Follow 00-Notation.md: shapes,

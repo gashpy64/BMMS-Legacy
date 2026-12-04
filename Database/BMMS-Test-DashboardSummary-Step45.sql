@@ -1,6 +1,6 @@
 /* ============================================================================
    BMMS - Test of step 45 (Dashboard summary cards, the filters on every
-   Dashboard card, statistics for the MD Secretariat; step UN6c2b)
+   Dashboard card, statistics for the Executive; step UN6c2b)
    ----------------------------------------------------------------------------
    Prepared by Ganesh Shankar C S, Consultant.
 
@@ -45,13 +45,13 @@
        Reason 12, 8 and 4;
      - an inactive, unknown and negative committee refused with Reason 4 by
        all four procedures for every role that has the block;
-     - the MD Secretariat: statistics shown, row by row the counts of
+     - the Executive: statistics shown, row by row the counts of
        Management, no Waiting for me, no My approvals, no Action Items;
      - the earlier texts (steps 44 and 43) beside the new ones under
        temporary names, on every active user x committee value x department
        value: the meeting list, My approvals and the Action Items card give
        the same as before in every case but the two changes of this step
-       (the MD Secretariat's statistics; an inactive committee); the Action
+       (the Executive's statistics; an inactive committee); the Action
        Items card with a committee or a department chosen gives the rows of
        before of that committee and that department;
      - the Rollback's three batches (the texts of steps 44 and 43) run here,
@@ -96,7 +96,7 @@ GO
 
 CREATE TABLE #T (TestNo INT IDENTITY(1,1), Test VARCHAR(300), Expected VARCHAR(1000), Actual VARCHAR(1000));
 CREATE TABLE #Ident (TableName SYSNAME, SavedValue BIGINT NULL, SeedValue BIGINT, IncrementValue BIGINT);
--- The meeting list (new, old, and the new list of the Management user for the MD Secretariat comparison)
+-- The meeting list (new, old, and the new list of the Management user for the Executive comparison)
 CREATE TABLE #MT (MeetingId INT, CommitteeId INT, CommitteeCode VARCHAR(50), CommitteeName NVARCHAR(200), MeetingNo VARCHAR(50),
                   MeetingDate DATETIME, MeetingTime VARCHAR(50), AgendaSubmissionDate DATETIME, ListCode CHAR(1), StateCode VARCHAR(50),
                   StateLabel VARCHAR(100), Items INT, Approved INT, Rejected INT, Pending INT, WaitingForMe INT);
@@ -288,7 +288,7 @@ DECLARE @rCtl INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'controller
 DECLARE @rMgr INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'manager' ORDER BY RoleId);
 DECLARE @rUser INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'user' ORDER BY RoleId);
 DECLARE @rMgmt INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'mgmt' ORDER BY RoleId);
-DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'md_sect' ORDER BY RoleId);
+DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'executive' ORDER BY RoleId);
 DECLARE @Desig INT = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
 DECLARE @Followup INT = (SELECT TOP 1 DecisionTypeId FROM Decision_Type ORDER BY DecisionTypeId);
@@ -636,7 +636,10 @@ BEGIN
 	ORDER BY f.MeetingDate DESC, f.AgendaNo, f.ActionItemId;
 END
 ';
-SET @OldMeetTmp = REPLACE(@OldMeet, N'CREATE OR ALTER PROCEDURE [dbo].[spr_GetDashboardMeetings]', N'CREATE PROCEDURE [dbo].[spr_ZZ45_MeetingsOld]');
+-- Step 62 (step RN1): the earlier text above stays letter for letter (it names the role code md_sect); its comparison
+-- copy uses the code of today, executive, so the Executive cases compare like for like.
+SET @OldMeetTmp = REPLACE(REPLACE(@OldMeet, N'CREATE OR ALTER PROCEDURE [dbo].[spr_GetDashboardMeetings]', N'CREATE PROCEDURE [dbo].[spr_ZZ45_MeetingsOld]'),
+                          N'''md_sect''', N'''executive''');
 SET @OldApprTmp = REPLACE(@OldAppr, N'CREATE OR ALTER PROCEDURE [dbo].[spr_GetDashboardApprovals]', N'CREATE PROCEDURE [dbo].[spr_ZZ45_ApprovalsOld]');
 SET @OldActTmp = REPLACE(@OldAct, N'CREATE OR ALTER PROCEDURE [dbo].[spr_GetDashboardActionItems]', N'CREATE PROCEDURE [dbo].[spr_ZZ45_ActionItemsOld]');
 
@@ -679,7 +682,7 @@ BEGIN TRY
     VALUES ('ZZ45 user of A', @DA, @Desig, @MgAB, @rUser, 'zz45u@example.invalid', 'zz45usr', 'not-a-login', 1, @Now);
     SET @UsrA = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
-    VALUES ('ZZ45 md secretariat', @DA, @Desig, NULL, @rMd, 'zz45s@example.invalid', 'zz45mds', 'not-a-login', 1, @Now);
+    VALUES ('ZZ45 executive', @DA, @Desig, NULL, @rMd, 'zz45s@example.invalid', 'zz45mds', 'not-a-login', 1, @Now);
     SET @Mds = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
     VALUES ('ZZ45 admin', @DA, @Desig, NULL, @rAdmin, 'zz45a@example.invalid', 'zz45adm', 'not-a-login', 1, @Now);
@@ -779,7 +782,7 @@ BEGIN TRY
               UNION ALL SELECT 17, 'Manager of A and B with department C (not his): refused', @MgAB, 0, @DC, 'Result 0, Reason 4: - in progress, - rejected'
               UNION ALL SELECT 18, 'User of A with department B (not his): refused', @UsrA, 0, @DB, 'Result 0, Reason 4: - in progress, - rejected'
               UNION ALL SELECT 19, 'Manager of A and B with department -1: refused', @MgAB, 0, -1, 'Result 0, Reason 4: - in progress, - rejected'
-              UNION ALL SELECT 20, 'MD Secretariat: no cards (Reason 4)', @Mds, 0, 0, 'Result 0, Reason 4: - in progress, - rejected'
+              UNION ALL SELECT 20, 'Executive: no cards (Reason 4)', @Mds, 0, 0, 'Result 0, Reason 4: - in progress, - rejected'
               UNION ALL SELECT 21, 'Admin: no cards (Reason 4)', @Adm, 0, 0, 'Result 0, Reason 4: - in progress, - rejected'
               UNION ALL SELECT 22, 'The protected system account: Reason 12', @Sys, 0, 0, 'Result 0, Reason 12: - in progress, - rejected'
               UNION ALL SELECT 23, 'An inactive user: Reason 8', @Off, 0, 0, 'Result 0, Reason 8: - in progress, - rejected'
@@ -929,7 +932,7 @@ BEGIN TRY
     END
     CLOSE BadComCursor;
     DEALLOCATE BadComCursor;
-    INSERT INTO @T SELECT 'The inactive committee W45, an unknown committee and -5, for the Controller, Management, both Managers, the User, the MD Secretariat and the Admin: every call of the four procedures refused with Reason 4 and nothing returned ('
+    INSERT INTO @T SELECT 'The inactive committee W45, an unknown committee and -5, for the Controller, Management, both Managers, the User, the Executive and the Admin: every call of the four procedures refused with Reason 4 and nothing returned ('
                         + CAST(@N AS VARCHAR(12)) + ' calls); calls that differ', '0', CAST(@Bad AS VARCHAR(12));
     INSERT INTO @T SELECT 'The refusal calls: 7 users x 3 committees x the blocks of their role (21 meeting lists, 15 summaries, 9 approvals, 15 action item lists)', '60', CAST(@N AS VARCHAR(12));
 
@@ -963,7 +966,7 @@ BEGIN TRY
     DELETE FROM #AI; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO #AI EXEC spr_GetDashboardActionItems @ActingUserId = @UsrA, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT, @CommitteeId = 0, @DepartmentId = @DB;
     SET @Txt = @Txt + ' ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-');
-    INSERT INTO @T SELECT 'Action Items: inactive user, user 0 (Reason 8); MD Secretariat (4); Controller with a department, User with another department (4)', '8 8 4 4 4', @Txt;
+    INSERT INTO @T SELECT 'Action Items: inactive user, user 0 (Reason 8); Executive (4); Controller with a department, User with another department (4)', '8 8 4 4 4', @Txt;
 
     -- Fixed values: the action items of the made-up committees by filter
     SET @Txt = '';
@@ -989,7 +992,7 @@ BEGIN TRY
            '0:94504-A+94504-B+94504-C, 0:94506-A+94506-B+94506-C, 0:94504-A+94504-B+94504-C, 0:94504-A+94504-B, 0:94504-B, 0:94506-A, 0:94504-C, 0:94504-A, 0:94506-A', @Txt;
 
     ---------------------------------------------------------------------------
-    -- The MD Secretariat: the statistics, row by row those of Management; no Waiting for me, no approvals panel
+    -- The Executive: the statistics, row by row those of Management; no Waiting for me, no approvals panel
     ---------------------------------------------------------------------------
     SET @Txt = '';
     DECLARE MdCursor CURSOR LOCAL FAST_FORWARD FOR SELECT CommitteeId FROM (SELECT 0 AS CommitteeId UNION ALL SELECT @CZ UNION ALL SELECT @CY) x ORDER BY CommitteeId;
@@ -1020,14 +1023,14 @@ BEGIN TRY
     END
     CLOSE MdCursor;
     DEALLOCATE MdCursor;
-    INSERT INTO @T SELECT 'MD Secretariat, all committees, Z45, Y45: statistics shown, every row and count equal to Management''s, no Waiting for me',
-           'Result 1 shown 1 waiting 0 role md_sect rows ' + CAST((SELECT COUNT(*) FROM Meeting m INNER JOIN Committee c ON c.CommitteeId = m.CommitteeId
+    INSERT INTO @T SELECT 'Executive, all committees, Z45, Y45: statistics shown, every row and count equal to Management''s, no Waiting for me',
+           'Result 1 shown 1 waiting 0 role executive rows ' + CAST((SELECT COUNT(*) FROM Meeting m INNER JOIN Committee c ON c.CommitteeId = m.CommitteeId
                                                                    INNER JOIN dbo.fn_MeetingDashboardState(@Today) st ON st.MeetingId = m.MeetingId WHERE st.IsScheduled = 1)
                                                                   + CASE WHEN (SELECT COUNT(*) FROM Meeting m INNER JOIN Committee c ON c.CommitteeId = m.CommitteeId
                                                                                INNER JOIN dbo.fn_MeetingDashboardState(@Today) st ON st.MeetingId = m.MeetingId WHERE st.IsScheduled = 0) > 10 THEN 10
                                                                          ELSE (SELECT COUNT(*) FROM Meeting m INNER JOIN Committee c ON c.CommitteeId = m.CommitteeId
                                                                                INNER JOIN dbo.fn_MeetingDashboardState(@Today) st ON st.MeetingId = m.MeetingId WHERE st.IsScheduled = 0) END AS VARCHAR(12))
-         + ' = Management; Result 1 shown 1 waiting 0 role md_sect rows 4 = Management; Result 1 shown 1 waiting 0 role md_sect rows 2 = Management',
+         + ' = Management; Result 1 shown 1 waiting 0 role executive rows 4 = Management; Result 1 shown 1 waiting 0 role executive rows 2 = Management',
            @Txt;
 
     DELETE FROM #AP; SET @Res = NULL; SET @Rsn = NULL;
@@ -1043,7 +1046,7 @@ BEGIN TRY
     SET @Txt = @Txt + ', Admin meetings shown ' + ISNULL(CAST(@Shown AS VARCHAR(2)), '-') + ' rows with a count '
              + CAST((SELECT COUNT(*) FROM #MT WHERE Items IS NOT NULL OR Approved IS NOT NULL OR Rejected IS NOT NULL OR Pending IS NOT NULL OR WaitingForMe IS NOT NULL) AS VARCHAR(12))
              + ' of ' + CAST((SELECT COUNT(*) FROM #MT) AS VARCHAR(12));
-    INSERT INTO @T SELECT 'MD Secretariat: no My approvals (Reason 4), no Action Items (Reason 4); the Admin still without statistics',
+    INSERT INTO @T SELECT 'Executive: no My approvals (Reason 4), no Action Items (Reason 4); the Admin still without statistics',
            'approvals 4 0, action items 4 0, Admin meetings shown 0 rows with a count 0 of 4', @Txt;
 
     ---------------------------------------------------------------------------
@@ -1079,9 +1082,9 @@ BEGIN TRY
                                    + ':' + ISNULL(CONVERT(VARCHAR(23), AgendaSubmissionDate, 121), '-') + ':' + ListCode + ':' + ISNULL(StateCode, '-') + ':' + ISNULL(StateLabel, '-')
                                    + ':' + ISNULL(CAST(WaitingForMe AS VARCHAR(12)), '-')
                             FROM #MO ORDER BY ListCode, MeetingId FOR XML PATH('')), '');
-        IF (@cRole = 'md_sect' AND @Res = 1)
+        IF (@cRole = 'executive' AND @Res = 1)
         BEGIN
-            -- The one change for the MD Secretariat: statistics shown (1, was 0) and the counts those of a Management
+            -- The one change for the Executive: statistics shown (1, was 0) and the counts those of a Management
             -- user on the same filter (the earlier text had none); everything else as before
             SET @NMd = @NMd + 1;
             DELETE FROM #MG;
@@ -1112,8 +1115,8 @@ BEGIN TRY
     CLOSE MeetCursor;
     DEALLOCATE MeetCursor;
     INSERT INTO @T SELECT 'Meeting list, the earlier text beside the new one: every active user x 0 and every active committee x 0, each department of the scope and C ('
-                        + CAST(@N AS VARCHAR(12)) + ' cases): cases that differ other than by the MD Secretariat''s statistics', '0', CAST(@Bad AS VARCHAR(12));
-    INSERT INTO @T SELECT 'Meeting list: the MD Secretariat cases differ only by StatisticsShown 1 (was 0) and counts equal to those of Management (at least 3 cases)', 'all, at least 3',
+                        + CAST(@N AS VARCHAR(12)) + ' cases): cases that differ other than by the Executive''s statistics', '0', CAST(@Bad AS VARCHAR(12));
+    INSERT INTO @T SELECT 'Meeting list: the Executive cases differ only by StatisticsShown 1 (was 0) and counts equal to those of Management (at least 3 cases)', 'all, at least 3',
            CASE WHEN @NMd >= 3 AND @GoodMd = @NMd THEN 'all, at least 3' ELSE CAST(@GoodMd AS VARCHAR(12)) + ' of ' + CAST(@NMd AS VARCHAR(12)) END;
 
     ---------------------------------------------------------------------------

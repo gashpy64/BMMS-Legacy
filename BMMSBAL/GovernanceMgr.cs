@@ -27,7 +27,7 @@ namespace BMMSBAL
         public const string DateFormat = "dd-MMM-yyyy";
 
         #region Roles
-        public static readonly string[] AllRoles = { "admin", "controller", "manager", "user", "mgmt", "md_sect" };
+        public static readonly string[] AllRoles = { "admin", "controller", "manager", "user", "mgmt", "executive" };
 
         public static string RoleName(string RoleCode)
         {
@@ -38,7 +38,7 @@ namespace BMMSBAL
                 case "manager": return "Manager";
                 case "user": return "User";
                 case "mgmt": return "Management";
-                case "md_sect": return "MD Secretariat";
+                case "executive": return "Executive";
                 default: return RoleCode;
             }
         }
@@ -66,7 +66,7 @@ namespace BMMSBAL
             new Transaction { Code = "MU", Name = "Minutes update", PagePath = "Master/MinutesUpdate.aspx" },
             new Transaction { Code = "MF", Name = "Minutes finalisation", PagePath = "Master/MinutesFinalization.aspx" },
             new Transaction { Code = "MC", Name = "Minutes confirmation", PagePath = "Master/MinutesConfirmation.aspx" },
-            new Transaction { Code = "FU", Name = "Followup save, confirm and reopen", PagePath = "Master/Followup.aspx", ReadOnlyRoles = new[] { "md_sect" } },
+            new Transaction { Code = "FU", Name = "Followup save, confirm and reopen", PagePath = "Master/Followup.aspx", ReadOnlyRoles = new[] { "executive" } },
             new Transaction { Code = "AIR", Name = "Action items: who receives them" },
             new Transaction { Code = "AIS", Name = "Action items: who can open them (Dashboard)", PerDepartment = true },
             new Transaction { Code = "MM", Name = "Meeting create and update", PagePath = "Master/Meeting.aspx" },
@@ -545,7 +545,7 @@ namespace BMMSBAL
         }
 
         /// <summary>
-        /// The Read-only access block (M6, C2): for Management and MD Secretariat, the people of the role on the day and
+        /// The Read-only access block (M6, C2): for Management and Executive, the people of the role on the day and
         /// what the role can read: the menu entries the role sees whose page PageAccess.xml allows for the role, and the
         /// Dashboard (every role lands there after signing in). Columns Role, People, CanRead (plain text).
         /// </summary>
@@ -556,7 +556,7 @@ namespace BMMSBAL
             dt.Columns.Add("People", typeof(string));
             dt.Columns.Add("CanRead", typeof(string));
 
-            foreach (string rc in new[] { "mgmt", "md_sect" })
+            foreach (string rc in new[] { "mgmt", "executive" })
             {
                 List<Person> ps = new List<Person>();
                 foreach (DataRow r in People.Rows)

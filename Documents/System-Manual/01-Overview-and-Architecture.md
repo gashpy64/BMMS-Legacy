@@ -3,9 +3,9 @@
 - Title: Overview and Architecture
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: LR1 (the page access log file name in "Page access" point 5); WF2f (style only: one diagram changed from flowchart LR to flowchart TB, nothing else); AZ1 (section "Third-party components"); RA1b (step 41)
+- Applies to: RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); LR1 (the page access log file name in "Page access" point 5); WF2f (style only: one diagram changed from flowchart LR to flowchart TB, nothing else); AZ1 (section "Third-party components"); RA1b (step 41)
 - Commit: 32a068b
-- Last updated by: LR1, based on 32a068b (one file name); WF2f, based on 3cd5e12 (the diagram direction only); AZ1, based on 00838ed (the third-party components, Office and Word, the origin of the DLLs, the licences)
+- Last updated by: RN1, based on 59d93af (the role name and code); LR1, based on 32a068b (one file name); WF2f, based on 3cd5e12 (the diagram direction only); AZ1, based on 00838ed (the third-party components, Office and Word, the origin of the DLLs, the licences)
 - Status: Draft
 - Verified against: for LR1: git diff of BMMS/PageAccessModule.cs (the monthly file name); for WF2f: the diagram header line only (style change, the text of the chapter was not re-verified); for AZ1: git diff HEAD (BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSBAL/WordUtilities.cs, the deleted BMMSBAL/DocToString.cs, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1 and Known items), the build and owner results as given; before: BMMS.sln, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSDAL/BMMSDAL.csproj,
   BMMS/Web.config (structure), BMMS/Global.asax.cs, BMMS/PageAccessModule.cs,
@@ -42,7 +42,7 @@ and committee meeting cycle of a company. The menu and the pages show these area
 - Utilities: Change Password, Reset Password, Backup Database, Reset Database, SMTP Server Config,
   System Settings.
 
-The roles are admin, controller, manager, user, mgmt and md_sect (BMMS/XML/PageAccess.xml). What
+The roles are admin, controller, manager, user, mgmt and executive (BMMS/XML/PageAccess.xml). What
 each role does is described in the user manuals; this manual is for the people who build, install
 and support BMMS.
 

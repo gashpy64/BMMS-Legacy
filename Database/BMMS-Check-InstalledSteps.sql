@@ -280,6 +280,15 @@
    step that replaces spr_sys_ResetDatabase (3, 18, 21, 29, 30, 39, 56, 59)
    brings back an older text: step 61 reads Missing; run step 61 again (after
    step 60). After BMMS-Rollback-DefaultLogins-Step61.sql it reads Missing.
+   Step 62 (step RN1) names the role of RoleId 6 Executive (code
+   executive, was md_sect): it replaces seven objects (spr_GetDashboardMeetings,
+   spr_GetFollowupList, spr_sys_ResetDatabase, spr_GetDashboardSummary,
+   spr_GetDashboardActionItems, spr_OpenDashboardActionItem,
+   fn_DashboardActionItemScope), each keeping its earlier markers, and
+   changes the Roles row: 7 markers and 1 data row. Re-running an earlier
+   step that replaces one of the seven objects brings back the old role code
+   there: step 62 reads Partly; run step 62 again (after step 61). After
+   BMMS-Rollback-RoleExecutive-Step62.sql it reads Missing.
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -742,6 +751,15 @@ INSERT INTO @M VALUES
 (61, 'spr_sys_ResetDatabase (DefaultLogins-Step61)',
  CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_sys_ResetDatabase')), '') LIKE '%DefaultLogins-Step61%' THEN 1 ELSE 0 END);
 
+-- 62. BMMS-Fix-RoleExecutive-Step62.sql, installed after step 61 (seven objects replaced; the Roles row of RoleId 6)
+INSERT INTO @M
+SELECT 62, o.Name + ' (RoleExecutive-Step62)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') LIKE '%RoleExecutive-Step62%' THEN 1 ELSE 0 END
+FROM (VALUES ('spr_GetDashboardMeetings'), ('spr_GetFollowupList'), ('spr_sys_ResetDatabase'), ('spr_GetDashboardSummary'),
+             ('spr_GetDashboardActionItems'), ('spr_OpenDashboardActionItem'), ('fn_DashboardActionItemScope')) o(Name);
+INSERT INTO @M VALUES
+(62, 'Roles row RoleId 6: code executive, name Executive (RoleExecutive-Step62)',
+ CASE WHEN EXISTS (SELECT 1 FROM dbo.Roles WHERE RoleId = 6 AND RoleCode = 'executive' AND RoleName = 'Executive') THEN 1 ELSE 0 END);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -804,6 +822,7 @@ INSERT INTO @Steps VALUES
 (59, 'BMMS-Fix-ManagerNewItem-Step59.sql', 'an earlier step that holds one of its four replaced objects was re-run, or step 59 was rolled back (1 of 6: the column and the alert type stay): run step 59 again (after step 58)'),
 (60, 'BMMS-Fix-LogRetention-Step60.sql', 'step 60 was rolled back (1 of 2: the setting row stays), or the row holds a value outside 30 to 730 (1 of 2): run step 60 again (after step 59), or save the value on System Settings'),
 (61, 'BMMS-Fix-DefaultLogins-Step61.sql', ''),
+(62, 'BMMS-Fix-RoleExecutive-Step62.sql', 'an earlier step that holds one of its seven objects was re-run after step 62 (it brings back the old role code there), or the Roles row was changed by hand: run step 62 again (after step 61)'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

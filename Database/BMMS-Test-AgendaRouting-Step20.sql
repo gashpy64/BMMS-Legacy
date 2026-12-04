@@ -7,7 +7,7 @@
    step 20 is not installed.
 
    Creates its own department, users (Admin, two Controllers, an inactive
-   Controller, two Managers, an inactive Manager, mgmt, md_sect and users with
+   Controller, two Managers, an inactive Manager, mgmt, executive and users with
    each kind of manager), two meetings and meeting members, and checks, through
    the real procedures, with made-up sample values only:
      * markers; steps 16, 17 and 18 texts kept; step 21 objects untouched
@@ -102,7 +102,7 @@ DECLARE @CtrlRoleId INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'cont
 DECLARE @MgrRoleId INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'manager');
 DECLARE @UserRoleId INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'user');
 DECLARE @MgmtRoleId INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'mgmt');
-DECLARE @MdRoleId INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'md_sect');
+DECLARE @MdRoleId INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'executive');
 DECLARE @DesignationId INT = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
 DECLARE @C INT;
@@ -111,7 +111,7 @@ SELECT @Mem1 = MIN(MemberId) FROM Member m WHERE EXISTS (SELECT 1 FROM Designati
 SELECT @Mem2 = MIN(MemberId) FROM Member m WHERE MemberId > @Mem1 AND EXISTS (SELECT 1 FROM Designation d WHERE d.DesignationId = m.DesignationId);
 SELECT @Mem3 = MIN(MemberId) FROM Member m WHERE MemberId > @Mem2 AND EXISTS (SELECT 1 FROM Designation d WHERE d.DesignationId = m.DesignationId);
 
-DECLARE @Dept INT, @Adm INT, @Ctl1 INT, @Ctl2 INT, @CtlOff INT, @Mgr INT, @Mgr2 INT, @MgrOff INT, @Mgmt INT, @MdSect INT;
+DECLARE @Dept INT, @Adm INT, @Ctl1 INT, @Ctl2 INT, @CtlOff INT, @Mgr INT, @Mgr2 INT, @MgrOff INT, @Mgmt INT, @Executive INT;
 DECLARE @UsrM INT, @UsrN INT, @UsrC INT, @UsrX INT, @UsrI INT, @UsrCI INT, @UsrOff INT;
 DECLARE @Mt INT, @MtF INT, @Mt2 INT;
 DECLARE @AgM INT, @AgN INT, @AgC INT, @AgX INT, @AgM2 INT, @AgM3 INT, @AgM4 INT, @AgM5 INT, @AgOwn INT, @AgFin INT;
@@ -176,8 +176,8 @@ BEGIN TRY
     VALUES ('ZZ20 mgmt', @Dept, @DesignationId, NULL, @MgmtRoleId, 'zz20mgmt@example.invalid', 'zz20mgmt', 'not-a-login', 1, @Now, @Sys, @Now, @Sys);
     SET @Mgmt = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn, CreatedBy, UpdatedOn, UpdatedBy)
-    VALUES ('ZZ20 md sect', @Dept, @DesignationId, NULL, @MdRoleId, 'zz20md@example.invalid', 'zz20md', 'not-a-login', 1, @Now, @Sys, @Now, @Sys);
-    SET @MdSect = SCOPE_IDENTITY();
+    VALUES ('ZZ20 executive', @Dept, @DesignationId, NULL, @MdRoleId, 'zz20md@example.invalid', 'zz20md', 'not-a-login', 1, @Now, @Sys, @Now, @Sys);
+    SET @Executive = SCOPE_IDENTITY();
 
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn, CreatedBy, UpdatedOn, UpdatedBy)
     VALUES ('ZZ20 user M', @Dept, @DesignationId, @Mgr, @UserRoleId, 'zz20usrm@example.invalid', 'zz20usrm', 'not-a-login', 1, @Now, @Sys, @Now, @Sys);
@@ -445,8 +445,8 @@ BEGIN TRY
          @MgrComments = 'ok', @ControllerComments = @E, @ControllerApprovedStatus = @E, @MgrApprovedStatus = 'Rejected', @UpdatedBy = @Mgmt;
     INSERT INTO @T SELECT 'mgmt rejects as Manager: refused', 'Result 0, Reason 14, Agenda Creation', Txt FROM @R;
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateAgendaByAgendaId @AgendaId = @AgN, @ShortText = 'ZZ20 N', @ProposedResolution = 'ZZ',
-         @MgrComments = @E, @ControllerComments = 'ok', @ControllerApprovedStatus = 'Approved', @MgrApprovedStatus = @E, @UpdatedBy = @MdSect;
-    INSERT INTO @T SELECT 'md_sect approves as Controller at AMA: refused', 'Result 0, Reason 14, Manager Approved', Txt FROM @R;
+         @MgrComments = @E, @ControllerComments = 'ok', @ControllerApprovedStatus = 'Approved', @MgrApprovedStatus = @E, @UpdatedBy = @Executive;
+    INSERT INTO @T SELECT 'executive approves as Controller at AMA: refused', 'Result 0, Reason 14, Manager Approved', Txt FROM @R;
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateAgendaByAgendaId @AgendaId = @AgN, @ShortText = 'ZZ20 N', @ProposedResolution = 'ZZ',
          @MgrComments = @E, @ControllerComments = 'ok', @ControllerApprovedStatus = 'Approved', @MgrApprovedStatus = @E, @UpdatedBy = @Sys;
     INSERT INTO @T SELECT 'System account approves: refused first (Reason 12, unchanged)', 'Result 0, Reason 12', Txt FROM @R;
@@ -464,7 +464,7 @@ BEGIN TRY
     INSERT INTO @T SELECT 'Unknown agenda item: refused (Reason 4)', 'Result 0, Reason 4', Txt FROM @R;
     INSERT INTO @T SELECT 'After the refusals: items unchanged, no audit row by the refused users', 'AC AMA 0',
            (SELECT AgendaStatusCode FROM Agenda WHERE AgendaId = @AgM) + ' ' + (SELECT AgendaStatusCode FROM Agenda WHERE AgendaId = @AgN) + ' '
-         + CAST((SELECT COUNT(*) FROM Audit_Trail_Master WHERE Update_By IN (@Mgr2, @MgrB, @Adm, @Mgmt, @MdSect, @CtlOff, @Ctl1) AND Update_On >= @Now) AS VARCHAR(12));
+         + CAST((SELECT COUNT(*) FROM Audit_Trail_Master WHERE Update_By IN (@Mgr2, @MgrB, @Adm, @Mgmt, @Executive, @CtlOff, @Ctl1) AND Update_On >= @Now) AS VARCHAR(12));
 
     ---------------------------------------------------------------------------
     -- 6. Approve / reject: what is allowed

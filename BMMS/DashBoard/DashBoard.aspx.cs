@@ -326,7 +326,7 @@ namespace BMMS.DashBoard
         // Step UN6c1: the card from spr_GetDashboardActionItems (step 43). The procedure decides the rows from the
         // acting user id and the role it reads from the database: a Controller and Management get every item that is
         // not confirmed, a Manager and a User those of their departments with finalised or confirmed minutes, each
-        // with the person's own read state and IsOverdue. For a role without the card (MD Secretariat, Admin) it
+        // with the person's own read state and IsOverdue. For a role without the card (Executive, Admin) it
         // answers Reason 4 and the card is hidden. A failed load shows a message instead of the list.
         private const string ActionItemNotSavedMessage = "You cannot change this action item: your role can only read it, or it is not an item of your department. Nothing was saved.";
         private const string ActionItemInactiveMessage = "Your account is not active. Nothing was saved. Sign in again.";
@@ -604,7 +604,7 @@ namespace BMMS.DashBoard
                 return;
 
             // Step UN6d: Submit and Cancel only for the roles that may save the action text (Controller, Manager, User);
-            // every other role (in practice Management: MD Secretariat and Admin have no card) sees Close only and the
+            // every other role (in practice Management: Executive and Admin have no card) sees Close only and the
             // line that it can only read. The buttons follow the session role; the server decides every save
             // (spr_SaveDashboardActionText, step 43).
             // Step FU2a: and the item. A confirmed item (step 48 returns it when it is in the person's scope) opens
@@ -993,7 +993,7 @@ namespace BMMS.DashBoard
                         btnDeleteAgendaAlert.Visible = true;
                         break;
                     default:
-                        // Admin, mgmt and md_sect do not sign off agenda items: view only
+                        // Admin, mgmt and executive do not sign off agenda items: view only
                         // (BMMS-Fix-AgendaRouting-Step20.sql refuses them too, Reason 14)
                         ftxtManagerComments.ReadOnly = true;
                         ftxtControllerComments.ReadOnly = true;
@@ -1373,7 +1373,7 @@ namespace BMMS.DashBoard
             // Step UN6c1: the save goes through spr_SaveDashboardActionText (step 43), which decides on the server,
             // from the acting user id and the role it reads from the database, whatever the page sent: only a
             // Controller, a Manager or a User, and only an item in that person's scope. Management (which sees every
-            // item, read-only), MD Secretariat, Admin and an item of another department are refused; nothing is
+            // item, read-only), Executive, Admin and an item of another department are refused; nothing is
             // saved then. It writes the action text only, as before.
             int ActionItemId;
             if (!int.TryParse(hdnActionItemId.Value.Trim(), out ActionItemId))

@@ -32,7 +32,7 @@ Block = at least one High. Pass with notes = Medium or Low only.
 Not applicable = nothing in the diff touches your area.
 
 Rubric (UX)
-- Few steps for the real role (User, Manager, Controller, Admin, MD Secretariat).
+- Few steps for the real role (User, Manager, Controller, Admin, Executive).
 - The owner's terms (Followup, Proposed Resolution, Actual Resolution).
 - Clear messages saying what was and was not saved.
 - Early validation naming the field.

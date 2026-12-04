@@ -8,7 +8,7 @@
   Being logged in is required for every page not listed under <public>, in both modes.
 
   roles="*" means any logged-in user. Otherwise list role codes separated by commas:
-  admin, controller, manager, user, mgmt, md_sect   (Roles.RoleCode in the database).
+  admin, controller, manager, user, mgmt, executive   (Roles.RoleCode in the database).
   A page that is not listed at all is treated as not allowed.
 
   This first version is derived from what the menu (MenuUserControl.ascx) shows each role.
@@ -21,7 +21,7 @@
     <page path="Error/ErrorPage.aspx"/>
   </public>
   <pages>
-    <!-- every role lands here after login, admin and md_sect included -->
+    <!-- every role lands here after login, admin and executive included -->
     <page path="DashBoard/DashBoard.aspx" roles="*"/>
     <page path="ChangePasswordFirst.aspx" roles="*"/>
     <page path="Master/ChangePassword.aspx" roles="*"/>
@@ -57,7 +57,7 @@
     <page path="Master/Agenda.aspx" roles="controller,manager,user"/>
 
     <!-- followup -->
-    <page path="Master/Followup.aspx" roles="controller,md_sect"/>
+    <page path="Master/Followup.aspx" roles="controller,executive"/>
     <page path="Report/FollowupActionTaken.aspx" roles="controller"/>  <!-- Step RA1c2: Followup by Department, Controller's Reports menu; Controller only (also checked in the page) -->
 
     <!-- reports -->

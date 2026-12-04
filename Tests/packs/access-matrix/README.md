@@ -16,7 +16,7 @@ that it fails when it does not.
 ## Columns and cell words
 
 Columns: `admin` (qa_admin), `controller` (qa_ctrl), `manager` (qa_manager), `user` (qa_user),
-`mgmt` (qa_mgmt, Management), `mdsec` (qa_mdsec, MD Secretariat), `inactive` (qa_inactive), and
+`mgmt` (qa_mgmt, Management), `executive` (qa_executive, Executive), `inactive` (qa_inactive), and
 `visitor` (a browser that is not signed in).
 
 | Cell | Meaning |
@@ -50,7 +50,7 @@ The `rule` column of every row names the rules below by their short names.
   Minutes Extract, Agenda Summary and Agenda Details are refused. All signed-in roles reach the
   Dashboard. Home link: corrected by the owner on 2026-11-11 (the first text said Management has
   none, which was wrong): Management HAS the Home link (the owner's sheet and the code agree); only
-  Admin and MD Secretariat have none.
+  Admin and Executive have none.
 - **R5 (Manager and User):** as in Database\README.md, sections RA1a and RA1b, and the existing
   PageAccess.xml; where a cell cannot be decided from a written rule it is marked "owner to
   decide" (listed below).
@@ -74,9 +74,9 @@ Written rules the draft also cites (Database\README.md and the code comments of 
   (ChangePasswordFirst.aspx; RA1a test users).
 - **W5:** Admin's Master menu shows all twelve items (RA1a browser check 1), so Admin opens the
   six committee and meeting masters too.
-- **W6:** MD Secretariat opens Followup (Minutes menu; step A2 browser checks) and, since step UN6d
+- **W6:** Executive opens Followup (Minutes menu; step A2 browser checks) and, since step UN6d
   (owner decision 2026-11-15), reads it only: no Save, no Submit, the ticks disabled; every save of
-  the page is decided on the server (Controller only). The page still opens for MD Secretariat, so
+  the page is decided on the server (Controller only). The page still opens for Executive, so
   its cell is unchanged; what the page shows is checked by the followup pack.
 - **W7:** Error/TestPage.aspx was a leftover nobody could open (step WF3a1); removed in step RA1c2 with its row.
 - **W8:** Logout ends the session and shows the sign-in page.
@@ -88,7 +88,7 @@ Written rules the draft also cites (Database\README.md and the code comments of 
 Drafting rule (Claude's; confirmed by the owner on 2026-11-11):
 
 - **D0:** a role has a page only when a written rule above gives it; otherwise "Access denied".
-  It decides the Admin and MD Secretariat cells of the functional pages and reports that no rule
+  It decides the Admin and Executive cells of the functional pages and reports that no rule
   above gives them, and the Management cells beyond R4's list.
 
 ## The cells the draft left to the owner, and the owner's decisions (2026-11-11)

@@ -54,7 +54,7 @@
      - spr_UpdateAlertByUserId (unchanged) marks only the acting user's row;
      - the Action Items card: the rows each role gets (Controller,
        Management, a Manager with two departments, a Manager with one, a
-       User, a User of a department without items, MD Secretariat, Admin, the
+       User, a User of a department without items, Executive, Admin, the
        system account, an inactive and a missing user), with an item of a
        third department, an item whose minutes are still open, a confirmed
        item and a stale mapping row; the read state per person; the four
@@ -63,7 +63,7 @@
        person, never a second, nothing outside the scope, the item itself
        untouched (Management);
      - saving the action text (spr_SaveDashboardActionText): Controller,
-       Manager and User inside their scope; Management, MD Secretariat,
+       Manager and User inside their scope; Management, Executive,
        Admin and another department's item refused;
      - Reasons 8 and 4;
      - the Rollback's two batches (the texts of steps 18 and 37) run here,
@@ -269,7 +269,7 @@ DECLARE @rCtl INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'controller
 DECLARE @rMgr INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'manager' ORDER BY RoleId);
 DECLARE @rUser INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'user' ORDER BY RoleId);
 DECLARE @rMgmt INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'mgmt' ORDER BY RoleId);
-DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'md_sect' ORDER BY RoleId);
+DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'executive' ORDER BY RoleId);
 DECLARE @Followup INT = (SELECT TOP 1 DecisionTypeId FROM Decision_Type WHERE DecisionTypeId = 1);
 DECLARE @DeptB INT, @DeptC INT, @DeptD INT, @MeetC INT, @MeetO INT, @Mg1 INT, @UsD INT, @Mds INT;
 DECLARE @I1 INT, @I2 INT, @I3 INT, @I4 INT, @I5 INT, @I6 INT, @I7 INT, @I8 INT, @I9 INT;
@@ -715,7 +715,7 @@ BEGIN TRY
     --   8        department C (nobody's department here), minutes finalised
     --   9        department A, minutes still open, due date passed
     -- People: the Controller, Management, the manager (home A, also mapped to B), a manager of B only, the user
-    -- and the second user (A), a user of department D (no items), MD Secretariat, the Admin, the inactive user.
+    -- and the second user (A), a user of department D (no items), Executive, the Admin, the inactive user.
     -- The lists below show the made-up items only (Directions ZZ43): a Controller and Management see the
     -- database's own items as well.
     -- Mapping rows (they hold the read state only): the user has read 1, not read 2, and has TWO rows for 3 (one
@@ -737,7 +737,7 @@ BEGIN TRY
     VALUES ('ZZ43 user of D', @DeptD, @Desig, NULL, @rUser, 'zz43d@example.invalid', 'zz43usd', 'not-a-login', 1, @Now);
     SET @UsD = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
-    VALUES ('ZZ43 md secretariat', @Dept, @Desig, NULL, @rMd, 'zz43s@example.invalid', 'zz43mds', 'not-a-login', 1, @Now);
+    VALUES ('ZZ43 executive', @Dept, @Desig, NULL, @rMd, 'zz43s@example.invalid', 'zz43mds', 'not-a-login', 1, @Now);
     SET @Mds = SCOPE_IDENTITY();
 
     -- the manager's second department (his home department A needs no row: a user without rows counts as mapped to it)
@@ -841,7 +841,7 @@ BEGIN TRY
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ': ' + ISNULL(STUFF((SELECT '; ' + CAST(ActionText AS VARCHAR(100)) + '=' + CAST(IsOverdue AS VARCHAR(2)) FROM #AI WHERE Directions = N'ZZ43' ORDER BY CAST(ActionText AS VARCHAR(100)) FOR XML PATH('')), 1, 2, ''), 'no rows');
     DELETE FROM #AI; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO #AI EXEC spr_GetDashboardActionItems @ActingUserId = @Mds, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'MD Secretariat: no Action Items card',
+    INSERT INTO @T SELECT 'Executive: no Action Items card',
            'Result 0, Reason 4: no rows',
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ': ' + ISNULL(STUFF((SELECT '; ' + CAST(ActionText AS VARCHAR(100)) + '=' + CAST(IsOverdue AS VARCHAR(2)) FROM #AI WHERE Directions = N'ZZ43' ORDER BY CAST(ActionText AS VARCHAR(100)) FOR XML PATH('')), 1, 2, ''), 'no rows');
     DELETE FROM #AI; SET @Res = NULL; SET @Rsn = NULL;
@@ -952,7 +952,7 @@ BEGIN TRY
                  + '|' + CONVERT(VARCHAR(30), UpdatedOn, 126) + '|' + CAST(UpdatedBy AS VARCHAR(12)) FROM Action_Item WHERE ActionItemId = @I8);
     DELETE FROM #AI; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO #AI EXEC spr_OpenDashboardActionItem @ActingUserId = @Mds, @ActionItemId = @I1, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Open: MD Secretariat: refused, no row',
+    INSERT INTO @T SELECT 'Open: Executive: refused, no row',
            'Result 0, Reason 4, returned 0 (read 0), own rows 0 (read 0)',
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', returned ' + CAST((SELECT COUNT(*) FROM #AI) AS VARCHAR(12)) + ' (read ' + CAST(ISNULL((SELECT SUM(ReadStatus) FROM #AI), 0) AS VARCHAR(12)) + ')'
          + ', own rows ' + CAST((SELECT COUNT(*) FROM ActionItem_User_Map WHERE ActionItemId = @I1 AND UserId = @Mds) AS VARCHAR(12))
@@ -999,7 +999,7 @@ BEGIN TRY
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', text: ' + ISNULL((SELECT CAST(ActionText AS VARCHAR(100)) FROM Action_Item WHERE ActionItemId = @I1), 'no item');
     SET @Res = NULL; SET @Rsn = NULL;
     EXEC spr_SaveDashboardActionText @ActingUserId = @Mds, @ActionItemId = @I1, @ActionText = N'ZZ43 by md', @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Save: MD Secretariat: refused',
+    INSERT INTO @T SELECT 'Save: Executive: refused',
            'Result 0, Reason 4, text: 1 due yesterday',
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', text: ' + ISNULL((SELECT CAST(ActionText AS VARCHAR(100)) FROM Action_Item WHERE ActionItemId = @I1), 'no item');
     SET @Res = NULL; SET @Rsn = NULL;

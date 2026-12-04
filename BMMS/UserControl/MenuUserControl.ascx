@@ -2,7 +2,7 @@
     Inherits="BMMS.UserControl.MenuUserControl" %>
 <div id="ddtopmenubar" class="mattblackmenu">
     <ul>
-        <%if (Session["RoleCode"].ToString() != "admin" && Session["RoleCode"].ToString() != "md_sect")
+        <%if (Session["RoleCode"].ToString() != "admin" && Session["RoleCode"].ToString() != "executive")
           { %>
         <li><a href="../DashBoard/DashBoard.aspx">Home</a></li>
         <%
@@ -22,7 +22,7 @@
         <li><a href="../Master/Agenda.aspx">Agenda Entry</a></li>
         <%
             } %>
-        <%if (Session["RoleCode"].ToString() == "controller" || Session["RoleCode"].ToString() == "md_sect")
+        <%if (Session["RoleCode"].ToString() == "controller" || Session["RoleCode"].ToString() == "executive")
           { %>
         <li><a href="#" rel="ddsubmenu3">Minutes</a></li>
         <%
@@ -138,7 +138,7 @@
     <li><a href="../Master/Followup.aspx">Followup</a></li>
     <%
         } %>
-    <%if (Session["RoleCode"].ToString() == "md_sect")
+    <%if (Session["RoleCode"].ToString() == "executive")
       { %>
     <li><a href="../Master/Followup.aspx">Followup</a></li>
     <%

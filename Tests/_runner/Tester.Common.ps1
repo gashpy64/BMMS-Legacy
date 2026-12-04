@@ -53,7 +53,7 @@ $QaAccounts = [ordered]@{
     user       = 'qa_user'
     user2      = 'qa_user2'
     mgmt       = 'qa_mgmt'
-    mdsec      = 'qa_mdsec'
+    executive  = 'qa_executive'
     inactive   = 'qa_inactive'
 }
 

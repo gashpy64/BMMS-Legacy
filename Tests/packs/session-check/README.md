@@ -16,7 +16,7 @@ back failed.
 
 ## The data
 
-The fixture (Tests\fixture): qa_mdsec (MD Secretariat, Secretarial), qa_manager2 (Manager, HRD home and
+The fixture (Tests\fixture): qa_executive (Executive, Secretarial), qa_manager2 (Manager, HRD home and
 Secretarial), qa_user2 (User, HRD), qa_manager (Manager, Credit; step MR1), qa_ctrl (Controller) and qa_admin
 (Admin). The changes are made as qa_admin
 through User Master, the Admin's own page, so they go through the same procedures as the Admin's work
@@ -27,8 +27,8 @@ through User Master, the Admin's own page, so they go through the same procedure
 0. Before any change, User Master shows the four users as the fixture has them. The runner restores BMMS_Quality
    at the start of every run, so a user found changed here was left so by an earlier pack of the same run; the
    check fails, names what it saw, and the pack changes nothing.
-1. qa_mdsec, qa_manager2, qa_user2 and qa_ctrl sign in and open the Dashboard.
-2. Role: the Admin changes qa_mdsec to Management ("Successfully Saved"). qa_mdsec's next click ends on the
+1. qa_executive, qa_manager2, qa_user2 and qa_ctrl sign in and open the Dashboard.
+2. Role: the Admin changes qa_executive to Management ("Successfully Saved"). qa_executive's next click ends on the
    sign-in page (`?status=changed`) with "Your access has changed. Please sign in again."
 3. Departments: the Admin adds Credit to qa_manager2. (Removing Secretarial is refused in the fixture by step 39
    rule 12, Reason 24: qa_manager2 is the last active Manager of Secretarial with an item waiting; owner's word
@@ -37,7 +37,7 @@ through User Master, the Admin's own page, so they go through the same procedure
 4. Status: the Admin deactivates qa_user2 ("User deactivated"). qa_user2's next click ends on the sign-in page
    (`?status=inactive`) with "Your account is inactive. Contact the administrator."
    After each ended session the browser holds another ASP.NET_SessionId cookie than before (the ended session's
-   cookie was expired, answer C): qa_mdsec and qa_manager2 sign in again in the same browser and reach the
+   cookie was expired, answer C): qa_executive and qa_manager2 sign in again in the same browser and reach the
    Dashboard; qa_user2, who cannot sign in, is checked on the sign-in page.
 4b. Step MR1 (database step 52), rewritten in step UD1b (database step 53): since step 53 every active Manager of a
    department decides its items, and Credit has other active Managers (qa_manager3, qa_manager4), so a change of qa_manager to User is
@@ -51,7 +51,7 @@ through User Master, the Admin's own page, so they go through the same procedure
    past-meeting line. qa_manager2 stays a Manager. (Before step UD1c: 2 items, QA1-00001-006 too, and the HRD line.)
 5. qa_ctrl, unchanged, opens Meeting, Reports (Minutes) and the Dashboard between the changes: each opens.
 6. The page access log of the site copy (App_Data\PageAccessLog-yyyy-MM.txt, one file per month since step LR1): exactly one SESSION-ENDED line for each of the three, with
-   "UserId [n]; " and the reason (`role md_sect to mgmt`, `departments changed`, `inactive`); none for qa_ctrl
+   "UserId [n]; " and the reason (`role executive to mgmt`, `departments changed`, `inactive`); none for qa_ctrl
    or qa_admin; no SESSION-CHECK-ERROR line.
 7. Finally, also after a failed check above: the four users are put back through User Master (qa_manager2 by
    removing Credit; qa_manager only if the refusal of 4b did not hold) and must read as at the start (role, departments, status). One that could not be put back fails the check and is named.

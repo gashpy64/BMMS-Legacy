@@ -36,7 +36,7 @@
        qa_user        User             Credit, manager qa_manager
        qa_user2       User             HRD, manager qa_manager2
        qa_mgmt        Management       Secretarial
-       qa_mdsec       MD Secretariat   Secretarial
+       qa_executive   Executive        Secretarial
        qa_inactive    User             Credit; then made inactive (spr_SetUserStatusByUserId)
      Committee QA1 "QA Test Committee" with two members (Chairman, Member).
      Six meetings of QA1 (MeetingNo 00001 to 00006):
@@ -143,12 +143,12 @@ DECLARE @Why NVARCHAR(400);
 DECLARE @Now DATETIME;
 DECLARE @Today DATETIME;
 DECLARE @Sys INT;
-DECLARE @RoleAdmin INT, @RoleController INT, @RoleManager INT, @RoleUser INT, @RoleMgmt INT, @RoleMdSec INT;
+DECLARE @RoleAdmin INT, @RoleController INT, @RoleManager INT, @RoleUser INT, @RoleMgmt INT, @RoleExecutive INT;
 DECLARE @DeptAdmin INT, @DeptSec INT, @DeptHrd INT, @DeptCredit INT;
 DECLARE @Design INT;
 DECLARE @QaManager3 INT;   -- step UD1b
 DECLARE @QaManager4 INT;   -- step UD1c
-DECLARE @QaAdmin INT, @QaController INT, @QaManager INT, @QaManager2 INT, @QaUser INT, @QaUser2 INT, @QaMgmt INT, @QaMdSec INT, @QaInactive INT;
+DECLARE @QaAdmin INT, @QaController INT, @QaManager INT, @QaManager2 INT, @QaUser INT, @QaUser2 INT, @QaMgmt INT, @QaExecutive INT, @QaInactive INT;
 DECLARE @DeptList VARCHAR(50);
 DECLARE @C INT;
 DECLARE @C2 INT;
@@ -178,7 +178,7 @@ BEGIN TRY
     SET @RoleManager = (SELECT RoleId FROM Roles WHERE RoleCode = 'manager');
     SET @RoleUser = (SELECT RoleId FROM Roles WHERE RoleCode = 'user');
     SET @RoleMgmt = (SELECT RoleId FROM Roles WHERE RoleCode = 'mgmt');
-    SET @RoleMdSec = (SELECT RoleId FROM Roles WHERE RoleCode = 'md_sect');
+    SET @RoleExecutive = (SELECT RoleId FROM Roles WHERE RoleCode = 'executive');
     SET @DeptAdmin = (SELECT DepartmentId FROM Department WHERE DepartmentCode = 'D001');
 
     -- Step RD1: the three departments Reset Database no longer seeds, in this order (ids 2, 3 and 4)
@@ -207,7 +207,7 @@ BEGIN TRY
     SET @DecisionFollowup = (SELECT DecisionTypeId FROM Decision_Type WHERE DecisionTypeCode = 'DT001');
     SET @DecisionOther = (SELECT DecisionTypeId FROM Decision_Type WHERE DecisionTypeCode = 'DT003');
     IF (@Sys IS NULL OR @RoleAdmin IS NULL OR @RoleController IS NULL OR @RoleManager IS NULL OR @RoleUser IS NULL
-        OR @RoleMgmt IS NULL OR @RoleMdSec IS NULL OR @DeptAdmin IS NULL OR @DeptSec IS NULL OR @DeptHrd IS NULL
+        OR @RoleMgmt IS NULL OR @RoleExecutive IS NULL OR @DeptAdmin IS NULL OR @DeptSec IS NULL OR @DeptHrd IS NULL
         OR @DeptCredit IS NULL OR @Design IS NULL OR @TypeChairman IS NULL OR @TypeMember IS NULL
         OR @SubjectType IS NULL OR @DecisionFollowup IS NULL OR @DecisionOther IS NULL)
         RAISERROR('a seed row of Reset Database was not found', 16, 1);
@@ -278,12 +278,12 @@ BEGIN TRY
     IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
     SET @QaMgmt = (SELECT UserId FROM Users WHERE LoginName = 'qa_mgmt');
 
-    SET @Step = 'account qa_mdsec';
-    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditUser @Code = 'Save', @UserId = 0, @UserName = 'QA MD Secretariat', @DepartmentId = @DeptSec,
-        @DesignationId = @Design, @ManagerId = NULL, @RoleId = @RoleMdSec, @EmailId = 'qa_mdsec@example.invalid', @LoginName = 'qa_mdsec',
-        @Password = '$(H_mdsec)', @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now, @UpdatedBy = @Sys;
+    SET @Step = 'account qa_executive';
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditUser @Code = 'Save', @UserId = 0, @UserName = 'QA Executive', @DepartmentId = @DeptSec,
+        @DesignationId = @Design, @ManagerId = NULL, @RoleId = @RoleExecutive, @EmailId = 'qa_executive@example.invalid', @LoginName = 'qa_executive',
+        @Password = '$(H_executive)', @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now, @UpdatedBy = @Sys;
     IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
-    SET @QaMdSec = (SELECT UserId FROM Users WHERE LoginName = 'qa_mdsec');
+    SET @QaExecutive = (SELECT UserId FROM Users WHERE LoginName = 'qa_executive');
 
     SET @Step = 'account qa_inactive';
     DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditUser @Code = 'Save', @UserId = 0, @UserName = 'QA Inactive', @DepartmentId = @DeptCredit,

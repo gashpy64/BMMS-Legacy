@@ -152,8 +152,8 @@
                     </Columns>
                 </asp:GridView>
             </div>
-            <%-- Step UN6c2b: the meaning of "In progress", visible, where no summary card shows it (the MD
-                 Secretariat has the statistics but no cards; or the cards could not be shown) --%>
+            <%-- Step UN6c2b: the meaning of "In progress", visible, where no summary card shows it (the
+                 Executive has the statistics but no cards; or the cards could not be shown) --%>
             <p id="pInProgressNote" runat="server" class="wb-dash-note" visible="false"></p>
         </asp:Panel>
     </div>

@@ -15,7 +15,7 @@
    committee, meetings, agenda items, minutes rows and action items (ZZ41...):
      * who may call each procedure: Controller and Management the two Minutes
        procedures, Management only the Followup one; Manager, User, Admin and
-       MD Secretariat Reason 4; an inactive, unknown or missing acting user
+       Executive Reason 4; an inactive, unknown or missing acting user
        Reason 8; a refused call returns no rows
      * the meeting list in every status, by MeetingNo, with the marks
        (Open, NULL and an unknown value: Draft (not finalised); F: Finalised;
@@ -139,7 +139,7 @@ DECLARE @rCtl INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'controller
 DECLARE @rMgr INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'manager' ORDER BY RoleId);
 DECLARE @rUser INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'user' ORDER BY RoleId);
 DECLARE @rMgmt INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'mgmt' ORDER BY RoleId);
-DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'md_sect' ORDER BY RoleId);
+DECLARE @rMd INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'executive' ORDER BY RoleId);
 DECLARE @Desig INT = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
 DECLARE @DecisionTypeId INT = (SELECT TOP 1 DecisionTypeId FROM Decision_Type ORDER BY DecisionTypeId);
@@ -191,7 +191,7 @@ BEGIN TRY
     VALUES ('ZZ41 user', @DeptA, @Desig, @Mgr, @rUser, 'zz41u@example.invalid', 'zz41usr', 'not-a-login', 1, @Now);
     SET @Usr = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
-    VALUES ('ZZ41 md secretariat', @DeptA, @Desig, NULL, @rMd, 'zz41s@example.invalid', 'zz41md', 'not-a-login', 1, @Now);
+    VALUES ('ZZ41 executive', @DeptA, @Desig, NULL, @rMd, 'zz41s@example.invalid', 'zz41md', 'not-a-login', 1, @Now);
     SET @Md = SCOPE_IDENTITY();
 
     INSERT INTO Committee (CommitteeCode, CommitteeName, IncorporationDate, StatusId, Board) VALUES ('Z41', 'ZZ step 41 committee', '2000-01-01', 1, 0);
@@ -279,7 +279,7 @@ BEGIN TRY
 
     DELETE FROM #MT; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO #MT EXEC spr_GetMinutesReportMeetingsAllStatus @CommitteeId = @C, @ActingUserId = @Md, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Meeting list, MD Secretariat: refused, no rows', 'Result 0, Reason 4, 0 rows',
+    INSERT INTO @T SELECT 'Meeting list, Executive: refused, no rows', 'Result 0, Reason 4, 0 rows',
            'Result ' + CAST(@Res AS VARCHAR(2)) + ', Reason ' + CAST(@Rsn AS VARCHAR(3)) + ', ' + CAST((SELECT COUNT(*) FROM #MT) AS VARCHAR(12)) + ' rows';
 
     DELETE FROM #MT; SET @Res = NULL; SET @Rsn = NULL;

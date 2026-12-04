@@ -3,9 +3,9 @@
 - Title: Workflow: Minutes Life Cycle
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: FU3 (step 58: Update Minutes saves the whole Submit or nothing; a confirmed Followup keeps its decision and its action item (Reason 35); workflow diagram 1 and its table, workflow diagram 2 paragraph, the status table, the locks, the audit rows, the decision points); WF2e2 (the whole workflow: lanes, update, finalised, confirmed with the locks, the Followup, the audit rows, the status table, the decision points); user-ud1a
+- Applies to: RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); FU3 (step 58: Update Minutes saves the whole Submit or nothing; a confirmed Followup keeps its decision and its action item (Reason 35); workflow diagram 1 and its table, workflow diagram 2 paragraph, the status table, the locks, the audit rows, the decision points); WF2e2 (the whole workflow: lanes, update, finalised, confirmed with the locks, the Followup, the audit rows, the status table, the decision points); user-ud1a
 - Commit: ae9fbb8
-- Last updated by: FU3, based on ae9fbb8 (earlier: WF2e2, based on 8a1f3b7)
+- Last updated by: RN1, based on 59d93af (the role name and code); FU3, based on ae9fbb8 (earlier: WF2e2, based on 8a1f3b7)
 - Status: Draft
 - Verified against: for FU3: the step's diff (BMMS/Master/MinutesUpdate.aspx and .aspx.cs, BMMSBAL/MinutesMgr.cs and MeetingMgr.cs, BMMSDAL/MinutesDB.cs), Database/BMMS-Fix-ConfirmedDecision-Step58.sql (spr_UpdateMinutes, spr_GetConfirmedFollowupMinutes), Database/README.md (section Step FU3), the test result as given by the owner, 03-Program-to-Program/08-Minutes.md; for WF2e2: BMMS/XML/PageAccess.xml, BMMS/Master/MinutesUpdate.aspx.cs, MinutesFinalization.aspx.cs, MinutesConfirmation.aspx.cs, Followup.aspx.cs (CanSave, BindFollowup, btnSubmit_Click, btnActionTextSave_Click, btnReopenSave_Click, the messages), BMMSBAL/MeetingMgr.cs (MeetingChangeResult.RefusalMessage, MeetingChangeReason), BMMSBAL/ActionItemMgr.cs (signatures), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_UpdateMinutes, spr_UpdateAgendaShortText, spr_MinutesFinalizeByMeetingId, spr_MinutesConfirmByMeetingId, spr_SaveFollowupActionText, spr_SaveFollowupConfirmed, spr_ReopenFollowup, spr_GetFollowupList, fn_WorkflowState, fn_FunctionalUsers, fn_AgendaChangeRefusal, fn_MeetingDashboardState, fn_DashboardActionItemScope, spr_UpdateAttendance, spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman, columns.txt, constraints.txt, foreign-keys.txt), Database/README.md (sections Step 15, 16, 22, 23, UN6a, FU1, IU1), 03-Program-to-Program/08-Minutes.md
 - To confirm: (1) a Directions or Actual Resolution save counts a minute as updated (08-Minutes.md, "Refusal paths", the Differs line): owner decision pending (WF2e2)
@@ -23,7 +23,7 @@ Who takes part, from BMMS/XML/PageAccess.xml and the checks of the pages:
   finalized or confirmed. A Manager opens the minutes reports for his departments (finalized and confirmed meetings only).
 - Management: opens no minutes page and not the Followup page; reads the minutes report in every minutes status and the Followup reports
   (Report/Followup.aspx); on the Dashboard sees every action item and cannot change it (09-Dashboard-and-Alerts, 10-Reports).
-- MD Secretariat: opens the Followup page and reads it (the list, the Action Text as View); every save is refused for this role.
+- Executive: opens the Followup page and reads it (the list, the Action Text as View); every save is refused for this role.
 - Admin: takes no part. No minutes page, no action item row, no Followup page.
 - Database: decides every refusal, sets the meeting status, writes the action items and their rows.
 
@@ -118,7 +118,7 @@ flowchart TB
         k4(["Reopen a confirmed row with a reason"])
         k5(["Told why not done"])
     end
-    subgraph MDS["MD Secretariat"]
+    subgraph MDS["Executive"]
         m1(["View the list and the Action Text, cannot change"])
     end
     subgraph Database
@@ -143,7 +143,7 @@ flowchart TB
 
 | From | To | Data | Notes |
 |---|---|---|---|
-| Controller, MD Secretariat | spr_GetFollowupList | The filters kept at View | Both roles read; any other role, an inactive user or the system account gets no rows (Reason 4, 8, 12) and the page says so |
+| Controller, Executive | spr_GetFollowupList | The filters kept at View | Both roles read; any other role, an inactive user or the system account gets no rows (Reason 4, 8, 12) and the page says so |
 | Controller | spr_SaveFollowupActionText | Item, Action Text | Only the text is written; a confirmed item is refused (Reason 26) |
 | Controller | spr_SaveFollowupConfirmed | The rows changed from Pending to Confirmed, in one list | One transaction, all or nothing; a list that cannot be read or an unknown item refuses the whole call (Reason 4); a row already confirmed is skipped and counted |
 | Controller | spr_ReopenFollowup | Item, reason | The reason must not be blank (at most 500 characters, checked by the page first); a not confirmed item gives Reason 27 |
@@ -185,8 +185,8 @@ spr_ReopenFollowup, foreign-keys.txt; Database/README.md (step FU1).
 | Whether Confirm runs | Page, Database | Only from F (Reason 3, detail Open when the minutes are not finalized); Minutes rows must exist (page) | spr_MinutesConfirmByMeetingId, MinutesConfirmation.aspx.cs |
 | What F and C lock | Database | See "The locks at each status" | the procedures named there |
 | Which meetings a Finalize or Confirm page offers | Page | Finalize: MinutesStatus other than F and C; Confirm: F | MeetingMgr.GetMeetingsToActOn |
-| Who may Confirm, Reopen or save the Action Text of a Followup | Database | An active Controller that is not the system account (Reason 12, 8, 4); an item that is confirmed cannot have its text saved (26); only a confirmed item can be reopened (27); the MD Secretariat reads only | spr_SaveFollowupConfirmed, spr_SaveFollowupActionText, spr_ReopenFollowup, Followup.aspx.cs (CanSave shows or hides the buttons only) |
-| Who sees an action item on the Dashboard | Database | Controller and Management: every item; Manager and User: items of their departments once the meeting is F or C; MD Secretariat and Admin: none | fn_DashboardActionItemScope |
+| Who may Confirm, Reopen or save the Action Text of a Followup | Database | An active Controller that is not the system account (Reason 12, 8, 4); an item that is confirmed cannot have its text saved (26); only a confirmed item can be reopened (27); the Executive reads only | spr_SaveFollowupConfirmed, spr_SaveFollowupActionText, spr_ReopenFollowup, Followup.aspx.cs (CanSave shows or hides the buttons only) |
+| Who sees an action item on the Dashboard | Database | Controller and Management: every item; Manager and User: items of their departments once the meeting is F or C; Executive and Admin: none | fn_DashboardActionItemScope |
 
 ## Drawn from
 

@@ -105,7 +105,7 @@ change anything, and "Cannot" means your role has no access to it.
 | Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Can | You share these screens with the Admin. |
 | Notice and Send Mail (Reports menu) | Can | Only you use these screens. |
 | Update Minutes, Finalize Minutes, Minutes Confirmation (Minutes menu) | Can | Only you use these screens. |
-| Followup | Can | You set the Status of a followup, confirm it and reopen it. MD Secretariat only reads the Followup page. |
+| Followup | Can | You set the Status of a followup, confirm it and reopen it. Executive only reads the Followup page. |
 | Reports (Reports menu) | Can | All the reports. |
 | Department Master, Designation Master, Member Type, Subject Type, Decision Type and User Master (Master menu) | Cannot | The Admin uses these screens. |
 | The Admin menu: Reset Password, Backup Database, SMTP Configuration, System Settings, Audit Trail, Reset Database | Cannot | The Admin uses these screens. |
@@ -364,7 +364,7 @@ labels sit above the fields. On a window 1240 pixels wide or narrower the cards 
 ### Followup
 
 Purpose: to read the follow-up decisions of the meetings, to change the action text of a decision, to mark
-decisions as Confirmed and to reopen a confirmed decision. You are the only role that can save on this screen. (MD Secretariat
+decisions as Confirmed and to reopen a confirmed decision. You are the only role that can save on this screen. (Executive
 opens the same screen to read it.)
 
 Open it from the Minutes menu, item Followup. The breadcrumb reads "Minutes / Followup", the page title is
@@ -475,8 +475,9 @@ buttons "Print", "Export to Excel (CSV)" and "Export to PDF" above them:
   "Controller(s)" and "Rule note". Managers who approve are listed as "Any one of: [names]", because any one of them
   can decide.
 - "Read-only access": the roles that only read, with the people who hold each role and what each can read. Management
-  reads "Dashboard (read only), Minutes report, Followup report, Followup Summary report". MD Secretariat reads
-  "Dashboard, Followup page (read only)". These roles approve nothing.
+  reads "Dashboard (read only), Minutes report, Followup report, Followup Summary report". Executive reads
+  "Dashboard, Followup page (read only)". These roles approve nothing. The role names are read as they are today, so
+  the matrix shows Executive for earlier dates as well, also for dates when the role was named MD Secretariat.
 
 How to read the rows:
 
@@ -514,6 +515,9 @@ In the Change log view you choose:
 The columns are "Changed on", "Changed by", "Change", "User", "Department or setting", "Old value", "New value" and
 "Source". "Source" is "Recorded" for a change saved after the log was started, and "From history" or "From audit
 trail" for a change taken from older records when the log was started. A save that changes nothing leaves no row.
+
+Change log rows saved before the role MD Secretariat was renamed Executive keep the old name; they are not changed
+afterwards.
 
 Print, Export to Excel (CSV) and Export to PDF work for the view you are in, with the rows you chose. Print uses a
 landscape page without the header, the menu, the filters and the buttons. In the Excel (CSV) file a cell that starts

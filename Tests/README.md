@@ -47,7 +47,7 @@ pwsh -NoProfile -File Tests/_runner/Run-Tests.ps1 -Pack access-matrix
   rules, files and rows: `Tests\packs\dashboard\README.md`. About two and a half minutes. Step UN6d: the Action Item
   Details panel by role (Submit and Cancel for the Controller, the Manager and the User; Close and the read-only line
   for Management) and the "saved" message with the list read again.
-- `-Pack followup` (step UN6d): the Followup page by role: the MD Secretariat reads only (no Save, no Submit, the ticks
+- `-Pack followup` (step UN6d): the Followup page by role: the Executive reads only (no Save, no Submit, the ticks
   disabled, the read-only line), the Controller's Save and Submit with their success messages. Its rules, files and
   checks: `Tests\packs\followup\README.md`.
 - `-Pack page-assets` (step UN6e): on ten pages (the sign-in page, the Dashboard of the Controller, a Manager and a
@@ -67,7 +67,7 @@ pwsh -NoProfile -File Tests/_runner/Run-Tests.ps1 -Pack access-matrix
   qa_admin the Reporting Person list of User Master for HRD and for Credit. It saves nothing and posts no department that
   is not offered (the database's refusals are in the step 54 Test script). About a minute. Its rules, files and checks:
   `Tests\packs\manager-scope\README.md`.
-- `-Pack session-check` (step RA1d): while qa_mdsec, qa_manager2 and qa_user2 are signed in, qa_admin changes a
+- `-Pack session-check` (step RA1d): while qa_executive, qa_manager2 and qa_user2 are signed in, qa_admin changes a
   role, adds a department and deactivates a user in User Master; each one's next click (for qa_manager2 a
   Dashboard filter, an UpdatePanel postback) lands on the sign-in page with its fixed message and a new
   ASP.NET_SessionId cookie, and the page access log has one SESSION-ENDED line each; qa_ctrl, unchanged, is never
@@ -198,7 +198,7 @@ BMMS_Quality holds only the seed rows of Reset Database and the fixture
 | qa_user | User | Credit, manager qa_manager |
 | qa_user2 | User | HRD, manager qa_manager2 |
 | qa_mgmt | Management | Secretarial |
-| qa_mdsec | MD Secretariat | Secretarial |
+| qa_executive | Executive | Secretarial |
 | qa_inactive | User, inactive | Credit |
 
 The six seeded users of Reset Database (step 61: one per role, all of department Admin, D001) are

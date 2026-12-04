@@ -1,7 +1,7 @@
 # Followup pack (steps UN6d and FU1)
 
 The pack proves on every run that the Followup page (Master/Followup.aspx) lets the Controller save, confirm
-and reopen, and lets the MD Secretariat read only (owner decisions UN6d, 2026-11-15, and FU1, 2026-11-16;
+and reopen, and lets the Executive read only (owner decisions UN6d, 2026-11-15, and FU1, 2026-11-16;
 Database\README.md, sections "Step UN6d" and "Step FU1"). The saves are decided on the server
 (BMMS-Fix-FollowupSave-Step46.sql, BMMS-Fix-FollowupFinal-Step47.sql); the pack checks what each role sees and
 that the Controller's saves work.
@@ -38,14 +38,14 @@ meeting date boxes are not used by the list's query; see "Known items for later 
      the panel; a reason with "<b": `Remove the "<" or "&#" from the reason, then save again.` in the panel (the browser's check; nothing is sent); the reason `QA reopen & "check" 'quotes'` with spaces around it: "The followup was
      reopened." as a success; the row Pending with the drop-down, "Reopened by QA Controller (qa_ctrl) on
      [date]: QA reopen & "check" 'quotes'" (the text as typed, trimmed, shown as text), "Edit", no Reopen.
-2. qa_mdsec (MD Secretariat), after the Controller: the five rows, the line "You can read the followups. Your
+2. qa_executive (Executive), after the Controller: the five rows, the line "You can read the followups. Your
    role cannot change them." above the list, no Submit, no drop-down and no Reopen anywhere, "View" on each
    row, every row "Pending", the reopen line on QA1-00005-001. The action text of the first row: ":: View
    Action Text", no Save, Close, the read-only line inside the panel; Close closes the panel without a message.
 
 Not in the pack:
 
-- A Save, Submit or Reopen forged for the MD Secretariat: the page does not render the controls, and a post for
+- A Save, Submit or Reopen forged for the Executive: the page does not render the controls, and a post for
   a control the page did not render is refused by ASP.NET's event validation before the page runs (which writes
   the error log and fails a run). The server's refusal of every role but an active Controller, the system
   account, an inactive account, a refused Submit when one row is bad, Reason 26 (a confirmed item's action text)

@@ -22,7 +22,7 @@
 
    Part 2 runs in ONE transaction that is ROLLED BACK, with made-up data ZZ56:
    departments A, B, C; two Admins (made directly), a Controller, Management,
-   MD Secretariat, an inactive Controller; users added through
+   Executive, an inactive Controller; users added through
    spr_AddEditUser (a Manager of A and B, a User of A, a User to delete).
    Checked: who may read (six roles, an inactive and a missing user, 0, the
    system account; Reasons 4 and 8); the dates (the day before the history
@@ -265,7 +265,7 @@ DECLARE @rCtl INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'controller
 DECLARE @rMgr INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'manager');
 DECLARE @rUser INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'user');
 DECLARE @rMgmt INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'mgmt');
-DECLARE @rMds INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'md_sect');
+DECLARE @rMds INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'executive');
 DECLARE @Desig INT = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
 DECLARE @Start DATE = (SELECT HistoryStart FROM dbo.fn_GovernanceHistoryStart());
 DECLARE @DA INT, @DB INT, @DC INT, @Adm INT, @Adm2 INT, @Ctl INT, @Ctl0 INT, @Mgmt INT, @Mds INT, @Mgr INT, @Usr INT, @Del INT;
@@ -321,7 +321,7 @@ BEGIN TRY
     VALUES ('ZZ56 management', @DA, @Desig, NULL, @rMgmt, '', 'zz56mgmt', 'not-a-login', 1, @Now);
     SET @Mgmt = SCOPE_IDENTITY();
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn)
-    VALUES ('ZZ56 md secretariat', @DA, @Desig, NULL, @rMds, '', 'zz56mds', 'not-a-login', 1, @Now);
+    VALUES ('ZZ56 executive', @DA, @Desig, NULL, @rMds, '', 'zz56mds', 'not-a-login', 1, @Now);
     SET @Mds = SCOPE_IDENTITY();
 
     ---------------------------------------------------------------------------
@@ -577,7 +577,7 @@ BEGIN TRY
     ---------------------------------------------------------------------------
     -- Who may read, and the dates
     ---------------------------------------------------------------------------
-    INSERT INTO @T SELECT 'Who may read: Admin, Controller, system account 0; Manager, User, Management, MD Secretariat 4; inactive Controller, missing user, 0 8',
+    INSERT INTO @T SELECT 'Who may read: Admin, Controller, system account 0; Manager, User, Management, Executive 4; inactive Controller, missing user, 0 8',
            '0 0 0 4 4 4 4 8 8 8',
            (SELECT CAST(Reason AS VARCHAR(4)) FROM dbo.fn_GovernanceRefusal(@Adm, @Today)) + ' '
          + (SELECT CAST(Reason AS VARCHAR(4)) FROM dbo.fn_GovernanceRefusal(@Ctl, @Today)) + ' '
@@ -669,7 +669,7 @@ BEGIN TRY
     DELETE FROM @L; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO @L EXEC spr_GetGovernanceChangeLog @ActingUserId = @Mds, @From = @Today, @To = @Today, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
     SET @Txt = @Txt + ' ' + CAST(@Rsn AS VARCHAR(4)) + '/' + CAST((SELECT COUNT(*) FROM @L) AS VARCHAR(4));
-    INSERT INTO @T SELECT 'spr_GetGovernanceChangeLog refusals: From after To 34, To after today 34, From missing 34, MD Secretariat 4; no rows', '34/0 34/0 34/0 4/0', @Txt;
+    INSERT INTO @T SELECT 'spr_GetGovernanceChangeLog refusals: From after To 34, To after today 34, From missing 34, Executive 4; no rows', '34/0 34/0 34/0 4/0', @Txt;
 
     ROLLBACK TRANSACTION;
 END TRY

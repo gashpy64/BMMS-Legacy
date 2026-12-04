@@ -43,8 +43,8 @@ namespace BMMS.Master
         private const string ListInactiveMessage = "Your account is not active. Sign in again.";
 
         #region CanSave
-        // Step UN6d: only the Controller may change the followups; every other role that opens the page (MD
-        // Secretariat) reads them. This decides what the page SHOWS only (Save, Submit, the drop-downs, Reopen, the
+        // Step UN6d: only the Controller may change the followups; every other role that opens the page
+        // (Executive) reads them. This decides what the page SHOWS only (Save, Submit, the drop-downs, Reopen, the
         // read-only line); every save is decided on the server from the acting user id, with the role read from the
         // database.
         private bool CanSave
@@ -289,7 +289,7 @@ namespace BMMS.Master
         #region BindFollowup
         // Step FU1 (step 47): the list through spr_GetFollowupList (the rows and the order of the query before, with the
         // latest status row of each item), for the filters kept at View. The procedure decides from the acting user id
-        // (Controller or MD Secretariat); refused, the list is empty and a message says so. The meeting date boxes are
+        // (Controller or Executive); refused, the list is empty and a message says so. The meeting date boxes are
         // not used by the list, as before (Known items).
         private void BindFollowup(int UserId)
         {

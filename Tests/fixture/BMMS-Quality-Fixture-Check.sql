@@ -45,7 +45,7 @@ INSERT INTO @A VALUES ('qa_manager4', 'manager', 1, 2);   -- step UD1c
 INSERT INTO @A VALUES ('qa_user', 'user', 1, 1);
 INSERT INTO @A VALUES ('qa_user2', 'user', 1, 1);
 INSERT INTO @A VALUES ('qa_mgmt', 'mgmt', 1, 1);
-INSERT INTO @A VALUES ('qa_mdsec', 'md_sect', 1, 1);
+INSERT INTO @A VALUES ('qa_executive', 'executive', 1, 1);
 INSERT INTO @A VALUES ('qa_inactive', 'user', 0, 0);
 
 INSERT INTO @T (Name, Expected, Actual)
