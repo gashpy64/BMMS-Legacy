@@ -22,11 +22,15 @@ namespace BMMS.Master
             // Step RA1a: Admin only (role read from the database; ends the request otherwise)
             BMMS.Security.PageAccessModule.RequireRole("admin");
 
+            // Step UI3b: the tab title from PageSettings.xml
+            Common.InitSetup(className);
+
             if (!IsPostBack)
             {
+                MsgHide();
                 BindSqlBackup();
                 string destinationPath = Server.MapPath("~/Files/SqlBackup");
-                ltrlNote.Text = "<b>Note :</b> SQL Backup file was stored in the location of <b>" + destinationPath + @"\</b>";
+                ltrlNote.Text = "<b>Note :</b> Backup files are stored in <b>" + destinationPath + "</b>.";   // step UI3b wording; the folder path kept (D6)
             }
         }
         #endregion
@@ -34,12 +38,33 @@ namespace BMMS.Master
         #region btnBackupDatabase_Click
         protected void btnBackupDatabase_Click(object sender, EventArgs e)
         {
-            // Step RA1a: checked again before the action
+            // Step RA1a: checked again before the action. Step UI3b: outside the try below, so a refused
+            // request still ends with the refusal (RequireRole ends the request) and never with the failure message
             BMMS.Security.PageAccessModule.RequireRole("admin");
 
+            MsgHide();
+
+            // The prefix "SqlBakup-" is kept as it is (step UI3b, owner decision D2; Known item)
             string Backup_File_Name = "SqlBakup-" + System.DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss")  + ".bak";
             string destinationPath = Server.MapPath("~/Files/SqlBackup") + "\\" + Backup_File_Name;
-            Sql_Backup_Mgr.BackupDatabase(destinationPath);
+
+            // Step UI3b (D1): a failed backup (folder access, the 600-second timeout, Azure SQL Database) is written
+            // to the error log and shown on the page, instead of the general error page. Only the backup itself is
+            // inside the try; no Audit_Trail_SqlBackup row is written for a failed backup, as before.
+            try
+            {
+                Sql_Backup_Mgr.BackupDatabase(destinationPath);
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Utilities.LogUnhandledError(Context, className, "btnBackupDatabase_Click", ex);
+                MsgDisplay(BackupFailedMessage);
+                return;
+            }
 
             int User_Id = Convert.ToInt16(Session["UserId"].ToString());
             string User_IP_Address = Utilities.GetLocalIPAddress();
@@ -48,7 +73,25 @@ namespace BMMS.Master
             AuditTrail_Mgr.AddEditAuditTrailSqlBackup(Backup_File_Name, User_Id, User_IP_Address, Server_Url);
 
             BindSqlBackup();
-            //Response.Redirect(@"~/Default.aspx", false);
+            MsgDisplay(string.Format(BackupSavedMessage, HttpUtility.HtmlEncode(Backup_File_Name)), MessageKind.Success);
+        }
+        #endregion
+
+        #region Messages
+        // Step UI3b (owner decision D1): the file name only, not the folder
+        private const string BackupSavedMessage = "The database was backed up to the file {0}.";
+        private const string BackupFailedMessage = "The database could not be backed up. The error is in the error log. "
+            + "Try again; if it fails again, ask your BMMS support to check the backup folder.";
+
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
+        {
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
+            spanErrLogin.InnerHtml = errMsg;
+        }
+
+        private void MsgHide()
+        {
+            divErrLogin.Attributes.Add("class", "divErrorHide");
         }
         #endregion
 

@@ -129,7 +129,7 @@ After you sign in, BMMS opens the Dashboard. From the Dashboard on, the header a
 
 ### Your first sign-in
 
-Your Admin gives you your first password. When you sign in with the default password (a new account that the Admin gave the default password, or after the Admin has reset your password), BMMS does not open the Dashboard. It opens the screen ":: Change Password" at once.
+Your Admin gives you your first password. When you sign in with the default password (a new account that the Admin gave the default password, or after the Admin has reset your password), BMMS does not open the Dashboard. It opens the screen "Change Password" at once, with one card, "Change your password".
 
 1. Type the password you signed in with in "Old Password".
 2. Type your new password in "New Password". Follow the password rules below.
@@ -138,11 +138,11 @@ Your Admin gives you your first password. When you sign in with the default pass
 5. A box says "Your password changed successfully". Press OK.
 6. The sign-in page opens. Sign in with your new password.
 
-![":: Change Password" after signing in with the default password, the rules and the "Strength:" line visible](images/user-change-password-first.png)
+!["Change Password" after signing in with the default password, the rules and the "Strength:" line visible](images/user-change-password-first.png)
 
 ### Change your password at any time
 
-Click "Change Password" in the header. The screen ":: Change Password" has the same three boxes, "Old Password", "New Password" and "Confirm Password", and the button "Submit". When the change is saved, BMMS says "Successfully Saved". You stay signed in. Use the new password the next time you sign in.
+Click "Change Password" in the header. The screen "Change Password" (card "Change your password") has the same three boxes, "Old Password", "New Password" and "Confirm Password", and the button "Submit". When the change is saved, BMMS says "Successfully Saved". You stay signed in. Use the new password the next time you sign in.
 
 ### Password rules
 
@@ -1124,18 +1124,20 @@ the members tagged to the meeting.
 
 Who sees it: the Controller and the Admin.
 
-Open it from the Master menu, item Attendance. The screen is headed ":: Attendance" and has no breadcrumb.
+Open it from the Master menu, item Attendance. The screen is headed "Attendance", with "Master / Attendance" above the
+heading.
 
 Fields and buttons:
 
-- "Committee Name :" and "Meeting No :", both drop-downs with a star (*). Meeting No lists the meetings of the
+- In the card "Meeting": "Committee Name" and "Meeting No", both drop-downs with a star (*). Meeting No lists the meetings of the
   committee you chose. When you choose a meeting, the two lists and the buttons appear.
-- "Chairman Name :" (*): a drop-down ("-Select-", then the committee members). It is empty until you choose a
+- "Chairman Name" (*): a drop-down ("-Select-", then the committee members). It is empty until you choose a
   meeting. The chairman saved before is shown.
-- "Committee Members :" and "Meeting Members :": two lists with the columns Select, Member Name, Designation Name and
+- The cards "Committee Members" and "Meeting Members": two lists with the columns Select, Member Name, Designation Name and
   Member Type Name. Tick Select on the row of each member who was present. The tick in the heading of Select ticks or
-  unticks every row of that list. The attendance saved before is shown as ticks.
-- The buttons Update and Cancel. Cancel opens the Dashboard.
+  unticks every row of that list. The attendance saved before is shown as ticks. When a list has nobody, the card says
+  so: "This committee has no members on the meeting date." or "No members are tagged to this meeting."
+- The buttons Update and Cancel, below both cards. Update saves both lists and the chairman. Cancel opens the Dashboard.
 
 Steps:
 
@@ -1754,9 +1756,9 @@ The notice does not wait for the agenda and changes no status. See "Notice" unde
 1. Open "Attendance" in the Master menu. Choose the committee and the meeting.
 2. Choose the chairman.
 3. Tick every member who was present, in both lists. A member you leave unticked is saved as absent.
-4. Press Update and answer OK to "Do you want to Update Attendance?". BMMS says "Attendance Successfully Updated".
+4. Press Update, below both lists, and answer OK to "Do you want to Update Attendance?". BMMS says "Attendance Successfully Updated".
 
-Attendance is saved only for a meeting that is dated today or earlier, and only after the agenda of the meeting is finalized. See "Attendance" under "Screens".
+A list that has nobody says so: "This committee has no members on the meeting date." or "No members are tagged to this meeting.". Attendance is saved only for a meeting that is dated today or earlier, and only after the agenda of the meeting is finalized. See "Attendance" under "Screens".
 
 ### Update the minutes
 

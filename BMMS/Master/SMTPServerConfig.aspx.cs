@@ -20,6 +20,9 @@ namespace BMMS.Master
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step UI3b: the tab title from PageSettings.xml
+            Common.InitSetup(className);
+
             if (!IsPostBack)
             {
                 InitCtrlAttributes();

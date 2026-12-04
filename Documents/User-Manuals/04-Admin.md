@@ -55,7 +55,7 @@ After you sign in, BMMS opens the Dashboard. From the Dashboard on, the header a
 
 ### Your first sign-in
 
-Another Admin, or your organisation's BMMS support, gives you your first password. When you sign in with the default password (a new account that was given the default password, or after your password has been reset), BMMS does not open the Dashboard. It opens the screen ":: Change Password" at once.
+Another Admin, or your organisation's BMMS support, gives you your first password. When you sign in with the default password (a new account that was given the default password, or after your password has been reset), BMMS does not open the Dashboard. It opens the screen "Change Password" at once, with one card, "Change your password".
 
 1. Type the password you signed in with in "Old Password".
 2. Type your new password in "New Password". Follow the password rules below.
@@ -64,11 +64,11 @@ Another Admin, or your organisation's BMMS support, gives you your first passwor
 5. A box says "Your password changed successfully". Press OK.
 6. The sign-in page opens. Sign in with your new password.
 
-![":: Change Password" after signing in with the default password, the rules and the "Strength:" line visible](images/user-change-password-first.png)
+!["Change Password" after signing in with the default password, the rules and the "Strength:" line visible](images/user-change-password-first.png)
 
 ### Change your password at any time
 
-Click "Change Password" in the header. The screen ":: Change Password" has the same three boxes, "Old Password", "New Password" and "Confirm Password", and the button "Submit". When the change is saved, BMMS says "Successfully Saved". You stay signed in. Use the new password the next time you sign in.
+Click "Change Password" in the header. The screen "Change Password" (card "Change your password") has the same three boxes, "Old Password", "New Password" and "Confirm Password", and the button "Submit". When the change is saved, BMMS says "Successfully Saved". You stay signed in. Use the new password the next time you sign in.
 
 ### Password rules
 
@@ -494,12 +494,12 @@ Messages and what to do:
 
 Purpose: sets the password of a user back to the default password and tells the user by mail. Only you use this screen.
 
-Fields and buttons: the heading ":: Reset Password"; the drop-down "User :" and the button "Reset Password". The drop-down
+Fields and buttons: the heading "Reset Password", with "Admin / Reset Password" above it; in the card "Choose a user", the drop-down "User" and the button "Reset Password". The drop-down
 lists the active and the inactive users by name and login; an inactive user is marked "(inactive)". When you choose a user, their details are shown under the drop-down and the button appears.
 
 Steps:
 
-1. Choose the user in the "User :" drop-down.
+1. Choose the user in the "User" drop-down.
 2. Press "Reset Password" and answer "OK" to "Are you sure to reset password?".
 
 Messages and what to do:
@@ -1019,18 +1019,20 @@ the members tagged to the meeting.
 
 Who sees it: the Controller and the Admin.
 
-Open it from the Master menu, item Attendance. The screen is headed ":: Attendance" and has no breadcrumb.
+Open it from the Master menu, item Attendance. The screen is headed "Attendance", with "Master / Attendance" above the
+heading.
 
 Fields and buttons:
 
-- "Committee Name :" and "Meeting No :", both drop-downs with a star (*). Meeting No lists the meetings of the
+- In the card "Meeting": "Committee Name" and "Meeting No", both drop-downs with a star (*). Meeting No lists the meetings of the
   committee you chose. When you choose a meeting, the two lists and the buttons appear.
-- "Chairman Name :" (*): a drop-down ("-Select-", then the committee members). It is empty until you choose a
+- "Chairman Name" (*): a drop-down ("-Select-", then the committee members). It is empty until you choose a
   meeting. The chairman saved before is shown.
-- "Committee Members :" and "Meeting Members :": two lists with the columns Select, Member Name, Designation Name and
+- The cards "Committee Members" and "Meeting Members": two lists with the columns Select, Member Name, Designation Name and
   Member Type Name. Tick Select on the row of each member who was present. The tick in the heading of Select ticks or
-  unticks every row of that list. The attendance saved before is shown as ticks.
-- The buttons Update and Cancel. Cancel opens the Dashboard.
+  unticks every row of that list. The attendance saved before is shown as ticks. When a list has nobody, the card says
+  so: "This committee has no members on the meeting date." or "No members are tagged to this meeting."
+- The buttons Update and Cancel, below both cards. Update saves both lists and the chairman. Cancel opens the Dashboard.
 
 Steps:
 
@@ -1259,31 +1261,34 @@ Purpose: to make a backup copy of the BMMS database, and to keep a list of the b
 
 Who sees it: only you, the Admin.
 
-Open it from the Admin menu, item Backup Database. The screen is headed ":: Backup Database" and has no breadcrumb.
+Open it from the Admin menu, item Backup Database. The screen is headed "Backup Database", with "Admin / Backup Database"
+above the heading.
 
 Fields and buttons:
 
-- The button "Backup Database". Under it a note, which begins "Note :", says where the backup files are kept. Read the
-  note on the screen: it names the folder on the BMMS server.
-- A list of the backups made. The columns are S.No., Backup File Name, Backup By, Backup Date Time and User IP
+- The card "Backup": a note, which begins "Note : Backup files are stored in", names the folder on the BMMS server
+  where the backup files are kept. Under the note, the button "Backup Database".
+- The card "Backups": the list of the backups made. The columns are S.No., Backup File Name, Backup By, Backup Date Time and User IP
   Address. Backup By shows the name and the login of the person who made the backup ("Name (login)"). Click a column
   heading to sort the list. When no backup was made, the list says "No such records found".
 
 Steps:
 
 1. Press "Backup Database".
-2. Answer OK to "Are you sure to Create Database Backup?".
-3. Look at the list: the new backup is one more row. Its file name starts with "SqlBakup-", followed by the date and the
-   time of the backup.
+2. Answer OK to "Do you want to back up the database now? This can take a few minutes.".
+3. Wait for the message "The database was backed up to the file ...", which names the new file. The new backup is one
+   more row in the list. Its file name starts with "SqlBakup-", followed by the date and the time of the backup.
 
 Messages and what to do:
 
-- BMMS shows no message after the button. The new row in the list shows that the backup was made. If no new row
-  appears, tell your organisation's BMMS support.
+- "The database was backed up to the file ...": the backup was made; the message names the file.
+- "The database could not be backed up. The error is in the error log. Try again; if it fails again, ask your BMMS
+  support to check the backup folder.": no backup was made and no row was added to the list. You stay on the same
+  screen. Try once more; if it fails again, tell your organisation's BMMS support.
 
 Notes: the backup file stays in the folder that the note names. Reset Database deletes the list but not the files: see
 "Reset Database". A backup holds all the data of BMMS: keep the folder and any copies where only authorised people can
-read them. If the backup fails, BMMS shows its error page; tell your organisation's BMMS support.
+read them.
 
 Regular backups: your organisation owns the regular backups of BMMS. Make one every day at a fixed time. Your
 organisation's BMMS support can set up a daily backup on the server that runs by itself; this screen is for a backup
@@ -1296,8 +1301,8 @@ one, the sender address and an address that gets a blind copy.
 
 Who sees it: only you, the Admin.
 
-Open it from the Admin menu, item SMTP Configuration. The screen is headed ":: SMTP Server Configuration" and has no
-breadcrumb.
+Open it from the Admin menu, item SMTP Configuration. The screen is headed "SMTP Configuration", with "Admin / SMTP
+Configuration" above the heading. The boxes are in the card "Mail server".
 
 Fields and buttons:
 
@@ -1339,16 +1344,17 @@ for all users or for one user. Nothing on the screen can be changed.
 
 Who sees it: only you, the Admin.
 
-Open it from the Admin menu, item Audit Trail. The screen is headed ":: Audit Trail Report" and has no breadcrumb.
+Open it from the Admin menu, item Audit Trail. The screen is headed "Audit Trail", with "Admin / Audit Trail" above the
+heading. The boxes are in the card "Find changes" and the list in the card "Changes".
 
 Fields and buttons:
 
-- "From Date :" (*) and "To Date :". Both start with today's date. You cannot type in them: press the small calendar
+- "From Date" (*) and "To Date". Both start with today's date. You cannot type in them: press the small calendar
   picture and choose the date (dd-MMM-yyyy).
-- "User :": "- All -", then every user, also the inactive users and the protected system account, written "Name
+- "User": "- All -", then every user, also the inactive users and the protected system account, written "Name
   (login)" (with " (inactive)" after an inactive user).
 - The button Submit.
-- The list under the boxes. The columns are S.No., Audit Table, Key Field, Key Value, Field Name, Update By and Update
+- The list under the boxes. It grows with the screen: scroll the page to see all the rows. The columns are S.No., Audit Table, Key Field, Key Value, Field Name, Update By and Update
   On. Update By shows "Name (login)", or "(unknown user)" for a user that no longer exists. Update On shows the date
   and the time, for example 30-11-2026 12:14:22 PM. Click a column heading to sort the list.
   When nothing was recorded for your choice, the list says "No such records found".
@@ -1447,7 +1453,7 @@ A user with history cannot be deleted: deactivate the user instead. See "User Ma
 
 ### Reset a password
 
-1. Open "Reset Password" in the Admin menu. Choose the user in the "User :" drop-down.
+1. Open "Reset Password" in the Admin menu. Choose the user in the "User" drop-down.
 2. Press "Reset Password" and answer OK to "Are you sure to reset password?".
 3. BMMS says "The password was reset to the default password. A mail was sent to the user." The password is now the default password and the user is sent a mail.
 
@@ -1496,15 +1502,15 @@ BMMS starts with mail settings that send no real mail (the standard setting). Un
 ### Make a backup
 
 1. Open "Backup Database" in the Admin menu. Press "Backup Database".
-2. Answer OK to "Are you sure to Create Database Backup?".
-3. Look at the list: the new backup is one more row. Its file name starts with "SqlBakup-", followed by the date and the time of the backup.
+2. Answer OK to "Do you want to back up the database now? This can take a few minutes.".
+3. The message "The database was backed up to the file ..." names the new file, and the list has one more row. The file name starts with "SqlBakup-", followed by the date and the time of the backup.
 
-BMMS shows no message after the button. See "Backup Database" under "Screens".
+If the message says that the database could not be backed up, no backup was made. See "Backup Database" under "Screens".
 
 ### Read the Audit Trail
 
 1. Open "Audit Trail" in the Admin menu. The list shows the records of today for all users.
-2. To look at another period or one user, choose "From Date :" and "To Date :" with the small calendar picture, choose the "User :" and press Submit.
+2. To look at another period or one user, choose "From Date" and "To Date" with the small calendar picture, choose the "User" and press Submit.
 
 Nothing on the screen can be changed. See "Audit Trail" under "Screens".
 
@@ -1573,7 +1579,7 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
 | "User Name and Password go together: fill both, or leave both empty for a mail server without login" (SMTP Configuration) | Only one of the two boxes is filled in. | Fill in both boxes, or empty both. |
 | "Invalid E-Mail Id" (SMTP Configuration) | From Mail Id must be one plain address. A name with an address in angle brackets, or several addresses, are refused. | Type one plain address in From Mail Id. |
 | A screen says that the item was saved but the mail could not be sent, and that the error is in the error log (for example "The agenda item was saved, but the mail could not be sent. The error is in the error log.") | BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings on SMTP Configuration, every mail fails. The item itself stays saved. | Enter the real mail settings. See "Enter the mail settings" under "Tasks by goal". |
-| Backup Database: no new row appears in the list, or BMMS shows its error page | BMMS shows no message after the button. The new row in the list shows that the backup was made. If the backup fails, BMMS shows its error page. | Tell your organisation's BMMS support. |
+| Backup Database: "The database could not be backed up." | No backup was made and no row was added to the list. | Try once more. If it fails again, tell your organisation's BMMS support: they check the backup folder. |
 | "Access denied" with the line "Your role does not have access to this page." | Your role does not use that page. | Press "Back to home" to return to the Dashboard. If you need the page, ask your organisation's BMMS support. |
 
 For other messages, see the Messages table of the screen concerned.

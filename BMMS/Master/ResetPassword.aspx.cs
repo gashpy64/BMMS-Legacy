@@ -28,6 +28,9 @@ namespace BMMS.Master
             // Step RA1a: Admin only (role read from the database; ends the request otherwise)
             BMMS.Security.PageAccessModule.RequireRole("admin");
 
+            // Step UI3b: the tab title from PageSettings.xml
+            Common.InitSetup(className);
+
             if (!IsPostBack)
             {
                 pnlResetPassword.Visible = false;

@@ -63,7 +63,7 @@ concern you. The first time you sign in, BMMS asks you to change your password b
 the dashboard.
 
 **Default password** - The first password of a new account, and the password an account has after the Admin has
-reset it. When you sign in with it, BMMS does not open the Dashboard: it opens the screen ":: Change Password" at
+reset it. When you sign in with it, BMMS does not open the Dashboard: it opens the screen "Change Password" at
 once, and you choose a new password. The mail that tells you about a reset does not contain the password; your
 Admin tells you the default password.
 

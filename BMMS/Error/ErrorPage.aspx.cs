@@ -37,6 +37,19 @@ namespace BMMS.Error
         // Session["ErrMsg"], so no exception text and nothing from the address reaches the browser
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step UI3b: the tab title "Error" from PageSettings.xml. Never lets the error page itself fail: on any
+            // failure the tab keeps the title it had
+            try
+            {
+                Common.InitSetup(className);
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+            }
         }
 
         #region btnExit_Click

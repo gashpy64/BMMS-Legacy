@@ -47,7 +47,7 @@ After you sign in, BMMS opens the Dashboard. From the Dashboard on, the header a
 
 ### Your first sign-in
 
-Your Admin gives you your first password. When you sign in with the default password (a new account that the Admin gave the default password, or after the Admin has reset your password), BMMS does not open the Dashboard. It opens the screen ":: Change Password" at once.
+Your Admin gives you your first password. When you sign in with the default password (a new account that the Admin gave the default password, or after the Admin has reset your password), BMMS does not open the Dashboard. It opens the screen "Change Password" at once, with one card, "Change your password".
 
 1. Type the password you signed in with in "Old Password".
 2. Type your new password in "New Password". Follow the password rules below.
@@ -56,11 +56,11 @@ Your Admin gives you your first password. When you sign in with the default pass
 5. A box says "Your password changed successfully". Press OK.
 6. The sign-in page opens. Sign in with your new password.
 
-![":: Change Password" after signing in with the default password, the rules and the "Strength:" line visible](images/user-change-password-first.png)
+!["Change Password" after signing in with the default password, the rules and the "Strength:" line visible](images/user-change-password-first.png)
 
 ### Change your password at any time
 
-Click "Change Password" in the header. The screen ":: Change Password" has the same three boxes, "Old Password", "New Password" and "Confirm Password", and the button "Submit". When the change is saved, BMMS says "Successfully Saved". You stay signed in. Use the new password the next time you sign in.
+Click "Change Password" in the header. The screen "Change Password" (card "Change your password") has the same three boxes, "Old Password", "New Password" and "Confirm Password", and the button "Submit". When the change is saved, BMMS says "Successfully Saved". You stay signed in. Use the new password the next time you sign in.
 
 ### Password rules
 
@@ -368,7 +368,7 @@ Each task below is a short list of what to do. For the detail of a screen, see i
 ### Sign in for the first time
 
 1. Open BMMS in your browser. On the card "Log in", type your User ID in "User ID" and the first password that your Admin gave you in "Password".
-2. Press "Log in". BMMS does not open the Dashboard. It opens the screen ":: Change Password" at once.
+2. Press "Log in". BMMS does not open the Dashboard. It opens the screen "Change Password" at once, with one card, "Change your password".
 3. Type the password you signed in with in "Old Password", your new password in "New Password" and the new password again in "Confirm Password". Follow "Password rules".
 4. Press "Submit". A box says "Your password changed successfully". Press OK.
 5. The sign-in page opens. Sign in with your new password.

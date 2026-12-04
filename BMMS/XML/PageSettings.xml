@@ -182,4 +182,39 @@
 		<pageURL>~/Report/GovernanceMatrix.aspx</pageURL>
 	</page>
 
+	<page Name="ChangePassword">
+		<pageTitle>Change Password</pageTitle>
+		<pageURL>~/Master/ChangePassword.aspx</pageURL>
+	</page>
+
+	<page Name="ChangePasswordFirst">
+		<pageTitle>Change Password</pageTitle>
+		<pageURL>~/ChangePasswordFirst.aspx</pageURL>
+	</page>
+
+	<page Name="ResetPassword">
+		<pageTitle>Reset Password</pageTitle>
+		<pageURL>~/Master/ResetPassword.aspx</pageURL>
+	</page>
+
+	<page Name="BackupDatabase">
+		<pageTitle>Backup Database</pageTitle>
+		<pageURL>~/Master/BackupDatabase.aspx</pageURL>
+	</page>
+
+	<page Name="SMTPServerConfig">
+		<pageTitle>SMTP Configuration</pageTitle>
+		<pageURL>~/Master/SMTPServerConfig.aspx</pageURL>
+	</page>
+
+	<page Name="AuditTrail">
+		<pageTitle>Audit Trail</pageTitle>
+		<pageURL>~/Report/AuditTrail.aspx</pageURL>
+	</page>
+
+	<page Name="ErrorPage">
+		<pageTitle>Error</pageTitle>
+		<pageURL>~/Error/ErrorPage.aspx</pageURL>
+	</page>
+
 </pageSettings>

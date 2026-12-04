@@ -998,6 +998,12 @@ body.wb .bmms-comment-by-line
 	color: var(--wb-text-muted);
 	font-size: 13px;
 }
+/* Step UI3b: a list of rules in the help style (the password rules of Change Password): the bullets inside the
+   card's padding */
+ul.wb-help.wb-help-list
+{
+	padding-left: calc(var(--wb-space-4) + 18px);
+}
 
 /* "Loading ..." box shown by UpdateProgress */
 .wb-page .divProgressImg
