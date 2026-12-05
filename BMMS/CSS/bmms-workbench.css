@@ -1568,28 +1568,6 @@ body.wb .wb-dash-status-line
 	max-width: 610px;
 	box-sizing: border-box;
 }
-/* Agenda Alert and Action Item Details: the label column 165 px and the field up to 550 px (were fixed widths);
-   text boxes never wider than their column */
-/* the panel body keeps its padding inside its width (it is outside .wb-page) */
-.wb-dash-pane
-{
-	box-sizing: border-box;
-}
-.wb-dash-pane .wb-dash-plabel
-{
-	width: 165px;
-}
-.wb-dash-pane .wb-dash-pfield
-{
-	width: calc(100% - 175px);
-	max-width: 550px;
-}
-.wb-dash-pane input[type="text"],
-.wb-dash-pane textarea
-{
-	max-width: 100%;
-	box-sizing: border-box;
-}
 @media (max-width: 1240px)
 {
 	.wb-dash
@@ -1603,19 +1581,6 @@ body.wb .wb-dash-status-line
 			"meetings"
 			"alerts"
 			"actions";
-	}
-}
-@media (max-width: 720px)
-{
-	.wb-dash-pane .divRowLeft,
-	.wb-dash-pane .divRowRight,
-	.wb-dash-pane .wb-dash-plabel,
-	.wb-dash-pane .wb-dash-pfield
-	{
-		float: none;
-		width: 100%;
-		max-width: none;
-		text-align: left;
 	}
 }
 /* Step UI3a: the panels of a page in the Masters' look (Followup: Actual Resolution, Action Text, Reopen). The shared
@@ -1649,6 +1614,26 @@ body.wb .wb-dash-status-line
 .wb-actions.wb-actions-flush
 {
 	padding-left: 0;
+}
+/* Step UI3c: the Dashboard panels in the same look (Committee Alert, Meeting Alert, Agenda Alert, Action Item Details).
+   The title and the X (Close) button share the card header; X is a small secondary button. */
+.wb-dialog-header
+{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wb-space-3);
+}
+.wb-page .wb-dialog-header .wb-dialog-close
+{
+	min-width: 40px;
+	height: 32px;
+	padding: 0 var(--wb-space-3);
+}
+/* the buttons of the Committee and Meeting Alert card, under the rows of the panel that is shown */
+.wb-dialog-foot
+{
+	padding-top: 0;
 }
 /* Step UI3a: a toolbar that holds nothing takes no room (the list card of Followup: the read-only line and Submit
    are not rendered for every role and state) */

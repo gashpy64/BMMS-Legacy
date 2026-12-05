@@ -236,126 +236,90 @@
             <cc1:ModalPopupExtender ID="MpCommittee" TargetControlID="btnShowPopup" runat="server"
                 PopupControlID="pnlAlert" BackgroundCssClass="modalBackground">
             </cc1:ModalPopupExtender>
-            <%-- Step UN6b: was Width="610px"; at most 610 px, never wider than the window --%>
-            <asp:Panel ID="pnlAlert" runat="server" CssClass="wb-dash-popup" Style="height: 500px;">
-                <div style="float: left; width: 100%; background-color: White; padding-top: 10px;">
-                    <asp:Panel ID="pnlCommittee" runat="server">
-                        <div class="formContent">
-                            <div class="formPanel">
-                                <div class="divHeader">
-                                    :: Committee Alert</div>
-                                <div class="divRow">
-                                    <div class="divRow">
-                                        <div class="divRow">
-                                            <div class="divRowLeft">
-                                                Committee Code :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtCommitteeCode" runat="server" ReadOnly="true"></asp:TextBox>
-                                                <asp:HiddenField ID="hdnCommitteeId" runat="server" />
-                                            </div>
+            <%-- Step UN6b: was Width="610px"; at most 610 px, never wider than the window. Step UI3c: a card in the
+                 Masters' look (wb-dialog, as the Followup panels of step UI3a); the fixed height of 500 px is gone,
+                 the card is as tall as its rows --%>
+            <asp:Panel ID="pnlAlert" runat="server" CssClass="wb-dash-popup">
+                <div class="wb-dialog">
+                    <div class="wb-page wb-page-fit">
+                        <div class="wb-card">
+                            <asp:Panel ID="pnlCommittee" runat="server">
+                                <div class="wb-card-header">
+                                    Committee Alert</div>
+                                <div class="wb-card-body">
+                                    <div class="wb-row">
+                                        <asp:Label runat="server" AssociatedControlID="txtCommitteeCode" CssClass="wb-label">Committee Code</asp:Label>
+                                        <div class="wb-field">
+                                            <asp:TextBox ID="txtCommitteeCode" runat="server" ReadOnly="true"></asp:TextBox>
+                                            <asp:HiddenField ID="hdnCommitteeId" runat="server" />
                                         </div>
                                     </div>
-                                    <div class="divRow">
-                                        <div class="divRow">
-                                            <div class="divRowLeft">
-                                                Committee Name :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtCommitteeName" runat="server" ReadOnly="true"></asp:TextBox>
-                                            </div>
+                                    <div class="wb-row">
+                                        <asp:Label runat="server" AssociatedControlID="txtCommitteeName" CssClass="wb-label">Committee Name</asp:Label>
+                                        <div class="wb-field">
+                                            <asp:TextBox ID="txtCommitteeName" runat="server" ReadOnly="true"></asp:TextBox>
                                         </div>
                                     </div>
-                                    <div class="divRow">
-                                        <div class="divRow">
-                                            <div class="divRowLeft">
-                                                Incorporation Date :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtIncorporationDate" runat="server" ReadOnly="true"></asp:TextBox>
-                                            </div>
+                                    <div class="wb-row">
+                                        <asp:Label runat="server" AssociatedControlID="txtIncorporationDate" CssClass="wb-label">Incorporation Date</asp:Label>
+                                        <div class="wb-field">
+                                            <asp:TextBox ID="txtIncorporationDate" runat="server" ReadOnly="true"></asp:TextBox>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </asp:Panel>
-                    <asp:Panel ID="pnlMeeting" runat="server">
-                        <div class="formContent">
-                            <div class="formPanel">
-                                <div class="divHeader">
-                                    :: Meeting Alert</div>
-                                <div class="divRow">
-                                    <div class="divRow">
-                                        <div class="divRow">
-                                            <div class="divRowLeft">
-                                                Meeting No :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtMeetingNo" runat="server" MaxLength="6" ReadOnly="true"></asp:TextBox>
-                                                <asp:HiddenField ID="hdnMeetingId" runat="server" />
-                                            </div>
+                            </asp:Panel>
+                            <asp:Panel ID="pnlMeeting" runat="server">
+                                <div class="wb-card-header">
+                                    Meeting Alert</div>
+                                <div class="wb-card-body">
+                                    <div class="wb-row">
+                                        <asp:Label runat="server" AssociatedControlID="txtMeetingNo" CssClass="wb-label">Meeting No</asp:Label>
+                                        <div class="wb-field">
+                                            <asp:TextBox ID="txtMeetingNo" runat="server" MaxLength="6" ReadOnly="true"></asp:TextBox>
+                                            <asp:HiddenField ID="hdnMeetingId" runat="server" />
                                         </div>
                                     </div>
-                                    <div class="divRow">
-                                        <div class="divRow">
-                                            <div class="divRowLeft">
-                                                Committee Name :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtCommittee" runat="server" ReadOnly="true"></asp:TextBox>
-                                            </div>
+                                    <div class="wb-row">
+                                        <asp:Label runat="server" AssociatedControlID="txtCommittee" CssClass="wb-label">Committee Name</asp:Label>
+                                        <div class="wb-field">
+                                            <asp:TextBox ID="txtCommittee" runat="server" ReadOnly="true"></asp:TextBox>
                                         </div>
                                     </div>
-                                    <div class="divRow">
-                                        <div class="divRow">
-                                            <div class="divRowLeft">
-                                                Venue :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtVenue" runat="server" TextMode="MultiLine" Height="50px" ReadOnly="true"></asp:TextBox>
-                                            </div>
+                                    <div class="wb-row">
+                                        <asp:Label runat="server" AssociatedControlID="txtVenue" CssClass="wb-label">Venue</asp:Label>
+                                        <div class="wb-field">
+                                            <asp:TextBox ID="txtVenue" runat="server" TextMode="MultiLine" Height="50px" ReadOnly="true"></asp:TextBox>
                                         </div>
                                     </div>
-                                    <div class="divRow">
-                                        <div class="divRow">
-                                            <div class="divRowLeft">
-                                                Meeting Date :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtMeetingDate" runat="server" ReadOnly="true"></asp:TextBox>
-                                            </div>
+                                    <div class="wb-row">
+                                        <asp:Label runat="server" AssociatedControlID="txtMeetingDate" CssClass="wb-label">Meeting Date</asp:Label>
+                                        <div class="wb-field">
+                                            <asp:TextBox ID="txtMeetingDate" runat="server" ReadOnly="true"></asp:TextBox>
                                         </div>
                                     </div>
-                                    <div class="divRow">
-                                        <div class="divRow">
-                                            <div class="divRowLeft">
-                                                Meeting Time :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtMeetingTime" CssClass="txtTimeFormat" runat="server" ReadOnly="true"></asp:TextBox>
-                                                Hrs.
-                                            </div>
+                                    <div class="wb-row">
+                                        <asp:Label runat="server" AssociatedControlID="txtMeetingTime" CssClass="wb-label">Meeting Time</asp:Label>
+                                        <div class="wb-field">
+                                            <asp:TextBox ID="txtMeetingTime" CssClass="txtTimeFormat" runat="server" ReadOnly="true"></asp:TextBox>
+                                            <span class="wb-unit">Hrs.</span>
                                         </div>
                                     </div>
-                                    <div class="divRow">
-                                        <div class="divRow">
-                                            <div class="divRowLeft">
-                                                Agenda Submission Date :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtAgendaSubmissionDate" runat="server" ReadOnly="true"></asp:TextBox>
-                                            </div>
+                                    <div class="wb-row">
+                                        <asp:Label runat="server" AssociatedControlID="txtAgendaSubmissionDate" CssClass="wb-label">Agenda Submission Date</asp:Label>
+                                        <div class="wb-field">
+                                            <asp:TextBox ID="txtAgendaSubmissionDate" runat="server" ReadOnly="true"></asp:TextBox>
                                         </div>
                                     </div>
                                 </div>
+                            </asp:Panel>
+                            <div class="wb-card-body wb-dialog-foot">
+                                <div class="wb-actions">
+                                    <asp:Button ID="btnClose" runat="server" Text="Close" CssClass="wb-btn wb-btn-secondary"
+                                        OnClick="btnClose_Click" />
+                                    <asp:Button ID="btnDeleteAlert" runat="server" Text="Remove from my list" CssClass="wb-btn wb-btn-secondary" OnClick="btnDeleteAlert_Click" />
+                                </div>
                             </div>
                         </div>
-                    </asp:Panel>
-                    <div style="float: left; width: 100%; height: 40px; text-align: center;">
-                        <asp:Button ID="btnClose" runat="server" Text="Close" CssClass="button" Width="50px"
-                            OnClick="btnClose_Click" />
-                        <asp:Button ID="btnDeleteAlert" runat="server" Text="Remove from my list" CssClass="button" OnClick="btnDeleteAlert_Click" />
                     </div>
                 </div>
             </asp:Panel>
@@ -393,6 +357,9 @@
                     <asp:Button ID="btnClose1" runat="server" Text="Close" Width="50px" />
                 </div>
             </asp:Panel>
+            <%-- Step UI3c: the Agenda Alert and Action Item Details panels as cards in the Masters' look (the shared
+                 popup frame MyPopupOuter / MyPopupContent / MyPopupContentInner, with wb-dialog as on Followup, step
+                 UI3a); one label and field row per field; X (Close) stays in the card header --%>
             <asp:Panel ID="pnlAgenda" runat="server" Style="background-color: White;">
                 <div class="MyPopupOuter">
                     <div class="MyPopupContent">
@@ -406,184 +373,139 @@
                                 </div>
                             </ProgressTemplate>
                         </asp:UpdateProgress>
-                        <div class="formContent wb-dash-pane">
-                            <div class="formPanel">
-                                <div class="divHeader">
-                                    <div style="float: left;">
-                                        :: Agenda Alert
+                        <div class="MyPopupContentInner wb-dialog">
+                            <div class="wb-page wb-page-fit">
+                                <div class="wb-card">
+                                    <div class="wb-card-header wb-dialog-header">
+                                        <span>Agenda Alert</span>
+                                        <asp:Button ID="Button1" runat="server" Text="X" ToolTip="Close" CssClass="wb-btn wb-btn-secondary wb-dialog-close"
+                                            aria-label="Close" OnClick="btnAgendaClose_Click" />
                                     </div>
-                                    <div style="float: right;">
-                                        <asp:Button ID="Button1" runat="server" Text="X" ToolTip="Close" CssClass="button"
-                                            OnClick="btnAgendaClose_Click" />
-                                    </div>
-                                </div>
-                                <div class="divRow">
-                                    <div class="divRow">
-                                        <div class="divRowLeft">
-                                            <div class="divRowLeft">
-                                                Agenda No :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtAgendaNo" runat="server" ReadOnly="true" Width="200px"></asp:TextBox>
+                                    <div class="wb-card-body">
+                                        <div class="wb-row">
+                                            <asp:Label runat="server" AssociatedControlID="txtAgendaNo" CssClass="wb-label">Agenda No</asp:Label>
+                                            <div class="wb-field">
+                                                <asp:TextBox ID="txtAgendaNo" runat="server" ReadOnly="true"></asp:TextBox>
                                                 <asp:HiddenField ID="hdnAgendaId" runat="server" />
                                             </div>
                                         </div>
-                                        <div class="divRowRight">
-                                            <div class="divRowLeft" style="width: 140px">
-                                                Subject No :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtSubjectNo" runat="server" ReadOnly="true" Width="200px"></asp:TextBox>
+                                        <div class="wb-row">
+                                            <asp:Label runat="server" AssociatedControlID="txtSubjectNo" CssClass="wb-label">Subject No</asp:Label>
+                                            <div class="wb-field">
+                                                <asp:TextBox ID="txtSubjectNo" runat="server" ReadOnly="true"></asp:TextBox>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="divRow">
-                                        <div class="divRowLeft">
-                                            <div class="divRowLeft">
-                                                Committee Name :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtAgendaCommittee" runat="server" ReadOnly="true" Width="200px"></asp:TextBox>
+                                        <div class="wb-row">
+                                            <asp:Label runat="server" AssociatedControlID="txtAgendaCommittee" CssClass="wb-label">Committee Name</asp:Label>
+                                            <div class="wb-field">
+                                                <asp:TextBox ID="txtAgendaCommittee" runat="server" ReadOnly="true"></asp:TextBox>
                                                 <asp:HiddenField ID="hdnAgendaCommittee" runat="server" />
                                             </div>
                                         </div>
-                                        <div class="divRowRight">
-                                            <div class="divRowLeft" style="width: 140px">
-                                                Meeting No :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtAgendaMeeting" runat="server" ReadOnly="true" Width="200px"></asp:TextBox>
+                                        <div class="wb-row">
+                                            <asp:Label runat="server" AssociatedControlID="txtAgendaMeeting" CssClass="wb-label">Meeting No</asp:Label>
+                                            <div class="wb-field">
+                                                <asp:TextBox ID="txtAgendaMeeting" runat="server" ReadOnly="true"></asp:TextBox>
                                                 <asp:HiddenField ID="hdnAgendaMeeting" runat="server" />
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="divRow">
-                                        <div class="divRowLeft">
-                                            <div class="divRowLeft">
-                                                Meeting Date :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtDateOfMeeting" runat="server" ReadOnly="true" Width="200px"></asp:TextBox>
+                                        <div class="wb-row">
+                                            <asp:Label runat="server" AssociatedControlID="txtDateOfMeeting" CssClass="wb-label">Meeting Date</asp:Label>
+                                            <div class="wb-field">
+                                                <asp:TextBox ID="txtDateOfMeeting" runat="server" ReadOnly="true"></asp:TextBox>
                                             </div>
                                         </div>
-                                        <div class="divRowRight">
-                                            <div class="divRowLeft" style="width: 140px">
-                                                Department :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtAgendaDepartment" runat="server" ReadOnly="true" Width="200px"></asp:TextBox>
+                                        <div class="wb-row">
+                                            <asp:Label runat="server" AssociatedControlID="txtAgendaDepartment" CssClass="wb-label">Department</asp:Label>
+                                            <div class="wb-field">
+                                                <asp:TextBox ID="txtAgendaDepartment" runat="server" ReadOnly="true"></asp:TextBox>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="divRow">
-                                        <div class="divRowLeft">
-                                            <div class="divRowLeft">
-                                                Subject Type :
-                                            </div>
-                                            <div class="divRowRight">
+                                        <div class="wb-row">
+                                            <asp:Label runat="server" AssociatedControlID="txtSubjectType" CssClass="wb-label">Subject Type</asp:Label>
+                                            <div class="wb-field">
                                                 <asp:TextBox ID="txtSubjectType" runat="server" ReadOnly="true"></asp:TextBox>
                                             </div>
                                         </div>
-                                        <div class="divRowRight">
-                                            <div class="divRowLeft">
+                                        <div class="wb-row">
+                                            <asp:Label runat="server" AssociatedControlID="txtShortText" CssClass="wb-label">Short Text</asp:Label>
+                                            <div class="wb-field">
+                                                <asp:TextBox ID="txtShortText" runat="server" ReadOnly="true" TextMode="MultiLine"></asp:TextBox>
                                             </div>
-                                            <div class="divRowRight">
+                                        </div>
+                                        <div class="wb-row">
+                                            <div class="wb-label">
+                                                Agenda Text</div>
+                                            <div class="wb-field">
+                                                <bmms:RichTextEditor ID="ftxtAgendaText" runat="server" Width="100%" Height="100px" ReadOnly="true" Label="Agenda Text" />
+                                                <a id="aAgendaText" runat="server" target="_blank">View</a>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="divRow">
-                                        <div class="divRowLeft wb-dash-plabel">
-                                            Short Text :
-                                        </div>
-                                        <div class="divRowRight wb-dash-pfield">
-                                            <asp:TextBox ID="txtShortText" runat="server" ReadOnly="true" TextMode="MultiLine"
-                                                Height="100px" Width="100%"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="divRow">
-                                        <div class="divRowLeft wb-dash-plabel">
-                                            Agenda Text :
-                                        </div>
-                                        <div class="divRowRight wb-dash-pfield">
-                                            <bmms:RichTextEditor ID="ftxtAgendaText" runat="server" Width="100%" Height="100px" ReadOnly="true" Label="Agenda Text" />
-                                            <a id="aAgendaText" runat="server" target="_blank">View</a>
-                                        </div>
-                                    </div>
-                                    <div class="divRow">
-                                        <div class="divRowLeft wb-dash-plabel">
-                                            Proposed Resolution :
-                                        </div>
-                                        <div class="divRowRight wb-dash-pfield">
-                                            <%--<asp:TextBox ID="txtProposedResolution" runat="server" ReadOnly="true" TextMode="MultiLine"
-                                            Height="100px" Width="100%"></asp:TextBox>--%>
-                                            <bmms:RichTextEditor ID="ftxtProposedResolution" runat="server" Width="100%" Height="100px" Label="Proposed Resolution" />
-                                        </div>
-                                    </div>
-                                    <div class="divRow">
-                                        <div class="divRowLeft wb-dash-plabel">
-                                            Files to be Attached :
-                                        </div>
-                                        <div class="divRowRight wb-dash-pfield">
-                                            <asp:GridView ID="grvAttachedFiles" runat="server" AutoGenerateColumns="False" ShowHeader="False"
-                                                CssClass="contentTable1" BorderStyle="None" BorderWidth="1px"
-                                                CellPadding="3" CellSpacing="2">
-                                                <Columns>
-                                                    <asp:TemplateField SortExpression="FilePath">
-                                                        <ItemTemplate>
-                                                            <a href='<%# HttpUtility.HtmlEncode(Eval("FilePath")) %>' target="_blank">
-                                                                <%# HttpUtility.HtmlEncode(Eval("DisplayName")) %>
-                                                            </a>
-                                                        </ItemTemplate>
-                                                    </asp:TemplateField>
-                                                </Columns>
-                                                <RowStyle CssClass="contentTabletd" />
-                                                <FooterStyle CssClass="contentTabletd" />
-                                                <PagerStyle HorizontalAlign="Center" />
-                                                <SelectedRowStyle CssClass="bmms-row-selected" Font-Bold="True" />
-                                                <HeaderStyle CssClass="contentTableHeader" Font-Bold="True" />
-                                            </asp:GridView>
-                                        </div>
-                                    </div>
-                                    <div class="divRow">
-                                        <%-- Step UN4: who wrote the comment and when, on its own line under the label (set and encoded in the code) --%>
-                                        <div class="divRowLeft wb-dash-plabel">
-                                            Manager's comment :
-                                            <asp:Label ID="lblManagerCommentBy" runat="server" CssClass="bmms-comment-by bmms-comment-by-line" />
-                                        </div>
-                                        <div class="divRowRight wb-dash-pfield">
-                                            <bmms:RichTextEditor ID="ftxtManagerComments" runat="server" Width="100%" Height="100px" Label="Manager's comment" />
-                                        </div>
-                                    </div>
-                                    <div class="divRow">
-                                        <div class="divRowLeft wb-dash-plabel">
-                                            Controller's comment :
-                                            <asp:Label ID="lblControllerCommentBy" runat="server" CssClass="bmms-comment-by bmms-comment-by-line" />
-                                        </div>
-                                        <div class="divRowRight wb-dash-pfield">
-                                            <bmms:RichTextEditor ID="ftxtControllerComments" runat="server" Width="100%" Height="100px" Label="Controller's comment" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="divRow">
-                                    <div class="divRow">
-                                        <div class="divRowLeft">
-                                            <span class="spanWhite">.</span>
-                                        </div>
-                                        <div class="divRowRight">
-                                            <%-- Step UN6c2a: why Approve and Reject are not shown to the person who could
-                                                 decide the item (meeting date passed, step M6a; or the check failed), next
-                                                 to the buttons: the page's message box lies under this panel --%>
-                                            <div aria-live="polite">
-                                                <p id="pAgendaPanelMessage" runat="server" class="wb-dash-message" visible="false"></p>
+                                        <div class="wb-row">
+                                            <div class="wb-label">
+                                                Proposed Resolution</div>
+                                            <div class="wb-field">
+                                                <bmms:RichTextEditor ID="ftxtProposedResolution" runat="server" Width="100%" Height="100px" Label="Proposed Resolution" />
                                             </div>
-                                            <asp:Panel ID="pnlAgendaControls" runat="server">
-                                                <asp:Button ID="btnApprove" runat="server" Text="Approve" CssClass="button" OnClick="btnApprove_Click" />
-                                                <asp:Button ID="btnReject" runat="server" Text="Reject" CssClass="button" OnClick="btnReject_Click" />
-                                                <asp:Button ID="btnAgendaClose" runat="server" Text="Close" CssClass="button" OnClick="btnAgendaClose_Click" />
-                                                <asp:Button ID="btnDeleteAgendaAlert" runat="server" CssClass="button" OnClick="btnDeleteAlert_Click"
+                                        </div>
+                                        <div class="wb-row">
+                                            <div class="wb-label">
+                                                Files to be Attached</div>
+                                            <div class="wb-field">
+                                                <asp:GridView ID="grvAttachedFiles" runat="server" AutoGenerateColumns="False" ShowHeader="False"
+                                                    CssClass="contentTable1" BorderStyle="None" BorderWidth="1px"
+                                                    CellPadding="3" CellSpacing="2">
+                                                    <Columns>
+                                                        <asp:TemplateField SortExpression="FilePath">
+                                                            <ItemTemplate>
+                                                                <a href='<%# HttpUtility.HtmlEncode(Eval("FilePath")) %>' target="_blank">
+                                                                    <%# HttpUtility.HtmlEncode(Eval("DisplayName")) %>
+                                                                </a>
+                                                            </ItemTemplate>
+                                                        </asp:TemplateField>
+                                                    </Columns>
+                                                    <RowStyle CssClass="contentTabletd" />
+                                                    <FooterStyle CssClass="contentTabletd" />
+                                                    <PagerStyle HorizontalAlign="Center" />
+                                                    <SelectedRowStyle CssClass="bmms-row-selected" Font-Bold="True" />
+                                                    <HeaderStyle CssClass="contentTableHeader" Font-Bold="True" />
+                                                </asp:GridView>
+                                            </div>
+                                        </div>
+                                        <div class="wb-row">
+                                            <%-- Step UN4: who wrote the comment and when, on its own line under the label (set and encoded in the code) --%>
+                                            <div class="wb-label">
+                                                Manager's comment
+                                                <asp:Label ID="lblManagerCommentBy" runat="server" CssClass="bmms-comment-by bmms-comment-by-line" />
+                                            </div>
+                                            <div class="wb-field">
+                                                <bmms:RichTextEditor ID="ftxtManagerComments" runat="server" Width="100%" Height="100px" Label="Manager's comment" />
+                                            </div>
+                                        </div>
+                                        <div class="wb-row">
+                                            <div class="wb-label">
+                                                Controller's comment
+                                                <asp:Label ID="lblControllerCommentBy" runat="server" CssClass="bmms-comment-by bmms-comment-by-line" />
+                                            </div>
+                                            <div class="wb-field">
+                                                <bmms:RichTextEditor ID="ftxtControllerComments" runat="server" Width="100%" Height="100px" Label="Controller's comment" />
+                                            </div>
+                                        </div>
+                                        <%-- Step UN6c2a: why Approve and Reject are not shown to the person who could decide the item
+                                             (meeting date passed, step M6a; or the check failed), next to the buttons: the page's
+                                             message box lies under this panel --%>
+                                        <div class="wb-actions" aria-live="polite">
+                                            <p id="pAgendaPanelMessage" runat="server" class="wb-dash-message" visible="false"></p>
+                                        </div>
+                                        <asp:Panel ID="pnlAgendaControls" runat="server">
+                                            <div class="wb-actions">
+                                                <asp:Button ID="btnApprove" runat="server" Text="Approve" CssClass="wb-btn" OnClick="btnApprove_Click" />
+                                                <asp:Button ID="btnReject" runat="server" Text="Reject" CssClass="wb-btn wb-btn-secondary" OnClick="btnReject_Click" />
+                                                <asp:Button ID="btnAgendaClose" runat="server" Text="Close" CssClass="wb-btn wb-btn-secondary" OnClick="btnAgendaClose_Click" />
+                                                <asp:Button ID="btnDeleteAgendaAlert" runat="server" CssClass="wb-btn wb-btn-secondary" OnClick="btnDeleteAlert_Click"
                                                     Text="Remove from my list" />
-                                            </asp:Panel>
-                                        </div>
+                                            </div>
+                                        </asp:Panel>
                                     </div>
                                 </div>
                             </div>
@@ -594,113 +516,74 @@
             <asp:Panel ID="pnlActionItemDetails" runat="server" Style="background-color: White;">
                 <div class="MyPopupOuter">
                     <div class="MyPopupContent">
-                        <div class="formContent wb-dash-pane">
-                            <div class="formPanel">
-                                <div class="divHeader">
-                                    <div style="float: left;">
-                                        :: Action Item Details
+                        <div class="MyPopupContentInner wb-dialog">
+                            <div class="wb-page wb-page-fit">
+                                <div class="wb-card">
+                                    <div class="wb-card-header wb-dialog-header">
+                                        <span>Action Item Details</span>
+                                        <asp:Button ID="Button2" runat="server" Text="X" ToolTip="Close" CssClass="wb-btn wb-btn-secondary wb-dialog-close"
+                                            aria-label="Close" OnClick="btnActionItemClose_Click" />
                                     </div>
-                                    <div style="float: right;">
-                                        <asp:Button ID="Button2" runat="server" Text="X" ToolTip="Close" CssClass="button"
-                                            OnClick="btnActionItemClose_Click" />
-                                    </div>
-                                </div>
-                                <div class="divRow">
-                                    <div class="divRow">
-                                        <div class="divRowLeft">
-                                            <div class="divRowLeft">
-                                                Agenda Number :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtAgendaNumber" runat="server" ReadOnly="true" Width="200px"></asp:TextBox>
+                                    <div class="wb-card-body">
+                                        <div class="wb-row">
+                                            <asp:Label runat="server" AssociatedControlID="txtAgendaNumber" CssClass="wb-label">Agenda Number</asp:Label>
+                                            <div class="wb-field">
+                                                <asp:TextBox ID="txtAgendaNumber" runat="server" ReadOnly="true"></asp:TextBox>
                                                 <asp:HiddenField ID="hdnActionItemId" runat="server" />
                                             </div>
                                         </div>
-                                        <div class="divRowRight">
-                                            <div class="divRowLeft">
-                                                Subject Number :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtSubjectNumber" runat="server" ReadOnly="true" Width="200px"></asp:TextBox>
+                                        <div class="wb-row">
+                                            <asp:Label runat="server" AssociatedControlID="txtSubjectNumber" CssClass="wb-label">Subject Number</asp:Label>
+                                            <div class="wb-field">
+                                                <asp:TextBox ID="txtSubjectNumber" runat="server" ReadOnly="true"></asp:TextBox>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="divRow">
-                                        <div class="divRowLeft">
-                                            <div class="divRowLeft">
-                                                Department :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtActionDepartment" runat="server" ReadOnly="true" Width="200px"></asp:TextBox>
+                                        <div class="wb-row">
+                                            <asp:Label runat="server" AssociatedControlID="txtActionDepartment" CssClass="wb-label">Department</asp:Label>
+                                            <div class="wb-field">
+                                                <asp:TextBox ID="txtActionDepartment" runat="server" ReadOnly="true"></asp:TextBox>
                                             </div>
                                         </div>
-                                        <div class="divRowRight">
-                                            <div class="divRowLeft">
-                                                Decision Type :
-                                            </div>
-                                            <div class="divRowRight">
-                                                <asp:TextBox ID="txtDecisionType" runat="server" ReadOnly="true" Width="200px"></asp:TextBox>
+                                        <div class="wb-row">
+                                            <asp:Label runat="server" AssociatedControlID="txtDecisionType" CssClass="wb-label">Decision Type</asp:Label>
+                                            <div class="wb-field">
+                                                <asp:TextBox ID="txtDecisionType" runat="server" ReadOnly="true"></asp:TextBox>
                                                 <asp:HiddenField ID="HiddenField3" runat="server" />
                                             </div>
                                         </div>
-                                    </div>
-                                    <%--<div class="divRow">
-                                    <div class="divRowLeft">
-                                        <div class="divRowLeft">
-                                            Due Date :
-                                        </div>
-                                        <div class="divRowRight">
-                                            <asp:TextBox ID="txtDueDate" runat="server" ReadOnly="true" Width="200px"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="divRowRight">
-                                        <div class="divRowLeft" style="width: 140px">
-                                        </div>
-                                        <div class="divRowRight">
-                                        </div>
-                                    </div>
-                                </div>--%>
-                                    <div class="divRow">
-                                        <div class="divRowLeft wb-dash-plabel">
-                                            Actual Resolution :
-                                        </div>
-                                        <div class="divRowRight wb-dash-pfield">
-                                            <bmms:RichTextEditor ID="ftxtActualResolution" runat="server" Width="100%" Height="100px" ReadOnly="true" Label="Actual Resolution" />
-                                        </div>
-                                    </div>
-                                    <div class="divRow">
-                                        <div class="divRowLeft wb-dash-plabel">
-                                            Action Text :
-                                        </div>
-                                        <div class="divRowRight wb-dash-pfield">
-                                            <bmms:RichTextEditor ID="ftxtActionText" runat="server" Width="100%" Height="100px" ReadOnly="true" Label="Action Text" />
-                                            <%-- Step FU2a: the Followup status under the action text, the texts of the Followup page:
-                                                 who confirmed or reopened the item and when (and the reason); plain text --%>
-                                            <p id="pActionItemStatus" runat="server" class="bmms-comment-by wb-dash-status-line" visible="false"></p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="divRow">
-                                    <div class="divRow">
-                                        <div class="divRowLeft">
-                                            <span class="spanWhite">.</span>
-                                        </div>
-                                        <div class="divRowRight">
-                                            <%-- Step UN6d: for a role that can only read, the line that says so; for the
-                                                 roles that may save, a save that failed, the busy server or a text that is
-                                                 too long (the page's message box lies under this panel) --%>
-                                            <div aria-live="polite">
-                                                <p id="pActionItemPanelMessage" runat="server" class="wb-dash-message" visible="false"></p>
+                                        <div class="wb-row">
+                                            <div class="wb-label">
+                                                Actual Resolution</div>
+                                            <div class="wb-field">
+                                                <bmms:RichTextEditor ID="ftxtActualResolution" runat="server" Width="100%" Height="100px" ReadOnly="true" Label="Actual Resolution" />
                                             </div>
-                                            <asp:Panel ID="Panel2" runat="server">
-                                                <asp:Button ID="btnActionItemApprove" runat="server" Text="Submit" CssClass="button"
-                                                    OnClick="btnActionItemApprove_Click" />
-                                                <asp:Button ID="btnActionItemClose" runat="server" Text="Close" CssClass="button"
-                                                    OnClick="btnActionItemClose_Click" />
-                                                <asp:Button ID="btnActionItemCancel" runat="server" Text="Cancel" CssClass="button"
-                                                    OnClick="btnActionItemCancel_Click" />
-                                            </asp:Panel>
                                         </div>
+                                        <div class="wb-row">
+                                            <div class="wb-label">
+                                                Action Text</div>
+                                            <div class="wb-field">
+                                                <bmms:RichTextEditor ID="ftxtActionText" runat="server" Width="100%" Height="100px" ReadOnly="true" Label="Action Text" />
+                                                <%-- Step FU2a: the Followup status under the action text, the texts of the Followup page:
+                                                     who confirmed or reopened the item and when (and the reason); plain text --%>
+                                                <p id="pActionItemStatus" runat="server" class="bmms-comment-by wb-dash-status-line" visible="false"></p>
+                                            </div>
+                                        </div>
+                                        <%-- Step UN6d: for a role that can only read, the line that says so; for the roles that may
+                                             save, a save that failed, the busy server or a text that is too long (the page's message
+                                             box lies under this panel) --%>
+                                        <div class="wb-actions" aria-live="polite">
+                                            <p id="pActionItemPanelMessage" runat="server" class="wb-dash-message" visible="false"></p>
+                                        </div>
+                                        <asp:Panel ID="Panel2" runat="server">
+                                            <div class="wb-actions">
+                                                <asp:Button ID="btnActionItemApprove" runat="server" Text="Submit" CssClass="wb-btn"
+                                                    OnClick="btnActionItemApprove_Click" />
+                                                <asp:Button ID="btnActionItemClose" runat="server" Text="Close" CssClass="wb-btn wb-btn-secondary"
+                                                    OnClick="btnActionItemClose_Click" />
+                                                <asp:Button ID="btnActionItemCancel" runat="server" Text="Cancel" CssClass="wb-btn wb-btn-secondary"
+                                                    OnClick="btnActionItemCancel_Click" />
+                                            </div>
+                                        </asp:Panel>
                                     </div>
                                 </div>
                             </div>

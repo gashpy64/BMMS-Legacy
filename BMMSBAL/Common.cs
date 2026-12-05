@@ -302,7 +302,8 @@ namespace BMMSBAL
                         XmlNode childNoteInner = null;
 
                         childNoteInner = childNode.SelectSingleNode("pageTitle");
-                        HttpContext.Current.Session["PageTitle"] = Common.GetAppSetting("PageTitle") + childNoteInner.InnerText;
+                        // Step UI3c: " - " between the product name and the page title (it was "...SoftwareFollowup")
+                        HttpContext.Current.Session["PageTitle"] = Common.GetAppSetting("PageTitle") + " - " + childNoteInner.InnerText;
 
                         childNoteInner = childNode.SelectSingleNode("pageURL");
                         HttpContext.Current.Session["PageURL"] = childNoteInner.InnerText;

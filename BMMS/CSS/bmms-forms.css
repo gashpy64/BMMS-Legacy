@@ -336,12 +336,40 @@ body.wb div#contentArea:has(.bmms-form-agenda, .bmms-form-minutes)
 }
 
 /* Update Minutes rows: the Short Text box and the Decision list fill their cell */
+/* Step UI3c: at least 220 px (was 260 px), so the grid fits its card at 1366 px and 125 % zoom and at 1024 px
+   (measured with the longest BMMS_Test values) */
 .bmms-form-minutes table.wb-table textarea
 {
 	width: 100%;
-	min-width: 260px;
+	min-width: 220px;
 	max-width: none;
 	min-height: 64px;
+}
+/* Step UI3c: Clear of the Due Date cell under the box and its calendar button, not beside them */
+.bmms-form-minutes table.wb-table input[id$="_btnClearDueDate"]
+{
+	display: block;
+	margin-top: var(--wb-space-1);
+}
+/* Step UI3c: when the grid is wider than its card (125 % zoom on a 1024 px window), the last column (Actual
+   Resolution, Edit) stays at the right edge of the scroll box, so Edit is always in view. A field that takes the
+   focus or is typed in is scrolled clear of that column by MinutesKeepFieldInView (Master/MinutesUpdate.aspx):
+   the browsers ignore scroll-padding and scroll-margin when they scroll a focused field into view (measured). */
+.bmms-form-minutes table.wb-table > tbody > tr > th:last-child,
+.bmms-form-minutes table.wb-table > tbody > tr > td:last-child
+{
+	position: sticky;
+	right: 0;
+	z-index: 1;
+	box-shadow: inset 1px 0 0 var(--bmms-panel-border);
+}
+.bmms-form-minutes table.wb-table > tbody > tr > td:last-child
+{
+	background: var(--wb-surface);
+}
+.bmms-form-minutes table.wb-table > tbody > tr:hover > td:last-child
+{
+	background: var(--bmms-table-row-hover);
 }
 .bmms-form-minutes table.wb-table select
 {

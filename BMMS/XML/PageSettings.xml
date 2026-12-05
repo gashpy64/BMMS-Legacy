@@ -5,7 +5,7 @@
 		<pageURL>~/</pageURL>
 	</page>
 	<page Name="DashBoard">
-		<pageTitle>DashBoard</pageTitle>
+		<pageTitle>Dashboard</pageTitle>
 		<pageURL>~/DashBoard/DashBoard.aspx</pageURL>
 	</page>
 
@@ -205,6 +205,16 @@
 	<page Name="SMTPServerConfig">
 		<pageTitle>SMTP Configuration</pageTitle>
 		<pageURL>~/Master/SMTPServerConfig.aspx</pageURL>
+	</page>
+
+	<page Name="SystemSettings">
+		<pageTitle>System Settings</pageTitle>
+		<pageURL>~/Master/SystemSettings.aspx</pageURL>
+	</page>
+
+	<page Name="ResetDatabase">
+		<pageTitle>Reset Database</pageTitle>
+		<pageURL>~/Master/ResetDatabase.aspx</pageURL>
 	</page>
 
 	<page Name="AuditTrail">

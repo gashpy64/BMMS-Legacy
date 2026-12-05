@@ -615,7 +615,7 @@ See "Dashboard" and "Agenda Entry (your departments)" under "Screens", and "Aler
 ### Read and remove an alert
 
 1. On the Dashboard, choose Recent, Unread or All in the Alerts card to choose what is listed.
-2. Click the link of an alert. The Agenda Alert panel (or the panel ":: Meeting Alert" or ":: Committee Alert") opens, and the alert is marked read.
+2. Click the link of an alert. The Agenda Alert panel (or the panel "Meeting Alert" or "Committee Alert") opens, and the alert is marked read.
 3. Press Close to leave the alert on your list, or press "Remove from my list" to take it off your list.
 
 "Remove from my list" removes the alert from your list only; if the item is changed later, the alert comes back, unread. See "What to do" under "Alerts and mails you receive".
@@ -743,7 +743,7 @@ BMMS sends no mail for minutes, attendance or an action item that is overdue.
 What to do: click the link of an alert to read it. For an item, the Agenda Alert panel opens. Approve and Reject are
 shown only when the item waits for your approval, the agenda is open and the meeting date has not passed. Otherwise
 the panel is read-only, with the buttons Close and "Remove from my list". For a meeting or a committee, the panel
-":: Meeting Alert" or ":: Committee Alert" shows the details, with the same two buttons. Opening an alert marks it
+"Meeting Alert" or "Committee Alert" shows the details, with the same two buttons. Opening an alert marks it
 read. "Remove from my list" takes the alert off your list only; if the item is changed later, the alert comes back,
 unread. If the item no longer exists, BMMS says "This item no longer exists."
 

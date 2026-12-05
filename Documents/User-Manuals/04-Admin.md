@@ -228,7 +228,7 @@ Steps:
    are the reporting person for [n] active user(s); those users keep them as manager, and new agenda items from those
    who are not Managers or Controllers will be refused until they get an active manager." Press OK. To make the user
    active again, press Activate: BMMS asks "Activate [login]? They will be able to log in again."
-4. To delete a user, press Delete on the row and answer OK to "Are you sure you want to delete this Record?". A user
+4. To delete a user, press Delete on the row and answer OK to "Delete this user? This cannot be undone.". A user
    with history cannot be deleted: deactivate the user instead.
 5. Cancel closes the form without saving.
 
@@ -340,7 +340,7 @@ one card does not save the others.
 
 Who sees it: only you, the Admin.
 
-Open it from the Admin menu, item System Settings. The breadcrumb reads "Utilities / System Settings".
+Open it from the Admin menu, item System Settings. The breadcrumb reads "Admin / System Settings".
 
 While no organisation name is set, a message at the top reads "Organisation details are not set. Notices, minutes,
 reports and certificates print no organisation name or address until you fill them in below."
@@ -543,7 +543,7 @@ Steps:
 
 1. To add a department, press Add, fill in the boxes and press Save.
 2. To change a department, press Edit on its row, change the boxes and press Update.
-3. To delete a department, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+3. To delete a department, press Delete on its row and answer OK to "Delete this department? This cannot be undone.".
 4. Cancel closes the form without saving.
 
 After Save, Update or Delete the list is shown again with the message above it.
@@ -720,7 +720,7 @@ Steps:
 1. To add a member, press Add, fill in the boxes and press Save.
 2. To change a member, press Edit on its row, change the boxes and press Update. If you choose no new file under Photo
    Path or Resume Path, the file saved before stays.
-3. To delete a member, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+3. To delete a member, press Delete on its row and answer OK to "Delete this member? This cannot be undone.".
 4. Cancel closes the form without saving.
 
 After Save, Update or Delete the list is shown again with the message above it.
@@ -775,7 +775,7 @@ Steps:
 
 1. To add a committee, press Add, fill in the boxes and press Save.
 2. To change a committee, press Edit on its row, change the boxes and press Update.
-3. To delete a committee, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+3. To delete a committee, press Delete on its row and answer OK to "Delete this committee? This cannot be undone.".
 4. Cancel closes the form without saving.
 
 After Save, Update or Delete the list is shown again with the message above it.
@@ -846,8 +846,7 @@ Steps:
 2. To add a member, press Add, choose the Member Name and the Member Type, choose the Appointment Date, set the sitting
    fee if one applies, and press Save.
 3. To change a row, press Edit on it, change the boxes and press Update.
-4. To take a member off the committee, press Delete on the row and answer OK to "Are you sure you want to delete this
-   Record?".
+4. To take a member off the committee, press Delete on the row and answer OK to "Remove this member from the committee?".
 5. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -901,7 +900,7 @@ Steps:
 1. Choose the committee in "Committee Name".
 2. To add a meeting, press Add, fill in the boxes and press Save.
 3. To change a meeting, press Edit on its row, change the boxes and press Update.
-4. To delete a meeting, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+4. To delete a meeting, press Delete on its row and answer OK to "Delete this meeting? This cannot be undone.".
 5. Cancel closes the form without saving.
 
 After Save, Update or Delete the list is shown again with the message above it.
@@ -986,7 +985,7 @@ Steps:
 1. Choose the committee in "Committee Name", then the meeting in "Meeting No". The members of the meeting are listed.
 2. To add a member, press Add, choose the Member Name and the Member Type, and press Save.
 3. To change a row, press Edit on it, change the boxes and press Update.
-4. To delete a row, press Delete on it and answer OK to "Are you sure you want to delete this Record?".
+4. To delete a row, press Delete on it and answer OK to "Remove this member from the meeting?".
 5. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -1087,7 +1086,7 @@ Steps:
 
 1. To add a designation, press Add, type the Designation Name and press Save.
 2. To change a designation, press Edit on its row, change the boxes and press Update.
-3. To delete a designation, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+3. To delete a designation, press Delete on its row and answer OK to "Delete this designation? This cannot be undone.".
 4. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -1141,7 +1140,7 @@ Steps:
 
 1. To add a member type, press Add, fill in the boxes and press Save.
 2. To change a member type, press Edit on its row, change the boxes and press Update.
-3. To delete a member type, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+3. To delete a member type, press Delete on its row and answer OK to "Delete this member type? This cannot be undone.".
 4. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -1194,7 +1193,7 @@ Steps:
 
 1. To add a subject type, press Add, fill in the boxes and press Save.
 2. To change a subject type, press Edit on its row, change the boxes and press Update.
-3. To delete a subject type, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+3. To delete a subject type, press Delete on its row and answer OK to "Delete this subject type? This cannot be undone.".
 4. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -1237,7 +1236,7 @@ Steps:
 
 1. To add a decision type, press Add, type the Decision Type Name and press Save.
 2. To change a decision type, press Edit on its row, change the boxes and press Update.
-3. To delete a decision type, press Delete on its row and answer OK to "Are you sure you want to delete this decision type?".
+3. To delete a decision type, press Delete on its row and answer OK to "Delete this decision type? This cannot be undone.".
 4. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -1376,7 +1375,7 @@ database whose data you need.
 
 Purpose: to bring the database back to its first state, with only the default data. Only you can open it.
 
-Open it from the Admin menu, item Reset Database. The breadcrumb reads "Utilities / Reset Database".
+Open it from the Admin menu, item Reset Database. The breadcrumb reads "Admin / Reset Database".
 
 Fields and buttons: the screen has three cards.
 

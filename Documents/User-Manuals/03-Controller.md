@@ -47,7 +47,7 @@ and Followup Summary show no minutes status for you, but they show the followup 
 - The rows, their filters and their order are as before; items that tie on every other key are listed by agenda
   number, then by action item.
 - The Followup and Followup Summary pages open from the Reports menu. The breadcrumb reads "Reports / Followup" or
-  "Reports / Followup Summary", the page title is the same, and the browser tab is named after the menu item. The
+  "Reports / Followup Summary", the page title is the same, and the browser tab ends with the name of the menu item. The
   filter is in a box headed "Filter", one row for each choice, with labels that have no colon. The red * marks the
   required fields inside the label: Meeting Date From (for the date range) and Committee Name. Under the rows are the
   buttons View (the main button), Generate and Cancel. They work as before.
@@ -368,7 +368,7 @@ decisions as Confirmed and to reopen a confirmed decision. You are the only role
 opens the same screen to read it.)
 
 Open it from the Minutes menu, item Followup. The breadcrumb reads "Minutes / Followup", the page title is
-"Followup", and the browser tab is named "Followup" too.
+"Followup", and the browser tab reads "BMMS - Board Minutes and Meeting Software - Followup".
 
 Fields and buttons:
 
@@ -660,8 +660,10 @@ Fields and buttons:
 
 - Committee Name and Meeting No, and the button Update Minutes, which opens the items of the meeting in a card headed
   "Decisions".
-- Each row has a Decision drop-down, a Due Date (for a Followup decision only), an Agenda Short Text and an Actual
-  Resolution.
+- Each row has a Decision drop-down, a Due Date (for a Followup decision only, with the calendar button beside the
+  box and Clear under it), an Agenda Short Text and an Actual Resolution.
+- In a narrow window, or with the browser zoomed in, the list scrolls sideways inside the card; the Actual Resolution
+  column (Edit) stays at the right edge, so it is always in view.
 - The button Save minutes saves every row of the list at once. There is also a Cancel button.
 
 Steps:
@@ -825,7 +827,7 @@ Steps:
 1. To add a member, press Add, fill in the boxes and press Save.
 2. To change a member, press Edit on its row, change the boxes and press Update. If you choose no new file under Photo
    Path or Resume Path, the file saved before stays.
-3. To delete a member, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+3. To delete a member, press Delete on its row and answer OK to "Delete this member? This cannot be undone.".
 4. Cancel closes the form without saving.
 
 After Save, Update or Delete the list is shown again with the message above it.
@@ -880,7 +882,7 @@ Steps:
 
 1. To add a committee, press Add, fill in the boxes and press Save.
 2. To change a committee, press Edit on its row, change the boxes and press Update.
-3. To delete a committee, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+3. To delete a committee, press Delete on its row and answer OK to "Delete this committee? This cannot be undone.".
 4. Cancel closes the form without saving.
 
 After Save, Update or Delete the list is shown again with the message above it.
@@ -951,8 +953,7 @@ Steps:
 2. To add a member, press Add, choose the Member Name and the Member Type, choose the Appointment Date, set the sitting
    fee if one applies, and press Save.
 3. To change a row, press Edit on it, change the boxes and press Update.
-4. To take a member off the committee, press Delete on the row and answer OK to "Are you sure you want to delete this
-   Record?".
+4. To take a member off the committee, press Delete on the row and answer OK to "Remove this member from the committee?".
 5. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -1006,7 +1007,7 @@ Steps:
 1. Choose the committee in "Committee Name".
 2. To add a meeting, press Add, fill in the boxes and press Save.
 3. To change a meeting, press Edit on its row, change the boxes and press Update.
-4. To delete a meeting, press Delete on its row and answer OK to "Are you sure you want to delete this Record?".
+4. To delete a meeting, press Delete on its row and answer OK to "Delete this meeting? This cannot be undone.".
 5. Cancel closes the form without saving.
 
 After Save, Update or Delete the list is shown again with the message above it.
@@ -1091,7 +1092,7 @@ Steps:
 1. Choose the committee in "Committee Name", then the meeting in "Meeting No". The members of the meeting are listed.
 2. To add a member, press Add, choose the Member Name and the Member Type, and press Save.
 3. To change a row, press Edit on it, change the boxes and press Update.
-4. To delete a row, press Delete on it and answer OK to "Are you sure you want to delete this Record?".
+4. To delete a row, press Delete on it and answer OK to "Remove this member from the meeting?".
 5. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -1914,7 +1915,7 @@ BMMS sends no mail for minutes, attendance or an action item that is overdue.
 What to do: click the link of an alert to read it. For an item, the Agenda Alert panel opens. Approve and Reject are
 shown only for an item that waits for your approval, when the agenda is open and the meeting date has not passed;
 then the panel has Close as well. For any other item the panel is read-only, with the buttons Close and "Remove from my
-list". For a meeting or a committee, the panel ":: Meeting Alert" or ":: Committee Alert" shows the details, with the
+list". For a meeting or a committee, the panel "Meeting Alert" or "Committee Alert" shows the details, with the
 same two buttons. Opening an alert marks it read. "Remove from my list" takes the alert off your list only; if the
 item is changed later, the alert comes back, unread. If the item no longer exists, BMMS says "This item no longer
 exists."

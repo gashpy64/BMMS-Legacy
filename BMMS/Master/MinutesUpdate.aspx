@@ -6,6 +6,26 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <%-- Step A2b: card layout (bmms-forms.css). Layout only: every control ID, handler and visibility rule is as before. --%>
     <link href="../CSS/bmms-forms.css" rel="stylesheet" type="text/css" runat="server" />
+    <%-- Step UI3c: when the minutes grid scrolls sideways, its last column (Actual Resolution) stays at the right edge
+         (bmms-forms.css). A field of a row that takes the focus or is typed in is scrolled clear of that column, so the
+         column never covers it. One listener on the document, so it also works after a partial postback. --%>
+    <script type="text/javascript">
+        function MinutesKeepFieldInView(e) {
+            var field = e.target;
+            if (!field || !field.closest) return;
+            var box = field.closest('.bmms-form-minutes .wb-table-scroll');
+            var row = field.closest('tr');
+            if (!box || !row || box.scrollWidth <= box.clientWidth) return;
+            var last = row.cells[row.cells.length - 1];
+            if (!last || last.contains(field)) return;
+            window.setTimeout(function () {
+                var over = field.getBoundingClientRect().right - last.getBoundingClientRect().left;
+                if (over > 0) box.scrollLeft += Math.ceil(over) + 8;
+            }, 0);
+        }
+        document.addEventListener('focusin', MinutesKeepFieldInView);
+        document.addEventListener('input', MinutesKeepFieldInView);
+    </script>
     <asp:UpdatePanel ID="UpdatePanel1" runat="server">
         <ContentTemplate>
             <div class="wb-page bmms-form bmms-form-minutes">
@@ -45,7 +65,7 @@
                             Decisions</h2>
                         <div class="wb-table-scroll">
                             <asp:GridView ID="grvMinutes" runat="server" SkinID="grvSkinNoPaging" AutoGenerateColumns="false"
-                                CssClass="wb-table wb-table-wide" AllowSorting="true" DataKeyNames="MinutesId"
+                                CssClass="wb-table wb-table-wide wb-table-wrap-head" AllowSorting="true" DataKeyNames="MinutesId"
                                 GridLines="None" OnRowDataBound="grvMinutes_RowDataBound"
                                 OnSorting="grvRecord_Sorting" OnRowCommand="grvMinutes_RowCommand">
                                 <Columns>
@@ -87,7 +107,7 @@
                                          enabled, filled and cleared in grvMinutes_RowDataBound and ddlDecision_SelectedIndexChanged --%>
                                     <asp:TemplateField HeaderText="Due Date">
                                         <ItemTemplate>
-                                            <asp:TextBox ID="txtDueDate" runat="server" Width="110px" onfocus="this.blur();" TabIndex="-1"
+                                            <asp:TextBox ID="txtDueDate" runat="server" Width="120px" onfocus="this.blur();" TabIndex="-1"
                                                 aria-label='<%# "Due date, agenda " + Eval("AgendaNo") %>'></asp:TextBox>
                                             <asp:ImageButton ID="imgCalendar" runat="server" ImageUrl="~/Images/Common/calendar.png"
                                                 Width="18px" AlternateText="Choose the due date" />

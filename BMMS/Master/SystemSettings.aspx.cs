@@ -20,6 +20,9 @@ namespace BMMS.Master
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step UI3c: the tab title from PageSettings.xml (the tab kept the previous page's title before)
+            Common.InitSetup(className);
+
             if (!IsPostBack)
             {
                 try

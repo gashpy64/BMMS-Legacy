@@ -18,7 +18,7 @@
             </asp:UpdateProgress>
             <div class="wb-page">
                 <div class="wb-breadcrumb">
-                    Utilities<span class="wb-breadcrumb-sep">/</span>Reset Database</div>
+                    Admin<span class="wb-breadcrumb-sep">/</span>Reset Database</div>
                 <h1 class="wb-h1">
                     Reset Database</h1>
                 <div aria-live="polite">

@@ -4,7 +4,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="wb-page">
         <div class="wb-breadcrumb">
-            Utilities<span class="wb-breadcrumb-sep">/</span>System Settings</div>
+            Admin<span class="wb-breadcrumb-sep">/</span>System Settings</div>
         <h1 class="wb-h1">
             System Settings</h1>
         <div aria-live="polite">
