@@ -18,6 +18,9 @@ namespace BMMS.Master
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step RA1a: Admin only (role read from the database; ends the request otherwise)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -168,10 +171,10 @@ namespace BMMS.Master
                     mySubjectType.SubjectTypeId = Convert.ToInt16(hdnSubjectTypeId.Value);
                     mySubjectType.SubjectTypeCode = txtSubjectTypeCode.Text.Trim();
                     mySubjectType.SubjectTypeName = txtSubjectTypeName.Text.Trim();
-                    if (txtOrderNo.Text.Trim() == string.Empty)
-                        mySubjectType.OrderNo = 0;
-                    else
-                        mySubjectType.OrderNo = Convert.ToInt16(txtOrderNo.Text.Trim());
+                    // Step SF3: PageValidation has refused an empty or wrong Display Order; no 0 for an empty box
+                    int orderNo;
+                    Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
+                    mySubjectType.OrderNo = orderNo;
                     mySubjectType.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
                     mySubjectType.CreatedOn = System.DateTime.Now;
                     mySubjectType.CreatedBy = int.Parse(Session["UserId"].ToString());
@@ -195,7 +198,7 @@ namespace BMMS.Master
                     mySubjectType = null;
                 }
 
-                MsgDisplay(sMsg);
+                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
 
                 pnlViewSubjectType.Visible = true;
                 pnlEditSubjectType.Visible = false;
@@ -207,6 +210,15 @@ namespace BMMS.Master
         #region PageValidation
         private bool PageValidation()
         {
+            // Step SF3: the Display Order rule on the server too (the browser checks only that the box is filled)
+            int orderNo;
+            string orderRefusal = Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
+            if (orderRefusal != null)
+            {
+                MsgDisplay(orderRefusal);
+                ScriptManager.GetCurrent(this).SetFocus(txtOrderNo.ClientID);
+                return false;
+            }
 
             DataTable dtSubjectType = (DataTable)ViewState["dtSubjectType"];
 
@@ -215,9 +227,9 @@ namespace BMMS.Master
             dtSubjectType.CaseSensitive = false;
 
             if (btnSave.Text == "Save")
-                dv.RowFilter = " SubjectTypeName = '" + txtSubjectTypeName.Text.Trim().ToLower() + "'";
+                dv.RowFilter = " SubjectTypeName = '" + txtSubjectTypeName.Text.Trim().ToLower().Replace("'", "''") + "'";
             if (btnSave.Text == "Update")
-                dv.RowFilter = " SubjectTypeName = '" + txtSubjectTypeName.Text.Trim().ToLower() + "' and SubjectTypeId <> " + hdnSubjectTypeId.Value;
+                dv.RowFilter = " SubjectTypeName = '" + txtSubjectTypeName.Text.Trim().ToLower().Replace("'", "''") + "' and SubjectTypeId <> " + hdnSubjectTypeId.Value;
 
 
             DataTable dtFilter = dv.ToTable("dtSubjectType");
@@ -275,9 +287,12 @@ namespace BMMS.Master
                     
                     try
                     {
-                        SubjectTypeMgr.DeleteSubjectTypeBySubjectTypeId(SubjectTypeId);
+                        int Result = SubjectTypeMgr.DeleteSubjectTypeBySubjectTypeId(SubjectTypeId);
 
-                        MsgDisplay("Record Deleted Successfully");
+                        if (Result == 1)
+                            MsgDisplay("Record Deleted Successfully", MessageKind.Success);
+                        else
+                            MsgDisplay(Common.GetAppSetting("delete_reference"));
                     }
                     catch (Exception ex)
                     {
@@ -305,9 +320,9 @@ namespace BMMS.Master
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

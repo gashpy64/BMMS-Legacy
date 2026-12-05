@@ -1,133 +1,131 @@
 <%@ Page Language="C#" MasterPageFile="~/MasterPage/Main.Master" AutoEventWireup="true"
-    Codebehind="AuditTrail.aspx.cs" Inherits="BMMS.Report.AuditTrail" Title="Audit Trai" %>
+    Codebehind="AuditTrail.aspx.cs" Inherits="BMMS.Report.AuditTrail" Title="Audit Trail" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="cc1" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:UpdatePanel ID="UpdatePanel1" runat="server">
         <ContentTemplate>
             <asp:Panel ID="pnlCommitteeMaster" runat="server">
-                <div class="formContent">
-                <div class="formPanel">
-                    <div class="divHeader">
-                    :: Audit Trai Report</div>
-                    <div class="divRowFixed">
+                <%-- Step UI3b: the Masters' look and a breadcrumb; the date boxes keep onfocus blur and TabIndex -1 (owner
+                     decision D4; the report filter pages move to the UI3a pattern later, Known item) --%>
+                <div class="wb-page">
+                    <div class="wb-breadcrumb">
+                        Admin<span class="wb-breadcrumb-sep">/</span>Audit Trail</div>
+                    <h1 class="wb-h1">
+                        Audit Trail</h1>
+                    <div class="wb-card">
+                        <div class="wb-card-header">
+                            Find changes</div>
+                        <div class="wb-card-body">
+                            <div class="wb-row">
+                                <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtFromDate">
+                                    From Date <span class="wb-req">*</span></label>
+                                <div class="wb-field">
+                                    <asp:TextBox ID="txtFromDate" runat="server" onfocus="this.blur();"
+                                        TabIndex="-1"></asp:TextBox>
+                                    <asp:ImageButton runat="Server" ID="imgFromDate" Width="18px" ImageUrl="~/Images/Common/calendar.png" />
+                                    <cc1:CalendarExtender CssClass="cal_Theme1" ID="CalendarExtender2" runat="server"
+                                        TargetControlID="txtFromDate" Animated="true" Format="dd-MMM-yyyy" PopupPosition="Right"
+                                        PopupButtonID="imgFromDate">
+                                    </cc1:CalendarExtender>
+                                </div>
+                            </div>
+                            <div class="wb-row">
+                                <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtToDate">
+                                    To Date</label>
+                                <div class="wb-field">
+                                    <asp:TextBox ID="txtToDate" runat="server" onfocus="this.blur();" TabIndex="-1"></asp:TextBox>
+                                    <asp:ImageButton runat="Server" ID="imgToDate" Width="18px" ImageUrl="~/Images/Common/calendar.png" />
+                                    <cc1:CalendarExtender CssClass="cal_Theme1" ID="CalendarExtender1" runat="server"
+                                        TargetControlID="txtToDate" Animated="true" Format="dd-MMM-yyyy" PopupPosition="Right"
+                                        PopupButtonID="imgToDate">
+                                    </cc1:CalendarExtender>
+                                </div>
+                            </div>
+                            <div class="wb-row">
+                                <label class="wb-label" for="ctl00_ContentPlaceHolder1_ddlUsers">
+                                    User</label>
+                                <div class="wb-field">
+                                    <%-- "Name (login)", value UserId (step UN3) --%>
+                                    <asp:DropDownList ID="ddlUsers" runat="server" CssClass="wb-user-select" DataTextField="UserDisplayName"
+                                        DataValueField="UserId">
+                                    </asp:DropDownList>
+                                </div>
+                            </div>
+                            <div class="wb-actions">
+                                <asp:Button ID="btnSubmit" runat="server" CssClass="wb-btn" Text="Submit" OnClick="btnSubmit_Click" />
+                            </div>
+                        </div>
                     </div>
-                    <div class="divRow">
-                        <div class="divRow">
-                            <div class="divRowLeft">
-                                From Date :
-                            </div>
-                            <div class="divRowRight">
-                                <asp:TextBox ID="txtFromDate" runat="server" Width="100px" onfocus="this.blur();"
-                                    TabIndex="-1"></asp:TextBox>
-                                <asp:ImageButton runat="Server" ID="imgFromDate" Width="18px" ImageUrl="~/Images/Common/calendar.png" />
-                                <span class="spanMandatory">*</span>
-                                <cc1:CalendarExtender CssClass="cal_Theme1" ID="CalendarExtender2" runat="server"
-                                    TargetControlID="txtFromDate" Animated="true" Format="dd-MMM-yyyy" PopupPosition="Right"
-                                    PopupButtonID="imgFromDate">
-                                </cc1:CalendarExtender>
-                            </div>
-                        </div>
-                        <div class="divRow">
-                            <div class="divRowLeft">
-                                To Date :
-                            </div>
-                            <div class="divRowRight">
-                                <asp:TextBox ID="txtToDate" runat="server" Width="100px" onfocus="this.blur();" TabIndex="-1"></asp:TextBox>
-                                <asp:ImageButton runat="Server" ID="imgToDate" Width="18px" ImageUrl="~/Images/Common/calendar.png" />
-                                <cc1:CalendarExtender CssClass="cal_Theme1" ID="CalendarExtender1" runat="server"
-                                    TargetControlID="txtToDate" Animated="true" Format="dd-MMM-yyyy" PopupPosition="Right"
-                                    PopupButtonID="imgToDate">
-                                </cc1:CalendarExtender>
-                            </div>
-                        </div>
-                        <div class="divRow">
-                            <div class="divRowLeft">
-                                User Name :
-                            </div>
-                            <div class="divRowRight">
-                                <asp:DropDownList ID="ddlUsers" runat="server" Width="150px" DataTextField="LoginName"
-                                    DataValueField="UserId">
-                                </asp:DropDownList>
-                                <br />
-                                <br />
-                                <asp:Button ID="btnSubmit" runat="server" CssClass="button" Text="Submit" OnClick="btnSubmit_Click" />
-                            </div>
-                        </div>
-                    </div>
-                    <div class="divRow" style="height: 300px; overflow: auto;">
-                        <asp:GridView ID="grvAuditTrail" runat="server" AutoGenerateColumns="false" CssClass="contentTable1"
-                            AllowSorting="true" CellPadding="4" DataKeyNames="Audit_Trail_Maser_Id" Font-Names="Verdana, Arial, Helvetica, sans-serif"
-                            Font-Size="X-Small" ForeColor="#333333" GridLines="Horizontal" Height="32px"
-                            Width="100%" OnSorting="grvRecord_Sorting">
-                            <HeaderStyle CssClass="contentTableHeader" HorizontalAlign="Center" Font-Bold="true" />
+                    <div class="wb-card">
+                        <div class="wb-card-header">
+                            Changes</div>
+                        <div class="wb-table-scroll">
+                        <asp:GridView ID="grvAuditTrail" runat="server" AutoGenerateColumns="false" CssClass="wb-table"
+                            AllowSorting="true" DataKeyNames="Audit_Trail_Maser_Id" GridLines="None"
+                            OnSorting="grvRecord_Sorting">
                             <Columns>
                                 <asp:TemplateField HeaderText="S.No.">
                                     <ItemTemplate>
                                         <%# Container.DataItemIndex+1 + "."%>
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center"
-                                        Width="10px" />
+                                    <ItemStyle CssClass="wb-col-action" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="Audit_Table">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Audit Table" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Audit Table" CommandName="Sort"
                                             CommandArgument="Audit_Table"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
-                                        <asp:Label ID="lblAudit_Table" runat="server" SkinID="lblskingen" Text='<%#Eval("Audit_Table")%>'></asp:Label>
+                                        <asp:Label ID="lblAudit_Table" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("Audit_Table")) %>'></asp:Label>
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Left" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="Key_Field">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Key Field" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Key Field" CommandName="Sort"
                                             CommandArgument="Key_Field"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
-                                        <asp:Label ID="lblKey_Field" SkinID="lblSkinGen" Text='<%#Eval("Key_Field")%>' runat="server" />
+                                        <asp:Label ID="lblKey_Field" SkinID="lblSkinGen" Text='<%# HttpUtility.HtmlEncode(Eval("Key_Field")) %>' runat="server" />
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="Key_Value">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Key Value" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Key Value" CommandName="Sort"
                                             CommandArgument="Key_Value"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
-                                        <asp:Label ID="lblKey_Value" runat="server" SkinID="lblskingen" Text='<%#Eval("Key_Value")%>'></asp:Label>
+                                        <asp:Label ID="lblKey_Value" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("Key_Value")) %>'></asp:Label>
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="Field_Name">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Field Name" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Field Name" CommandName="Sort"
                                             CommandArgument="Field_Name"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
-                                        <asp:Label ID="lblField_Name" runat="server" SkinID="lblskingen" Text='<%#Eval("Field_Name")%>'></asp:Label>
+                                        <asp:Label ID="lblField_Name" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("Field_Name")) %>'></asp:Label>
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Left" />
                                 </asp:TemplateField>
-                                <asp:TemplateField SortExpression="Update_By_Name">
+                                <%-- "Name (login)" by Update_By, "(unknown user)" for a user that no longer exists (step UN3) --%>
+                                <asp:TemplateField SortExpression="UserDisplayName">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Update By" CommandName="Sort" Style="color: White"
-                                            CommandArgument="Update_By_Name"></asp:LinkButton>
+                                        <asp:LinkButton runat="server" Text="Update By" CommandName="Sort"
+                                            CommandArgument="UserDisplayName"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
-                                        <asp:Label ID="lblUpdate_By_Name" runat="server" SkinID="lblskingen" Text='<%#Eval("Update_By_Name")%>'></asp:Label>
+                                        <asp:Label ID="lblUpdate_By_Name" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("UserDisplayName")) %>'></asp:Label>
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Left" />
+                                    <ItemStyle CssClass="wb-user-cell" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="Update_On">
                                     <HeaderTemplate>
                                         <asp:LinkButton ID="LinkButton1" runat="server" Text="Update On" CommandName="Sort"
-                                            Style="color: White" CommandArgument="Update_On"></asp:LinkButton>
+                                            CommandArgument="Update_On"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
-                                        <asp:Label ID="lblUpdate_On" runat="server" SkinID="lblskingen" Text='<%#Eval("Update_On")%>'></asp:Label>
+                                        <asp:Label ID="lblUpdate_On" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("Update_On")) %>'></asp:Label>
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Left" />
                                 </asp:TemplateField>
                             </Columns>
                             <EmptyDataTemplate>
@@ -136,8 +134,8 @@
                                 </div>
                             </EmptyDataTemplate>
                         </asp:GridView>
+                        </div>
                     </div>
-                </div>
                 </div>
             </asp:Panel>
         </ContentTemplate>

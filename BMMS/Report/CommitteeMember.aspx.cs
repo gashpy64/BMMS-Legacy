@@ -23,6 +23,7 @@ namespace BMMS.Report
             if (!IsPostBack)
             {
                 LoadCommittee();
+                LoadCommitteeMember();
                 BindCommitteeMember();
             }
            
@@ -39,8 +40,9 @@ namespace BMMS.Report
 
         #endregion
 
-        #region BindCommitteeMember
-        private void BindCommitteeMember()
+        #region LoadCommitteeMember
+        // Step SF2: reads and filters the list and keeps it for the header sort; BindCommitteeMember shows it
+        private void LoadCommitteeMember()
         {
             try
             {
@@ -63,13 +65,10 @@ namespace BMMS.Report
                 dtCommitteeMember = dv.ToTable("dtCommitteeMember");
 
                 ViewState["dtCommitteeMember"] = dtCommitteeMember;
-
-                grvCommitteeMember.DataSource = dtCommitteeMember;
-                grvCommitteeMember.DataBind();
             }
             catch (Exception ex)
             {
-                Utilities.GoToErrPage(className, "BindGridView", ex);
+                Utilities.GoToErrPage(className, "LoadCommitteeMember", ex);
             }
             finally
             {
@@ -78,6 +77,14 @@ namespace BMMS.Report
         }
         #endregion
         
+        #region BindCommitteeMember
+        private void BindCommitteeMember()
+        {
+            grvCommitteeMember.DataSource = (DataTable)ViewState["dtCommitteeMember"];
+            grvCommitteeMember.DataBind();
+        }
+        #endregion
+
         #region ddlCommittee_SelectedIndexChanged
         protected void ddlCommittee_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -105,6 +112,7 @@ namespace BMMS.Report
         protected void btnSubmit_Click(object sender, EventArgs e)
         {
             grvCommitteeMember.Visible = true;
+            LoadCommitteeMember();
             BindCommitteeMember();
         }
         #endregion
