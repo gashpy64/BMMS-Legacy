@@ -49,6 +49,12 @@ namespace BMMS.Report
             // class name stays the error log's name for both
             Common.InitSetup(reportCode == "summary" ? "followup_summary" : className);
 
+            // Step UI3d: the date boxes take the focus and stay closed to typing: the HTML attribute readonly, set on every
+            // request, not the ReadOnly property, which would make ASP.NET drop the value the calendar writes into the box
+            // (as Minutes > Followup, step UI3a). The calendar still fills them and the value is posted.
+            txtFromDate.Attributes["readonly"] = "readonly";
+            txtToDate.Attributes["readonly"] = "readonly";
+
             switch (reportCode)
             {
                 case "followup":

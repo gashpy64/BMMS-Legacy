@@ -1348,8 +1348,9 @@ heading. The boxes are in the card "Find changes" and the list in the card "Chan
 
 Fields and buttons:
 
-- "From Date" (*) and "To Date". Both start with today's date. You cannot type in them: press the small calendar
-  picture and choose the date (dd-MMM-yyyy).
+- "From Date" (*) and "To Date". Both start with today's date. The Tab key reaches them, but you cannot type in them:
+  press the small calendar picture beside the box and choose the date (dd-MMM-yyyy). The line "Pick the dates with the
+  calendar buttons." stands under the To Date box.
 - "User": "- All -", then every user, also the inactive users and the protected system account, written "Name
   (login)" (with " (inactive)" after an inactive user).
 - The button Submit.

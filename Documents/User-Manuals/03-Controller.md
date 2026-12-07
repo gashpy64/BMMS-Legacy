@@ -49,8 +49,12 @@ and Followup Summary show no minutes status for you, but they show the followup 
 - The Followup and Followup Summary pages open from the Reports menu. The breadcrumb reads "Reports / Followup" or
   "Reports / Followup Summary", the page title is the same, and the browser tab ends with the name of the menu item. The
   filter is in a box headed "Filter", one row for each choice, with labels that have no colon. The red * marks the
-  required fields inside the label: Meeting Date From (for the date range) and Committee Name. Under the rows are the
-  buttons View (the main button), Generate and Cancel. They work as before.
+  required fields inside the label: Meeting Date From / To * (the from date, the word "to", and the to date) and
+  Committee Name. Under the rows are the buttons View (the main button), Generate and Cancel. They work as before.
+- The two date boxes take no typing. The Tab key reaches them; press the small calendar picture beside each box and
+  choose the date. The line "Pick the dates with the calendar buttons." stands under the boxes.
+- After View the list stands in a second box, headed "Followups", under the box "Filter". Click a column heading to
+  sort the list.
 - If you are not allowed to see a report you see "You are not allowed to see this report.", and if your session has
   ended "Your session is no longer valid. Please log in again."; no rows are shown, and the same applies to Export.
 
@@ -75,7 +79,8 @@ labels Committee and Meeting No marks the two choices you must make:
 4. With Print, a box headed "Print details" appears under the filter. Click Generate Report in it. The report opens in a
    new window, where you can Print it or use Export to Pdf or Export to Word.
 
-The list and the report show only the meetings of the committee you chose. Each row has the meeting,
+With View the list stands in a second box, headed "Followups", under the box "Filter"; click a column heading to sort
+it. The list and the report show only the meetings of the committee you chose. Each row has the meeting,
 the agenda and subject numbers, the department and the agenda short text. In the list on screen (View) the last
 column is "Followup status", with the word "Pending" or "Confirmed" and the line of who confirmed or reopened the
 item, as in Followup. In the printed report the same word and line stand under the subject. The subject range
@@ -1428,9 +1433,10 @@ Fields and buttons, in the box "Filter":
   subject numbers are offered after you have chosen one meeting under Particular.
 - View shows the list on the screen. Generate makes the report in a new window.
 
-The list that View shows has the columns S.No., Meeting No, Meeting Date, Agenda No, Sub.No., Department Name and Agenda
-Short Text. In the Minutes report it has a last column, "Minutes status". When no row fits, the list says "No such records
-found".
+The list that View shows stands in a second box, headed "Items", under the box "Filter"; the box appears when you press
+View. The list has the columns S.No., Meeting No, Meeting Date, Agenda No, Sub.No., Department Name and Agenda Short Text.
+In the Minutes report it has a last column, "Minutes status". Click a column heading to sort the list. When no row fits,
+the list says "No such records found".
 
 Steps:
 
@@ -1466,8 +1472,9 @@ Fields and buttons:
 
 - The card "Filter" has the drop-downs "Committee" ("- All -" first, then the active committees) and "Status" ("- All -"
   first, then the statuses), and the button Submit.
-- The list shows the active committees when the page opens. The columns are S.No., Committee Code, Committee Name,
-  Incorporation Date, Cessation Date and Status Name. Click a column heading to sort the list. When nothing fits, the list
+- The list stands in a second card, headed "Committees", under the card "Filter". It shows the active committees when
+  the page opens. The columns are S.No., Committee Code, Committee Name, Incorporation Date, Cessation Date and Status
+  Name. Click a column heading to sort the list. When nothing fits, the list
   says "No such records found".
 
 Steps: choose the Committee and the Status, then press Submit. When you change the Committee or the Status, the list is
@@ -1486,8 +1493,9 @@ Who sees it: only you, the Controller. Open it from the Reports menu, item Meeti
 Fields and buttons:
 
 - The card "Filter" has the drop-down "Committee" ("- All -" first, then the active committees) and the button Submit.
-- The list shows every meeting when the page opens. The columns are S.No., Committee Name, Meeting No, Meeting Date,
-  Meeting Time (the time, followed by "Hrs."), Venue and Agenda Submission Date. When nothing fits, the list says "No such
+- The list stands in a second card, headed "Meetings", under the card "Filter". It shows every meeting when the page
+  opens. The columns are S.No., Committee Name, Meeting No, Meeting Date, Meeting Time (the time, followed by "Hrs."),
+  Venue and Agenda Submission Date. Click a column heading to sort the list. When nothing fits, the list says "No such
   records found".
 
 Steps: choose the Committee, then press Submit. When you change the Committee, the list is hidden until you press Submit.
@@ -1505,8 +1513,9 @@ Who sees it: only you, the Controller. Open it from the Reports menu, item Commi
 Fields and buttons:
 
 - The card "Filter" has the drop-down "Committee" ("- All -" first, then the active committees) and the button Submit.
-- The list shows every tagged member when the page opens. The columns are S.No., Committee Name, Member Type, Member
-  Name and Designation. When nothing fits, the list says "No such records found".
+- The list stands in a second card, headed "Committee members", under the card "Filter". It shows every tagged member
+  when the page opens. The columns are S.No., Committee Name, Member Type, Member Name and Designation. Click a column
+  heading to sort the list. When nothing fits, the list says "No such records found".
 
 Steps: choose the Committee, then press Submit. When you change the Committee, the list is hidden until you press Submit.
 
@@ -1521,15 +1530,17 @@ Who sees it: only you, the Controller. Open it from the Reports menu, item Meeti
 
 Fields and buttons:
 
-- The card "Filter" has "From Date *" and "To Date": press the small calendar picture and choose the date
-  (dd-MMM-yyyy). You cannot type in these boxes. When the page opens, both hold today's date and the list shows the
+- The card "Filter" has "From Date *" and "To Date": press the small calendar picture beside the box and choose the
+  date (dd-MMM-yyyy). The Tab key reaches the boxes, but you cannot type in them; the line "Pick the dates with the
+  calendar buttons." stands under the To Date box. When the page opens, both hold today's date and the list shows the
   meetings of today.
 - Sort Option: Committee (chosen when the page opens) or Meeting Date. Committee lists the meetings by committee, then by
   date; Meeting Date lists them by date.
 - The button Submit.
-- The list shows the meetings from the From Date to the To Date, both days included. The columns are S.No., Committee
-  Name (with the committee code in brackets), Meeting No, Meeting Date, Meeting Time (the time, followed by "Hrs.") and
-  Venue. When nothing fits, the list says "No such records found".
+- The list stands in a second card, headed "Meetings", under the card "Filter". It shows the meetings from the From Date
+  to the To Date, both days included. The columns are S.No., Committee Name (with the committee code in brackets),
+  Meeting No, Meeting Date, Meeting Time (the time, followed by "Hrs.") and Venue. Click a column heading to sort the
+  list. When nothing fits, the list says "No such records found".
 
 Steps: choose the dates and the Sort Option, then press Submit.
 
@@ -1546,9 +1557,11 @@ Fields and buttons:
 
 - The card "Filter" has the drop-downs "Committee" and "Meeting No", each with "- Select -" first, and the button
   Submit. Meeting No lists the meetings of the committee you chose.
-- The list shows the members of the meeting after you press Submit. The columns are S.No., Committee Name, Meeting No,
-  Meeting Date / Time (the date, then the time followed by "Hrs."), Member Type, Member Name, Designation, Attendance and
-  Sitting Fees. Click a column heading to sort the list. When nothing fits, the list says "No such records found".
+- The list stands in a second card, headed "Sitting fees", under the card "Filter"; it appears after you press Submit.
+  It shows the members of the meeting. The columns are S.No., Committee Name, Meeting No, Meeting Date / Time (the date,
+  then the time followed by "Hrs."), Member Type, Member Name, Designation, Attendance and Sitting Fees; the fee is
+  aligned on the right. Click a column heading to sort the list. When nothing fits, the list says "No such records
+  found".
 
 Steps: choose the Committee, then the Meeting No, then press Submit. Nothing is listed until you have chosen both. When
 you change the Committee or the Meeting No, the list is hidden until you press Submit.
@@ -1564,8 +1577,9 @@ Sitting Fees".
 
 Fields and buttons:
 
-- The card "Filter" has "From Date *" and "To Date *": press the small calendar picture and choose the date
-  (dd-MMM-yyyy). You cannot type in these boxes. When the page opens they hold the financial year that contains today:
+- The card "Filter" has "From Date *" and "To Date *": press the small calendar picture beside the box and choose the
+  date (dd-MMM-yyyy). The Tab key reaches the boxes, but you cannot type in them; the line "Pick the dates with the
+  calendar buttons." stands under the To Date box. When the page opens they hold the financial year that contains today:
   from 01-Apr to 31-Mar.
 - Report Type: Individual (chosen when the page opens), Designation or Consolidated. Each type has its own row:
   - Individual: "Member", a drop-down with "- All -" first, then the members who have attendance in the period. BMMS reads
@@ -1619,8 +1633,9 @@ Fields and buttons:
 
 - The card "Filter" has the drop-downs "Committee Name *" and "Meeting No *", each with "- Select -" first, and the button
   View. Meeting No lists the meetings of the committee you chose.
-- The list shows the members of the meeting after you press View. The columns are S.No., Committee Name, Meeting No,
-  Meeting Date, Member Name, Designation and Attendance. Click a column heading to sort the list. When nothing fits, the
+- The list stands in a second card, headed "Attendance", under the card "Filter"; it appears after you press View. It
+  shows the members of the meeting. The columns are S.No., Committee Name, Meeting No, Meeting Date, Member Name,
+  Designation and Attendance. Click a column heading to sort the list. When nothing fits, the
   list says "No such records found".
 
 Steps: choose the Committee Name and the Meeting No, then press View. When you change the Committee Name or the Meeting No,
@@ -1643,10 +1658,11 @@ Fields and buttons:
 
 - The card "Filter" has the drop-downs "Committee" and "Meeting No", each with "- Select -" first, and "View Format":
   View (chosen when the page opens) or Print. Meeting No lists the meetings of the committee you chose.
-- With View, the list of the items of the meeting shows as soon as you choose the meeting. It holds every item of the
-  meeting, in every status. The columns are S.No., Meeting No, Meeting Date / Time (the date, then the time followed by
-  "Hrs."), Agenda No, Subject No, Department, Agenda Status and Agenda Short Text. Click a column heading to sort the
-  list. When nothing fits, the list says "No such records found".
+- With View, the list of the items of the meeting shows as soon as you choose the meeting, in a second card headed
+  "Agenda items" under the card "Filter". It holds every item of the meeting, in every status. The columns are S.No.,
+  Meeting No, Meeting Date / Time (the date, then the time followed by "Hrs."), Agenda No, Subject No, Department,
+  Agenda Status and Agenda Short Text. Click a column heading to sort the list. When nothing fits, the list says
+  "No such records found".
 - With Print, the card "Print details" opens. It shows Meeting Venue, Meeting Date and Meeting Time (followed by "Hrs."),
   filled in from the meeting, and the button Create PDF. The agenda notes do not print these three boxes. After Create
   PDF, a line under the button reads "The agenda details opened in a new window; allow pop-ups if it did not."

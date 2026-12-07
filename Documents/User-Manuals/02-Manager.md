@@ -500,8 +500,9 @@ Fields and buttons, in the box "Filter":
   departments only.
 - View shows the list on the screen. Generate makes the report in a new window.
 
-The list that View shows has the columns S.No., Meeting No, Meeting Date, Agenda No, Sub.No., Department Name and Agenda
-Short Text. When no row fits, the list says "No such records found".
+The list that View shows stands in a second box, headed "Items", under the box "Filter"; the box appears when you press
+View. The list has the columns S.No., Meeting No, Meeting Date, Agenda No, Sub.No., Department Name and Agenda Short Text.
+Click a column heading to sort the list. When no row fits, the list says "No such records found".
 In Minutes and Minutes Extract you see finalised and confirmed minutes only; the draft minutes of a meeting are not
 listed for you.
 

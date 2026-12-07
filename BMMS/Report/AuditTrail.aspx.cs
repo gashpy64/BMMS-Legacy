@@ -23,6 +23,12 @@ namespace BMMS.Report
 
             Common.InitSetup(className);
 
+            // Step UI3d: the date boxes take the focus and stay closed to typing: the HTML attribute readonly, set on every
+            // request, not the ReadOnly property, which would make ASP.NET drop the value the calendar writes into the box
+            // (as Minutes > Followup, step UI3a). The calendar still fills them and the value is posted.
+            txtFromDate.Attributes["readonly"] = "readonly";
+            txtToDate.Attributes["readonly"] = "readonly";
+
             if (!IsPostBack)
             {
                 txtFromDate.Text = System.DateTime.Now.ToString("dd-MMM-yyyy");

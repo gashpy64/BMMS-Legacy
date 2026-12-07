@@ -6,8 +6,9 @@
     <asp:UpdatePanel ID="UpdatePanel1" runat="server">
         <ContentTemplate>
             <asp:Panel ID="pnlCommitteeMaster" runat="server">
-                <%-- Step UI3b: the Masters' look and a breadcrumb; the date boxes keep onfocus blur and TabIndex -1 (owner
-                     decision D4; the report filter pages move to the UI3a pattern later, Known item) --%>
+                <%-- Step UI3b: the Masters' look and a breadcrumb. Step UI3d (UI3b D4): the date boxes take the focus and
+                     stay closed to typing (the HTML attribute readonly, set in Page_Load; wb-date-picker) with the hint
+                     under them, as Minutes > Followup (UI3a) --%>
                 <div class="wb-page">
                     <div class="wb-breadcrumb">
                         Admin<span class="wb-breadcrumb-sep">/</span>Audit Trail</div>
@@ -21,9 +22,8 @@
                                 <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtFromDate">
                                     From Date <span class="wb-req">*</span></label>
                                 <div class="wb-field">
-                                    <asp:TextBox ID="txtFromDate" runat="server" onfocus="this.blur();"
-                                        TabIndex="-1"></asp:TextBox>
-                                    <asp:ImageButton runat="Server" ID="imgFromDate" Width="18px" ImageUrl="~/Images/Common/calendar.png" />
+                                    <asp:TextBox ID="txtFromDate" runat="server" CssClass="wb-date-picker" aria-describedby="hintAuditTrailDates"></asp:TextBox>
+                                    <asp:ImageButton runat="Server" ID="imgFromDate" Width="18px" ImageUrl="~/Images/Common/calendar.png" AlternateText="Open the calendar for From Date" ToolTip="Open the calendar" />
                                     <cc1:CalendarExtender CssClass="cal_Theme1" ID="CalendarExtender2" runat="server"
                                         TargetControlID="txtFromDate" Animated="true" Format="dd-MMM-yyyy" PopupPosition="Right"
                                         PopupButtonID="imgFromDate">
@@ -34,12 +34,13 @@
                                 <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtToDate">
                                     To Date</label>
                                 <div class="wb-field">
-                                    <asp:TextBox ID="txtToDate" runat="server" onfocus="this.blur();" TabIndex="-1"></asp:TextBox>
-                                    <asp:ImageButton runat="Server" ID="imgToDate" Width="18px" ImageUrl="~/Images/Common/calendar.png" />
+                                    <asp:TextBox ID="txtToDate" runat="server" CssClass="wb-date-picker" aria-describedby="hintAuditTrailDates"></asp:TextBox>
+                                    <asp:ImageButton runat="Server" ID="imgToDate" Width="18px" ImageUrl="~/Images/Common/calendar.png" AlternateText="Open the calendar for To Date" ToolTip="Open the calendar" />
                                     <cc1:CalendarExtender CssClass="cal_Theme1" ID="CalendarExtender1" runat="server"
                                         TargetControlID="txtToDate" Animated="true" Format="dd-MMM-yyyy" PopupPosition="Right"
                                         PopupButtonID="imgToDate">
                                     </cc1:CalendarExtender>
+                                    <span class="wb-hint" id="hintAuditTrailDates">Pick the dates with the calendar buttons.</span>
                                 </div>
                             </div>
                             <div class="wb-row">

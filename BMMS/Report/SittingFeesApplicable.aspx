@@ -8,7 +8,7 @@
             <asp:Panel ID="pnlSittingFeesApplicable" runat="server">
                 <%-- Step UI2b: the Masters' form look (Committee Master): breadcrumb and title as in the menu, a card with
                      label and field rows, Submit as the primary button. Control IDs, events and the handlers are unchanged. --%>
-                <div class="wb-page wb-page-fit">
+                <div class="wb-page">
                     <div class="wb-breadcrumb">
                         Reports<span class="wb-breadcrumb-sep">/</span>Sitting Fees Applicable</div>
                     <h1 class="wb-h1">
@@ -46,28 +46,24 @@
                             </div>
                         </div>
                     </div>
-                </div>
-                <%-- Step UI2b (R12): the grid keeps its old frame and look, outside .wb-page --%>
-                <div class="formContent">
-                <div class="formPanel">
-                    <div class="divRow">
-                        <asp:GridView ID="grvSittingFeesApplicable" runat="server" SkinID="grvSkinNoPaging"
-                            AutoGenerateColumns="false" CssClass="contentTable1" AllowSorting="true" CellPadding="4"
-                            DataKeyNames="CommitteeId" Font-Names="Verdana, Arial, Helvetica, sans-serif"
-                            Font-Size="X-Small" ForeColor="#333333" GridLines="Horizontal" Height="32px"
-                            Width="100%" OnSorting="grvRecord_Sorting">
-                            <HeaderStyle CssClass="contentTableHeader" HorizontalAlign="Center" Font-Bold="true" />
+                    <%-- Step UI3d: the list is a second card inside .wb-page (the Masters' list card, as Followup in UI3a; was
+                         the old frame outside .wb-page, UI2b R12). The card takes no room while the grid is hidden
+                         or not yet bound (wb-card-list, bmms-workbench.css). Control IDs and events are unchanged. --%>
+                    <div class="wb-card wb-card-list">
+                        <div class="wb-card-header">
+                            Sitting fees</div>
+                        <div class="wb-table-scroll">
+                        <asp:GridView ID="grvSittingFeesApplicable" runat="server" SkinID="grvSkinNoPaging" AutoGenerateColumns="false" CssClass="wb-table wb-table-wrap-head" AllowSorting="true" DataKeyNames="CommitteeId" GridLines="None" OnSorting="grvRecord_Sorting">
                             <Columns>
                                 <asp:TemplateField HeaderText="S.No.">
                                     <ItemTemplate>
                                         <%# Container.DataItemIndex+1 + "."%>
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center"
-                                        Width="10px" />
+                                    <ItemStyle CssClass="wb-col-action wb-col-center" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="CommitteeName">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Committee Name" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Committee Name" CommandName="Sort"
                                             CommandArgument="CommitteeName"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
@@ -75,22 +71,20 @@
                                             runat="server" />
                                         <asp:HiddenField ID="hdnCommitteeId" runat="server" Value='<%#Eval("CommitteeId")%>' />
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="MeetingNo">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Meeting No" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Meeting No" CommandName="Sort"
                                             CommandArgument="MeetingNo"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
                                         <asp:Label ID="lblMeetingNoe" SkinID="lblSkinGen" Text='<%# HttpUtility.HtmlEncode(Eval("MeetingNo")) %>' runat="server" />
                                         <asp:HiddenField ID="hdnMeetingNo" runat="server" />
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="MeetingDate">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Meeting Date / Time" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Meeting Date / Time" CommandName="Sort"
                                             CommandArgument="MeetingDate"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
@@ -98,58 +92,53 @@
                                         &nbsp; / &nbsp;
                                         <asp:Label ID="lblMeetingTime" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("MeetingTime")) %>'></asp:Label> Hrs.
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="MemberTypeName">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Member Type" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Member Type" CommandName="Sort"
                                             CommandArgument="MemberTypeName"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
                                         <asp:Label ID="lblMemberType" SkinID="lblSkinGen" Text='<%# HttpUtility.HtmlEncode(Eval("MemberTypeName")) %>'
                                             runat="server" />
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="MemberName">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Member Name" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Member Name" CommandName="Sort"
                                             CommandArgument="MemberName"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
                                         <asp:Label ID="lblMemberName" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("MemberName")) %>'></asp:Label>
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="DesignationName">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Designation" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Designation" CommandName="Sort"
                                             CommandArgument="DesignationName"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
                                         <asp:Label ID="lblDesignation" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("DesignationName")) %>'></asp:Label>
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="Attendance">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Attendance" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Attendance" CommandName="Sort"
                                             CommandArgument="Attendance"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
                                         <asp:Label ID="lblAttendance" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("Attendance")) %>'></asp:Label>
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="ApplicableFee">
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Sitting Fees" CommandName="Sort" Style="color: White"
+                                        <asp:LinkButton runat="server" Text="Sitting Fees" CommandName="Sort"
                                             CommandArgument="ApplicableFee"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
                                         <asp:Label ID="lblSittingFees" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("SittingFees")) %>'></asp:Label>
                                     </ItemTemplate>
-                                    <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
+                                    <ItemStyle CssClass="wb-col-num" />
                                 </asp:TemplateField>
                             </Columns>
                             <EmptyDataTemplate>
@@ -158,8 +147,8 @@
                                 </div>
                             </EmptyDataTemplate>
                         </asp:GridView>
+                        </div>
                     </div>
-                </div>
                 </div>
             </asp:Panel>
         </ContentTemplate>

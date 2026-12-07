@@ -322,7 +322,13 @@ menu with three items:
 
 Each of these pages has the breadcrumb "Reports / [menu name]" and the same page title. The filter is in a box headed
 "Filter", one row for each choice, with labels that have no colon. The red * inside the label Committee Name marks the
-choice you must make. The buttons View (the main button) and Generate work as before.
+choice you must make. The buttons View (the main button) and Generate work as before. On Followup and Followup Summary
+the label "Meeting Date From / To *" is required too: its two date boxes take no typing; the Tab key reaches them,
+and you press the small calendar picture beside each box and choose the date. The line "Pick the dates with the
+calendar buttons." stands under the boxes.
+
+After View the list stands in a second box under the box "Filter": headed "Followups" on Followup and Followup
+Summary, and "Items" on Minutes. Click a column heading to sort the list.
 
 The Confirmed Status choice on the Followup report has three options: Both, Confirmed and Pending. In
 the list on screen (View) each item has a "Followup status" column. It shows "Pending" or "Confirmed",

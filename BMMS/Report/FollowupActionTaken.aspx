@@ -17,8 +17,9 @@
             <asp:Panel ID="pnlMeetingMaster" runat="server">
                 <%-- Step UI2b: the Masters' form look (Committee Master): breadcrumb and title as in the menu, one column
                      of label and field rows, Submit as the primary button of the filter card and Generate Report as
-                     the primary button of the print card (one primary per card, C9). The list stays outside .wb-page
-                     in its old frame (R12). Control IDs, events and the handlers are unchanged. --%>
+                     the primary button of the print card (one primary per card, C9). Step UI3d: the list is a card inside
+                     .wb-page (was the old frame outside it, UI2b R12) and the radio lists are named by their labels (role
+                     and aria-labelledby; plain HTML ids). Control IDs, events and the handlers are unchanged. --%>
                 <div class="wb-page">
                     <div class="wb-breadcrumb">
                         Reports<span class="wb-breadcrumb-sep">/</span>Followup by Department</div>
@@ -52,11 +53,12 @@
                                 </div>
                             </div>
                             <div class="wb-row">
-                                <div class="wb-label">
+                                <div class="wb-label" id="lblMeetingNoSearchGroup">
                                     Meeting No. Search</div>
                                 <div class="wb-field">
                                     <asp:RadioButtonList ID="rdoMeatingNoSearch" runat="server" RepeatDirection="Horizontal"
-                                        CssClass="wb-radio-list" AutoPostBack="true" OnSelectedIndexChanged="rdoMeatingNoSearch_SelectedIndexChanged">
+                                        CssClass="wb-radio-list" AutoPostBack="true" OnSelectedIndexChanged="rdoMeatingNoSearch_SelectedIndexChanged"
+                                        role="radiogroup" aria-labelledby="lblMeetingNoSearchGroup">
                                         <asp:ListItem Text="Particular" Value="0" Selected="True"></asp:ListItem>
                                         <asp:ListItem Text="Between" Value="1"></asp:ListItem>
                                     </asp:RadioButtonList>
@@ -76,11 +78,12 @@
                                 </div>
                             </div>
                             <div class="wb-row">
-                                <div class="wb-label">
+                                <div class="wb-label" id="lblSubjectNoSearchGroup">
                                     Subject No. Search</div>
                                 <div class="wb-field">
                                     <asp:RadioButtonList ID="rdoSubjectNoSearch" runat="server" RepeatDirection="Horizontal"
-                                        CssClass="wb-radio-list" AutoPostBack="true" OnSelectedIndexChanged="rdoSubjectNoSearch_SelectedIndexChanged">
+                                        CssClass="wb-radio-list" AutoPostBack="true" OnSelectedIndexChanged="rdoSubjectNoSearch_SelectedIndexChanged"
+                                        role="radiogroup" aria-labelledby="lblSubjectNoSearchGroup">
                                         <asp:ListItem Text="All" Value="0" Selected="True"></asp:ListItem>
                                         <asp:ListItem Text="Between" Value="1"></asp:ListItem>
                                     </asp:RadioButtonList>
@@ -100,11 +103,11 @@
                                 </div>
                             </div>
                             <div class="wb-row">
-                                <div class="wb-label">
+                                <div class="wb-label" id="lblViewFormatGroup">
                                     View Format</div>
                                 <div class="wb-field">
                                     <asp:RadioButtonList ID="rdoViewFormat" runat="server" AutoPostBack="True" RepeatDirection="Horizontal"
-                                        CssClass="wb-radio-list">
+                                        CssClass="wb-radio-list" role="radiogroup" aria-labelledby="lblViewFormatGroup">
                                         <asp:ListItem Text="View" Value="View" Selected="True"></asp:ListItem>
                                         <asp:ListItem Text="Print" Value="Print"></asp:ListItem>
                                     </asp:RadioButtonList>
@@ -128,41 +131,33 @@
                             </div>
                         </div>
                     </asp:Panel>
-                </div>
                 <asp:Panel ID="pnlViewReport" runat="server">
-                    <%-- Step UI2b (R12): the list keeps its frame and look; the frame is inside the panel, so no empty
-                         frame shows before Submit --%>
-                    <div class="formContent">
-                        <div class="formPanel">
-                            <div class="divRow">
-                                    <asp:GridView ID="grvFollowup" runat="server" AutoGenerateColumns="false" CssClass="contentTable1"
-                                        AllowSorting="true" CellPadding="4" DataKeyNames="MeetingId" Font-Names="Verdana, Arial, Helvetica, sans-serif"
-                                        Font-Size="X-Small" ForeColor="#333333" GridLines="Horizontal" Height="32px"
-                                        Width="100%" OnSorting="grvRecord_Sorting">
-                                        <HeaderStyle CssClass="contentTableHeader" HorizontalAlign="Center" Font-Bold="true" />
+                    <%-- Step UI3d: the list card inside .wb-page (wb-card-list takes no room while the grid is not
+                         rendered); the panel still hides it before Submit --%>
+                    <div class="wb-card wb-card-list">
+                        <div class="wb-card-header">
+                            Followups</div>
+                        <div class="wb-table-scroll">
+                                    <asp:GridView ID="grvFollowup" runat="server" AutoGenerateColumns="false" CssClass="wb-table wb-table-wrap-head" AllowSorting="true" DataKeyNames="MeetingId" GridLines="None" OnSorting="grvRecord_Sorting">
                                         <Columns>
                                             <asp:TemplateField HeaderText="S.No.">
                                                 <ItemTemplate>
                                                     <%# Container.DataItemIndex+1 + "."%>
                                                 </ItemTemplate>
-                                                <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center"
-                                                    Width="10px" />
+                                                <ItemStyle CssClass="wb-col-action wb-col-center" />
                                             </asp:TemplateField>
                                             <asp:TemplateField SortExpression="MeetingNo">
                                                 <HeaderTemplate>
-                                                    <asp:LinkButton ID="LinkButton1" runat="server" Text="Meeting No" CommandName="Sort"
-                                                        Style="color: White" CommandArgument="MeetingNo"></asp:LinkButton>
+                                                    <asp:LinkButton ID="LinkButton1" runat="server" Text="Meeting No" CommandName="Sort" CommandArgument="MeetingNo"></asp:LinkButton>
                                                 </HeaderTemplate>
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblMeetingNoe" SkinID="lblSkinGen" Text='<%# HttpUtility.HtmlEncode(Eval("MeetingNo")) %>' runat="server" />
                                                     <asp:HiddenField ID="hdnMeetingNo" runat="server" />
                                                 </ItemTemplate>
-                                                <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                             </asp:TemplateField>
                                             <asp:TemplateField SortExpression="MeetingDate">
                                                 <HeaderTemplate>
-                                                    <asp:LinkButton ID="LinkButton2" runat="server" Text="Meeting Date / Time" CommandName="Sort"
-                                                        Style="color: White" CommandArgument="MeetingDate"></asp:LinkButton>
+                                                    <asp:LinkButton ID="LinkButton2" runat="server" Text="Meeting Date / Time" CommandName="Sort" CommandArgument="MeetingDate"></asp:LinkButton>
                                                 </HeaderTemplate>
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblMeetingDate" runat="server" SkinID="lblskingen" Text='<%#Eval("MeetingDate", "{0:dd-MMM-yyyy}")%>'></asp:Label>
@@ -170,47 +165,40 @@
                                                     <asp:Label ID="lblMeetingTime" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("MeetingTime")) %>'></asp:Label>
                                                     Hrs.
                                                 </ItemTemplate>
-                                                <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                             </asp:TemplateField>
                                             <asp:TemplateField SortExpression="AgendaNo">
                                                 <HeaderTemplate>
-                                                    <asp:LinkButton ID="LinkButton3" runat="server" Text="Agenda No" CommandName="Sort"
-                                                        Style="color: White" CommandArgument="AgendaNo"></asp:LinkButton>
+                                                    <asp:LinkButton ID="LinkButton3" runat="server" Text="Agenda No" CommandName="Sort" CommandArgument="AgendaNo"></asp:LinkButton>
                                                 </HeaderTemplate>
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblAgendaNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("AgendaNo")) %>'></asp:Label>
                                                 </ItemTemplate>
-                                                <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                             </asp:TemplateField>
                                             <asp:TemplateField SortExpression="SubjectNo">
                                                 <HeaderTemplate>
-                                                    <asp:LinkButton ID="LinkButton4" runat="server" Text="Subject No" CommandName="Sort"
-                                                        Style="color: White" CommandArgument="SubjectNo"></asp:LinkButton>
+                                                    <asp:LinkButton ID="LinkButton4" runat="server" Text="Subject No" CommandName="Sort" CommandArgument="SubjectNo"></asp:LinkButton>
                                                 </HeaderTemplate>
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblSubjectNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("SubjectNo")) %>'></asp:Label>
                                                 </ItemTemplate>
-                                                <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Left" />
                                             </asp:TemplateField>
                                             <asp:TemplateField SortExpression="DepartmentName">
                                                 <HeaderTemplate>
                                                     <asp:LinkButton ID="LinkButton5" runat="server" CommandArgument="DepartmentName"
-                                                        CommandName="Sort" Style="color: White" Text="Department Name"></asp:LinkButton>
+                                                        CommandName="Sort" Text="Department Name"></asp:LinkButton>
                                                 </HeaderTemplate>
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblDepartmentName" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("DepartmentName")) %>'></asp:Label>
                                                 </ItemTemplate>
-                                                <ItemStyle CssClass="contentTabletd" HorizontalAlign="Left" VerticalAlign="Middle" />
                                             </asp:TemplateField>
                                             <asp:TemplateField SortExpression="ShortText">
                                                 <HeaderTemplate>
-                                                    <asp:LinkButton ID="LinkButton6" runat="server" CommandArgument="ShortText" CommandName="Sort"
-                                                        Style="color: White" Text="Agenda Short Text"></asp:LinkButton>
+                                                    <asp:LinkButton ID="LinkButton6" runat="server" CommandArgument="ShortText" CommandName="Sort" Text="Agenda Short Text"></asp:LinkButton>
                                                 </HeaderTemplate>
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblShortText" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("ShortText")) %>'></asp:Label>
                                                 </ItemTemplate>
-                                                <ItemStyle CssClass="contentTabletd" HorizontalAlign="Left" VerticalAlign="Middle" />
+                                                <ItemStyle CssClass="wb-col-text" />
                                             </asp:TemplateField>
                                             <%-- Step FU2b: the Followup status of the item, as the Followup page shows it: the word and the
                                                  line of who confirmed or reopened it. Headed "Followup status", as on the Followup report. Built and encoded in
@@ -219,7 +207,7 @@
                                                 <ItemTemplate>
                                                     <asp:Literal ID="litStatus" runat="server" Mode="PassThrough" Text='<%# StatusCellHtml(Container.DataItem) %>'></asp:Literal>
                                                 </ItemTemplate>
-                                                <ItemStyle Width="220px" CssClass="contentTabletd wb-followup-status-cell" HorizontalAlign="Left" VerticalAlign="Middle" />
+                                                <ItemStyle CssClass="wb-col-status wb-followup-status-cell" />
                                             </asp:TemplateField>
                                         </Columns>
                                         <EmptyDataTemplate>
@@ -228,10 +216,10 @@
                                             </div>
                                         </EmptyDataTemplate>
                                     </asp:GridView>
-                            </div>
                         </div>
                     </div>
                 </asp:Panel>
+                </div>
             </asp:Panel>
         </ContentTemplate>
     </asp:UpdatePanel>
