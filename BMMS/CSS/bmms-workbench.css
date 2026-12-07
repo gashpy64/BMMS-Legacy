@@ -277,6 +277,14 @@ body.wb .ddsubmenustyle li a:focus
 	background: var(--wb-table-head);
 	color: var(--wb-text);
 }
+/* Step TM1: a list opened by tap or keyboard (JScript/bmms-menu-touch.js sets its max-height to the room below the
+   menu item) scrolls inside itself; the class is removed when the list closes */
+body.wb .ddsubmenustyle.wb-menu-scroll
+{
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
 
 /* ==========================================================================
    Restyled pages (.wb-page)

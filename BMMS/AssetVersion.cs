@@ -38,6 +38,31 @@ namespace BMMS
             };
         }
 
+        // Step TM1: the address of a local file (a script) for markup, with ?v=<stamp> like the stylesheet links:
+        // <script src="<%: BMMS.AssetVersion.Url(this, "~/JScript/x.js") %>">. A path that is not local (a query, a
+        // fragment, a host) or a file that is missing or cannot be read gets its resolved address without ?v=.
+        public static string Url(Control owner, string path)
+        {
+            if (owner == null || string.IsNullOrEmpty(path))
+                return path;
+
+            string url;
+            try
+            {
+                url = owner.ResolveUrl(path);
+            }
+            catch (Exception)
+            {
+                return path;
+            }
+
+            if (!IsLocalPath(path))
+                return url;
+
+            string stamp = StampFor(owner, path);
+            return stamp == null ? url : url + "?v=" + stamp;
+        }
+
         // The <link runat="server"> stylesheets that are direct children of the control. In the header ASP.NET makes
         // them HtmlLink controls, in a page's content HtmlGenericControl ones; both keep the address in the attribute
         // href (HtmlLink.Href reads and writes that attribute).
@@ -67,12 +92,18 @@ namespace BMMS
         // A relative or application path to a .css file, without a query, a fragment or a host
         private static bool IsLocalCss(string href)
         {
+            return IsLocalPath(href) && href.EndsWith(".css", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // A relative or application path, without a query, a fragment or a host
+        private static bool IsLocalPath(string href)
+        {
             if (string.IsNullOrEmpty(href))
                 return false;
             if (href.IndexOf('?') >= 0 || href.IndexOf('#') >= 0 || href.IndexOf(':') >= 0 || href.StartsWith("//", StringComparison.Ordinal)
                 || href.IndexOf('\\') >= 0)
                 return false;
-            return href.EndsWith(".css", StringComparison.OrdinalIgnoreCase);
+            return true;
         }
 
         private static string StampFor(Control owner, string href)

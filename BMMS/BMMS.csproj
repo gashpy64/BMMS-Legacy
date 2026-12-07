@@ -113,6 +113,7 @@
     <Content Include="Default.aspx" />
     <Content Include="JScript\Validation.js" />
     <Content Include="JScript\AsyncPostBackError.js" />
+    <Content Include="JScript\bmms-menu-touch.js" />
     <Content Include="JScript\RichTextEditor.js" />
     <Content Include="XML\PageAccess.xml" />
     <Content Include="UserControl\MenuUserControl.ascx" />

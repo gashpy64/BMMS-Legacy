@@ -77,6 +77,8 @@
                         window.addEventListener("load", function () { ddlevelsmenu.gettopitemsdimensions(); }, false);
                 })();
             </script>
+            <%-- Step TM1: the menu opens by tap and by keyboard; after the menu so it is set up after ddlevelsmenu --%>
+            <script type="text/javascript" src="<%: BMMS.AssetVersion.Url(this, "~/JScript/bmms-menu-touch.js") %>"></script>
 
             <div id="contentArea">
                 <%-- A failed UpdatePanel postback (JScript/AsyncPostBackError.js, step E1) --%>

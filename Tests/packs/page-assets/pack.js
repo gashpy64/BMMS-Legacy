@@ -5,6 +5,7 @@
   Data (this folder; the rules are in README.md):
     expected.json   pages   the role and the address of each page visited and its local stylesheets, in the order of
                             the page (a file linked twice is listed twice);
+                    scripts the role, the address and one local script file whose link must carry ?v= (step TM1);
                     viewState  the role, the address and the largest __VIEWSTATE (characters of the field) allowed.
 
   What it checks
@@ -12,7 +13,9 @@
        are the files listed, and each ends with ?v= and the first 8 hex characters (lower case) of the SHA-256 of that
        file in the site copy (Tests\_site). A link to another host, or to a handler that is not a .css file (the AJAX
        toolkit's WebResource.axd), is not counted.
-    2. For each row of "viewState": the __VIEWSTATE field of the page, as first loaded, is not longer than maxBytes.
+    2. For each row of "scripts" (step TM1): the page has exactly one <script src> on this site for the file, and it
+       ends with ?v= and the first 8 hex characters of the SHA-256 of that file in the site copy.
+    3. For each row of "viewState": the __VIEWSTATE field of the page, as first loaded, is not longer than maxBytes.
 
   It changes no data: it only opens pages.
 */
@@ -74,7 +77,28 @@ module.exports = {
       }
     }
 
-    // 2. The ViewState of the page as first loaded
+    // 2. The script links of "scripts" (step TM1): exactly one <script src> for the file, ending with ?v=<stamp>
+    for (const s of (data.scripts || [])) {
+      const { context, page } = await pageFor(t, s.role);
+      try {
+        const opened = await t.visit(page, s.address);
+        const srcs = await page.evaluate(() => Array.from(document.querySelectorAll('script[src]')).map((el) => el.src));
+        const origin = new URL(page.url()).origin;
+        const seen = srcs.filter((h) => {
+          const u = new URL(h);
+          return u.origin === origin && decodeURIComponent(u.pathname).replace(/^\/+/, '').toLowerCase() === s.js.toLowerCase();
+        }).map((h) => {
+          const u = new URL(h);
+          return decodeURIComponent(u.pathname).replace(/^\/+/, '') + u.search;
+        });
+        rec(s.role, s.address + ' opens and its script link to ' + s.js + ' ends with ?v= and the 8 hex characters of its file',
+          { opens: 'opens', scripts: [s.js + '?v=' + stampOf(t.siteDir, s.js)] }, { opens: opened.kind, scripts: seen }, s.address);
+      } finally {
+        if (context) await context.close().catch(() => null);
+      }
+    }
+
+    // 3. The ViewState of the page as first loaded
     for (const v of data.viewState) {
       const { context, page } = await pageFor(t, v.role);
       try {
