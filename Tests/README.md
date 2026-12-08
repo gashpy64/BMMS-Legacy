@@ -74,6 +74,14 @@ pwsh -NoProfile -File Tests/_runner/Run-Tests.ps1 -Pack access-matrix
   interrupted. Step MR1: qa_admin's change of qa_manager to User is refused with the lines of the open and the past
   items, and nothing changes. The users are put back at the end, also after a failure, and a user left changed
   fails a check. Run it as the last pack of a run. Its rules and checks: `Tests\packs\session-check\README.md`.
+- `-Pack sign-in` (step SP1, database step 63): one text for every failed sign-in (a login that is no user, a wrong
+  password, a paused account); qa_lock paused after 5 wrong passwords in a row, the pause shown and ended by qa_admin's
+  Reset Password, then the forced change of the default password (no other page opens) and a sign-in with the chosen
+  password; qa_mustchg (marked by the fixture) reaches only the change-password page; a made-up ASP.NET_SessionId
+  expired at sign-in and a new one given, and HttpOnly cookies; 5 wrong old passwords on Change Password count toward
+  the pause and the right one is then refused with the same text. Its one Reset Password mail is a declared
+  error-log entry (Limits). qa_lock is put back at the end, also after a failure, and an account left changed fails a check.
+  Run it last, or before session-check. Its rules and checks: `Tests\packs\sign-in\README.md`.
 - `-Pack access-matrix -ProofFullMatrix` (you only; the tester agent cannot use it): the standing
   proof over every row instead of two. Exactly one cell must change. Use it when the pack itself
   changes.
@@ -200,12 +208,16 @@ BMMS_Quality holds only the seed rows of Reset Database and the fixture
 | qa_mgmt | Management | Secretarial |
 | qa_executive | Executive | Secretarial |
 | qa_inactive | User, inactive | Credit |
+| qa_mustchg | Executive, must change its password at the next sign-in (step SP1) | Admin |
+| qa_lock | Executive (step SP1; the sign-in pack pauses it and puts it back) | Admin |
 
 The six seeded users of Reset Database (step 61: one per role, all of department Admin, D001) are
-there too, with the default password; the tester never signs in as them. The fixture adds the
-departments Secretarial, HRD and Credit itself (D002 to D004, in that order). Login names and passwords have at most 12
-characters, because the sign-in page takes no more (the product's limit, recorded in "Known
-items for later steps" in `Database\README.md`).
+there too, with the default password and marked to change it at the next sign-in (step SP1); the tester never signs
+in as them. Step SP1: every new account is marked so; the fixture clears the mark for every qa_ account but
+qa_mustchg. The fixture adds the
+departments Secretarial, HRD and Credit itself (D002 to D004, in that order). Login names have at most 12
+characters, because the sign-in page takes no more (the product's limit, recorded in "Known items for later steps" in
+`Database\README.md`); the generated passwords have 12 too (the page takes up to 64 since step SP1).
 
 Committee QA1 "QA Test Committee" with a Chairman and a Member, and six meetings:
 
@@ -279,7 +291,8 @@ the installed Chrome is used.
 
 ## Credentials
 
-`Tests\local\credentials.json` holds the generated passwords of the eleven test accounts and of
+`Tests\local\credentials.json` holds the generated passwords of the thirteen test accounts (each with one sign of the password
+rule since step SP1) and of
 the two SQL logins `bmms_tester` and `bmms_site`. They are valid for BMMS_Quality only. Nothing in it is committed:
 `Tests/local/` is in `.gitignore`. `Tests\credentials.json.example` shows the form only.
 
@@ -328,7 +341,7 @@ not written by the tester.
 ## Found about the product while building the tester
 
 Recorded in `Database\README.md` (section "Step WF3a1" and "Known items for later steps"):
-the sign-in page takes at most 12 characters for the User ID and for the password; and
+the sign-in page takes at most 12 characters for the User ID and (until step SP1, now 64) for the password; and
 `Error\TestPage.aspx`, a leftover page that is not listed in `PageAccess.xml`, so every role gets
 "Access denied" for it (to be removed with the unused pages).
 
@@ -343,6 +356,11 @@ Manager an error. Step RA1c1 removed Event Calendar and Report Print and made Vi
 - Never BMMS, never BMMS_Test.
 - No real mail. Nothing listens on port 25 unless smtp4dev is set to it; a pack that sends mail
   must say which of the two it expects.
+- One declared error-log entry (step SP1, owner 2026-12-08): the sign-in pack's Reset Password sends a mail the
+  site copy cannot deliver. Around that one step the pack calls t.expectMailRefusedEntry(); Run-Tests.ps1 then
+  accepts exactly one entry of Class Mail_Mgr, Method SendWebEmail with the refused connection to 127.0.0.1:25,
+  written during the step (kept in error-log-accepted.txt, named in results.md). Only the sign-in pack may
+  declare, once per run; every other new error-log line still counts as a failure.
 - The site copy and other machines: while the site copy runs, port 18573 listens on this laptop
   (seen on 2026-11-11: on ::1 and on ::). Two guards since step WF3a2.
 

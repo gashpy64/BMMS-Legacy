@@ -167,7 +167,8 @@ PRINT 'SITE USER: SET';
     # The sign-in page takes at most 12 characters in each box (LoginIdMaxLength, PasswordMaxLength in the application settings file AppSettings.xml).
     foreach ($key in $QaAccounts.Keys) { if ($QaAccounts[$key].Length -gt 12) { throw "The login name '$($QaAccounts[$key])' is longer than the 12 characters the sign-in page takes." } }
     $passwords = [ordered]@{}
-    foreach ($key in $QaAccounts.Keys) { $passwords[$key] = New-QaPassword 12 }
+    # Step SP1: with a sign, so every test password also meets the application's password rule
+    foreach ($key in $QaAccounts.Keys) { $passwords[$key] = New-QaPassword 12 -Sign }
     # Hashes: Windows PowerShell 5.1 (.NET Framework) loads a temporary copy of the built BMMSBAL.dll and
     # calls Common.HashPassword. The passwords go in on standard input, never on a command line.
     $hashDir = Join-Path $QaBuildDir ('hash-' + [guid]::NewGuid().ToString('N'))
@@ -209,7 +210,7 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
     $pass = ($r.Lines | Where-Object { $_ -match '^FIXTURE CHECK: PASS' } | Select-Object -First 1)
     if (-not $pass) { throw 'The fixture check did not pass.' }
     Write-Host "     $pass"
-    $changes.Add("Fixture data added to ${QaDatabase}: eleven qa_ accounts, committee QA1 with two members, six meetings, thirteen agenda items and their minutes; committee QA2 with twelve meetings and twelve agenda items (step UN6b).")
+    $changes.Add("Fixture data added to ${QaDatabase}: thirteen qa_ accounts, committee QA1 with two members, six meetings, thirteen agenda items and their minutes; committee QA2 with twelve meetings and twelve agenda items (step UN6b).")
 
     Write-QaStep '8. Tests\local\credentials.json'
     $cred = [ordered]@{

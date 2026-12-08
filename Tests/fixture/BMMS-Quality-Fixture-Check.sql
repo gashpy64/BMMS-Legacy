@@ -47,6 +47,8 @@ INSERT INTO @A VALUES ('qa_user2', 'user', 1, 1);
 INSERT INTO @A VALUES ('qa_mgmt', 'mgmt', 1, 1);
 INSERT INTO @A VALUES ('qa_executive', 'executive', 1, 1);
 INSERT INTO @A VALUES ('qa_inactive', 'user', 0, 0);
+INSERT INTO @A VALUES ('qa_mustchg', 'executive', 1, 1);   -- step SP1
+INSERT INTO @A VALUES ('qa_lock', 'executive', 1, 1);      -- step SP1
 
 INSERT INTO @T (Name, Expected, Actual)
 SELECT 'Account ' + a.LoginName + ': role, active, open role rows, open department rows',
@@ -58,12 +60,21 @@ SELECT 'Account ' + a.LoginName + ': role, active, open role rows, open departme
 FROM @A a;
 
 INSERT INTO @T (Name, Expected, Actual)
-SELECT 'Accounts with a password hash of the application (100000.salt.hash)', '11',
+SELECT 'Accounts with a password hash of the application (100000.salt.hash)', '13',
        CAST((SELECT COUNT(*) FROM Users WHERE LoginName LIKE 'qa[_]%' AND Password LIKE '100000._%._%' AND LEN(Password) > 60) AS VARCHAR(12));
 INSERT INTO @T (Name, Expected, Actual)
-SELECT 'qa_ accounts in all', '11', CAST((SELECT COUNT(*) FROM Users WHERE LoginName LIKE 'qa[_]%') AS VARCHAR(12));
+SELECT 'qa_ accounts in all', '13', CAST((SELECT COUNT(*) FROM Users WHERE LoginName LIKE 'qa[_]%') AS VARCHAR(12));
 INSERT INTO @T (Name, Expected, Actual)
-SELECT 'Users in all (six seeded of step 61 and eleven qa_)', '17', CAST((SELECT COUNT(*) FROM Users) AS VARCHAR(12));
+SELECT 'Users in all (six seeded of step 61 and thirteen qa_)', '19', CAST((SELECT COUNT(*) FROM Users) AS VARCHAR(12));
+-- Step SP1 (database step 63): must change the password at the next sign-in: qa_mustchg and the six seeded users only;
+-- no account paused, no failed try counted
+INSERT INTO @T (Name, Expected, Actual)
+SELECT 'Accounts that must change the password (qa_mustchg and the six seeded)', 'qa_mustchg, 6 seeded',
+       ISNULL(STUFF((SELECT ', ' + LoginName FROM Users WHERE MustChangePassword = 1 AND LoginName LIKE 'qa[_]%' ORDER BY LoginName FOR XML PATH('')), 1, 2, ''), 'none')
+       + ', ' + CAST((SELECT COUNT(*) FROM Users WHERE MustChangePassword = 1 AND LoginName NOT LIKE 'qa[_]%') AS VARCHAR(12)) + ' seeded';
+INSERT INTO @T (Name, Expected, Actual)
+SELECT 'Accounts paused or with failed tries counted', '0',
+       CAST((SELECT COUNT(*) FROM Users WHERE LockedUntil IS NOT NULL OR FailedSignInCount <> 0) AS VARCHAR(12));
 INSERT INTO @T (Name, Expected, Actual)
 SELECT 'qa_user reports to qa_manager; qa_user2 to qa_manager2', 'yes',
        CASE WHEN EXISTS (SELECT 1 FROM Users u JOIN Users m ON m.UserId = u.ManagerId WHERE u.LoginName = 'qa_user' AND m.LoginName = 'qa_manager')

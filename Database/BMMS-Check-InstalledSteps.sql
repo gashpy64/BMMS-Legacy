@@ -289,6 +289,14 @@
    step that replaces one of the seven objects brings back the old role code
    there: step 62 reads Partly; run step 62 again (after step 61). After
    BMMS-Rollback-RoleExecutive-Step62.sql it reads Missing.
+   Step 63 (step SP1) adds four Users columns, the unique index
+   UX_Users_LoginName, the table Sign_In_Failure and three procedures, and
+   replaces six procedures (spr_GetUserByLoginName, spr_RecordLoginByUserId,
+   spr_GetUserAccessState, spr_ResetPasswordByUserId, spr_AddEditUser,
+   spr_sys_ResetDatabase), each keeping its earlier markers: 15 markers.
+   Re-running an earlier step that replaces one of the six brings back its
+   old text: step 63 reads Partly; run step 63 again (after step 62). After
+   BMMS-Rollback-SignIn-Step63.sql it reads Missing.
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -760,6 +768,20 @@ INSERT INTO @M VALUES
 (62, 'Roles row RoleId 6: code executive, name Executive (RoleExecutive-Step62)',
  CASE WHEN EXISTS (SELECT 1 FROM dbo.Roles WHERE RoleId = 6 AND RoleCode = 'executive' AND RoleName = 'Executive') THEN 1 ELSE 0 END);
 
+-- 63. BMMS-Fix-SignIn-Step63.sql, installed after step 62 (six procedures replaced, three new; four Users columns, an index, a table)
+INSERT INTO @M
+SELECT 63, o.Name + ' (SignIn-Step63)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') LIKE '%SignIn-Step63%' THEN 1 ELSE 0 END
+FROM (VALUES ('spr_GetUserByLoginName'), ('spr_RecordLoginByUserId'), ('spr_GetUserAccessState'), ('spr_ResetPasswordByUserId'),
+             ('spr_AddEditUser'), ('spr_sys_ResetDatabase'), ('spr_RecordSignInFailure'), ('spr_SetMustChangePassword'),
+             ('spr_sys_UnlockUser')) o(Name);
+INSERT INTO @M
+SELECT 63, 'Users.' + c.Name + ' (SignIn-Step63)', CASE WHEN COL_LENGTH('dbo.Users', c.Name) IS NOT NULL THEN 1 ELSE 0 END
+FROM (VALUES ('MustChangePassword'), ('FailedSignInCount'), ('LockedUntil'), ('SignInStamp')) c(Name);
+INSERT INTO @M VALUES
+(63, 'Unique index UX_Users_LoginName (SignIn-Step63)',
+ CASE WHEN INDEXPROPERTY(OBJECT_ID('dbo.Users'), 'UX_Users_LoginName', 'IsUnique') = 1 THEN 1 ELSE 0 END),
+(63, 'Table Sign_In_Failure (SignIn-Step63)', CASE WHEN OBJECT_ID('dbo.Sign_In_Failure', 'U') IS NOT NULL THEN 1 ELSE 0 END);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -823,6 +845,7 @@ INSERT INTO @Steps VALUES
 (60, 'BMMS-Fix-LogRetention-Step60.sql', 'step 60 was rolled back (1 of 2: the setting row stays), or the row holds a value outside 30 to 730 (1 of 2): run step 60 again (after step 59), or save the value on System Settings'),
 (61, 'BMMS-Fix-DefaultLogins-Step61.sql', ''),
 (62, 'BMMS-Fix-RoleExecutive-Step62.sql', 'an earlier step that holds one of its seven objects was re-run after step 62 (it brings back the old role code there), or the Roles row was changed by hand: run step 62 again (after step 61)'),
+(63, 'BMMS-Fix-SignIn-Step63.sql', 'an earlier step that holds one of its six replaced procedures was re-run after step 63: run step 63 again (after step 62)'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

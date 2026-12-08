@@ -3,11 +3,11 @@
 - Title: Overview and Architecture
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); LR1 (the page access log file name in "Page access" point 5); WF2f (style only: one diagram changed from flowchart LR to flowchart TB, nothing else); AZ1 (section "Third-party components"); RA1b (step 41)
-- Commit: 32a068b
-- Last updated by: RN1, based on 59d93af (the role name and code); LR1, based on 32a068b (one file name); WF2f, based on 3cd5e12 (the diagram direction only); AZ1, based on 00838ed (the third-party components, Office and Word, the origin of the DLLs, the licences)
+- Applies to: SP1 (the sign-in, database step 63: "Sign-in" under the request life cycle, points 2 and 3 of PageAccessModule; the session values); RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); LR1 (the page access log file name in "Page access" point 5); WF2f (style only: one diagram changed from flowchart LR to flowchart TB, nothing else); AZ1 (section "Third-party components"); RA1b (step 41)
+- Commit: 86bdaf8
+- Last updated by: SP1, based on 86bdaf8 (the part "Sign-in", the module's points 2 and 3, the session values); RN1, based on 59d93af (the role name and code); LR1, based on 32a068b (one file name); WF2f, based on 3cd5e12 (the diagram direction only); AZ1, based on 00838ed (the third-party components, Office and Word, the origin of the DLLs, the licences)
 - Status: Draft
-- Verified against: for LR1: git diff of BMMS/PageAccessModule.cs (the monthly file name); for WF2f: the diagram header line only (style change, the text of the chapter was not re-verified); for AZ1: git diff HEAD (BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSBAL/WordUtilities.cs, the deleted BMMSBAL/DocToString.cs, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1 and Known items), the build and owner results as given; before: BMMS.sln, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSDAL/BMMSDAL.csproj,
+- Verified against: for SP1: git diff against 86bdaf8 of BMMS/Default.aspx.cs (btnLogin_Click, StartSignIn, HandOver, CompleteSignIn), BMMS/PageAccessModule.cs (steps 1b and 1c, SessionMatches, PendingSessionMatches, EndSessionAfterPasswordChange), BMMS/ChangePasswordFirst.aspx.cs, BMMS/Master/ChangePassword.aspx.cs; for LR1: git diff of BMMS/PageAccessModule.cs (the monthly file name); for WF2f: the diagram header line only (style change, the text of the chapter was not re-verified); for AZ1: git diff HEAD (BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSBAL/WordUtilities.cs, the deleted BMMSBAL/DocToString.cs, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1 and Known items), the build and owner results as given; before: BMMS.sln, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSDAL/BMMSDAL.csproj,
   BMMS/Web.config (structure), BMMS/Global.asax.cs, BMMS/PageAccessModule.cs,
   BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMS/Default.aspx.cs,
   BMMS/Master/Department.aspx(.cs), BMMSDAL/CommonDB.cs, BMMSDAL/ConnectDB.cs,
@@ -102,7 +102,7 @@ BMMS/Master/Department.aspx.cs). `InitSetup` redirects to the login page when no
 and otherwise looks up the page title and URL for the page's class name in `XML/PageSettings.xml`.
 Pages read the signed-in user from the session (`Session["UserId"]`, `Session["RoleCode"]`,
 `Session["UserName"]`, `Session["LoginName"]`, which the login page sets in
-BMMS/Default.aspx.cs).
+BMMS/Default.aspx.cs; since step SP1 from a one-time entry, see "Sign-in" below).
 
 BAL (BMMSBAL). Each area has a `*BAL` data class, a `*BALList` and a `*Mgr` class with static
 methods. As an example, `DepartmentMgr` calls `DepartmentDB` (for example
@@ -169,9 +169,15 @@ looks at `.aspx` requests only. In order:
    Error/ErrorPage.aspx).
 2. Without a logged-in user (`Common.IsLoggedIn()`) the request goes to `Default.aspx`. For an
    UpdatePanel postback the module answers in the ASP.NET AJAX "pageRedirect" format.
-3. The account must be active: the module reads the user's status on every request. An inactive
-   user's session is cleared and the login page is opened with `?status=inactive`. If the read
-   fails, the request passes and the error is written to the error log.
+3. The session must still match the database (step RA1d; step SP1): the module reads the user's
+   access state once per request (spr_GetUserAccessState). The session ends (Session.Abandon, the
+   session cookie expired) and the login page opens with a fixed text when the user is missing or
+   inactive (`?status=inactive`), when the sign-in stamp differs from the one taken at sign-in or
+   the user must choose a new password (`?status=signin`: "Your password was changed or reset.
+   Please sign in again."), or when the role or the department set changed (`?status=changed`:
+   "Your access has changed. Please sign in again."). A session waiting for a new password (see
+   "Sign-in") reaches only ChangePasswordFirst.aspx. If the read fails, the page does not run: the
+   short error page is shown, the session is kept and the next request checks again.
 4. The role in `Session["RoleCode"]` must be listed for the page (`roles="*"` means any
    logged-in user). A page that is not in the file is not allowed.
 5. The mode is the `mode` attribute of the root element of PageAccess.xml. In `Enforce` mode a
@@ -180,6 +186,52 @@ looks at `.aspx` requests only. In order:
    `App_Data\PageAccessLog-yyyy-MM.txt` (one file per month since step LR1).
    The file in the repository has `mode="Enforce"`. The policy file is cached and reloaded when it
    changes; when it cannot be read, only the login requirement applies.
+
+### Sign-in (since step SP1)
+
+```mermaid
+sequenceDiagram
+    participant Br as Browser
+    participant DF as Default.aspx
+    participant CA as Server cache
+    participant DB as SQL Server
+    Br->>DF: User ID and password
+    DF->>DB: spr_GetUserByLoginName (row, IsLocked)
+    DF->>DB: Wrong or paused: spr_RecordSignInFailure
+    DF->>DB: Correct: spr_GetUserAccessState, spr_RecordLoginByUserId
+    DF->>CA: One-time entry under a random key, 60 seconds
+    DF->>Br: Key cookie, old session ended, back to Default.aspx
+    Br->>DF: Request with the key cookie, no session cookie
+    DF->>CA: Take the entry (removed on use)
+    DF->>Br: New session, Dashboard or ChangePasswordFirst
+```
+
+| From | To | Data | Notes |
+|---|---|---|---|
+| Default.aspx | SQL Server | The User ID; the client's address | The password is checked in the page against the stored hash, also for a name that is no user (a fixed dummy hash) |
+| Default.aspx | Server cache | The session values, the sign-in stamp, the target page | Key of 32 random bytes; never the password |
+| Default.aspx | Browser | Cookie BMMS_SignIn | HttpOnly, SameSite=Lax, Secure on https |
+
+Drawn from: BMMS/Default.aspx.cs (btnLogin_Click, StartSignIn, HandOver, CompleteSignIn).
+
+1. A name that is no user, a wrong password and a paused account get one text: "The user ID or
+   password is not correct. After 5 failed tries in a row, sign-in is paused for 15 minutes." Each
+   is recorded (spr_RecordSignInFailure; chapter 08, "Failed sign-ins and the pause").
+2. Forced change on the server: signing in with the default password marks the user
+   (Users.MustChangePassword, spr_SetMustChangePassword); Reset Password and a new user are marked
+   by the database. A marked user's session holds no role and no department set and reaches only
+   ChangePasswordFirst.aspx (PageAccessModule, point 3). After the change that session ends and the
+   sign-in page says "Your password was changed. Sign in with your new password."
+3. The one-time sign-in key: the session of the sign-in page never becomes the signed-in session.
+   A correct sign-in keeps the session values in the server cache, ends the current session,
+   expires its cookie and sends the browser back to Default.aspx with the key cookie. That request
+   comes without a session id, so ASP.NET makes a new one; the entry is taken once and the browser
+   goes on to the Dashboard or to ChangePasswordFirst. An expired or used key shows "The sign-in was
+   not completed. Please sign in again."
+4. The SignInStamp check: the session keeps the user's Users.SignInStamp from the sign-in. A
+   password change or reset, and Reset Database for its seed users, write a new value; every other
+   session of that user ends at its next request (point 3 above). Change Password keeps the session
+   it is made in (the session takes the new value) and ends the user's other sessions.
 
 The menu (BMMS/UserControl/MenuUserControl.ascx) shows each role its links by
 `Session["RoleCode"]`; the menu hides links, PageAccessModule is the server-side check. The

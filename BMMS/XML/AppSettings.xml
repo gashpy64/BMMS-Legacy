@@ -7,6 +7,6 @@
   <add key="delete_msg" value="Record deleted successfully." />
   <add key="NoRecord" value="No such records found" />
   <add key="LoginIdMaxLength" value="12" />
-  <add key="PasswordMaxLength" value="12" />
-  <add key="PasswordMinLength" value="6" />
+  <add key="PasswordMaxLength" value="64" />
+  <add key="PasswordMinLength" value="8" />
 </appSettings>

@@ -48,6 +48,36 @@ namespace BMMS
             }
         }
 
+        #region Application_EndRequest
+        // Step SP1: every cookie of the answer is HttpOnly (also set by <httpCookies> in Web.config), and Secure when the
+        // request came over https (a TLS proxy in front of the site that forwards plain http is not seen here: a Known
+        // item). Never throws; nothing is changed once the headers are written.
+        protected void Application_EndRequest(object sender, EventArgs e)
+        {
+            try
+            {
+                HttpResponse response = Context.Response;
+                if (response.HeadersWritten)
+                    return;
+
+                bool secure = Context.Request.IsSecureConnection;
+                // By position: the name indexer would add a cookie that is missing, and returns only the first of two
+                for (int i = 0; i < response.Cookies.Count; i++)
+                {
+                    HttpCookie cookie = response.Cookies[i];
+                    if (cookie == null)
+                        continue;
+                    cookie.HttpOnly = true;
+                    if (secure)
+                        cookie.Secure = true;
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+        #endregion
+
         #region Application_Error
         // The text of the safe error page (step E2, E2b); the guarded pages' Error/ErrorPage.aspx starts with the
         // same sentence

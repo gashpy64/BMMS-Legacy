@@ -66,8 +66,9 @@ namespace BMMS.Master
                 return;
             }
 
-            int User_Id = Convert.ToInt16(Session["UserId"].ToString());
-            string User_IP_Address = Utilities.GetLocalIPAddress();
+            // Step SP1: the user id parsed safely, and the client's address in place of the server's
+            int User_Id = Common.SessionUserId();
+            string User_IP_Address = Utilities.GetClientAddress();
             string Server_Url = Request.Url.AbsoluteUri.ToString();
 
             AuditTrail_Mgr.AddEditAuditTrailSqlBackup(Backup_File_Name, User_Id, User_IP_Address, Server_Url);

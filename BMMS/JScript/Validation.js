@@ -551,43 +551,39 @@ function contains(password, validChars) {
     return false;
 
 }
+// Step SP1: the browser half of the password rule; the server checks the same (Common.CheckNewPassword) and its
+// check is the one that counts. The texts are the server's.
 function ChkPasswordRules(controlId, errId) {
 
     var password = document.getElementById(controlId).value;
-    var numbers = "1234567890";
-    var lowercase = "abcdefghijklmnopqrstuvwxyz";
-    var uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    var special = "~`!@#$%^&*()_+{}[];:'><.,/?|";
+    var signs = "~`!@#$%^&*()_+{}[]:'><?/|";
+    var message = "";
 
-    var containsNumber = contains(password, numbers);
-    var containsLowercase = contains(password, lowercase);
-    var containsUppercase = contains(password, uppercase);
-    var containsSpecial = contains(password, special);
+    if (password.length < 8)
+        message = "The new password must have at least 8 characters.";
+    else if (password.length > 64)
+        message = "The new password can have at most 64 characters.";
+    else if (/[\s.,;]/.test(password))
+        message = "The new password cannot contain spaces, full stops, commas or semicolons.";
+    else if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !containsAny(password, signs))
+        message = "The new password must contain a capital letter, a small letter, a number and one of these signs: ~ ` ! @ # $ % ^ & * ( ) _ + { } [ ] : ' > < ? / |";
 
-    var chkStatus = true;
-
-    if (containsNumber == false)
-        chkStatus = false;
-
-    if (containsLowercase == false)
-        chkStatus = false;
-
-    if (containsUppercase == false)
-        chkStatus = false;
-
-    if (containsSpecial == false)
-        chkStatus = false;
-    
-    if (chkStatus == false) {
+    if (message != "") {
         document.getElementById(controlId).focus();
         document.getElementById(controlId).className = "skinNormalValidationText";
-        document.getElementById(errId).innerHTML = "The password should contain combination of UpperCase, LowerCase, Number and Special Character";
-        //alert("Numbers only allowed");
+        document.getElementById(errId).textContent = message;
         return "pass";
     }
-    else {
-        return "";
+    return "";
+}
+
+// Step SP1: true when the text holds one of the characters
+function containsAny(text, characters) {
+    for (var i = 0; i < text.length; i++) {
+        if (characters.indexOf(text.charAt(i)) >= 0)
+            return true;
     }
+    return false;
 }
 
 //URL Validation

@@ -21,6 +21,10 @@ namespace BMMSBAL
         public bool IsActive;
         public bool IsSystem;
         public string DepartmentSet = string.Empty;
+        // Step SP1 (BMMS-Fix-SignIn-Step63.sql): the user must choose a new password before any other page; and the
+        // sign-in stamp, a new value at every password change or reset and for the users Reset Database seeds
+        public bool MustChangePassword;
+        public string SignInStamp = string.Empty;
 
         /// <summary>null when the procedure returned no row (the user is not in View_Users).</summary>
         public static UserAccessState FromTable(DataTable dt)
@@ -29,6 +33,9 @@ namespace BMMSBAL
                 return null;
             if (!dt.Columns.Contains("RoleCode") || !dt.Columns.Contains("AccountStatus") || !dt.Columns.Contains("DepartmentSet"))
                 throw new InvalidOperationException("spr_GetUserAccessState returned other columns. Run Database/BMMS-Fix-SessionCheck-Step51.sql.");
+            // Step SP1: without step 63 the session check cannot be made: fail closed (the safe error page, every page)
+            if (!dt.Columns.Contains("MustChangePassword") || !dt.Columns.Contains("SignInStamp"))
+                throw new InvalidOperationException("spr_GetUserAccessState returned no MustChangePassword or SignInStamp. Run Database/BMMS-Fix-SignIn-Step63.sql.");
 
             DataRow row = dt.Rows[0];
             UserAccessState s = new UserAccessState();
@@ -38,6 +45,10 @@ namespace BMMSBAL
             s.IsActive = Convert.ToString(row["AccountStatus"]) == "1";
             s.IsSystem = Convert.ToString(row["IsSystem"]) == "1";
             s.DepartmentSet = Convert.ToString(row["DepartmentSet"]);
+            s.MustChangePassword = Convert.ToString(row["MustChangePassword"]) == "1";
+            s.SignInStamp = Convert.ToString(row["SignInStamp"]);
+            if (s.SignInStamp.Length == 0)
+                throw new InvalidOperationException("spr_GetUserAccessState returned an empty SignInStamp.");
             return s;
         }
     }
@@ -106,6 +117,12 @@ namespace BMMSBAL
                 case UserChangeReason.ReportingPersonNotAllowed:
                     // BMMS-Fix-ManagerScope-Step54.sql (step UD1c)
                     return UserChangeReason.ReportingPersonNotAllowedMessage;
+                case UserChangeReason.LoginNameNotValid:
+                    // BMMS-Fix-SignIn-Step63.sql (step SP1)
+                    return UserChangeReason.LoginNameNotValidMessage;
+                case UserChangeReason.LoginNameTaken:
+                    // BMMS-Fix-SignIn-Step63.sql (step SP1)
+                    return UserChangeReason.LoginNameTakenMessage;
                 case UserChangeReason.Other:
                     Utilities.WriteErrorLog(ClassName, "UserChange", "Refused by the database: " + ReasonDetail);
                     return "This user cannot be deleted because other data still refers to them. The details were written to the error log.";
@@ -255,6 +272,14 @@ namespace BMMSBAL
         public const int DepartmentsNotValid = 23; // the departments, or an inactive home department on Activate (step 39)
         public const int LastManager = 24;         // last active Manager / items routed to him (step 39, rule 12)
         public const int ReportingPersonNotAllowed = 31; // the Reporting Person is not a Manager of the department or a Controller (step 54)
+        public const int LoginNameNotValid = 36;   // the User ID breaks the rule of the User page (step 63, SP1)
+        public const int LoginNameTaken = 37;      // another user has the User ID, whatever the capitals (step 63, SP1)
+
+        // Step SP1: Reasons 36 and 37
+        public const string LoginNameNotValidMessage =
+            "Not saved: the User ID must have 1 to 12 characters, with no spaces, full stops or semicolons. Nothing was changed.";
+        public const string LoginNameTakenMessage =
+            "Not saved: another user already has this User ID. Choose another one. Nothing was changed.";
 
         // Step UD1c: Reason 31, and the page's own check while a Reporting Person "(not allowed now)" is chosen
         public const string ReportingPersonNotAllowedMessage =
@@ -404,9 +429,25 @@ namespace BMMSBAL
         #endregion
 
         #region RecordLogin
-        public static void RecordLogin(int UserId, string User_IP_Address, string Server_Url)
+        // Step SP1: false when sign-in became paused for the user meanwhile (nothing recorded but the try)
+        public static bool RecordLogin(int UserId, string User_IP_Address, string Server_Url)
         {
-            UserDB.RecordLogin(UserId, User_IP_Address, Server_Url);
+            return UserDB.RecordLogin(UserId, User_IP_Address, Server_Url);
+        }
+        #endregion
+
+        #region RecordSignInFailure / SetMustChangePassword (step SP1)
+        // Step SP1 (BMMS-Fix-SignIn-Step63.sql): one failed sign-in. UserId 0 when the name typed is no user (the name is
+        // never passed). The database counts it and pauses sign-in for 15 minutes after 5 in a row.
+        public static void RecordSignInFailure(int UserId, string ClientAddress)
+        {
+            UserDB.RecordSignInFailure(UserId, ClientAddress);
+        }
+
+        // Step SP1: the user signed in with the default password: a new password is needed before any other page
+        public static void SetMustChangePassword(int UserId)
+        {
+            UserDB.SetMustChangePassword(UserId);
         }
         #endregion
 

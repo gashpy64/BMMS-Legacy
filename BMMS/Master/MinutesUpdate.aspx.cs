@@ -568,7 +568,7 @@ namespace BMMS.Master
 
             myAgenda.AgendaId = Convert.ToInt16(hdnAgendaId.Value.Trim());
             myAgenda.ShortText = txtShortText.Text.Trim();
-            myAgenda.UpdatedBy = Convert.ToInt16(Session["UserId"].ToString());
+            myAgenda.UpdatedBy = Common.SessionUserId(); // step SP1
 
             ShowRefusal(AgendaMgr.UpdateAgendaShortText(myAgenda));
 

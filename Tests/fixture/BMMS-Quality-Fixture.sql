@@ -38,6 +38,13 @@
        qa_mgmt        Management       Secretarial
        qa_executive   Executive        Secretarial
        qa_inactive    User             Credit; then made inactive (spr_SetUserStatusByUserId)
+       qa_mustchg     Executive        Admin department (step SP1, database step 63: must change the password
+                                       at the next sign-in, as every new account; for the sign-in pack)
+       qa_lock        Executive        Admin department (step SP1: the sign-in pack pauses it after 5 failed tries
+                                       and puts it back)
+     Step SP1 (database step 63): spr_AddEditUser marks every new account "must change the password at the next
+     sign-in". The fixture clears that mark for every qa_ account but qa_mustchg, so the packs sign in to the
+     Dashboard; the six seeded users keep it.
      Committee QA1 "QA Test Committee" with two members (Chairman, Member).
      Six meetings of QA1 (MeetingNo 00001 to 00006):
        00001 agenda open              items at AC, AMA, ACA, AMR and ACR; an HRD item at AC
@@ -148,6 +155,7 @@ DECLARE @DeptAdmin INT, @DeptSec INT, @DeptHrd INT, @DeptCredit INT;
 DECLARE @Design INT;
 DECLARE @QaManager3 INT;   -- step UD1b
 DECLARE @QaManager4 INT;   -- step UD1c
+DECLARE @QaMustChange INT, @QaLock INT;   -- step SP1
 DECLARE @QaAdmin INT, @QaController INT, @QaManager INT, @QaManager2 INT, @QaUser INT, @QaUser2 INT, @QaMgmt INT, @QaExecutive INT, @QaInactive INT;
 DECLARE @DeptList VARCHAR(50);
 DECLARE @C INT;
@@ -655,6 +663,32 @@ BEGIN TRY
         @Password = '$(H_manager4)', @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now, @UpdatedBy = @Sys, @DepartmentIds = @DeptList;
     IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
     SET @QaManager4 = (SELECT UserId FROM Users WHERE LoginName = 'qa_manager4');
+
+    ---------------------------------------------------------------------------
+    -- Step SP1 (database step 63): two accounts for the sign-in pack, saved after every other account so no id
+    -- of the earlier accounts changes. Executive of the Admin department: no item, alert or approval of the
+    -- other packs involves them.
+    ---------------------------------------------------------------------------
+    SET @Step = 'account qa_mustchg (step SP1)';
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditUser @Code = 'Save', @UserId = 0, @UserName = 'QA Must Change', @DepartmentId = @DeptAdmin,
+        @DesignationId = @Design, @ManagerId = NULL, @RoleId = @RoleExecutive, @EmailId = 'qa_mustchg@example.invalid', @LoginName = 'qa_mustchg',
+        @Password = '$(H_mustchange)', @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now, @UpdatedBy = @Sys;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+    SET @QaMustChange = (SELECT UserId FROM Users WHERE LoginName = 'qa_mustchg');
+
+    SET @Step = 'account qa_lock (step SP1)';
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditUser @Code = 'Save', @UserId = 0, @UserName = 'QA Lock', @DepartmentId = @DeptAdmin,
+        @DesignationId = @Design, @ManagerId = NULL, @RoleId = @RoleExecutive, @EmailId = 'qa_lock@example.invalid', @LoginName = 'qa_lock',
+        @Password = '$(H_lock)', @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now, @UpdatedBy = @Sys;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+    SET @QaLock = (SELECT UserId FROM Users WHERE LoginName = 'qa_lock');
+
+    -- Step SP1: every new account must change its password at the next sign-in; the fixture accounts sign in
+    -- with their generated passwords, so the mark is cleared for all of them but qa_mustchg
+    SET @Step = 'must-change mark cleared for the qa_ accounts (step SP1)';
+    UPDATE Users SET MustChangePassword = 0 WHERE LoginName LIKE 'qa[_]%' AND LoginName <> 'qa_mustchg';
+    IF EXISTS (SELECT 1 FROM Users WHERE LoginName = 'qa_mustchg' AND MustChangePassword <> 1)
+        RAISERROR('qa_mustchg was not marked to change its password', 16, 1);
 
     COMMIT TRANSACTION;
     PRINT 'FIXTURE: DONE';

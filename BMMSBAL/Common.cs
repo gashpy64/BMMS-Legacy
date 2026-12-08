@@ -690,6 +690,29 @@ namespace BMMSBAL
             }
         }
 
+        // Step SP1 (owner 2026-12-08): the old password on Change Password and ChangePasswordFirst is a sign-in try. A
+        // wrong one is counted as a failed sign-in (spr_RecordSignInFailure: 5 in a row pause sign-in for 15 minutes),
+        // and while the pause lasts the old password is refused even when it is right (the database records kind L, not
+        // counted). The page shows its one plain "old password" text either way, so it never says the account is paused.
+        // userRow: the user's row of spr_GetUserByUserId (UserId, LoginName, Password). The pause is judged by the
+        // database's clock (spr_GetUserByLoginName, IsLocked), as at the sign-in.
+        public static bool OldPasswordAccepted(DataRow userRow, string typedOldPassword)
+        {
+            int userId = Convert.ToInt32(userRow["UserId"]);
+            bool passwordOk = VerifyPassword(typedOldPassword ?? string.Empty, Convert.ToString(userRow["Password"]));
+
+            DataTable dtLogin = UserMgr.GetUserByLoginName(Convert.ToString(userRow["LoginName"]), string.Empty, string.Empty, string.Empty);
+            if (dtLogin == null || !dtLogin.Columns.Contains("IsLocked"))
+                throw new InvalidOperationException("spr_GetUserByLoginName returned no IsLocked. Run Database/BMMS-Fix-SignIn-Step63.sql.");
+            bool paused = dtLogin.Rows.Count == 0 || Convert.ToString(dtLogin.Rows[0]["IsLocked"]) == "1";
+
+            if (passwordOk && !paused)
+                return true;
+
+            UserMgr.RecordSignInFailure(userId, Utilities.GetClientAddress());
+            return false;
+        }
+
         // Constant-time comparison — a plain == or SequenceEqual leaks timing
         // information about how many leading bytes matched, which is the kind
         // of side channel password-verification code should avoid.
@@ -704,6 +727,94 @@ namespace BMMSBAL
 
 
         #endregion
+
+        #region CheckNewPassword (step SP1)
+        // Step SP1: the one password rule of the server, used by Change Password, the change at first sign-in
+        // (ChangePasswordFirst) and a new user's password on the User page. The page's own browser check
+        // (ChkPasswordRules in JScript/Validation.js) and its rule list say the same; this check is the one that counts.
+        // Existing passwords keep working: the rule applies at the next change.
+        //   1. at least PasswordMinLength characters (AppSettings.xml; never fewer than 8, owner decision) and at most
+        //      PasswordMaxLength (AppSettings.xml, 64)
+        //   2. no space, full stop, comma, semicolon or control character (the password boxes refuse them too)
+        //   3. a capital letter, a small letter, a number and one of the signs PasswordSigns
+        //   4. the confirmation is the same
+        //   5. not the default password; not the current password (when StoredHash is given)
+        // Returns null when the password may be saved, otherwise the message for the page (plain text).
+        public const int PasswordMinimumLength = 8;
+        public const string PasswordSigns = "~`!@#$%^&*()_+{}[]:'><?/|";
+        public const string PasswordSignsShown = "~ ` ! @ # $ % ^ & * ( ) _ + { } [ ] : ' > < ? / |";
+
+        public static int PasswordMinLength()
+        {
+            int n;
+            return int.TryParse(GetAppSetting("PasswordMinLength"), out n) && n > PasswordMinimumLength ? n : PasswordMinimumLength;
+        }
+
+        public static int PasswordMaxLength()
+        {
+            int n;
+            int min = PasswordMinLength();
+            return int.TryParse(GetAppSetting("PasswordMaxLength"), out n) && n >= min ? n : Math.Max(64, min);
+        }
+
+        public static string CheckNewPassword(string NewPassword, string ConfirmPassword, string StoredHash)
+        {
+            string password = NewPassword ?? string.Empty;
+            int min = PasswordMinLength();
+            int max = PasswordMaxLength();
+
+            if (password.Length == 0)
+                return "Enter a new password.";
+            if (password.Length < min)
+                return "The new password must have at least " + min + " characters.";
+            if (password.Length > max)
+                return "The new password can have at most " + max + " characters.";
+
+            bool upper = false, lower = false, digit = false, sign = false;
+            foreach (char c in password)
+            {
+                if (c == ' ' || c == '.' || c == ',' || c == ';' || char.IsControl(c) || char.IsWhiteSpace(c))
+                    return "The new password cannot contain spaces, full stops, commas or semicolons.";
+                if (c >= 'A' && c <= 'Z') upper = true;
+                else if (c >= 'a' && c <= 'z') lower = true;
+                else if (c >= '0' && c <= '9') digit = true;
+                else if (PasswordSigns.IndexOf(c) >= 0) sign = true;
+            }
+            if (!(upper && lower && digit && sign))
+                return "The new password must contain a capital letter, a small letter, a number and one of these signs: " + PasswordSignsShown;
+
+            if (!string.Equals(password, ConfirmPassword ?? string.Empty, StringComparison.Ordinal))
+                return "The new password and the confirmation are not the same. Type them again.";
+            if (string.Equals(password, DefaultPassword, StringComparison.Ordinal))
+                return "The new password cannot be the default password. Choose another one.";
+            if (!string.IsNullOrEmpty(StoredHash) && VerifyPassword(password, StoredHash))
+                return "The new password must be different from your current password.";
+
+            return null;
+        }
+        #endregion
+
+        #region SessionUserId / TryParseId (step SP1)
+        // Step SP1: the signed-in user's id from the session (Session["UserId"], set at sign-in), parsed as a whole
+        // number; 0 when there is none or it is not a whole number above 0. Replaces Convert.ToInt16, which failed above
+        // 32767. A procedure given 0 refuses (Reason 8, acting user missing).
+        public static int SessionUserId()
+        {
+            HttpContext context = HttpContext.Current;
+            if (context == null || context.Session == null)
+                return 0;
+
+            int userId;
+            return int.TryParse(Convert.ToString(context.Session["UserId"]), out userId) && userId > 0 ? userId : 0;
+        }
+
+        // Step SP1: a posted id (a list value, a hidden field) parsed as a whole number from 0 up; false otherwise.
+        public static bool TryParseId(string Value, out int Id)
+        {
+            return int.TryParse(Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out Id);
+        }
+        #endregion
+
         #region ProtectSecret / UnprotectSecret
         // For secrets that must stay recoverable (e.g. the SMTP password).
         // Windows DPAPI, machine scope: no key in code or config. The stored value

@@ -247,6 +247,57 @@ try {
     if (-not (Test-Path -LiteralPath $checksFile)) { throw "The browser part wrote no checks.json (exit $nodeExit)." }
     $c = Get-Content -LiteralPath $checksFile -Raw | ConvertFrom-Json
     $checks = @($c.checks); $blocked = @($c.blockedRequests)
+    # Step SP1 round 3 (owner 2026-12-08): one error-log entry a pack declared (run.js expectMailRefusedEntry; only the
+    # sign-in pack, around its Reset Password step) is accepted: exactly ONE entry of Class Mail_Mgr, Method SendWebEmail
+    # with the refused connection to 127.0.0.1:25, written in the declared window. Every other new line still fails.
+    $acceptedError = @(); $declared = @(Prop $c 'expectedErrorEntries' | Where-Object { $_ })
+    $run['acceptedErrorEntries'] = 0; $run['declaredErrorEntries'] = $declared.Count; $run['dateNotParsed'] = 0
+    if ($declared.Count -eq 1 -and "$($declared[0].pack)" -eq 'sign-in' -and "$($declared[0].kind)" -eq 'mail-refused-127.0.0.1:25' -and $errorNew.Count -gt 0) {
+        $d0 = $declared[0]
+        $fromMs = [long]([Math]::Floor([double]$d0.fromMs / 1000) * 1000); $toMs = [long]$d0.toMs + 1000
+        # The entries: the product writes each one between two lines of dashes (Utilities.WriteErrorLog). An entry runs
+        # from the dash line before its "Date & Time" line to the first dash line after it (before the next entry).
+        $dates = @(for ($i = 0; $i -lt $errorNew.Count; $i++) { if ($errorNew[$i] -match '^Date & Time\s*:') { $i } })
+        $match = -1
+        for ($k = 0; $k -lt $dates.Count -and $match -lt 0; $k++) {
+            $d = $dates[$k]
+            $a = $(if ($d -gt 0 -and $errorNew[$d - 1] -match '^-{20,}\s*$') { $d - 1 } else { $d })
+            $limit = $(if ($k + 1 -lt $dates.Count) { $dates[$k + 1] - 1 } else { $errorNew.Count - 1 })
+            $b = $limit
+            for ($x = $d + 1; $x -le $limit; $x++) { if ($errorNew[$x] -match '^-{20,}\s*$') { $b = $x; break } }
+            $lines = @($errorNew[$a..$b]); $text = $lines -join "`n"
+            $dt = $null
+            $when = @($lines | Where-Object { $_ -match '^Date & Time\s*:\s*(.+?)\s*$' } | Select-Object -First 1)
+            if ($when.Count -eq 1 -and $when[0] -match '^Date & Time\s*:\s*(.+?)\s*$') {
+                # The product writes ToLongDateString() + ToLongTimeString(), so the form follows the regional settings of
+                # the machine. The long forms of en-US, en-GB and en-IN (English names) are tried; when none fits, the
+                # date was not read and the entry is not accepted.
+                $parsed = [datetime]::MinValue
+                $forms = [string[]]@('dd MMMM yyyy hh:mm:ss tt', 'dd MMMM yyyy h:mm:ss tt', 'd MMMM yyyy h:mm:ss tt', 'd MMMM yyyy hh:mm:ss tt',
+                    'dd MMMM yyyy HH:mm:ss', 'd MMMM yyyy HH:mm:ss', 'dd MMMM yyyy H:mm:ss', 'd MMMM yyyy H:mm:ss',
+                    'dddd, MMMM d, yyyy h:mm:ss tt', 'dddd, MMMM dd, yyyy h:mm:ss tt', 'dddd, MMMM d, yyyy hh:mm:ss tt',
+                    'dddd, d MMMM, yyyy h:mm:ss tt', 'dddd, d MMMM, yyyy hh:mm:ss tt', 'dddd, d MMMM yyyy HH:mm:ss',
+                    'dddd, dd MMMM yyyy HH:mm:ss', 'dddd, d MMMM, yyyy HH:mm:ss')
+                $styles = [Globalization.DateTimeStyles]::AssumeLocal -bor [Globalization.DateTimeStyles]::AllowInnerWhite
+                if ([datetime]::TryParseExact($Matches[1].Trim(), $forms, [Globalization.CultureInfo]::InvariantCulture, $styles, [ref]$parsed)) { $dt = $parsed }
+            }
+            $ms = $(if ($dt) { ([DateTimeOffset]$dt).ToUnixTimeMilliseconds() } else { -1 })
+            $isMailEntry = (@($lines | Where-Object { $_ -match '^Class\s+Name\s*:\s*Mail_Mgr\s*$' }).Count -eq 1) -and
+                           (@($lines | Where-Object { $_ -match '^Method Name\s*:\s*SendWebEmail\s*$' }).Count -eq 1) -and
+                           ($text -match 'actively refused it 127\.0\.0\.1:25')
+            if ($isMailEntry -and -not $dt) { $run['dateNotParsed'] = 1 }
+            $ok = $isMailEntry -and ($ms -ge $fromMs -and $ms -le $toMs)
+            if ($ok) { $match = $k; $acceptedError = $lines; $run['acceptedErrorEntries'] = 1
+                       $keep = [System.Collections.Generic.List[string]]::new()
+                       for ($x = 0; $x -lt $errorNew.Count; $x++) { if ($x -lt $a -or $x -gt $b) { $keep.Add($errorNew[$x]) } }
+                       $errorNew = @($keep) }
+        }
+        if ($acceptedError.Count -gt 0) {
+            $acceptedError | Set-Content -LiteralPath (Join-Path $dir 'error-log-accepted.txt')
+            if ($errorNew.Count -gt 0) { $errorNew | Set-Content -LiteralPath (Join-Path $dir 'error-log-new.txt') } else { Remove-Item -LiteralPath (Join-Path $dir 'error-log-new.txt') -ErrorAction SilentlyContinue }
+            $run.newErrorLogLines = $errorNew.Count
+        }
+    }
     $run.browser = "$(Prop $c 'browser')";$run.packs = @($c.packs); $run.blockedRequests = $blocked.Count
     if ($c.proof) { $run.proofs.footer = "$($c.proof.footerDatabase)"; $run.proofs['signedInAs'] = "$($c.proof.signedInAs)"; $run.proofs['productFooter'] = "$($c.proof.footer)" }
 
@@ -477,6 +528,7 @@ try {
     $md.Add('A refusal ("Access denied") writes a DENIED line to the page access log, so new DENIED lines are normal for checks that expect a refusal. The self-test adds two for Master/User.aspx (its control and its planted check); the access matrix adds one for every "Access denied" cell, the standing proof''s cells first.'); $md.Add('')
     $md.Add("- Page access log (``Tests\_site\App_Data\PageAccessLog-yyyy-MM.txt``): $($accessNew.Count) new line(s)" + $(if ($accessNew.Count -gt 0) { ', all in `page-access-log-new.txt`:' } else { '.' }))
     if ($accessNew.Count -gt 0) { $md.Add(''); $md.Add('```'); foreach ($l in ($accessNew | Select-Object -First 40)) { $md.Add($l) }; if ($accessNew.Count -gt 40) { $md.Add("... and $($accessNew.Count - 40) more") }; $md.Add('```') }
+    if ($run['declaredErrorEntries'] -gt 0) { $md.Add("- Error-log entry declared by the sign-in pack (its Reset Password mail; the site copy has no mail server): " + $(if ($run['acceptedErrorEntries'] -eq 1) { 'one entry of Mail_Mgr / SendWebEmail with the refused connection to 127.0.0.1:25 was accepted (in `error-log-accepted.txt`); it is not counted below.' } elseif ($run['dateNotParsed'] -eq 1) { 'a Mail_Mgr / SendWebEmail entry with the refused connection to 127.0.0.1:25 was found, but its date not parsed (this machine writes the date in a form the runner does not know), so it was not accepted; any new lines in error-log-new.txt count as failures.' } else { 'no matching entry was found, none accepted; any new lines in error-log-new.txt count as failures.' })) }
     $errEntries = @($errorNew | Where-Object { $_ -match '^Date & Time\s*:' }).Count
     $md.Add("- Error log (``Tests\_site\Log``): $($errorNew.Count) new line(s), $errEntries entr$(if ($errEntries -eq 1) { 'y' } else { 'ies' })" + $(if ($errorNew.Count -gt 0) { ', all in `error-log-new.txt`. Every new line counts as a failure:' } else { '.' }))
     if ($errorNew.Count -gt 0) { $md.Add(''); $md.Add('```'); foreach ($l in ($errorNew | Select-Object -First 20)) { $md.Add($l.Substring(0, [Math]::Min(300, $l.Length))) }; if ($errorNew.Count -gt 20) { $md.Add("... and $($errorNew.Count - 20) more, see error-log-new.txt") }; $md.Add('```'); $md.Add('(Long lines are cut to 300 characters here; the file has them whole.)') }

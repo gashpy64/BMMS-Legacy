@@ -75,7 +75,14 @@ namespace BMMS.Report
             {
                 DateTime FromDate = Convert.ToDateTime(txtFromDate.Text);
                 DateTime ToDate = Convert.ToDateTime(txtToDate.Text);
-                int UserId = Convert.ToInt16(ddlUsers.SelectedValue.ToString());
+                // Step SP1: the chosen user parsed safely (was Convert.ToInt16); a value that is not a whole number
+                // shows nothing rather than all users
+                int UserId;
+                if (!Common.TryParseId(ddlUsers.SelectedValue, out UserId))
+                {
+                    grvAuditTrail.Visible = false;
+                    return;
+                }
                 DateTime From_Date = Convert.ToDateTime(Convert.ToDateTime(txtFromDate.Text.Trim()).ToString("dd-MMM-yyyy"));
                 DateTime To_Date = Convert.ToDateTime(Convert.ToDateTime(txtToDate.Text.Trim()).ToString("dd-MMM-yyyy"));
 

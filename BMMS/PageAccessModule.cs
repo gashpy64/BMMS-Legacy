@@ -26,6 +26,12 @@ namespace BMMS.Security
     ///      sign-in page says why with a fixed text. A database error ends nothing: the
     ///      page does not run, the safe error page is shown (SESSION-CHECK-ERROR in the log)
     ///      and the next request checks again.
+    ///      Step SP1: the session also holds the sign-in stamp (SignInStamp) read at sign-in; another value in the
+    ///      database (the password was changed or reset, or Reset Database seeded the user again) ends the session.
+    ///      A session that is waiting for a new password (PasswordChangePending, set at sign-in for a user who must
+    ///      change the password) reaches only ChangePasswordFirst.aspx and the public pages: every other request
+    ///      (a page, a postback, an UpdatePanel postback, a report or an export) is sent to ChangePasswordFirst.aspx.
+    ///      Such a session holds no role and no department set until the user signs in with the new password.
     ///   3. The user's role (Session["RoleCode"]) must be listed for the page.
     ///      A page that is not in the policy at all is treated as not allowed.
     ///
@@ -54,6 +60,15 @@ namespace BMMS.Security
         // Step RA1d: the codes the sign-in page maps to its fixed texts (Default.aspx); never any other value
         public const string StatusInactive = "inactive";
         public const string StatusChanged = "changed";
+        // Step SP1: the password was changed at the first sign-in; the user signs in with the new password
+        public const string StatusPasswordChanged = "pwchanged";
+        // Step SP1 (ux-reviewer): another session of the user ended because the password was changed or reset
+        public const string StatusSignInAgain = "signin";
+
+        // Step SP1: the session keys of the sign-in stamp and of a session waiting for a new password (Default.aspx)
+        public const string SessionStampKey = "SignInStamp";
+        public const string SessionPendingKey = "PasswordChangePending";
+        public const string ChangePasswordFirstPage = "ChangePasswordFirst.aspx";
 
         // Step RA1d: this request's read of spr_GetUserAccessState (HttpContext.Items), reused by RequireRole and HasRole
         private const string AccessReadKey = "BMMS.PageAccess.AccessState";
@@ -116,6 +131,20 @@ namespace BMMS.Security
             }
 
             string endReason, status;
+
+            // --- 1c. step SP1: a session waiting for a new password reaches ChangePasswordFirst only --------------
+            if (IsPasswordChangePending(ctx))
+            {
+                if (!PendingSessionMatches(ctx, read.State, out endReason, out status))
+                {
+                    EndSession(app, ctx, page, endReason, status);
+                    return;
+                }
+                if (!string.Equals(page, ChangePasswordFirstPage, StringComparison.OrdinalIgnoreCase))
+                    RedirectTo(app, ctx, "~/" + ChangePasswordFirstPage);
+                return;
+            }
+
             if (!SessionMatches(ctx, read.State, out endReason, out status))
             {
                 EndSession(app, ctx, page, endReason, status);
@@ -321,6 +350,21 @@ namespace BMMS.Security
                 return false;
             }
 
+            // Step SP1: the password was changed or reset, or Reset Database seeded the user again (the stamp); or the
+            // user must choose a new password, which a full session never waits for (the next sign-in asks for it)
+            if (!StampMatches(ctx, state))
+            {
+                reason = "sign-in stamp changed (password changed or reset, or Reset Database)";
+                status = StatusSignInAgain;
+                return false;
+            }
+            if (state.MustChangePassword)
+            {
+                reason = "a new password is needed";
+                status = StatusSignInAgain;
+                return false;
+            }
+
             string sessionRole = (Convert.ToString(ctx.Session["RoleCode"]) ?? string.Empty).Trim();
             string sessionSet = ctx.Session[SessionDepartmentSetKey] as string;
             bool roleChanged = !string.Equals(sessionRole, state.RoleCode, StringComparison.OrdinalIgnoreCase);
@@ -338,27 +382,77 @@ namespace BMMS.Security
             return false;
         }
 
-        // Step RA1d: ends the session of a user whose access changed. The log line first (it reads the session),
-        // then Session.Abandon without Clear, so Global.Session_End still has the UserId and closes the open
-        // login rows (Audit_Trial_Login) as at sign-out. The session cookie is expired, so the sign-in page
-        // starts with a new session id. Authentication is Windows: there is no forms cookie to clear.
-        private static void EndSession(HttpApplication app, HttpContext ctx, string page, string reason, string status)
+        // Step SP1: the session was set up for a user who must choose a new password (Default.aspx)
+        public static bool IsPasswordChangePending(HttpContext ctx)
         {
-            Log(ctx, "SESSION-ENDED", page, Convert.ToString(ctx.Session["RoleCode"]),
-                "UserId " + Convert.ToString(ctx.Session["UserId"]) + "; " + reason);
+            return ctx != null && ctx.Session != null && string.Equals(ctx.Session[SessionPendingKey] as string, "1", StringComparison.Ordinal);
+        }
 
+        // Step SP1: the stamp the session took at sign-in is still the user's
+        private static bool StampMatches(HttpContext ctx, BMMSBAL.UserAccessState state)
+        {
+            string sessionStamp = ctx.Session[SessionStampKey] as string;
+            return !string.IsNullOrEmpty(sessionStamp) && string.Equals(sessionStamp, state.SignInStamp, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Step SP1: a session waiting for a new password goes on while the user exists, is active, still has to choose a
+        // new password and has the stamp taken at sign-in. Otherwise the reason for the log and the code for the sign-in
+        // page, as SessionMatches.
+        private static bool PendingSessionMatches(HttpContext ctx, BMMSBAL.UserAccessState state, out string reason, out string status)
+        {
+            reason = string.Empty;
+            status = StatusChanged;
+
+            if (state == null || !state.IsActive)
+            {
+                reason = state == null ? "missing" : "inactive";
+                status = StatusInactive;
+                return false;
+            }
+            if (!StampMatches(ctx, state))
+            {
+                reason = "sign-in stamp changed while waiting for a new password";
+                status = StatusSignInAgain;
+                return false;
+            }
+            if (!state.MustChangePassword)
+            {
+                reason = "no new password needed any more";
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Step SP1: ends the current session after the password was changed at the first sign-in (ChangePasswordFirst):
+        /// Session.Abandon (Global.Session_End closes the open login rows, as at sign-out), the session cookie expired, and
+        /// the sign-in page says "Your password was changed. Sign in with your new password." Call it as the last step of
+        /// the page's event handler.
+        /// </summary>
+        public static void EndSessionAfterPasswordChange()
+        {
+            HttpContext ctx = HttpContext.Current;
             ctx.Session.Abandon();
-            RedirectToLogin(app, ctx, "?status=" + status);
+            RedirectTo(ctx.ApplicationInstance, ctx, "~/Default.aspx?status=" + StatusPasswordChanged);
+            ExpireSessionCookie(ctx);
+        }
 
-            // After the redirect: RedirectToLogin clears the response for an UpdatePanel postback
+        /// <summary>
+        /// Step SP1: the session cookie of the current request expired (HttpOnly; Secure on https), so the browser
+        /// starts its next request without a session id. Used at sign-in (Default.aspx) and when a session ends.
+        /// </summary>
+        public static void ExpireSessionCookie(HttpContext ctx)
+        {
             HttpCookie expired = new HttpCookie(SessionCookieName(), string.Empty);
             expired.Expires = new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             expired.HttpOnly = true;
+            expired.Secure = ctx.Request.IsSecureConnection;
             expired.Path = "/";
             ctx.Response.Cookies.Add(expired);
         }
 
-        private static string SessionCookieName()
+        /// <summary>Step SP1: the name of the session cookie (sessionState cookieName; ASP.NET_SessionId by default).</summary>
+        public static string SessionCookieName()
         {
             try
             {
@@ -372,6 +466,22 @@ namespace BMMS.Security
             return "ASP.NET_SessionId";
         }
 
+        // Step RA1d: ends the session of a user whose access changed. The log line first (it reads the session),
+        // then Session.Abandon without Clear, so Global.Session_End still has the UserId and closes the open
+        // login rows (Audit_Trial_Login) as at sign-out. The session cookie is expired, so the sign-in page
+        // starts with a new session id. Authentication is Windows: there is no forms cookie to clear.
+        private static void EndSession(HttpApplication app, HttpContext ctx, string page, string reason, string status)
+        {
+            Log(ctx, "SESSION-ENDED", page, Convert.ToString(ctx.Session["RoleCode"]),
+                "UserId " + Convert.ToString(ctx.Session["UserId"]) + "; " + reason);
+
+            ctx.Session.Abandon();
+            RedirectToLogin(app, ctx, "?status=" + status);
+
+            // After the redirect: RedirectToLogin clears the response for an UpdatePanel postback
+            ExpireSessionCookie(ctx);
+        }
+
         private static void RedirectToLogin(HttpApplication app, HttpContext ctx)
         {
             RedirectToLogin(app, ctx, string.Empty);
@@ -379,7 +489,15 @@ namespace BMMS.Security
 
         private static void RedirectToLogin(HttpApplication app, HttpContext ctx, string query)
         {
-            string url = VirtualPathUtility.ToAbsolute("~/Default.aspx") + query;
+            RedirectTo(app, ctx, "~/Default.aspx" + query);
+        }
+
+        // Step SP1: a redirect to an application page (with its query), for a normal request and an UpdatePanel postback
+        private static void RedirectTo(HttpApplication app, HttpContext ctx, string appRelativeUrl)
+        {
+            int q = appRelativeUrl.IndexOf('?');
+            string url = q < 0 ? VirtualPathUtility.ToAbsolute(appRelativeUrl)
+                               : VirtualPathUtility.ToAbsolute(appRelativeUrl.Substring(0, q)) + appRelativeUrl.Substring(q);
 
             if (IsAjaxPartialPostBack(ctx))
             {

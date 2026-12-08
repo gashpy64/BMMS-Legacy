@@ -128,7 +128,9 @@ CREATE PROCEDURE #ZZ51_State
 AS
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @A TABLE (UserId INT, RoleCode VARCHAR(50), RoleName VARCHAR(100), AccountStatus INT, IsSystem INT, DepartmentSet VARCHAR(MAX));
+    -- Step 63 (SignIn-Step63) added MustChangePassword and SignInStamp to the result: eight columns
+    DECLARE @A TABLE (UserId INT, RoleCode VARCHAR(50), RoleName VARCHAR(100), AccountStatus INT, IsSystem INT, DepartmentSet VARCHAR(MAX),
+                      MustChangePassword INT, SignInStamp UNIQUEIDENTIFIER);
     INSERT INTO @A EXEC spr_GetUserAccessState @UserId = @UserId;
     SET @Text = CAST((SELECT COUNT(*) FROM @A) AS VARCHAR(4))
               + ISNULL((SELECT TOP 1 ' ' + RTRIM(RoleCode) + ' ' + CAST(AccountStatus AS VARCHAR(4)) + ' ' + CAST(IsSystem AS VARCHAR(4))
@@ -145,8 +147,9 @@ SELECT 'spr_GetUserAccessState carries the marker SessionCheck-Step51 and has on
      + CAST((SELECT COUNT(*) FROM sys.parameters WHERE object_id = OBJECT_ID('dbo.spr_GetUserAccessState')) AS VARCHAR(4)) + ' '
      + ISNULL((SELECT TOP 1 p.name + ' ' + TYPE_NAME(p.user_type_id) FROM sys.parameters p WHERE p.object_id = OBJECT_ID('dbo.spr_GetUserAccessState')), '-');
 
+-- Step 63 (SignIn-Step63) added MustChangePassword and SignInStamp at the end: eight columns
 INSERT INTO #T
-SELECT 'The result columns, in order (no Password, no EmailId)', 'UserId,RoleCode,RoleName,AccountStatus,IsSystem,DepartmentSet',
+SELECT 'The result columns, in order (no Password, no EmailId)', 'UserId,RoleCode,RoleName,AccountStatus,IsSystem,DepartmentSet,MustChangePassword,SignInStamp',
        ISNULL(STUFF((SELECT ',' + r.name FROM sys.dm_exec_describe_first_result_set(N'EXEC dbo.spr_GetUserAccessState @UserId = 0', NULL, 0) r
                      ORDER BY r.column_ordinal FOR XML PATH('')), 1, 1, ''), '-');
 

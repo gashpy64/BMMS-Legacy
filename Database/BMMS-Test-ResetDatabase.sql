@@ -451,12 +451,13 @@ BEGIN TRY
     SET @DesignationId = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
     SET @RoleId = (SELECT TOP 1 RoleId FROM Roles ORDER BY RoleId DESC);
 
+    -- Step 63 (SignIn-Step63): a login name has at most 12 characters (Reason 36), so 'zzresettest' (11)
     EXEC spr_AddEditUser @Code = 'Save', @UserId = 0, @UserName = 'ZZ reset test user', @DepartmentId = @DepartmentId,
          @DesignationId = @DesignationId, @ManagerId = NULL, @RoleId = @RoleId, @EmailId = '',
-         @LoginName = 'zzresettestuser', @Password = 'not-a-login', @CreatedOn = @Now, @CreatedBy = 1,
+         @LoginName = 'zzresettest', @Password = 'not-a-login', @CreatedOn = @Now, @CreatedBy = 1,
          @UpdatedOn = @Now, @UpdatedBy = 1;
 
-    SET @NewUserId = (SELECT UserId FROM Users WHERE LoginName = 'zzresettestuser');
+    SET @NewUserId = (SELECT UserId FROM Users WHERE LoginName = 'zzresettest');
 
     INSERT INTO @T VALUES ('After reset: a new user can be added by user 1', 'Yes', CASE WHEN @NewUserId IS NULL THEN 'No' ELSE 'Yes' END);
 

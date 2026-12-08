@@ -359,7 +359,7 @@ namespace BMMS.Master
 
             agendaBal.ControllerApprovedStatus = "Rejected";
 
-            agendaBal.UpdatedBy = Convert.ToInt16(Session["UserId"].ToString());
+            agendaBal.UpdatedBy = Common.SessionUserId(); // step SP1
 
             if (AgendaMgr.UpdateAgendaByAgendaId(agendaBal).Result != 1)
                 return "NotRejected";

@@ -55,6 +55,8 @@ $QaAccounts = [ordered]@{
     mgmt       = 'qa_mgmt'
     executive  = 'qa_executive'
     inactive   = 'qa_inactive'
+    mustchange = 'qa_mustchg'    # step SP1 (database step 63): must change the password at the next sign-in, for the sign-in pack
+    lock       = 'qa_lock'       # step SP1: paused after 5 failed tries by the sign-in pack, then put back
 }
 
 class QaRefusal : System.Exception { QaRefusal([string]$m) : base($m) {} }
@@ -139,13 +141,16 @@ function Get-QaCredentials {
     return $c
 }
 
-function New-QaPassword([int]$Length = 24) {
-    $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; $lower = 'abcdefghijkmnopqrstuvwxyz'; $digit = '23456789'
+# -Sign (step SP1, the test accounts): the password also has one of the signs of the application's password rule
+# (Common.PasswordSigns), so the sign-in pack can choose it again on the change-password page.
+function New-QaPassword([int]$Length = 24, [switch]$Sign) {
+    $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; $lower = 'abcdefghijkmnopqrstuvwxyz'; $digit = '23456789'; $signs = '!@#%*+'
     $all = $upper + $lower + $digit
+    if ($Sign) { $all += $signs }
     do {
         $chars = for ($i = 0; $i -lt $Length; $i++) { $all[[Security.Cryptography.RandomNumberGenerator]::GetInt32($all.Length)] }
         $p = -join $chars
-    } until ($p -cmatch '[A-Z]' -and $p -cmatch '[a-z]' -and $p -match '[0-9]')
+    } until ($p -cmatch '[A-Z]' -and $p -cmatch '[a-z]' -and $p -match '[0-9]' -and (-not $Sign -or $p.IndexOfAny($signs.ToCharArray()) -ge 0))
     return $p
 }
 

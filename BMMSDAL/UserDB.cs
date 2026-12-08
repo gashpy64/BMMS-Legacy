@@ -151,14 +151,39 @@ namespace BMMSDAL
         #endregion
 
         #region RecordLogin
-        public static void RecordLogin(int UserId, string User_IP_Address, string Server_Url)
+        // Step SP1: true when the login row was written; false when sign-in is paused for the user (Result 0, read
+        // under a lock with the pause, BMMS-Fix-SignIn-Step63.sql). No Result column (step 63 not installed) throws.
+        public static bool RecordLogin(int UserId, string User_IP_Address, string Server_Url)
         {
             SqlParameter[] parameter = new SqlParameter[3];
             parameter[0] = new SqlParameter("@UserId", UserId);
             parameter[1] = new SqlParameter("@User_IP_Address", User_IP_Address);
             parameter[2] = new SqlParameter("@Server_Url", Server_Url);
 
-            CommonDB.ExecuteProcedure("spr_RecordLoginByUserId", parameter);
+            DataTable dt = CommonDB.GetDataTable("spr_RecordLoginByUserId", parameter);
+            if (dt == null || dt.Rows.Count == 0 || !dt.Columns.Contains("Result"))
+                throw new InvalidOperationException("spr_RecordLoginByUserId returned no Result. Run Database/BMMS-Fix-SignIn-Step63.sql.");
+            return Convert.ToString(dt.Rows[0]["Result"]) == "1";
+        }
+        #endregion
+
+        #region RecordSignInFailure / SetMustChangePassword (step SP1)
+        // Step SP1 (BMMS-Fix-SignIn-Step63.sql): UserId 0 is passed as NULL (the name typed is no user)
+        public static void RecordSignInFailure(int UserId, string ClientAddress)
+        {
+            SqlParameter[] parameter = new SqlParameter[2];
+            parameter[0] = new SqlParameter("@UserId", UserId > 0 ? (object)UserId : DBNull.Value);
+            parameter[1] = new SqlParameter("@ClientAddress", (object)(ClientAddress ?? string.Empty));
+
+            CommonDB.GetDataTable("spr_RecordSignInFailure", parameter);
+        }
+
+        public static void SetMustChangePassword(int UserId)
+        {
+            SqlParameter[] parameter = new SqlParameter[1];
+            parameter[0] = new SqlParameter("@UserId", UserId);
+
+            CommonDB.ExecuteProcedure("spr_SetMustChangePassword", parameter);
         }
         #endregion
         #region GetUserList
@@ -421,7 +446,7 @@ namespace BMMSDAL
             if (dtResult.Rows.Count == 0)
                 return 1;
 
-            return Convert.ToInt16(dtResult.Rows[0]["Result"].ToString());
+            return Convert.ToInt32(dtResult.Rows[0]["Result"]);
         }
         #endregion
 

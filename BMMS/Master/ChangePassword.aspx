@@ -40,7 +40,7 @@
                                 InvalidChars=" .,;" FilterMode="InvalidChars" FilterType="Custom">
                             </cc1:FilteredTextBoxExtender>
                             <cc1:PasswordStrength ID="PasswordStrength2" runat="server" TargetControlID="txtNewPassword"
-                                DisplayPosition="BelowLeft" StrengthIndicatorType="Text" PreferredPasswordLength="6"
+                                DisplayPosition="BelowLeft" StrengthIndicatorType="Text" PreferredPasswordLength="8"
                                 PrefixText="Strength:" TextCssClass="TextIndicator_TextBox1" MinimumNumericCharacters="1"
                                 MinimumSymbolCharacters="1" RequiresUpperAndLowerCaseCharacters="true" TextStrengthDescriptions=" Poor; Weak; Good; Strong; Excellent"
                                 TextStrengthDescriptionStyles="textIndicator_poor; textIndicator_weak; textIndicator_good; textIndicator_strong; textIndicator_excellent"
@@ -59,10 +59,13 @@
                             </cc1:FilteredTextBoxExtender>
                         </div>
                     </div>
+                    <%-- Step SP1: the rule the server checks (Common.CheckNewPassword) --%>
                     <ul class="wb-help wb-help-list">
-                        <li>Password length minimum of 6 characters in length.</li>
-                        <li>The password should contain combination of UpperCase, LowerCase, Number and Special
-                            Character.</li>
+                        <li>At least 8 characters (at most 64).</li>
+                        <li>At least one capital letter, one small letter, one number and one of these signs:
+                            ~ ` ! @ # $ % ^ &amp; * ( ) _ + { } [ ] : ' &gt; &lt; ? / |</li>
+                        <li>No spaces, full stops, commas or semicolons.</li>
+                        <li>Not the default password, and not your current password.</li>
                     </ul>
                     <div class="wb-actions">
                         <asp:Button ID="btnChangePwd" runat="server" Text="Submit" CssClass="wb-btn"

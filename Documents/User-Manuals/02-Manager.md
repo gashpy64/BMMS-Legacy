@@ -40,46 +40,52 @@ Open BMMS in your browser. The sign-in page has one card, "Log in".
 2. Type your password in "Password". You cannot copy, cut or paste in this box, so type the password.
 3. Press "Log in".
 
-Both boxes take at most 12 characters (the standard setting). You cannot type a space, a full stop or a semicolon in either box.
+"User ID" takes at most 12 characters and "Password" at most 64 (the standard settings). You cannot type a space, a full stop or a semicolon in either box.
 
 ![Sign-in page, the empty "Log in" card](images/user-sign-in-page.png)
 
 After you sign in, BMMS opens the Dashboard. From the Dashboard on, the header at the top of each screen shows "Name | Role" (your name and your role) and the links "Alerts", "Change Password" and "Logout". Your menu has "Home". Use it to come back to the Dashboard from any screen.
 
+### If you cannot sign in
+
+When the User ID or the password is not right, BMMS says "The user ID or password is not correct. After 5 failed tries in a row, sign-in is paused for 15 minutes." Both boxes are cleared. Type them again.
+
+After 5 failed tries in a row, sign-in to your account is paused for 15 minutes. While it is paused, BMMS shows the same message even when you type the right password. Wait 15 minutes and sign in again, or ask your Admin to reset your password: a reset ends the pause at once. A wrong old password on "Change Password" also counts as a failed try (see "Change your password at any time").
+
 ### Your first sign-in
 
-Your Admin gives you your first password. When you sign in with the default password (a new account that the Admin gave the default password, or after the Admin has reset your password), BMMS does not open the Dashboard. It opens the screen "Change Password" at once, with one card, "Change your password".
+Your Admin gives you your first password. The first time you sign in to a new account, after your password has been reset, and whenever you sign in with the default password, BMMS does not open the Dashboard. It opens the screen "Change Password" at once, with one card, "Change your password", and the line "Choose a new password before you continue. After the change, sign in again with the new password." BMMS does not let you use any other screen before you have chosen a new password.
 
 1. Type the password you signed in with in "Old Password".
-2. Type your new password in "New Password". Follow the password rules below.
+2. Type your new password in "New Password". Follow "Password rules" below.
 3. Type the new password again in "Confirm Password".
 4. Press "Submit".
-5. A box says "Your password changed successfully". Press OK.
-6. The sign-in page opens. Sign in with your new password.
+5. The sign-in page opens with the message "Your password was changed. Sign in with your new password." Sign in with your new password.
 
 !["Change Password" after signing in with the default password, the rules and the "Strength:" line visible](images/user-change-password-first.png)
 
 ### Change your password at any time
 
-Click "Change Password" in the header. The screen "Change Password" (card "Change your password") has the same three boxes, "Old Password", "New Password" and "Confirm Password", and the button "Submit". When the change is saved, BMMS says "Successfully Saved". You stay signed in. Use the new password the next time you sign in.
+Click "Change Password" in the header. The screen "Change Password" (card "Change your password") has the same three boxes, "Old Password", "New Password" and "Confirm Password", and the button "Submit". When the change is saved, BMMS says "Your password was changed. Use it the next time you sign in. Any other open session of yours has ended." You stay signed in. If you were also signed in to BMMS in another browser or on another computer, that session ends at its next click and its sign-in page says "Your password was changed or reset. Please sign in again."
+
+Each wrong old password counts as a failed sign-in try. After 5 failed tries in a row, on the sign-in page and here together, sign-in is paused for 15 minutes. While it is paused, BMMS says "Please enter the correct old password." even when the old password is right.
 
 ### Password rules
 
-Your new password must follow these rules:
+The list under the three boxes shows the rules:
 
-- It has an upper-case letter, a lower-case letter, a number and a special character. The special characters that count are listed below the rules.
-- It has at least 7 characters (the standard setting).
-- It has at most 12 characters (the standard setting). The box does not let you type more.
-- You cannot type a space, a full stop, a comma or a semicolon in the three password boxes.
-- You cannot copy, cut or paste in the three password boxes.
+- At least 8 characters (at most 64).
+- At least one capital letter, one small letter, one number and one of these signs: `` ~ ` ! @ # $ % ^ & * ( ) _ + { } [ ] : ' > < ? / | ``
+- No spaces, full stops, commas or semicolons.
+- Not the default password, and not your current password.
 
-The special characters that count are these: `` ~ ` ! @ # $ % ^ & * ( ) _ + { } [ ] : ' > < / ? | ``. Other signs, for example - = \ and ", do not count as the special character.
+The lengths are the standard settings; the box does not let you type more than 64 characters. You cannot type a space, a full stop, a comma or a semicolon in the three password boxes, and you cannot copy, cut or paste in them. Other signs, for example - = \ and ", do not count as the sign.
 
-A list under the three boxes shows the length rule and the letters-and-numbers rule. Under "New Password" a line "Strength:" shows how strong the new password is (Poor, Weak, Good, Strong or Excellent). It is a guide only. The rules above decide whether BMMS accepts the password.
+Under "New Password" a line "Strength:" shows how strong the new password is (Poor, Weak, Good, Strong or Excellent). It is a guide only. The rules above decide whether BMMS accepts the password.
 
 ### If you forget your password
 
-Ask your Admin. The Admin resets your password to the default password. Once your Admin has reset it, your password is reset even if the mail fails or no mail is sent. You may get a mail "Your password has been reset to default password", which says "Please change your password after login." The mail may not arrive: it cannot be sent when the mail fails, and none is sent when your account is inactive. The mail does not contain the password. Your Admin tells you the default password in any case. Then sign in with it and change your password as in "Your first sign-in".
+Ask your Admin. The Admin resets your password to the default password; a reset also ends a sign-in pause. Once your Admin has reset it, your password is reset even if the mail fails or no mail is sent. You may get a mail "Your password has been reset to default password", which says "Please change your password after login." The mail may not arrive: it cannot be sent when the mail fails, and none is sent when your account is inactive. The mail does not contain the password. Your Admin tells you the default password in any case. Then sign in with it: BMMS asks you to choose a new password, as in "Your first sign-in".
 
 ### Sign out
 
@@ -91,10 +97,11 @@ After 10 minutes without a click (the standard setting) BMMS ends your session. 
 
 ### When BMMS signs you out because your account was changed
 
-If your Admin changes your role or your departments, or makes your account inactive, BMMS ends your session. At your next click the sign-in page opens with one of these messages:
+If your Admin changes your role or your departments, makes your account inactive, or resets your password, BMMS ends your session. It does the same when you change your password in another session. At your next click the sign-in page opens with one of these messages:
 
 - "Your access has changed. Please sign in again.": your role or your departments were changed. Sign in again.
 - "Your account is inactive. Contact the administrator.": your account was made inactive. Contact your Admin.
+- "Your password was changed or reset. Please sign in again.": your password was reset, or you changed it in another session. Sign in with your current password; after a reset, BMMS then asks you for a new one.
 
 Work you had not saved is lost.
 
@@ -104,19 +111,29 @@ Work you had not saved is lost.
 
 | Message | What to do |
 |---|---|
-| "Invalid User Id / Password" | The User ID or the password is not right. Both boxes are cleared. Type them again. Remember that the User ID is case sensitive. If you do not know your password, see "If you forget your password". |
+| "The user ID or password is not correct. After 5 failed tries in a row, sign-in is paused for 15 minutes." | The User ID or the password is not right, or sign-in is paused. Both boxes are cleared. Type them again. Remember that the User ID is case sensitive. After 5 failed tries in a row, wait 15 minutes. If you do not know your password, see "If you forget your password". |
 | "UserName is required field" | Type your User ID in "User ID". |
 | "Password is required field" | Type your password in "Password". |
+| "The sign-in was not completed. Please sign in again." | Sign in again. If the message comes back, contact your Admin. |
+| "Your password was changed. Sign in with your new password." | Sign in with the new password you have just chosen. |
+| "Your password was changed or reset. Please sign in again." | Sign in with your current password. |
 | "Your account is inactive. Contact the administrator." | Your account is inactive. Contact your Admin. |
 | "Your access has changed. Please sign in again." | Sign in again. |
 | "Database not connected" | BMMS cannot reach its data. Contact your Admin. |
 | "Old Password is required field" | Type your old password in "Old Password". |
 | "New Password is required field" | Type your new password in "New Password". |
 | "Confirm Password is required field" | Type the new password again in "Confirm Password". |
-| "The password should contain combination of UpperCase, LowerCase, Number and Special Character" | Add what is missing. See "Password rules". |
+| "The new password must have at least 8 characters." | Use a longer password. See "Password rules". |
+| "The new password can have at most 64 characters." | Use a shorter password. |
+| "Enter a new password." | Type your new password in "New Password". |
+| "The new password cannot contain spaces, full stops, commas or semicolons." | Take out the space, full stop, comma or semicolon. |
+| "The new password must contain a capital letter, a small letter, a number and one of these signs: ..." (the signs as in "Password rules") | Add what is missing. See "Password rules". |
 | "Password & Confirm Password must be same" | The two new passwords differ. Both boxes are cleared. Type the new password again in both. |
-| "Please enter the correct old password." | The old password is not right. Type it again in "Old Password". |
-| "Password length minimum of 6 characters in length" | Use a longer password (at least 7 characters). |
+| "The new password and the confirmation are not the same. Type them again." | Type the new password again in "New Password" and "Confirm Password". |
+| "The new password cannot be the default password. Choose another one." | Choose another password. |
+| "The new password must be different from your current password." | Choose a password you do not use now. |
+| "Please enter the correct old password." | The old password is not right, or sign-in is paused. Type it again in "Old Password". Each wrong old password counts as a failed try; after 5 in a row, wait 15 minutes. |
+| "Your password was not changed. Please try again." | Nothing was saved. Try again. If the message comes back, contact your Admin. |
 
 ## Screens
 
@@ -547,8 +564,8 @@ Each task below is a short list of what to do. For the detail of a screen, see i
 1. Open BMMS in your browser. On the card "Log in", type your User ID in "User ID" and the first password that your Admin gave you in "Password".
 2. Press "Log in". BMMS does not open the Dashboard. It opens the screen "Change Password" at once, with one card, "Change your password".
 3. Type the password you signed in with in "Old Password", your new password in "New Password" and the new password again in "Confirm Password". Follow "Password rules".
-4. Press "Submit". A box says "Your password changed successfully". Press OK.
-5. The sign-in page opens. Sign in with your new password.
+4. Press "Submit". The sign-in page opens with the message "Your password was changed. Sign in with your new password."
+5. Sign in with your new password.
 
 See "Your first sign-in" under "Signing in and your password".
 
@@ -556,7 +573,7 @@ See "Your first sign-in" under "Signing in and your password".
 
 1. Click "Change Password" in the header.
 2. Type your old password in "Old Password", your new password in "New Password" and the new password again in "Confirm Password".
-3. Press "Submit". BMMS says "Successfully Saved". You stay signed in.
+3. Press "Submit". BMMS says "Your password was changed. Use it the next time you sign in. Any other open session of yours has ended." You stay signed in.
 4. Use the new password the next time you sign in.
 
 See "Change your password at any time" and "Password rules" under "Signing in and your password".
@@ -752,10 +769,10 @@ unread. If the item no longer exists, BMMS says "This item no longer exists."
 
 | Message or symptom | Cause | What to do |
 |---|---|---|
-| "Invalid User Id / Password" | The User ID or the password is not right. | Both boxes are cleared. Type them again. Remember that the User ID is case sensitive. If you do not know your password, see "If you forget your password". |
+| "The user ID or password is not correct. After 5 failed tries in a row, sign-in is paused for 15 minutes." | The User ID or the password is not right, or sign-in is paused after 5 failed tries in a row. | Both boxes are cleared. Type them again. Remember that the User ID is case sensitive. If sign-in is paused, wait 15 minutes. If you do not know your password, see "If you forget your password". |
 | "Your account is inactive. Contact the administrator." or "Your access has changed. Please sign in again." | Your account was made inactive, or your role or your departments were changed. BMMS ended your session. | For the first message, contact your Admin. For the second, sign in again. |
-| "Please enter the correct old password." | The old password is not right. | Type it again in "Old Password". |
-| "Password length minimum of 6 characters in length" | The new password is too short. | Use a longer password (at least 7 characters). See "Password rules". |
+| "Please enter the correct old password." | The old password is not right, or sign-in is paused after 5 failed tries in a row. | Type it again in "Old Password". Each wrong old password counts as a failed try; if sign-in is paused, wait 15 minutes. |
+| "The new password must have at least 8 characters." | The new password is too short. | Use a longer password. See "Password rules". |
 | You pressed Save or Update, the list screen opened again and what you typed is gone | After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept. | Read the message above the list. If the item was not saved, press Add and enter it again, or open it again with Edit. |
 | "The meeting date has passed, so agenda items can no longer be added to this meeting." or "The meeting date has passed, so agenda items can no longer be edited or deleted." | The date of the meeting has passed. | You cannot add an item after the meeting date, and you cannot open or update an item of a meeting whose date has passed. |
 | "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted." | The Controller has finalised the agenda. Nothing was changed. | You cannot add, change or delete an item of this meeting now. |
@@ -821,5 +838,5 @@ Followup status words and labels (Action Items card)
 The standard settings
 
 - User ID: at most 12 characters (the standard setting).
-- Password: at least 7 and at most 12 characters (the standard setting).
+- Password: at least 8 and at most 64 characters (the standard setting), with a capital letter, a small letter, a number and a sign. You choose a new one at your first sign-in and after a reset.
 - Session: BMMS ends it after 10 minutes without a click (the standard setting).

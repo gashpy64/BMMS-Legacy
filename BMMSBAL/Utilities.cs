@@ -344,7 +344,24 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region GetClientAddress (step SP1)
+        // Step SP1: the address of the browser as the web server saw it (REMOTE_ADDR), for the login audit, the failed
+        // sign-ins and the Backup Database audit. A forwarded header (X-Forwarded-For) is not trusted: it is written by the
+        // browser unless a proxy in front of the site replaces it. At most 50 characters; "" when there is no request.
+        public static string GetClientAddress()
+        {
+            HttpContext context = HttpContext.Current;
+            if (context == null)
+                return string.Empty;
+
+            string address = context.Request.UserHostAddress ?? string.Empty;
+            return address.Length > 50 ? address.Substring(0, 50) : address;
+        }
+        #endregion
+
         #region GetLocalIPAddress
+        // The web server's own address (not the browser's). Since step SP1 no page uses it for an audit row
+        // (GetClientAddress); kept for any other caller.
         public static string GetLocalIPAddress()
         {
             string LocalIPAddress = string.Empty;

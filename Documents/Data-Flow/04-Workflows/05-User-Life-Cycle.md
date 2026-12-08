@@ -3,11 +3,11 @@
 - Title: Workflow: User Life Cycle
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); WF2e3 (the whole workflow: the lanes of every role, the account life, what each other role may do, the Manager release redrawn top-down, the extended decision points); UD1c (step 54: one decision-points row, the Reporting Person); UD1b (step 53: a Manager leaving or joining a department); user-ud1a
-- Commit: dcc4cf8
-- Last updated by: RN1, based on 59d93af (the role name and code); WF2e3, based on dcc4cf8; UD1c, based on 42cb88c
+- Applies to: SP1 (database step 63: a new user and a reset user change the password at the first sign-in, the server password rule, the User ID rule and Reasons 36 and 37, the sign-in pause and its end by Reset Password, sign in again after the forced change); RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); WF2e3 (the whole workflow: the lanes of every role, the account life, what each other role may do, the Manager release redrawn top-down, the extended decision points); UD1c (step 54: one decision-points row, the Reporting Person); UD1b (step 53: a Manager leaving or joining a department); user-ud1a
+- Commit: 86bdaf8
+- Last updated by: SP1, based on 86bdaf8 (the account life: Create, Reset Password, sign-in, the forced change; the decision points); RN1, based on 59d93af (the role name and code); WF2e3, based on dcc4cf8; UD1c, based on 42cb88c
 - Status: Draft
-- Verified against: for WF2e3: BMMS/XML/PageAccess.xml, BMMS/Master/User.aspx.cs and ResetPassword.aspx.cs (the actions, the messages), BMMS/Default.aspx.cs, BMMS/ChangePasswordFirst.aspx.cs, BMMS/Master/ChangePassword.aspx.cs, BMMS/Logout.aspx.cs, BMMSBAL/UserMgr.cs (RefusalMessage, UserChangeReason), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: fn_UserChangeRefusal, spr_AddEditUser, spr_SetUserStatusByUserId, spr_DeleteUserByUserId, spr_ResetPasswordByUserId, spr_GetResetPasswordMail, spr_GetUserListForUserPage), Database/README.md (sections Step 13, 14, 18, UD1a, RA1a), 03-Program-to-Program/01-Login-and-Session.md and 02-User-Master.md (read for consistency); for UD1c: Database/BMMS-Fix-ManagerScope-Step54.sql (fn_ReportingPersonAllowed, the two Reason 31 checks of spr_AddEditUser), BMMS/Master/User.aspx.cs (diff), Database/README.md (section Step UD1c); for UD1b: BMMS/Master/User.aspx.cs and BMMSBAL/UserMgr.cs (diff), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_ManagerReleaseRefusal, spr_SetManagerAlertRows, the comment blocks of spr_AddEditUser and spr_SetUserStatusByUserId), Database/README.md (section Step UD1b)
+- Verified against: for SP1: git diff against 86bdaf8 of BMMS/Default.aspx.cs, BMMS/ChangePasswordFirst.aspx.cs, BMMS/Master/User.aspx.cs, BMMS/Master/ResetPassword.aspx.cs, BMMS/PageAccessModule.cs; Database/BMMS-Fix-SignIn-Step63.sql; 03-Program-to-Program/01-Login-and-Session.md and 02-User-Master.md (read for consistency); for WF2e3: BMMS/XML/PageAccess.xml, BMMS/Master/User.aspx.cs and ResetPassword.aspx.cs (the actions, the messages), BMMS/Default.aspx.cs, BMMS/ChangePasswordFirst.aspx.cs, BMMS/Master/ChangePassword.aspx.cs, BMMS/Logout.aspx.cs, BMMSBAL/UserMgr.cs (RefusalMessage, UserChangeReason), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: fn_UserChangeRefusal, spr_AddEditUser, spr_SetUserStatusByUserId, spr_DeleteUserByUserId, spr_ResetPasswordByUserId, spr_GetResetPasswordMail, spr_GetUserListForUserPage), Database/README.md (sections Step 13, 14, 18, UD1a, RA1a), 03-Program-to-Program/01-Login-and-Session.md and 02-User-Master.md (read for consistency); for UD1c: Database/BMMS-Fix-ManagerScope-Step54.sql (fn_ReportingPersonAllowed, the two Reason 31 checks of spr_AddEditUser), BMMS/Master/User.aspx.cs (diff), Database/README.md (section Step UD1c); for UD1b: BMMS/Master/User.aspx.cs and BMMSBAL/UserMgr.cs (diff), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_ManagerReleaseRefusal, spr_SetManagerAlertRows, the comment blocks of spr_AddEditUser and spr_SetUserStatusByUserId), Database/README.md (section Step UD1b)
 - To confirm: nothing open
 - Change record (WF2e3): the UD1b and UD1c content (lanes of the Admin, the Manager, the other Managers and the Database; the diagram; the From/To table; the decision rows) is kept. Corrected: the diagram was `flowchart LR`; Data-Flow workflows run top-down, so the Manager release is now `flowchart TB` and the workflow is split into three diagrams (the account life, what the other roles may do, the Manager release). The old To confirm line (workflow written only for a Manager since UD1b) is closed. The paragraph "Swim lanes" of Data-Flow/00-Notation.md still says workflows use `flowchart LR`: it was not changed here and is reported to the owner. WF2e3 correction (consistency pass): later mentions of the protected system account read "the system account"; the System-Manual reference in Drawn from pointed at chapter 06 for the admin-only rule and now points at 08-Security, section "Page access" (the rule is listed there, line 122).
 
@@ -17,7 +17,7 @@
   separate Reset Password page. Changes a Manager in User Master: a role change away from Manager, a department removed, Deactivate; or nominates a
   Manager: a new Manager, a department added, a role changed to Manager, Activate. The protected system account may do the same
   as an Admin; it cannot be edited, deleted, deactivated or given another role, and only it changes its own password.
-- The user (any role): signs in with the password the Admin typed at Create, or with the default password after a Reset Password; with the default password the next page is ChangePasswordFirst.aspx. Changes the own password on Change Password at any time.
+- The user (any role): signs in with the password the Admin typed at Create, or with the default password after a Reset Password. Since step SP1 a new user, a reset user and any sign-in with the default password go to ChangePasswordFirst.aspx and must choose a new password, then sign in again with it. After 5 failed tries in a row sign-in is paused for 15 minutes; a Reset Password ends the pause. Changes the own password on Change Password at any time.
   A deactivated user is refused at sign-in after the password; a signed-in session ends at the next click with "Your account is inactive. Contact the administrator." (inactive) or "Your access has changed. Please sign in again." (role or departments changed).
   Signs out on Logout.
 - Manager: sees the effect on his Dashboard: his waiting approval alerts of the department he left are closed ("No longer
@@ -48,15 +48,16 @@ flowchart TB
         d5["Status active, role row and home department row opened, a Manager's other departments restored if active"]
         d6{"Does anything refer to the user? Other users, history groups"}
         d7["User, his alert rows and his own history rows deleted, one governance row User deleted"]
-        d8["Password set to the hash of the default password"]
+        d8["Password set to the hash of the default password, user marked to change it, pause ended, new stamp"]
         d9["Mail to the stored address, active user only, no password in it"]
     end
     subgraph User["The user, any role"]
         u1(["Signs in"])
-        u2{"Is the typed password the default password?"}
-        u3(["ChangePasswordFirst: old password, new password, then the sign-in page"])
+        u2{"Marked to change the password, or the default password typed?"}
+        u3(["ChangePasswordFirst: old password, new password, then sign in again"])
         u4(["Dashboard, Change Password at any time"])
         u5(["Refused at sign-in, or session ended at the next click"])
+        u6(["5 failed tries in a row: sign-in paused for 15 minutes"])
     end
 
     a1 --> d1
@@ -65,7 +66,7 @@ flowchart TB
     a4 --> d1
     a5 --> d1
     a6 --> d1
-    d1 -.->|"refused: Reason 8, 7, 1, 4, 2, 3, 23, 24 or 31"| a7
+    d1 -.->|"refused: Reason 8, 7, 1, 4, 2, 3, 23, 24, 31, 36 or 37"| a7
     d1 -->|"Create"| d2
     d1 -->|"Update"| d3
     d1 -->|"Deactivate"| d4
@@ -84,20 +85,22 @@ flowchart TB
     u2 -->|"no"| u4
     u3 --> u1
     u1 -.->|"inactive account after the password"| u5
+    u1 -.->|"wrong password"| u6
+    u6 -.->|"after 15 minutes, or a Reset Password"| u1
 ```
 
 | From | To | Data | Notes |
 |---|---|---|---|
-| Admin | Database | Add and Save: the form | Create: the Admin types the first password. Browser and page checks first (required fields, e-mail form, password rule and length, duplicate Login ID, Reporting Person); one transaction; 02-User-Master, "Save: Create and Update" |
-| Admin | Database | Edit and Update | The login box is disabled and the password is never written on Update. A role change checks RoleChange as well; a Manager leaving a department checks rule 12 |
-| Database | Admin | Reason and message | The texts are in 02-User-Master, "Reasons and messages (all)": own account (1), last active Admin (2) and Controller (3), role (4), other users point at the user (5), history (6), system account (7), acting user (8), unknown database reference (9), departments (23), Manager still needed (24), Reporting Person (31) |
+| Admin | Database | Add and Save: the form | Create: the Admin types the first password; since step SP1 the new user is marked to choose a new one at the first sign-in. Browser and page checks first (required fields, e-mail form, password rule and length, duplicate Login ID, Reporting Person); the database checks the User ID (Reason 36) and that no other user has it, whatever the capitals (Reason 37); one transaction; 02-User-Master, "Save: Create and Update" |
+| Admin | Database | Edit and Update | The login box is disabled and the password is never written on Update; since step 63 the stored User ID is kept. A role change checks RoleChange as well; a Manager leaving a department checks rule 12 |
+| Database | Admin | Reason and message | The texts are in 02-User-Master, "Reasons and messages (all)": own account (1), last active Admin (2) and Controller (3), role (4), other users point at the user (5), history (6), system account (7), acting user (8), unknown database reference (9), departments (23), Manager still needed (24), Reporting Person (31), User ID rule (36), User ID taken (37) |
 | Database | Database | Role and department history rows | Create opens them; Update (active user) closes and opens them; Deactivate closes all; Activate opens them; 02-User-Master, "Role and department history" |
 | Admin | Database | Deactivate, Activate | The user's open session ends at his next click when he is deactivated (01-Login-and-Session) |
 | Admin | Database | Delete | Refused by history: any user who has signed in, created or changed a record, sent a mail or written another user's history cannot be deleted; make him inactive instead |
-| Admin | Database | Reset Password | The page checks the rule, resets, then reads the stored address and status for the mail |
+| Admin | Database | Reset Password | The page checks the rule, resets, then reads the stored address and status for the mail. Since step 63 the reset also marks the user to change the password, ends a running pause (with an audit row) and gives a new stamp, so an open session of the user ends at its next request |
 | Database | The user | The mail | "Your password has been reset to default password" with the sentence to change it after login; an inactive user gets no mail and the Admin is told so |
-| The user | Database | Sign-in | The password check is in C#; the status is checked after the password; the access state is read; the login is recorded; the session keys are set |
-| The user | ChangePasswordFirst.aspx | Old password, new password, confirmation | Server checks: the old password and the length; the character rule and the confirmation are checked in the browser; then the sign-in page |
+| The user | Database | Sign-in | The password check is in C#; a failed try is recorded and the fifth in a row pauses sign-in for 15 minutes; the status is checked after the password; the access state is read; the login is recorded; the session keys are set in a new session (01-Login-and-Session) |
+| The user | ChangePasswordFirst.aspx | Old password, new password, confirmation | Since step SP1 all the checks are on the server (the old password, a wrong one counts toward the pause; the password rule; the confirmation; not the default and not the current password); the session ends and the sign-in page says "Your password was changed. Sign in with your new password." |
 
 ## Workflow diagram 2: what each other role may do to accounts
 
@@ -185,8 +188,9 @@ flowchart TB
 | Who may make these changes | Page access, database | The Admin role (User Master is admin only); the system account may act as the acting user | PageAccess.xml; spr_SetManagerAlertRows |
 | Who may be a user's Reporting Person (step 54) | Admin (the choice), database (the check) | An active Controller or an active Manager of the user's department, never the user himself; "- Select -" is always allowed; refused with Reason 31 on Create and on every Update, also when the Reporting Person is unchanged; a Department change clears the choice | fn_ReportingPersonAllowed, spr_GetReportingPersonList, spr_AddEditUser; User.aspx.cs |
 | Whether an action on an account is allowed | Database | In this order: acting user active (8), the system account (7), own account for Delete, Deactivate and RoleChange (1), the acting role (4: only an Admin changes other accounts; every other role only its own Edit and password), the last active Admin or Controller (2, 3) | fn_UserChangeRefusal, called by every user procedure |
-| Whether a user can be created | Page, database | The browser and page checks pass (required fields, e-mail form, password rule and length, no duplicate Login ID, Reporting Person), the acting user is an Admin, the department list is valid (a Manager only may have several, the home one included, all active), the Reporting Person is allowed | User.aspx.cs (PageValidation), Validation.js (UserValidation), spr_AddEditUser |
-| Whether a user is sent to ChangePasswordFirst at sign-in | Default.aspx | Only when the typed password is the default password; a new user whose first password the Admin typed is not sent unless that password is the default | Default.aspx.cs (btnLogin_Click) |
+| Whether a user can be created | Page, database | The browser and page checks pass (required fields, e-mail form, password rule and length, no duplicate Login ID, Reporting Person), the User ID follows the rule and is not taken (Reasons 36 and 37, step 63), the acting user is an Admin, the department list is valid (a Manager only may have several, the home one included, all active), the Reporting Person is allowed | User.aspx.cs (PageValidation), Validation.js (UserValidation), spr_AddEditUser |
+| Whether a user is sent to ChangePasswordFirst at sign-in | Default.aspx, database | Since step SP1: when the user is marked (a new user, a Reset Password, a seeded login after Reset Database) or the typed password is the default password; until the change, the session reaches no other page | Default.aspx.cs (btnLogin_Click), spr_GetUserAccessState (MustChangePassword), PageAccessModule |
+| Whether a user can sign in after failed tries (step 63) | Database | After 5 failed tries in a row sign-in is paused for 15 minutes, also with the right password; a Reset Password or spr_sys_UnlockUser (db_owner) ends it | spr_RecordSignInFailure, spr_RecordLoginByUserId, spr_ResetPasswordByUserId |
 | Whether a deactivated user can sign in or keep the session | Default.aspx, PageAccessModule | Refused after a correct password with the inactive message; an open session ends at the next checked request | Default.aspx.cs; PageAccessModule (01-Login-and-Session) |
 | Whether history rows are written on Update | Database | Only for an active user; an inactive user's rows stay closed and Activate opens them; a save that changes nothing writes no governance row | spr_AddEditUser, spr_SetUserStatusByUserId |
 | Which departments a re-activated Manager gets back | Database | The home department and the other departments closed by the last deactivation that are active now; an inactive one is skipped and named; an inactive home department refuses the activation (Reason 23) | spr_SetUserStatusByUserId |

@@ -36,8 +36,9 @@ namespace BMMS.Master
         private void InitCtrlAttributes()
         {
             txtLoginName.Attributes.Add("MaxLength", Common.GetAppSetting("LoginIdMaxLength"));
-            txtPassword.Attributes.Add("MaxLength", Common.GetAppSetting("PasswordMaxLength"));
-            txtConfirmPassword.Attributes.Add("MaxLength", Common.GetAppSetting("PasswordMaxLength"));
+            // Step SP1: the one maximum of the server rule (Common.PasswordMaxLength)
+            txtPassword.Attributes.Add("MaxLength", Common.PasswordMaxLength().ToString());
+            txtConfirmPassword.Attributes.Add("MaxLength", Common.PasswordMaxLength().ToString());
 
             btnSave.Attributes.Add("onclick", "return UserValidation()");
             txtUserName.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID +
@@ -443,6 +444,9 @@ namespace BMMS.Master
         }
         #endregion
 
+        // Step SP1 (owner 2026-12-08): added to the saved message of a new user
+        private const string NewUserNextSignInSentence = " The user chooses a new password at the next sign-in.";
+
         #region btnSave_Click
         protected void btnSave_Click(object sender, EventArgs e)
         {
@@ -451,6 +455,7 @@ namespace BMMS.Master
                 UserMgr myUserMgr = new UserMgr();
                 UserBAL myUser = new UserBAL();
                 string sMsg = string.Empty;
+                bool saved = false;
 
                 try
                 {
@@ -459,11 +464,12 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myUser.Code = "Update";
 
-                    myUser.UserId = Convert.ToInt16(hdnUserId.Value);
+                    // Step SP1: the ids checked in PageValidation (was Convert.ToInt16)
+                    myUser.UserId = postedUserId;
                     myUser.UserName = txtUserName.Text.Trim();
                     myUser.DepartmentId = Convert.ToInt16(ddlDepartment.SelectedValue);
                     myUser.DesignationId = Convert.ToInt16(ddlDesignation.SelectedValue);
-                    myUser.ManagerId = Convert.ToInt16(ddlManager.SelectedValue);
+                    myUser.ManagerId = postedManagerId;
                     myUser.RoleId = Convert.ToInt16(ddlRole.SelectedValue);
                     myUser.EmailId = txtEmailId.Text.Trim();
                     myUser.LoginName = txtLoginName.Text.Trim();
@@ -496,6 +502,12 @@ namespace BMMS.Master
                         sMsg = result.RefusalMessage(myUser.Code == "Save" ? "create a user with this role" : "make this change to this user", className);
                     else
                         sMsg = "Record Not Saved";
+
+                    // Step SP1 (owner 2026-12-08): a new user must choose a new password at the first sign-in; the saved
+                    // message says so
+                    saved = result.Result == 1;
+                    if (saved && myUser.Code == "Save")
+                        sMsg += (sMsg.EndsWith(".") ? string.Empty : ".") + NewUserNextSignInSentence;
                 }
                 catch (Exception ex)
                 {
@@ -507,7 +519,7 @@ namespace BMMS.Master
                     myUser = null;
                 }
 
-                MsgDisplay(sMsg, sMsg == "Successfully Saved" || sMsg.StartsWith("Saved.") ? MessageKind.Success
+                MsgDisplay(sMsg, saved ? MessageKind.Success
                                : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
 
                 pnlViewUser.Visible = true;
@@ -518,8 +530,19 @@ namespace BMMS.Master
         #endregion
 
         #region PageValidation
+        // Step SP1: the posted user id and Reporting Person, parsed once in PageValidation
+        private int postedUserId;
+        private int postedManagerId;
+        private const string FormNotValidMessage = "The form was not valid. Reload the page and try again.";
+
         private bool PageValidation()
         {
+            // Step SP1: a posted id that is not a whole number stops the save (was Convert.ToInt16 in btnSave_Click)
+            if (!Common.TryParseId(hdnUserId.Value, out postedUserId) || !Common.TryParseId(ddlManager.SelectedValue, out postedManagerId))
+            {
+                MsgDisplay(FormNotValidMessage);
+                return false;
+            }
 
             DataTable dtUser = (DataTable)ViewState["dtUser"];
 
@@ -531,16 +554,17 @@ namespace BMMS.Master
             {
                 dv.RowFilter = " LoginName = '" + txtLoginName.Text.Trim().ToLower().Replace("'", "''") + "'";
 
-                int PasswordMinLength = Convert.ToInt16(Common.GetAppSetting("PasswordMinLength"));
-                if (txtPassword.Text.Trim().Length <= PasswordMinLength)
+                // Step SP1: the one server password rule (length 8 to 64, signs, confirmation, not the default)
+                string passwordProblem = Common.CheckNewPassword(txtPassword.Text, txtConfirmPassword.Text, null);
+                if (passwordProblem != null)
                 {
-                    MsgDisplay("Password length minimum of " + PasswordMinLength.ToString() + " characters in length");
+                    MsgDisplay(HttpUtility.HtmlEncode(passwordProblem));
                     ScriptManager.GetCurrent(this).SetFocus(txtPassword.ClientID);
                     return false;
                 }
             }
             if (btnSave.Text == "Update")
-                dv.RowFilter = " LoginName = '" + txtLoginName.Text.Trim().ToLower().Replace("'", "''") + "' and UserId <> " + hdnUserId.Value;
+                dv.RowFilter = " LoginName = '" + txtLoginName.Text.Trim().ToLower().Replace("'", "''") + "' and UserId <> " + postedUserId.ToString();
 
 
             DataTable dtFilter = dv.ToTable("dtDepartment");

@@ -10,15 +10,15 @@ namespace BMMS
         {
             try
             {
-                if (Session["UserId"] != null)
-                {
-                    int UserId = Convert.ToInt16(Session["UserId"].ToString());
+                // Step SP1: Common.SessionUserId in place of Convert.ToInt16 (0 when there is no valid id)
+                int UserId = Common.SessionUserId();
+                if (UserId > 0)
                     Utilities.AddEditAuditTrialLogin(UserId);
-                }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // never let the audit write stop a logout
+                // never let the audit write stop a logout; step SP1: the failure goes to the error log
+                Utilities.WriteErrorLog("Logout", "Page_Load", "Recording the logout failed: " + ex);
             }
 
             Session.Clear();

@@ -62,9 +62,11 @@ committees.
 concern you. The first time you sign in, BMMS asks you to change your password before it shows
 the dashboard.
 
-**Default password** - The first password of a new account, and the password an account has after the Admin has
-reset it. When you sign in with it, BMMS does not open the Dashboard: it opens the screen "Change Password" at
-once, and you choose a new password. The mail that tells you about a reset does not contain the password; your
+**Default password** - The password an account has after the Admin has reset it, and the password of the default
+users after a reset of the database. When you sign in with it, BMMS does not open the Dashboard: it opens the
+screen "Change Password" at once, and you choose a new password; then you sign in again with the new one. BMMS
+does the same at the first sign-in of a new account, whatever password the Admin typed for it. The default password
+is never accepted as your new password. The mail that tells you about a reset does not contain the password; your
 Admin tells you the default password.
 
 **Department** - The part of the organisation a person works in. Every user has one home
@@ -150,7 +152,12 @@ department had no active Manager." With the choice "Refused (default)" the item 
 **Session** - The time you stay signed in, from "Log in" until you click "Logout" or BMMS ends it. After 10 minutes
 without a click (the standard setting) BMMS ends your session: at your next click the sign-in page opens, with no
 message, and work you had not saved is lost. BMMS also ends your session when your Admin changes your role or your
-departments, or makes your account inactive.
+departments, makes your account inactive or resets your password, and when you change your password in another
+session.
+
+**Sign-in pause** - After 5 failed tries in a row to sign in to your account, BMMS pauses sign-in to it for 15
+minutes, even with the right password. A wrong old password on "Change Password" counts as a failed try. The pause
+ends after 15 minutes, or at once when the Admin resets your password.
 
 **Special Invitee, Invitee** - People invited to a meeting. The minutes list them under
 "On invitation".

@@ -60,6 +60,7 @@ class Tester {
     this.shotDir = path.join(resultsDir, 'screenshots');
     this.checks = [];
     this.blocked = [];
+    this.expectedErrorEntries = [];
     this.sessions = new Map();
     this.pack = '';
     this.phase = phase || 'main';
@@ -198,6 +199,19 @@ class Tester {
     return lines;
   }
 
+  // Step SP1 round 3 (owner 2026-12-08): the sign-in pack's Reset Password sends a mail, and the site copy has no mail
+  // server, so the product writes one error-log entry it cannot help writing. The pack declares it around that one
+  // step: Run-Tests.ps1 then accepts exactly ONE entry of Class Mail_Mgr, Method SendWebEmail with the refused
+  // connection to 127.0.0.1:25, written between the start and the end of the step. Any other new line still fails.
+  // Only the sign-in pack may declare, and only once in a run. Returns end(), to call when the step is over.
+  expectMailRefusedEntry(step) {
+    if (this.pack !== 'sign-in') throw new Error('only the sign-in pack may declare an expected error-log entry');
+    if (this.expectedErrorEntries.length > 0) throw new Error('only one expected error-log entry may be declared in a run');
+    const entry = { pack: this.pack, step: String(step || '').slice(0, 200), kind: 'mail-refused-127.0.0.1:25', fromMs: Date.now(), toMs: null };
+    this.expectedErrorEntries.push(entry);
+    return () => { if (entry.toMs === null) entry.toMs = Date.now(); };
+  }
+
   async shot(page, name) {
     const file = this.shotPrefix + String(this.checks.length + 1).padStart(4, '0') + '-' + slug(name) + '.png';
     try { await page.screenshot({ path: path.join(this.shotDir, file), fullPage: false }); return 'screenshots/' + file; }
@@ -245,7 +259,7 @@ async function main() {
   fs.mkdirSync(resultsDir, { recursive: true });
   const creds = JSON.parse(fs.readFileSync(path.join(TESTS, 'local', 'credentials.json'), 'utf8').replace(/^﻿/, ''));
 
-  const out = { database: DATABASE, baseUrl: BASE, startedAt: new Date().toISOString(), finishedAt: null, proof: null, packs: [], checks: [], blockedRequests: [], fatal: null };
+  const out = { database: DATABASE, baseUrl: BASE, startedAt: new Date().toISOString(), finishedAt: null, proof: null, packs: [], checks: [], blockedRequests: [], expectedErrorEntries: [], fatal: null };
   out.phase = args.phase;
   const write = () => fs.writeFileSync(path.join(resultsDir, args.checksFile), JSON.stringify(out, null, 2));
   let browser = null, tester = null, code = 0;
@@ -286,7 +300,12 @@ async function main() {
     out.fatal = String(e.message).split('\n')[0].slice(0, 500);
     code = 4;
   } finally {
-    if (tester) { out.checks = tester.checks; out.blockedRequests = tester.blocked; await tester.close(); }
+    if (tester) {
+      out.checks = tester.checks; out.blockedRequests = tester.blocked;
+      // a declaration whose step never ended is closed now (its window ends with the run)
+      out.expectedErrorEntries = tester.expectedErrorEntries.map((x) => Object.assign({}, x, { toMs: x.toMs === null ? Date.now() : x.toMs }));
+      await tester.close();
+    }
     if (browser) await browser.close().catch(() => null);
     out.finishedAt = new Date().toISOString();
     write();

@@ -723,7 +723,7 @@ namespace BMMS.Report
                 {
                     string ToMailId = string.Empty;
 
-                    int UserId = Convert.ToInt16(Session["UserId"].ToString());
+                    int UserId = Common.SessionUserId(); // step SP1
                     UserBAL userBal = UserMgr.GetUserByUserId(UserId);
                     ToMailId = userBal.EmailId.ToString();
 

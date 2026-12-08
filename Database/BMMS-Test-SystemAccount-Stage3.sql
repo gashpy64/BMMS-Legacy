@@ -435,8 +435,9 @@ BEGIN TRY
     -- 10. Reset Database seed (procedure text; the procedure is not run here)
     ---------------------------------------------------------------------------
     SET @Def = OBJECT_DEFINITION(OBJECT_ID('dbo.spr_sys_ResetDatabase'));
+    -- Step 63 (SignIn-Step63) added MustChangePassword after IsSystem: the column list ends ...,[IsSystem],[MustChangePassword])
     INSERT INTO @T SELECT 'Reset Database: Users insert lists IsSystem', '1',
-           CASE WHEN @Def LIKE '%,[[]UpdatedBy],[[]IsSystem])%' THEN '1' ELSE '0' END;
+           CASE WHEN @Def LIKE '%,[[]UpdatedBy],[[]IsSystem],[[]MustChangePassword])%' THEN '1' ELSE '0' END;
     INSERT INTO @T SELECT 'Reset Database: one seed user with IsSystem 1, three with 0', '1 3',
            CAST((LEN(@Def) - LEN(REPLACE(@Def, 'GETDATE(), 1, GETDATE(), 1, 1', ''))) / LEN('GETDATE(), 1, GETDATE(), 1, 1') AS VARCHAR(4)) + ' '
          + CAST((LEN(@Def) - LEN(REPLACE(@Def, 'GETDATE(), 1, GETDATE(), 1, 0', ''))) / LEN('GETDATE(), 1, GETDATE(), 1, 0') AS VARCHAR(4));

@@ -47,46 +47,52 @@ Open BMMS in your browser. The sign-in page has one card, "Log in".
 2. Type your password in "Password". You cannot copy, cut or paste in this box, so type the password.
 3. Press "Log in".
 
-Both boxes take at most 12 characters (the standard setting). You cannot type a space, a full stop or a semicolon in either box.
+"User ID" takes at most 12 characters and "Password" at most 64 (the standard settings). You cannot type a space, a full stop or a semicolon in either box.
 
 ![Sign-in page, the empty "Log in" card](images/user-sign-in-page.png)
 
 After you sign in, BMMS opens the Dashboard. From the Dashboard on, the header at the top of each screen shows "Name | Role" (your name and your role) and the links "Alerts", "Change Password" and "Logout". Your menu has no "Home" item. To come back to the Dashboard, use the "Alerts" link in the header. Every role has that link.
 
+### If you cannot sign in
+
+When the User ID or the password is not right, BMMS says "The user ID or password is not correct. After 5 failed tries in a row, sign-in is paused for 15 minutes." Both boxes are cleared. Type them again.
+
+After 5 failed tries in a row, sign-in to your account is paused for 15 minutes. While it is paused, BMMS shows the same message even when you type the right password. Wait 15 minutes and sign in again, or ask another Admin, or your organisation's BMMS support, to reset your password: a reset ends the pause at once. If you use the protected system account, no Admin can reset its password: wait 15 minutes, or ask your organisation's BMMS support to end the pause. A wrong old password on "Change Password" also counts as a failed try (see "Change your password at any time").
+
 ### Your first sign-in
 
-Another Admin, or your organisation's BMMS support, gives you your first password. When you sign in with the default password (a new account that was given the default password, or after your password has been reset), BMMS does not open the Dashboard. It opens the screen "Change Password" at once, with one card, "Change your password".
+Another Admin, or your organisation's BMMS support, gives you your first password. The first time you sign in to a new account, after your password has been reset, and whenever you sign in with the default password, BMMS does not open the Dashboard. It opens the screen "Change Password" at once, with one card, "Change your password", and the line "Choose a new password before you continue. After the change, sign in again with the new password." BMMS does not let you use any other screen before you have chosen a new password.
 
 1. Type the password you signed in with in "Old Password".
-2. Type your new password in "New Password". Follow the password rules below.
+2. Type your new password in "New Password". Follow "Password rules" below.
 3. Type the new password again in "Confirm Password".
 4. Press "Submit".
-5. A box says "Your password changed successfully". Press OK.
-6. The sign-in page opens. Sign in with your new password.
+5. The sign-in page opens with the message "Your password was changed. Sign in with your new password." Sign in with your new password.
 
 !["Change Password" after signing in with the default password, the rules and the "Strength:" line visible](images/user-change-password-first.png)
 
 ### Change your password at any time
 
-Click "Change Password" in the header. The screen "Change Password" (card "Change your password") has the same three boxes, "Old Password", "New Password" and "Confirm Password", and the button "Submit". When the change is saved, BMMS says "Successfully Saved". You stay signed in. Use the new password the next time you sign in.
+Click "Change Password" in the header. The screen "Change Password" (card "Change your password") has the same three boxes, "Old Password", "New Password" and "Confirm Password", and the button "Submit". When the change is saved, BMMS says "Your password was changed. Use it the next time you sign in. Any other open session of yours has ended." You stay signed in. If you were also signed in to BMMS in another browser or on another computer, that session ends at its next click and its sign-in page says "Your password was changed or reset. Please sign in again."
+
+Each wrong old password counts as a failed sign-in try. After 5 failed tries in a row, on the sign-in page and here together, sign-in is paused for 15 minutes. While it is paused, BMMS says "Please enter the correct old password." even when the old password is right.
 
 ### Password rules
 
-Your new password must follow these rules:
+The list under the three boxes shows the rules:
 
-- It has an upper-case letter, a lower-case letter, a number and a special character. The special characters that count are listed below the rules.
-- It has at least 7 characters (the standard setting).
-- It has at most 12 characters (the standard setting). The box does not let you type more.
-- You cannot type a space, a full stop, a comma or a semicolon in the three password boxes.
-- You cannot copy, cut or paste in the three password boxes.
+- At least 8 characters (at most 64).
+- At least one capital letter, one small letter, one number and one of these signs: `` ~ ` ! @ # $ % ^ & * ( ) _ + { } [ ] : ' > < ? / | ``
+- No spaces, full stops, commas or semicolons.
+- Not the default password, and not your current password.
 
-The special characters that count are these: `` ~ ` ! @ # $ % ^ & * ( ) _ + { } [ ] : ' > < / ? | ``. Other signs, for example - = \ and ", do not count as the special character.
+The lengths are the standard settings; the box does not let you type more than 64 characters. You cannot type a space, a full stop, a comma or a semicolon in the three password boxes, and you cannot copy, cut or paste in them. Other signs, for example - = \ and ", do not count as the sign.
 
-A list under the three boxes shows the length rule and the letters-and-numbers rule. Under "New Password" a line "Strength:" shows how strong the new password is (Poor, Weak, Good, Strong or Excellent). It is a guide only. The rules above decide whether BMMS accepts the password.
+Under "New Password" a line "Strength:" shows how strong the new password is (Poor, Weak, Good, Strong or Excellent). It is a guide only. The rules above decide whether BMMS accepts the password.
 
 ### If you forget your password
 
-Ask another Admin, or your organisation's BMMS support. They reset your password to the default password. Once it has been reset, your password is reset even if the mail fails or no mail is sent. You may get a mail "Your password has been reset to default password", which says "Please change your password after login." The mail may not arrive: it cannot be sent when the mail fails, and none is sent when your account is inactive. The mail does not contain the password. You are told the default password in any case. Then sign in with it and change your password as in "Your first sign-in".
+Ask another Admin, or your organisation's BMMS support. They reset your password to the default password; a reset also ends a sign-in pause. Once it has been reset, your password is reset even if the mail fails or no mail is sent. You may get a mail "Your password has been reset to default password", which says "Please change your password after login." The mail may not arrive: it cannot be sent when the mail fails, and none is sent when your account is inactive. The mail does not contain the password. You are told the default password in any case. Then sign in with it: BMMS asks you to choose a new password, as in "Your first sign-in".
 
 To reset the password of another person, see "Reset Password" under Screens.
 
@@ -100,10 +106,11 @@ After 10 minutes without a click (the standard setting) BMMS ends your session. 
 
 ### When BMMS signs you out because your account was changed
 
-If another Admin changes your role or your departments, or makes your account inactive, BMMS ends your session. At your next click the sign-in page opens with one of these messages:
+If another Admin changes your role or your departments, makes your account inactive, or resets your password, BMMS ends your session. It does the same when you change your password in another session. At your next click the sign-in page opens with one of these messages:
 
 - "Your access has changed. Please sign in again.": your role or your departments were changed. Sign in again.
 - "Your account is inactive. Contact the administrator.": your account was made inactive. Contact another Admin, or your organisation's BMMS support.
+- "Your password was changed or reset. Please sign in again.": your password was reset, or you changed it in another session. Sign in with your current password; after a reset, BMMS then asks you for a new one.
 
 Work you had not saved is lost.
 
@@ -113,19 +120,29 @@ Work you had not saved is lost.
 
 | Message | What to do |
 |---|---|
-| "Invalid User Id / Password" | The User ID or the password is not right. Both boxes are cleared. Type them again. Remember that the User ID is case sensitive. If you do not know your password, see "If you forget your password". |
+| "The user ID or password is not correct. After 5 failed tries in a row, sign-in is paused for 15 minutes." | The User ID or the password is not right, or sign-in is paused. Both boxes are cleared. Type them again. Remember that the User ID is case sensitive. After 5 failed tries in a row, wait 15 minutes. If you do not know your password, see "If you forget your password". |
 | "UserName is required field" | Type your User ID in "User ID". |
 | "Password is required field" | Type your password in "Password". |
+| "The sign-in was not completed. Please sign in again." | Sign in again. If the message comes back, contact your organisation's BMMS support. |
+| "Your password was changed. Sign in with your new password." | Sign in with the new password you have just chosen. |
+| "Your password was changed or reset. Please sign in again." | Sign in with your current password. |
 | "Your account is inactive. Contact the administrator." | Your account is inactive. Contact another Admin, or your organisation's BMMS support. |
 | "Your access has changed. Please sign in again." | Sign in again. |
 | "Database not connected" | BMMS cannot reach its data. Contact your organisation's BMMS support. |
 | "Old Password is required field" | Type your old password in "Old Password". |
 | "New Password is required field" | Type your new password in "New Password". |
 | "Confirm Password is required field" | Type the new password again in "Confirm Password". |
-| "The password should contain combination of UpperCase, LowerCase, Number and Special Character" | Add what is missing. See "Password rules". |
+| "The new password must have at least 8 characters." | Use a longer password. See "Password rules". |
+| "The new password can have at most 64 characters." | Use a shorter password. |
+| "Enter a new password." | Type your new password in "New Password". |
+| "The new password cannot contain spaces, full stops, commas or semicolons." | Take out the space, full stop, comma or semicolon. |
+| "The new password must contain a capital letter, a small letter, a number and one of these signs: ..." (the signs as in "Password rules") | Add what is missing. See "Password rules". |
 | "Password & Confirm Password must be same" | The two new passwords differ. Both boxes are cleared. Type the new password again in both. |
-| "Please enter the correct old password." | The old password is not right. Type it again in "Old Password". |
-| "Password length minimum of 6 characters in length" | Use a longer password (at least 7 characters). |
+| "The new password and the confirmation are not the same. Type them again." | Type the new password again in "New Password" and "Confirm Password". |
+| "The new password cannot be the default password. Choose another one." | Choose another password. |
+| "The new password must be different from your current password." | Choose a password you do not use now. |
+| "Please enter the correct old password." | The old password is not right, or sign-in is paused. Type it again in "Old Password". Each wrong old password counts as a failed try; after 5 in a row, wait 15 minutes. |
+| "Your password was not changed. Please try again." | Nothing was saved. Try again. If the message comes back, contact your organisation's BMMS support. |
 
 ## Screens
 
@@ -201,14 +218,16 @@ Fields and buttons:
     (only when the Role is Manager, see below); Role * (Admin, Controller, Manager, User, Management or Executive);
     Designation * (the active designations); Reporting Person (see "Managers and their departments");
     Email Id * (letters, digits and the signs . @ _ - only, at most 50 characters).
-  - Login: User ID * (no space, no full stop and no semicolon; at most 12 characters (the standard setting)); Password *
-    and Confirm Password * (only when you add a user; they are not shown when you edit one). Under Password the line
-    "Strength:" shows Poor, Weak, Good, Strong or Excellent as you type. It is a guide only. The password follows the
-    rules under "Password rules" in "Signing in and your password". It has at least 7 characters; the boxes take at
-    most 12 (the standard setting). It also needs an upper-case letter, a lower-case letter, a number and a special
-    character. You cannot copy, cut or paste in the
-    two password boxes. A note under them reads "Password length minimum of 6 characters in length. The password should
-    contain combination of UpperCase, LowerCase, Number and Special Character."
+  - Login: User ID * (1 to 12 characters (the standard setting), with no space, no full stop and no semicolon; no
+    other user may have the same User ID, even with other capital or small letters); Password * and Confirm Password *
+    (only when you add a user; they are not shown when you edit one). Under Password the line "Strength:" shows Poor,
+    Weak, Good, Strong or Excellent as you type. It is a guide only. The password follows the rules under "Password
+    rules" in "Signing in and your password": at least 8 characters and at most 64 (the standard setting), a capital
+    letter, a small letter, a number and one of the signs, and not the default password. You cannot copy, cut or paste
+    in the two password boxes. A note under them reads "At least 8 characters (at most 64), with a capital letter, a
+    small letter, a number and one of these signs: [the signs]. No spaces, full stops, commas or semicolons; not the
+    default password. The user chooses a new password at the first sign-in."
+  - The password you type is for the first sign-in only: a new user must choose a new password at the first sign-in.
 - When the Role is Manager, "Departments managed" lists the active departments, each with a tick box. The home
   department is always ticked and greyed (hold the pointer on it: "Home department: change it above to untick"). A note
   under the list reads "The home department is always one of them and is the primary one." When you change the
@@ -219,7 +238,8 @@ Fields and buttons:
 
 Steps:
 
-1. To add a user, press Add, fill in the boxes and press Save.
+1. To add a user, press Add, fill in the boxes and press Save. Tell the user the User ID and the password you typed;
+   at the first sign-in BMMS asks the user to choose a new password.
 2. To change a user, press Edit on the row, change the boxes and press Update. You cannot change the User ID or the
    password here: to give a user a new password, use Reset Password. The Role box is greyed when BMMS does not allow a
    change of role for that person (for example your own account, or the last active Admin or Controller).
@@ -236,19 +256,24 @@ After Save, Update, Deactivate, Activate or Delete the list is shown again with 
 
 Messages and what to do:
 
-- "Successfully Saved": the user was saved. After a change that closes alerts or department mappings of a Manager, the
-  message starts with "Saved." instead: see "Managers and their departments" below.
+- "Successfully Saved": the user was saved. For a new user the message reads "Successfully Saved. The user chooses a new
+  password at the next sign-in." After a change that closes alerts or department mappings of a Manager, the message
+  starts with "Saved." instead: see "Managers and their departments" below.
 - "Record Not Saved": the user was not saved. Try again.
 - "User Name is required field", "Department Name is required field", "Role Name is required field", "Designation Name
   is required field", "EmailId is required field", "LoginName is required field", "Password is required field" and
   "Confirm Password is required field": fill in the box that the message names. The form stays open.
 - "Invalid E-Mail Id": the Email Id is not an address such as user@example.com. Correct it.
-- "The password should contain combination of UpperCase, LowerCase, Number and Special Character", "Password &
-  Confirm Password must be same": see "Password rules" and "Messages and what to do" under "Signing in and your
-  password". The form stays open.
-- "Password length minimum of 6 characters in length": use a longer password (at least 7 characters). The form stays
-  open.
+- "The new password must have at least 8 characters.", "The new password cannot contain spaces, full stops, commas or
+  semicolons.", "The new password must contain a capital letter, a small letter, a number and one of these signs: ...",
+  "Password & Confirm Password must be same", "The new password and the confirmation are not the same. Type them
+  again." and "The new password cannot be the default password. Choose another one.": see "Password rules" and
+  "Messages and what to do" under "Signing in and your password". The form stays open.
 - "Duplicate Login User Id not allowed": another user has this User ID. Choose another.
+- "Not saved: the User ID must have 1 to 12 characters, with no spaces, full stops or semicolons. Nothing was
+  changed.": correct the User ID and save again.
+- "Not saved: another user already has this User ID. Choose another one. Nothing was changed.": another user, active
+  or inactive, has this User ID, perhaps with other capital or small letters. Choose another User ID.
 - "User activated" and "User deactivated": the status was changed. After a deactivation of a Manager the message may go
   on with the alerts that were closed: see "Managers and their departments" below.
 - "Activated. Not restored (department inactive): [departments]": the user is active again, but the department named is
@@ -492,10 +517,12 @@ Messages and what to do:
 
 ### Reset Password
 
-Purpose: sets the password of a user back to the default password and tells the user by mail. Only you use this screen.
+Purpose: sets the password of a user back to the default password and tells the user by mail. At the next sign-in the
+user must choose a new password. A reset also ends a sign-in pause at once. Only you use this screen.
 
 Fields and buttons: the heading "Reset Password", with "Admin / Reset Password" above it; in the card "Choose a user", the drop-down "User" and the button "Reset Password". The drop-down
 lists the active and the inactive users by name and login; an inactive user is marked "(inactive)". When you choose a user, their details are shown under the drop-down and the button appears.
+When sign-in to the user's account is paused after 5 failed tries in a row, the details end with the line "Sign-in : Paused after 5 failed tries, until [date and time]. Resetting the password ends the pause."
 
 Steps:
 
@@ -504,16 +531,18 @@ Steps:
 
 Messages and what to do:
 
-- "The password was reset to the default password. A mail was sent to the user.": the password was reset to the default
-  password and the user was sent a mail.
-- "The password was reset to the default password. No mail was sent because the user is inactive.": the user is inactive. The
-  password was reset, in green, and no mail was sent.
-- "The password was reset to the default password, but the mail could not be sent. The error is in the error log.": the password
-  was reset, but the mail did not go out.
+- "The password was reset to the default password. A mail was sent to the user. The user chooses a new password at the
+  next sign-in.": the password was reset to the default password and the user was sent a mail.
+- "The password was reset to the default password. No mail was sent because the user is inactive. The user chooses a new
+  password at the next sign-in, once the user is active.": the user is inactive. The password was reset, in green, and
+  no mail was sent.
+- "The password was reset to the default password, but the mail could not be sent. The error is in the error log. The
+  user chooses a new password at the next sign-in.": the password was reset, but the mail did not go out.
 - "The password was not reset. Please try again.": nothing was changed; try again.
 
 The mail goes to the address stored for the user. You cannot change it on this screen. Tell the user the default
-password; the mail does not carry it.
+password; the mail does not carry it. If the user is signed in when you reset the password, that session ends at the
+user's next click, and the sign-in page says "Your password was changed or reset. Please sign in again."
 
 ![Reset Password, an inactive user chosen and the message after Reset Password](images/admin-reset-password-inactive-user.png)
 
@@ -1387,8 +1416,9 @@ Fields and buttons: the screen has three cards.
   organisation settings and logo, and the other system settings. It replaces the mail settings (SMTP Configuration) by
   the default that sends no real mail (the standard setting). Afterwards you are signed out. Sign in as admin with the
   default password: BMMS asks you to choose a new one at once. The other default users also start with the default
-  password and belong to the department Admin: before the site opens to users, sign in as each of them and choose a new
-  password, or deactivate the ones you do not need. If anything goes wrong during the reset, nothing is changed.
+  password, and BMMS asks each of them for a new one at the first sign-in; they belong to the department Admin:
+  before the site opens to users, sign in as each of them and choose a new password, or deactivate the ones you do
+  not need. If anything goes wrong during the reset, nothing is changed.
 - "Files that a reset does not remove". A reset does not remove the uploaded files. A list with the columns Folder and
   Files shows how many files each of five upload folders holds: the agenda attachments, the agenda texts, the member
   photos, the member resumes and the database backups. After a reset the agenda numbers and the member codes start
@@ -1430,7 +1460,7 @@ Each task below is a short list of what to do. For the detail of a screen, see i
 
 1. Open "User Master" in the Master menu. Press Add.
 2. Fill in the boxes marked with a star (*): User Name, Department, Role, Designation, Email Id, User ID, Password and Confirm Password. Choose the Reporting Person if the user has one. For a Manager, tick the departments the Manager decides for.
-3. Press Save. BMMS says "Successfully Saved" and the list is shown again.
+3. Press Save. BMMS says "Successfully Saved. The user chooses a new password at the next sign-in." and the list is shown again. Tell the user the User ID and the password you typed.
 
 The password follows "Password rules" under "Signing in and your password". See "User Master" under "Screens" for the fields and the messages.
 
@@ -1455,7 +1485,7 @@ A user with history cannot be deleted: deactivate the user instead. See "User Ma
 
 1. Open "Reset Password" in the Admin menu. Choose the user in the "User" drop-down.
 2. Press "Reset Password" and answer OK to "Are you sure to reset password?".
-3. BMMS says "The password was reset to the default password. A mail was sent to the user." The password is now the default password and the user is sent a mail.
+3. BMMS says "The password was reset to the default password. A mail was sent to the user. The user chooses a new password at the next sign-in." The password is now the default password, a sign-in pause of the user has ended, and the user is sent a mail.
 
 See "Reset Password" under "Screens" for the other messages.
 
@@ -1563,7 +1593,8 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
   Configuration, every mail fails. The screens then say that the item was saved but the mail could not be sent, and that
   the error is in the error log. For example, Agenda Entry says "The agenda item was saved, but the mail could not be
   sent. The error is in the error log." The item itself stays saved. Reset Password says "The password was reset to the
-  default password, but the mail could not be sent. The error is in the error log."
+  default password, but the mail could not be sent. The error is in the error log. The user chooses a new password at
+  the next sign-in."
 
 ## Common problems
 
@@ -1572,10 +1603,12 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
 | "Not saved: this Manager is still needed." | The change was refused and nothing was changed. One line says why: items still open for approval, items of meetings whose date has passed and whose agenda was never finalized, or the last active Manager of a department. | Give the department another active Manager, or ask the Controller to finalize the agenda, then try again. See "Managers and their departments" under "User Master". |
 | "This is the last active Controller. It cannot be deleted, deactivated or given another role." (the same for "the last active Admin") | BMMS keeps one active Admin and one active Controller. | Make another user an Admin or a Controller first. |
 | "Not saved: the Reporting Person must be a Manager of the user's department or a Controller. Choose another, or - Select -." | The chosen Reporting Person is not allowed: a person shown "(not allowed now)", or one who stopped being allowed since the page was opened. Nothing was saved and the form stays open. | Choose another Reporting Person, or "- Select -", and save again. |
-| "Duplicate Login User Id not allowed" | Another user has this User ID. | Choose another User ID. |
+| "Duplicate Login User Id not allowed" or "Not saved: another user already has this User ID. Choose another one. Nothing was changed." | Another user, active or inactive, has this User ID, perhaps with other capital or small letters. | Choose another User ID. |
+| "Not saved: the User ID must have 1 to 12 characters, with no spaces, full stops or semicolons. Nothing was changed." | The User ID is empty, too long, or has a space, a full stop or a semicolon. | Correct the User ID and save again. |
+| A user cannot sign in: "The user ID or password is not correct. After 5 failed tries in a row, sign-in is paused for 15 minutes." | The user typed a wrong User ID or password, or sign-in to the account is paused after 5 failed tries in a row. Reset Password shows the line "Sign-in : Paused ..." while it lasts. | The user waits 15 minutes, or you reset the password on Reset Password: that ends the pause, and the user chooses a new password at the next sign-in. |
 | "This user cannot be deleted: these users have them as reporting person, or were created or last updated by them: [names]." or "This user cannot be deleted because they have history: [history]." or "You cannot delete this record, because it has references." | The user is still named for other users, or has history, or is in use. | Deactivate the user instead. See "Deactivate or activate a user" under "Tasks by goal". |
 | "This department cannot be deleted: it is mapped to [names]. Remove it from them in User Master first, or make it inactive." or "This department cannot be deleted: it is used in the department history of users. Make it inactive instead." | Some users still have the department, or it is used in the department history of users. | Remove the department from those users in User Master, or change the Status of the department to InActive. |
-| "The password was reset to the default password, but the mail could not be sent. The error is in the error log." | The password was reset, but the mail did not go out. | Tell your organisation's BMMS support; the details are kept in the error log, which they can read. Tell the user the default password (see "Reset Password" under "Screens"). |
+| "The password was reset to the default password, but the mail could not be sent. The error is in the error log. The user chooses a new password at the next sign-in." | The password was reset, but the mail did not go out. | Tell your organisation's BMMS support; the details are kept in the error log, which they can read. Tell the user the default password (see "Reset Password" under "Screens"). |
 | "User Name and Password go together: fill both, or leave both empty for a mail server without login" (SMTP Configuration) | Only one of the two boxes is filled in. | Fill in both boxes, or empty both. |
 | "Invalid E-Mail Id" (SMTP Configuration) | From Mail Id must be one plain address. A name with an address in angle brackets, or several addresses, are refused. | Type one plain address in From Mail Id. |
 | A screen says that the item was saved but the mail could not be sent, and that the error is in the error log (for example "The agenda item was saved, but the mail could not be sent. The error is in the error log.") | BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings on SMTP Configuration, every mail fails. The item itself stays saved. | Enter the real mail settings. See "Enter the mail settings" under "Tasks by goal". |
@@ -1601,7 +1634,7 @@ The screens only you use
 
 The standard settings
 
-- User ID: at most 12 characters (the standard setting).
-- Password: at least 7 and at most 12 characters (the standard setting).
+- User ID: 1 to 12 characters (the standard setting), no space, full stop or semicolon, not the same as another user's, whatever the capitals.
+- Password: at least 8 and at most 64 characters (the standard setting), with a capital letter, a small letter, a number and a sign. You choose a new one at your first sign-in and after a reset.
 - Session: BMMS ends it after 10 minutes without a click (the standard setting).
 - Mail: BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings on SMTP Configuration, every mail fails.

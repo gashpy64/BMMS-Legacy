@@ -221,7 +221,7 @@
                                     InvalidChars=" .,;" FilterMode="InvalidChars" FilterType="Custom">
                                 </cc1:FilteredTextBoxExtender>
                                 <cc1:PasswordStrength ID="PasswordStrength1" runat="server" TargetControlID="txtPassword"
-                                    DisplayPosition="BelowLeft" StrengthIndicatorType="Text" PreferredPasswordLength="6"
+                                    DisplayPosition="BelowLeft" StrengthIndicatorType="Text" PreferredPasswordLength="8"
                                     PrefixText="Strength:" TextCssClass="TextIndicator_TextBox1" MinimumNumericCharacters="1"
                                     MinimumSymbolCharacters="1" RequiresUpperAndLowerCaseCharacters="true" TextStrengthDescriptions=" Poor; Weak; Good; Strong; Excellent"
                                     TextStrengthDescriptionStyles="textIndicator_poor; textIndicator_weak; textIndicator_good; textIndicator_strong; textIndicator_excellent"
@@ -244,8 +244,11 @@
                             <div class="wb-label">
                             </div>
                             <div class="wb-field">
-                                <span class="wb-unit">Password length minimum of 6 characters in length. The password
-                                    should contain combination of UpperCase, LowerCase, Number and Special Character.</span>
+                                <%-- Step SP1: the rule the server checks (Common.CheckNewPassword) --%>
+                                <span class="wb-unit">At least 8 characters (at most 64), with a capital letter, a small letter,
+                                    a number and one of these signs: ~ ` ! @ # $ % ^ &amp; * ( ) _ + { } [ ] : ' &gt; &lt; ? / |.
+                                    No spaces, full stops, commas or semicolons; not the default password. The user chooses a
+                                    new password at the first sign-in.</span>
                             </div>
                         </div>
                     </asp:Panel>

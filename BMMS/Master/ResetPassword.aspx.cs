@@ -16,11 +16,18 @@ namespace BMMS.Master
     {
         private string className = "ResetPassword";
 
+        // Step SP1 (owner 2026-12-08): every text of a done reset says what the user does next
+        private const string NextSignInSentence = " The user chooses a new password at the next sign-in.";
         // Step IU1: the reset of an inactive user (no mail); the mail failure text of step M1
-        private const string InactiveNoMailMessage = "The password was reset to the default password. No mail was sent because the user is inactive.";
-        private const string MailNotSentMessage = "The password was reset to the default password, but the mail could not be sent. The error is in the error log.";
+        private const string InactiveNoMailMessage = "The password was reset to the default password. No mail was sent because the user is inactive."
+            + " The user chooses a new password at the next sign-in, once the user is active.";
+        private const string MailNotSentMessage = "The password was reset to the default password, but the mail could not be sent. The error is in the error log."
+            + NextSignInSentence;
         // Step SF3: the success text (was "New passward was sent through mail.")
-        private const string MailSentMessage = "The password was reset to the default password. A mail was sent to the user.";
+        private const string MailSentMessage = "The password was reset to the default password. A mail was sent to the user." + NextSignInSentence;
+        // Step SP1
+        private const string FormNotValidMessage = "The form was not valid. Reload the page and try again.";
+        private const string SignInPausedText = "Paused after 5 failed tries, until {0}. Resetting the password ends the pause.";
 
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
@@ -81,14 +88,48 @@ namespace BMMS.Master
             }
             else
             {
-                pnlResetPassword.Visible = true;
+                // Step SP1: the posted id parsed safely (was Convert.ToInt16)
+                int UserId;
+                if (!Common.TryParseId(ddlLoginUser.SelectedValue, out UserId) || UserId <= 0)
+                {
+                    pnlResetPassword.Visible = false;
+                    ltrlUserDetails.Text = string.Empty;
+                    MsgDisplay(FormNotValidMessage);
+                    return;
+                }
 
-                int UserId = Convert.ToInt16(ddlLoginUser.SelectedValue);
+                pnlResetPassword.Visible = true;
 
                 DataTable dtUser = new DataTable();
                 dtUser = UserMgr.GetUserDataTableByUserId(UserId);
 
-                ltrlUserDetails.Text = Common.LoadUserDetails(dtUser);
+                ltrlUserDetails.Text = Common.LoadUserDetails(dtUser) + SignInPausedLine(dtUser);
+            }
+        }
+        #endregion
+
+        #region SignInPausedLine
+        // Step SP1: a line under the user details while the user's sign-in is paused after 5 failed tries
+        // (Users.LockedUntil, read with spr_GetUserByLoginName); the reset below ends the pause. Empty otherwise,
+        // and empty when the read fails (the details still show; the failure goes to the error log).
+        private string SignInPausedLine(DataTable dtUser)
+        {
+            try
+            {
+                if (dtUser == null || dtUser.Rows.Count == 0 || !dtUser.Columns.Contains("LoginName"))
+                    return string.Empty;
+
+                DataTable dtLogin = UserMgr.GetUserByLoginName(dtUser.Rows[0]["LoginName"].ToString(), string.Empty, string.Empty, string.Empty);
+                if (dtLogin.Rows.Count == 0 || !dtLogin.Columns.Contains("IsLocked") || Convert.ToString(dtLogin.Rows[0]["IsLocked"]) != "1")
+                    return string.Empty;
+
+                DateTime until = Convert.ToDateTime(dtLogin.Rows[0]["LockedUntil"]);
+                return "<br /><b>Sign-in       : </b>" + HttpUtility.HtmlEncode(string.Format(SignInPausedText, until.ToString("dd-MMM-yyyy HH:mm")));
+            }
+            catch (Exception ex)
+            {
+                Utilities.WriteErrorLog(className, "SignInPausedLine", ex.ToString());
+                return string.Empty;
             }
         }
         #endregion
@@ -109,9 +150,16 @@ namespace BMMS.Master
             string result = string.Empty;
             string errMsg = string.Empty;
 
-            int UserId = Convert.ToInt16(ddlLoginUser.SelectedValue);
-            // Acting user: the server-side session only
-            int UpdatedBy = Session["UserId"] == null ? 0 : Convert.ToInt16(Session["UserId"].ToString());
+            // Step SP1: the posted id parsed safely (was Convert.ToInt16)
+            int UserId;
+            if (!Common.TryParseId(ddlLoginUser.SelectedValue, out UserId) || UserId <= 0)
+            {
+                MsgDisplay(FormNotValidMessage);
+                pnlResetPassword.Visible = false;
+                return;
+            }
+            // Acting user: the server-side session only (step SP1: Common.SessionUserId, 0 when missing)
+            int UpdatedBy = Common.SessionUserId();
 
             // Check the rule, reset, and only then send the mail
             UserChangeResult check = UserMgr.CheckUserChange(UpdatedBy, UserId, "ResetPassword", 0);
