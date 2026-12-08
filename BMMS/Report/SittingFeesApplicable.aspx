@@ -130,10 +130,10 @@
                                         <asp:Label ID="lblAttendance" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("Attendance")) %>'></asp:Label>
                                     </ItemTemplate>
                                 </asp:TemplateField>
-                                <asp:TemplateField SortExpression="ApplicableFee">
+                                <asp:TemplateField SortExpression="SittingFees">
                                     <HeaderTemplate>
                                         <asp:LinkButton runat="server" Text="Sitting Fees" CommandName="Sort"
-                                            CommandArgument="ApplicableFee"></asp:LinkButton>
+                                            CommandArgument="SittingFees"></asp:LinkButton>
                                     </HeaderTemplate>
                                     <ItemTemplate>
                                         <asp:Label ID="lblSittingFees" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("SittingFees")) %>'></asp:Label>
