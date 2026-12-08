@@ -4,8 +4,10 @@
 // jumped to href="#"). This script hooks the existing markup; ddlevelsmenu.js is not changed.
 //
 // Touch mode: a pointerdown or pointerup with pointerType "touch" or "pen" sets it for TouchMs (1000 ms) from that
-// event; the first pointermove or pointerdown of a real mouse clears it at once. A click that is a PointerEvent
-// decides by its own pointerType. In touch mode:
+// event; the first pointermove or pointerdown of a real mouse clears it at once. A click whose pointerType is
+// "touch" or "pen" is a touch click; any other click (pointerType "mouse", empty or none) is decided by touch mode,
+// because Safari on iPhone (WebKit) gives the click of a tap pointerType "mouse" (step TM2). A real mouse click
+// always follows that mouse's own pointerdown, which has cleared touch mode. In touch mode:
 //   - a top item's emulated mouseover, mouseout and click do not reach ddlevelsmenu; the click gets preventDefault
 //     (no "#" jump) and opens or closes the item's list;
 //   - a drop-down list gets only its emulated mouseover and mouseout stopped, so ddlevelsmenu's 200 ms timer cannot
@@ -101,8 +103,6 @@
     function isTouch(e) {
         if (e.pointerType === "touch" || e.pointerType === "pen")
             return true;
-        if (e.pointerType === "mouse")
-            return false;
         return now() < touchUntil;
     }
 
