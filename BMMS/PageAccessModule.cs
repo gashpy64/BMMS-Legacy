@@ -48,6 +48,11 @@ namespace BMMS.Security
     /// 30 seconds (less when the file changes), then the file is read again.
     /// Every page that is not open to every signed-in user also calls RequireRole with its roles written in its code
     /// (since step SP3a for all of them), so a page never relies on PageAccess.xml alone.
+    ///
+    /// Step SP3b1: every request for a file under ~/Files (uploads and generated files, served by IIS as static files)
+    /// also passes here: it needs a signed-in session that matches the database and is not waiting for a new password,
+    /// whatever the role; otherwise a DENIED-FILE line and the "Access denied" page (403). Web.config lets the session
+    /// module run for static files and serves ~/Files with the static file handler only.
     /// </summary>
     public class PageAccessModule : IHttpModule
     {
@@ -102,15 +107,32 @@ namespace BMMS.Security
 
         public void Init(HttpApplication application)
         {
+            application.PostMapRequestHandler += OnPostMapRequestHandler;
             application.PostAcquireRequestState += OnPostAcquireRequestState;
         }
 
         public void Dispose() { }
 
+        // Step SP3b1: a request for a file under ~/Files gets the session (read only, so it waits for no page of the same
+        // session), which the static file handler would not ask for; OnPostAcquireRequestState then checks it.
+        private void OnPostMapRequestHandler(object sender, EventArgs e)
+        {
+            HttpContext ctx = ((HttpApplication)sender).Context;
+            if (IsFilesRequest(ctx))
+                ctx.SetSessionStateBehavior(System.Web.SessionState.SessionStateBehavior.ReadOnly);
+        }
+
         private void OnPostAcquireRequestState(object sender, EventArgs e)
         {
             HttpApplication app = (HttpApplication)sender;
             HttpContext ctx = app.Context;
+
+            // Step SP3b1: files under ~/Files only for a signed-in session (any role)
+            if (IsFilesRequest(ctx))
+            {
+                CheckFileRequest(app, ctx);
+                return;
+            }
 
             string appPath = ctx.Request.AppRelativeCurrentExecutionFilePath;
             if (appPath == null
@@ -198,6 +220,83 @@ namespace BMMS.Security
 
             Log(ctx, "DENIED", page, role, reason);
             Deny(app, ctx);
+        }
+
+        // Step SP3b1: true for a request inside the folder Files of the site, decided on the physical path (so letter
+        // case, an encoded name, a trailing dot or "." and ".." segments lead to the same answer as the file system).
+        // When the physical path cannot be worked out, the first segment of the application-relative path decides, read
+        // as Windows reads a folder name (trailing dots and spaces dropped, nothing from a ":" on), so that a path form
+        // which makes the physical path fail is still counted as ~/Files (fail closed; security-reviewer, step SP3b1).
+        private static bool IsFilesRequest(HttpContext ctx)
+        {
+            try
+            {
+                string root = Path.GetFullPath(ctx.Server.MapPath("~/Files")).TrimEnd('\\') + "\\";
+                string physical = Path.GetFullPath(ctx.Request.PhysicalPath);
+                return physical.StartsWith(root, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(physical.TrimEnd('\\') + "\\", root, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception)
+            {
+                return FirstSegmentIsFiles(ctx.Request.AppRelativeCurrentExecutionFilePath);
+            }
+        }
+
+        // Step SP3b1: true when the first segment of an application-relative path ("~/Files/...") names the folder Files
+        // as Windows would open it: letter case ignored, nothing from a ":" on, trailing dots and spaces dropped
+        private static bool FirstSegmentIsFiles(string appRelativePath)
+        {
+            string rel = (appRelativePath ?? string.Empty).TrimStart('~').TrimStart('/', '\\');
+            int end = rel.IndexOfAny(new[] { '/', '\\' });
+            string first = end < 0 ? rel : rel.Substring(0, end);
+            int colon = first.IndexOf(':');
+            if (colon >= 0)
+                first = first.Substring(0, colon);
+            first = first.TrimEnd('.', ' ');
+            return string.Equals(first, "Files", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Step SP3b1: a file under ~/Files is served only to a signed-in session that still matches the database and is
+        // not waiting for a new password (the rule of step SP1); the role does not matter. Otherwise: a DENIED-FILE line
+        // with the reason and the "Access denied" page (403); no file content and no folder listing. The session is
+        // not ended here (it is read only for this request); the next page request ends it when it no longer matches.
+        private static void CheckFileRequest(HttpApplication app, HttpContext ctx)
+        {
+            string file = (ctx.Request.AppRelativeCurrentExecutionFilePath ?? string.Empty).TrimStart('~').TrimStart('/');
+            string reason = null;
+            string role = string.Empty;
+            bool signInAgain = true;   // owner decision (step SP3b1, ux-reviewer): the cause is the sign-in, not the role
+
+            if (ctx.Session == null)
+            {
+                reason = "no session state for the request";
+            }
+            else if (!BMMSBAL.Common.IsLoggedIn())
+            {
+                reason = "not signed in";
+            }
+            else
+            {
+                role = Convert.ToString(ctx.Session["RoleCode"]) ?? string.Empty;
+                AccessRead read = ReadAccessState(ctx);
+                string endReason, status;
+
+                if (read == null)
+                {
+                    reason = "session check failed (database error, see the error log)";
+                    signInAgain = false;
+                }
+                else if (IsPasswordChangePending(ctx))
+                    reason = "the session is waiting for a new password (ChangePasswordFirst)";
+                else if (!SessionMatches(ctx, read.State, out endReason, out status))
+                    reason = "the session no longer matches the database: " + endReason;
+            }
+
+            if (reason == null)
+                return;
+
+            Log(ctx, "DENIED-FILE", file, role, reason);
+            Deny(app, ctx, signInAgain ? FileSignInAgainText : null);
         }
 
         /// <summary>
@@ -546,7 +645,17 @@ namespace BMMS.Security
             app.CompleteRequest();
         }
 
+        // Step SP3b1 (owner decision): the line of the "Access denied" page for a file request refused because there is no
+        // signed-in session, the session no longer matches the database or the first password change is pending
+        private const string FileSignInAgainText = "Please sign in again to open this file.";
+
         private static void Deny(HttpApplication app, HttpContext ctx)
+        {
+            Deny(app, ctx, null);
+        }
+
+        // Step SP3b1: message replaces the role sentence (a fixed text of this class, never user input); null keeps it
+        private static void Deny(HttpApplication app, HttpContext ctx, string message)
         {
             ctx.Response.Clear();
             ctx.Response.TrySkipIisCustomErrors = true;
@@ -561,7 +670,7 @@ namespace BMMS.Security
                 "a:hover{color:#174A8C}a:focus{outline:3px solid #2563EB;outline-offset:2px}</style></head>" +
                 "<body style=\"font-family:Arial,sans-serif;margin:40px\">" +
                 "<h3>Access denied</h3>" +
-                "<p>Your role does not have access to this page.</p>" +
+                "<p>" + (message ?? "Your role does not have access to this page.") + "</p>" +
                 "<p><a href=\"" + VirtualPathUtility.ToAbsolute("~/DashBoard/Dashboard.aspx") + "\">Back to home</a></p>" +
                 "</body></html>");
             app.CompleteRequest();
@@ -684,6 +793,17 @@ namespace BMMS.Security
             return sb == null ? value : sb.ToString();
         }
 
+        // Step SP3b1 (security-reviewer): a logged page or file path is at most MaxLoggedPath characters, so a long address
+        // sent without a sign-in cannot make one line long; a cut path ends with a marker that names its full length.
+        private const int MaxLoggedPath = 260;
+
+        private static string CutPath(string path)
+        {
+            if (path == null || path.Length <= MaxLoggedPath)
+                return path;
+            return path.Substring(0, MaxLoggedPath) + " [cut: " + path.Length.ToString(System.Globalization.CultureInfo.InvariantCulture) + " characters]";
+        }
+
         // Written to App_Data, which IIS/ASP.NET never serves to browsers.
         // Step LR1: one file per month, PageAccessLog-yyyy-MM.txt (the line format is unchanged; the single
         // PageAccessLog.txt of before is no longer written and never deleted by BMMS). After the first line of
@@ -698,7 +818,7 @@ namespace BMMS.Security
                 string user = LogUser(ctx);
                 DateTime now = DateTime.Now;
                 string line = now.ToString("yyyy-MM-dd HH:mm:ss") + "\t" + action + "\t" + Clean(user) + "\t" + Clean(role) +
-                              "\t" + Clean(page) + "\t" + Clean(reason) + Environment.NewLine;
+                              "\t" + CutPath(Clean(page)) + "\t" + Clean(reason) + Environment.NewLine;
                 lock (LogLock)
                 {
                     File.AppendAllText(Path.Combine(dir, BMMSBAL.LogRetention.PageAccessLogFileName(now)), line, Encoding.UTF8);

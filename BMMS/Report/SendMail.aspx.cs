@@ -28,6 +28,13 @@ namespace BMMS.Report
         private const string KeepFileName = ".gitkeep";
         private static readonly TimeSpan SweepAge = TimeSpan.FromHours(24);
 
+        // Step SP3b1 (owner, question C): the only file types Send Mail attaches, by the extension of the file name;
+        // any other is refused before anything is saved
+        private static readonly string[] AllowedExtensions =
+            { ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".jpg", ".png" };
+        private const string TypeNotAllowedMessage =
+            "The file was not attached: only these file types can be attached: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, JPG, PNG. Choose another file.";
+
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -135,9 +142,16 @@ namespace BMMS.Report
                 return;
             }
 
-            SweepTempFolder();
-
             string fName = SafeFileName.Clean(FileUploadAttachment.FileName);   // safe name (step N1)
+
+            // Step SP3b1: only the listed types; nothing is saved and the earlier attachment of this mail stays
+            if (!IsAllowedType(fName))
+            {
+                MsgDisplay(TypeNotAllowedMessage);
+                return;
+            }
+
+            SweepTempFolder();
             Guid AttachId = Guid.NewGuid();
             string NewFile = StoredFile(AttachId, fName);
 
@@ -163,6 +177,20 @@ namespace BMMS.Report
             aAttachment.Attributes["href"] = "../Files/Temp/" + Uri.EscapeDataString(Path.GetFileName(NewFile));
             aAttachment.Visible = true;
             lblAttachmentName.Text = HttpUtility.HtmlEncode(fName);
+        }
+        #endregion
+
+        #region IsAllowedType
+        // Step SP3b1: true when the (cleaned) file name ends in one of AllowedExtensions, in any letter case
+        private static bool IsAllowedType(string fileName)
+        {
+            string ext = Path.GetExtension(fileName ?? string.Empty);
+            foreach (string allowed in AllowedExtensions)
+            {
+                if (string.Equals(ext, allowed, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
         }
         #endregion
 
