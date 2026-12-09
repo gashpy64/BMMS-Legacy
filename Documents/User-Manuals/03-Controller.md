@@ -1349,7 +1349,9 @@ Fields and buttons: the card "Mail" has these rows. A star (*) marks a box you m
 - Subject: the subject of the mail.
 - Body Text: write the text of the mail in the text editor.
 - Attachment: choose the file to attach. As soon as you choose the file BMMS attaches it and shows its name and the link
-  View. A file you choose later replaces the earlier one; a mail has one attachment.
+  View. A file you choose later replaces the earlier one; a mail has one attachment. You can attach these file types
+  only: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, JPG, PNG. BMMS reads the type from the end of the file name
+  (for example .pdf); a file whose name has no such ending is refused too.
 - The button Send Mail.
 
 Steps:
@@ -1371,6 +1373,9 @@ Messages and what to do:
   The mail settings are on SMTP Configuration (an Admin screen). The details are kept in the error log, which your
   organisation's BMMS support can read.
 - "The file is empty or was not received. Choose the file again.": choose the file again.
+- "The file was not attached: only these file types can be attached: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, JPG, PNG. Choose another file.":
+  the file you chose is of another type, or its name has no type ending, and was not attached; a file you attached
+  before stays. Choose a file of one of the types named, for example save the document as PDF first.
 - "The file could not be attached. The error is in the error log.": the file was not attached; an earlier attachment
   stays.
 
