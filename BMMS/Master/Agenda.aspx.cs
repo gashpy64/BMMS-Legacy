@@ -394,12 +394,12 @@ namespace BMMS.Master
                         {
                             if (dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString() == "Rejected")
                             {
-                                MsgDisplay("This Agenda was " + dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString() + " by Manager");
+                                MsgDisplay("This Agenda was " + HttpUtility.HtmlEncode(dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString()) + " by Manager");
                                 ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                             }
                             else
                             {
-                                MsgDisplay("This Agenda was " + dtAgendaEdit.Rows[0]["ControllerApprovedStatus"].ToString() + " by Controller");
+                                MsgDisplay("This Agenda was " + HttpUtility.HtmlEncode(dtAgendaEdit.Rows[0]["ControllerApprovedStatus"].ToString()) + " by Controller");
                                 ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                             }
                         }
@@ -407,7 +407,7 @@ namespace BMMS.Master
                                 (dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString() == "Approved" ||
                                 dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString() == "Rejected"))
                         {
-                            MsgDisplay("This Agenda was " + dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString() + " by Manager");
+                            MsgDisplay("This Agenda was " + HttpUtility.HtmlEncode(dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString()) + " by Manager");
                             ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                         }
                         else

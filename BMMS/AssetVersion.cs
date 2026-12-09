@@ -63,6 +63,19 @@ namespace BMMS
             return stamp == null ? url : url + "?v=" + stamp;
         }
 
+        // Step SP2: a script of the ScriptManager (<asp:ScriptReference Path="~/JScript/x.js" />) gets the same
+        // ?v=<stamp>, so a changed script reaches the browser without Ctrl+F5. Only the reference with exactly this
+        // path changes; a file that is missing or cannot be read keeps its path. Call before the page renders.
+        public static void StampScript(ScriptManager manager, string path)
+        {
+            if (manager == null || string.IsNullOrEmpty(path))
+                return;
+
+            foreach (ScriptReference script in manager.Scripts)
+                if (string.Equals(script.Path, path, StringComparison.OrdinalIgnoreCase))
+                    script.Path = Url(manager, path);
+        }
+
         // The <link runat="server"> stylesheets that are direct children of the control. In the header ASP.NET makes
         // them HtmlLink controls, in a page's content HtmlGenericControl ones; both keep the address in the attribute
         // href (HtmlLink.Href reads and writes that attribute).

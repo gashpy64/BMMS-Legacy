@@ -1411,7 +1411,9 @@ Messages and what to do:
   green when every mail went out. It can be followed by " [k] member(s) have no e-mail address: [names]." and by " [f]
   mail(s) could not be sent; see the error log." In those cases the message is a warning, and it is red when mails failed
   and none went out. The details are kept in the error log, which your organisation's BMMS support can read.
-- "The notice could not be sent: [reason]": red. Nothing was sent.
+- "The notice could not be sent. The error is in the error log. Try again; if it fails again, ask your BMMS support to
+  check the mail settings.": red. Nothing was sent. Try once more; if it fails again, tell your organisation's BMMS
+  support.
 - The pop-up "No Committee-Member or Meeting-Members Available": the meeting has no member, so no letter was made and no
   mail was sent. Tag the members first (see "Committee Member Tag / UnTag" and "Meeting - Member Tag / UnTag").
 - "Tamil or Hindi text cannot be printed correctly in a PDF; use Send Mail.": the letters hold Tamil or Hindi text, so

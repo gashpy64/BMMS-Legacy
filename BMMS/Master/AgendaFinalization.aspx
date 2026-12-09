@@ -83,7 +83,7 @@
                                                     CommandArgument="AgendaNo"></asp:LinkButton>
                                             </HeaderTemplate>
                                             <ItemTemplate>
-                                                <asp:Label ID="lblAgendaNo" SkinID="lblSkinGen" Text='<%#Eval("AgendaNo")%>' runat="server" />
+                                                <asp:Label ID="lblAgendaNo" SkinID="lblSkinGen" Text='<%# HttpUtility.HtmlEncode(Eval("AgendaNo")) %>' runat="server" />
                                                 <asp:HiddenField ID="hdnAgendaId" runat="server" />
                                             </ItemTemplate>
                                             <ItemStyle CssClass="wb-col-action" />
@@ -94,7 +94,7 @@
                                                     CommandArgument="SubjectTypeName"></asp:LinkButton>
                                             </HeaderTemplate>
                                             <ItemTemplate>
-                                                <asp:Label ID="lblSubjectTypeName" runat="server" SkinID="lblskingen" Text='<%#Eval("SubjectTypeName") %>'></asp:Label>
+                                                <asp:Label ID="lblSubjectTypeName" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("SubjectTypeName")) %>'></asp:Label>
                                             </ItemTemplate>
                                         </asp:TemplateField>
                                         <asp:TemplateField SortExpression="ShortText">
@@ -112,7 +112,7 @@
                                                     CommandArgument="AgendaStatusName"></asp:LinkButton>
                                             </HeaderTemplate>
                                             <ItemTemplate>
-                                                <asp:Label ID="lblAgendaStatusName" runat="server" SkinID="lblskingen" Text='<%#Eval("AgendaStatusName") %>'></asp:Label>
+                                                <asp:Label ID="lblAgendaStatusName" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("AgendaStatusName")) %>'></asp:Label>
                                             </ItemTemplate>
                                             <ItemStyle CssClass="wb-col-action" />
                                         </asp:TemplateField>

@@ -148,7 +148,7 @@
                             <div class="wb-row">
                                 <label class="wb-label" for="ctl00_ContentPlaceHolder1_chkBoard">
                                     Is Board <span class="wb-req">*</span></label>
-                                <div class="wb-field">
+                                <div class="wb-field wb-field-check">
                                     <asp:CheckBox ID="chkBoard" runat="server" Checked="false" />
                                 </div>
                             </div>

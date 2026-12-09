@@ -139,13 +139,13 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Committee Name">
                                         <ItemTemplate>
-                                            <asp:Label ID="lblCommitteeName" runat="server" Text='<%#Eval("CommitteeName") %>'></asp:Label>
+                                            <asp:Label ID="lblCommitteeName" runat="server" Text='<%# HttpUtility.HtmlEncode(Eval("CommitteeName")) %>'></asp:Label>
                                         </ItemTemplate>
                                         <ItemStyle CssClass="wb-col-text" />
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Meeting No">
                                         <ItemTemplate>
-                                            <asp:Label ID="lblMeetingNo" runat="server" Text='<%#Eval("MeetingNo") %>'></asp:Label>
+                                            <asp:Label ID="lblMeetingNo" runat="server" Text='<%# HttpUtility.HtmlEncode(Eval("MeetingNo")) %>'></asp:Label>
                                         </ItemTemplate>
                                         <ItemStyle CssClass="wb-col-action" />
                                     </asp:TemplateField>
@@ -158,7 +158,7 @@
 
                                     <asp:TemplateField HeaderText="Agenda No.">
                                         <ItemTemplate>
-                                            <asp:Label ID="lblAgendaNo" runat="server" Text='<%#Eval("AgendaNo") %>'></asp:Label>
+                                            <asp:Label ID="lblAgendaNo" runat="server" Text='<%# HttpUtility.HtmlEncode(Eval("AgendaNo")) %>'></asp:Label>
                                             <asp:Label ID="lblMinutesId" runat="server" Text='<%#Eval("MinutesId") %>' Visible="false"></asp:Label>
                                             <asp:Label ID="lblAgendaId" runat="server" Text='<%#Eval("AgendaId") %>' Visible="false"></asp:Label>
                                             <asp:Label ID="lblActionItemId" runat="server" Text='<%#Eval("ActionItemId") %>'
@@ -174,7 +174,7 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Decision">
                                         <ItemTemplate>
-                                            <asp:Label ID="lblDecisionType" runat="server" Text='<%#Eval("DecisionTypeName") %>'
+                                            <asp:Label ID="lblDecisionType" runat="server" Text='<%# HttpUtility.HtmlEncode(Eval("DecisionTypeName")) %>'
                                                 Visible="true"></asp:Label>
                                             <asp:Label ID="lblDecisionTypeId" runat="server" Text='<%#Eval("DecisionTypeId") %>'
                                                 Visible="false"></asp:Label>

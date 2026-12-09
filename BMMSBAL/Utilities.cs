@@ -172,6 +172,10 @@ namespace BMMSBAL
         // What the browser gets instead of the exception text (ScriptManager.AsyncPostBackErrorMessage, step E1)
         public const string AsyncPostBackErrorMessage = "The action could not be completed. The error is in the error log.";
 
+        // Step SP2: a form field refused by request validation (Global.asax WriteRequestValidationAnswer; the same text
+        // is in JScript/AsyncPostBackError.js)
+        public const string RequestValidationMessage = "Nothing was saved. The text contains characters that are not allowed, such as < or &#. Remove them and save again.";
+
         // An unhandled error during an UpdatePanel postback (OnAsyncPostBackError of the masters and the login
         // page, step E1): one error log entry with the exception, the page path (no query string), the control
         // that posted and the user id (LogUnhandledError: no form values, request-validation values replaced).
@@ -299,12 +303,26 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region SmtpEnableSsl
+        // Step SP2 (database step 64): "Use secure connection (STARTTLS)" of an SMTP_Master row. Off when the column
+        // is missing (step 64 not installed: spr_GetSMTPMaster is SELECT *, so the row simply has no such column) or
+        // holds no value, so mail is still sent as before and nothing fails.
+        public static bool SmtpEnableSsl(DataRow Row)
+        {
+            if (Row == null || !Row.Table.Columns.Contains("EnableSsl") || Row["EnableSsl"] == DBNull.Value)
+                return false;
+
+            return Convert.ToBoolean(Row["EnableSsl"]);
+        }
+        #endregion
+
         #region UpdateSMTPMaster
+        // Step SP2: EnableSsl added (database step 64, @EnableSsl)
         public static DataTable UpdateSMTPMaster(string SMTPServer, string SMTPServerPort,
-            string UserName, string Password, string FromMailId, string Bcc)
+            string UserName, string Password, string FromMailId, string Bcc, bool EnableSsl)
         {
             return UtilitiesDB.UpdateSMTPMaster(SMTPServer, SMTPServerPort,
-                UserName, Password, FromMailId, Bcc);
+                UserName, Password, FromMailId, Bcc, EnableSsl);
         }
         #endregion
 

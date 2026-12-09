@@ -54,6 +54,7 @@ namespace BMMS.Master
             txtPasswordDisplay.Enabled = false;
             txtFromMailId.Enabled = false;
             txtBcc.Enabled = false;
+            chkEnableSsl.Enabled = false;
 
             btnEdit.Visible = true;
             btnUpdate.Visible = false;
@@ -75,6 +76,7 @@ namespace BMMS.Master
                 txtPasswordDisplay.Text = string.Empty;
                 txtFromMailId.Text = string.Empty;
                 txtBcc.Text = string.Empty;
+                chkEnableSsl.Checked = false;
                 return;
             }
 
@@ -86,6 +88,7 @@ namespace BMMS.Master
             txtUserName.Text = dtSMTPMaster.Rows[0]["UserName"].ToString();
             txtFromMailId.Text = dtSMTPMaster.Rows[0]["FromMailId"].ToString();
             txtBcc.Text = dtSMTPMaster.Rows[0]["Bcc"].ToString();
+            chkEnableSsl.Checked = Utilities.SmtpEnableSsl(dtSMTPMaster.Rows[0]);   // step SP2 (database step 64)
 
         }
         #endregion
@@ -102,6 +105,7 @@ namespace BMMS.Master
             txtPassword.Visible = true;
             txtFromMailId.Enabled = true;
             txtBcc.Enabled = true;
+            chkEnableSsl.Enabled = true;
 
             LoadSMTPMaster();
 
@@ -147,7 +151,7 @@ namespace BMMS.Master
             string Password = PlainPassword == string.Empty ? string.Empty : Common.ProtectSecret(PlainPassword);
 
             Utilities.UpdateSMTPMaster(SMTPServer, SMTPServerPort,
-                UserName, Password, FromMailId, Bcc);
+                UserName, Password, FromMailId, Bcc, chkEnableSsl.Checked);
 
             DefaultSetting();
             MsgDisplay("Successfully updated.", MessageKind.Success);

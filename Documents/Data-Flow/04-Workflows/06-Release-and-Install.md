@@ -3,11 +3,12 @@
 - Title: Workflow: Release and Install
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: WF2f (how the build reaches the server, the way back for steps 1 to 31 and D1, the browser check, the Rollback range 33 to 59); WF2e4 (the whole workflow: pull or package, the database steps in order with the re-run rule, the Check script, the Test scripts on a test database only, the browser check, the rollback); user-ud1a
-- Commit: 3cd5e12
-- Last updated by: WF2f, based on 3cd5e12; WF2e4, based on fc7320a
+- Applies to: SP2 (the publish folder carries no connectionStrings.config (item O2 closed); the Rollback range 33 to 64 (32 scripts)); WF2f (how the build reaches the server, the way back for steps 1 to 31 and D1, the browser check, the Rollback range 33 to 59); WF2e4 (the whole workflow: pull or package, the database steps in order with the re-run rule, the Check script, the Test scripts on a test database only, the browser check, the rollback); user-ud1a
+- Commit: a18336e
+- Last updated by: SP2, based on a18336e (the Installer lane, two table rows, the Rollback range); WF2f, based on 3cd5e12; WF2e4, based on fc7320a
 - Status: Draft
-- Verified against: for WF2f: the owner's answers (build route, way back, browser check), the Rollback files in Database/ (27 files, Step33 to Step59, none for Step32, D1 has a Fix and a Test script only), Database/README.md (step 32 reserved, Known items O2 of step HK1); earlier: Documents/System-Manual/03-Deployment-and-Installation.md (the run-order table, "Safe way to install any step", "The database-name guard", "Checking installed steps", "Web application install", "Upgrading an existing installation", "Rolling back a step", "Installing step 57 on a test database"), Documents/System-Manual/10-Testing-and-Release.md ("Upkeep after a new database step", "The tester agent"), Database/BMMS-Check-InstalledSteps.sql (header and the Status words), the guard lines of the Fix script of step 52, the Test scripts of steps 56 and 57 (guard lines; the step 57 Test script was read at its guard and closing lines), a search of the guard lines of all Test scripts in Database/, the Rollback scripts and the other Fix scripts as System-Manual 03 describes their guards (not re-read here), the header comments of the seven older Test scripts that say "select the lines of ONE part", Tests/README.md (the tester never uses BMMS or BMMS_Test, how to run, refusals), CLAUDE.md (steps 2, 5 and 9)
+- Verified against: for SP2: BMMS/BMMS.csproj and BMMS/Web.Release.config (diff against a18336e), the list of Database/BMMS-Rollback-*.sql (steps 33 to 64), Database/README.md (section Step SP2, proof P5);
+  for WF2f: the owner's answers (build route, way back, browser check), the Rollback files in Database/ (27 files, Step33 to Step59, none for Step32, D1 has a Fix and a Test script only), Database/README.md (step 32 reserved, Known items O2 of step HK1); earlier: Documents/System-Manual/03-Deployment-and-Installation.md (the run-order table, "Safe way to install any step", "The database-name guard", "Checking installed steps", "Web application install", "Upgrading an existing installation", "Rolling back a step", "Installing step 57 on a test database"), Documents/System-Manual/10-Testing-and-Release.md ("Upkeep after a new database step", "The tester agent"), Database/BMMS-Check-InstalledSteps.sql (header and the Status words), the guard lines of the Fix script of step 52, the Test scripts of steps 56 and 57 (guard lines; the step 57 Test script was read at its guard and closing lines), a search of the guard lines of all Test scripts in Database/, the Rollback scripts and the other Fix scripts as System-Manual 03 describes their guards (not re-read here), the header comments of the seven older Test scripts that say "select the lines of ONE part", Tests/README.md (the tester never uses BMMS or BMMS_Test, how to run, refusals), CLAUDE.md (steps 2, 5 and 9)
 - To confirm:
 
 ## Lanes
@@ -19,9 +20,9 @@ and what the tests prove is in System-Manual/10-Testing-and-Release.md; this fil
 and does not repeat them.
 
 - Installer: gets the step (pull of the repository, and the build: a Visual Studio Publish in Release to a folder, which is copied to the
-  client's IIS server; the installer deletes connectionStrings.config from the publish folder before the copy, because the server's
-  file is made on the server and never copied: owner's answer for WF2f; the folder's file is the developer's, with his login and password, and
-  if it is not deleted it overwrites the server's file, see System-Manual 08, O2). Restores the latest backup of the live
+  client's IIS server; the server's connectionStrings.config is made on the server and never copied: owner's answer for WF2f. Since
+  step SP2 the publish leaves the file out (ExcludeFilesFromDeployment) and carries no .pdb files; the installer checks the folder
+  before the copy all the same, so that the server's file is never overwritten, see System-Manual 03). Restores the latest backup of the live
   database as a test copy under another name, never over the live database and never over an existing test database. Runs
   the Check script, the Fix script and the Test script of the step on the test copy, reads the results, and goes on only
   when every test shows PASS (or SKIPPED). Backs up the live database, runs the Check script, the Fix script and the
@@ -94,7 +95,7 @@ flowchart TB
 
 | From | To | Data | Notes |
 |---|---|---|---|
-| Installer | Installer | The step (scripts and build) | Pull of the repository for the scripts. The build is a Visual Studio Publish in Release to a folder, copied to the client's IIS server. The installer deletes connectionStrings.config from the publish folder before the copy (BMMS.csproj lists it as Content, so the Publish puts the developer's file into the folder: open item O2, Database/README.md, Known items, step HK1). The Azure demo is also a Release Publish from Visual Studio |
+| Installer | Installer | The step (scripts and build) | Pull of the repository for the scripts. The build is a Visual Studio Publish in Release to a folder, copied to the client's IIS server. Since step SP2 the publish folder has no connectionStrings.config and no .pdb files (BMMS.csproj; item O2 closed); the installer checks the folder before the copy. The Azure demo is also a Release Publish from Visual Studio |
 | Installer | Database | Restored copy under another name | Never over the live database or an existing test database |
 | Installer | Database | Fix script, Check script, Test script | Run on the test copy first, in the run order of System-Manual 03 |
 | Database | Database | Guard result | The script stops with nothing changed in a database it must not run in |
@@ -159,7 +160,7 @@ flowchart TB
     end
 
     r1 --> k1
-    k1 -->|"yes, steps 33 to 59"| r2
+    k1 -->|"yes, steps 33 to 64"| r2
     k1 -->|"no, steps 1 to 31 and D1"| r6
     r2 --> t1
     t1 --> r4
@@ -175,7 +176,7 @@ flowchart TB
 | From | To | Data | Notes |
 |---|---|---|---|
 | Installer | Site | Roll back the build | First, for every step except step 57 (no build) and step 50 (the build may be rolled back alone) |
-| Installer | Database | Rollback script of the step | Steps 33 to 59 have one Rollback script each (27 files). Step 32 is reserved and not built: it has no Fix, Rollback or Test script |
+| Installer | Database | Rollback script of the step | Steps 33 to 64 have one Rollback script each (32 files). Step 32 is reserved and not built: it has no Fix, Rollback or Test script |
 | Database | Installer | Refusal naming the later step | Several Rollbacks refuse while a later step is installed: System-Manual 03, "Rolling back a step" |
 | Installer | Database | Rollback of the later step | Reverse of the install order |
 | Database | Installer | Check rows | The step reads Missing, or Partly where the Rollback keeps a table, rows, columns or a setting row |
@@ -212,7 +213,7 @@ out of date.
 | In what order the database script and the build go | Installer | Per step: the database script first for most steps, straight after it for some, either order for others | Run-order table of System-Manual 03, Database/README.md |
 | Whether a Web.config line must be added | Installer | A line a step adds to Web.config is added to the server's runtime Web.config by hand and the pool is recycled | System-Manual 03 "Web application install" points 4 and 5 |
 | Whether the build can go before the database script | Site | No: pages that call procedures the database does not have show an error instead of the feature | The step's section of Database/README.md |
-| Whether the step can be rolled back by script | Installer | Steps 33 to 59 have a Rollback script; steps 1 to 31 and D1 have none, and the way back for those is the backup taken before the step; step 32 is reserved and not built | System-Manual 03 "Rolling back a step" |
+| Whether the step can be rolled back by script | Installer | Steps 33 to 64 have a Rollback script; steps 1 to 31 and D1 have none, and the way back for those is the backup taken before the step; step 32 is reserved and not built | System-Manual 03 "Rolling back a step" |
 | Whether a Rollback may run now | Database | A Rollback refuses, changing nothing, while a later step that needs the objects it undoes is installed (several do, a few check only their own step) | Guard batch of each Rollback script, System-Manual 03 |
 | What is rolled back first | Installer | The build first, then the Rollback script, in the reverse of the install order (except step 57 and step 50) | System-Manual 03 "Rolling back a step" |
 | Whether the browser check counts | Installer, owner | A tester run counts only when it is not REFUSED, VOID or RUNNER FAILED; looks, print, Word and PDF layout are judged by the owner by eye | Tests/README.md, CLAUDE.md step 5 |

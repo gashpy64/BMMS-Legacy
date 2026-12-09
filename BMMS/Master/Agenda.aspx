@@ -99,7 +99,7 @@
                                         CommandArgument="MeetingNo"></asp:LinkButton>
                                 </HeaderTemplate>
                                 <ItemTemplate>
-                                    <asp:Label ID="lblMeetingNo" runat="server" SkinID="lblskingen" Text='<%#Eval("MeetingNo") %>'></asp:Label>
+                                    <asp:Label ID="lblMeetingNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("MeetingNo")) %>'></asp:Label>
                                 </ItemTemplate>
                                 <ItemStyle CssClass="wb-col-action" />
                             </asp:TemplateField>
@@ -109,7 +109,7 @@
                                         Style="color: White" CommandArgument="AgendaNo"></asp:LinkButton>
                                 </HeaderTemplate>
                                 <ItemTemplate>
-                                    <asp:Label ID="lblAgendaNo" SkinID="lblSkinGen" Text='<%#Eval("AgendaNo")%>' runat="server" />
+                                    <asp:Label ID="lblAgendaNo" SkinID="lblSkinGen" Text='<%# HttpUtility.HtmlEncode(Eval("AgendaNo")) %>' runat="server" />
                                     <asp:HiddenField ID="hdnAgendaId" runat="server" />
                                 </ItemTemplate>
                                 <ItemStyle CssClass="wb-col-action" />
@@ -130,7 +130,7 @@
                                         Style="color: White" CommandArgument="DepartmentName"></asp:LinkButton>
                                 </HeaderTemplate>
                                 <ItemTemplate>
-                                    <asp:Label ID="lblDepartmentName" runat="server" SkinID="lblskingen" Text='<%#Eval("DepartmentName")%>'></asp:Label>
+                                    <asp:Label ID="lblDepartmentName" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("DepartmentName")) %>'></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField SortExpression="SubjectTypeName">
@@ -139,7 +139,7 @@
                                         Style="color: White" CommandArgument="SubjectTypeName"></asp:LinkButton>
                                 </HeaderTemplate>
                                 <ItemTemplate>
-                                    <asp:Label ID="lblSubjectTypeName" runat="server" SkinID="lblskingen" Text='<%#Eval("SubjectTypeName") %>'></asp:Label>
+                                    <asp:Label ID="lblSubjectTypeName" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("SubjectTypeName")) %>'></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <%-- Step C2: who entered the item, every role, the same position; EnteredByName of the list
@@ -169,7 +169,7 @@
                                         Style="color: White" CommandArgument="AgendaStatusName"></asp:LinkButton>
                                 </HeaderTemplate>
                                 <ItemTemplate>
-                                    <asp:Label ID="lblAgendaStatusName" runat="server" SkinID="lblskingen" Text='<%#Eval("AgendaStatusName") %>'></asp:Label>
+                                    <asp:Label ID="lblAgendaStatusName" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("AgendaStatusName")) %>'></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField>

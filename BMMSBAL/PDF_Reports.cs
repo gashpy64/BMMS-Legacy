@@ -128,7 +128,7 @@ namespace BMMSBAL
 
                         PDFUtilities.AddCompanyLogo(document);
 
-                        string strCert = string.Empty;
+                        string strCert = string.Empty;   // step SP2: every value from the database or a text box is HTML-encoded (HTMLWorker)
                         strCert += "<table style='width:100%; font-family:Times; font-size:12'>";
 
                         strCert += "<tr><td style='text-align:right;'>";
@@ -138,20 +138,20 @@ namespace BMMSBAL
                         strCert += "<tr><td style='text-align:left;'>";
                         strCert += "To";
                         strCert += "<br />";
-                        strCert += "Shri. " + dtMember.Rows[0]["MemberName"].ToString();
+                        strCert += "Shri. " + HttpUtility.HtmlEncode(dtMember.Rows[0]["MemberName"].ToString());
                         strCert += "<br />";
-                        strCert += dtMember.Rows[0]["DesignationName"].ToString();
+                        strCert += HttpUtility.HtmlEncode(dtMember.Rows[0]["DesignationName"].ToString());
                         strCert += "<br />";
                         if (dtMember.Rows[0]["Address1"].ToString().Trim() != string.Empty)
-                            strCert += dtMember.Rows[0]["Address1"].ToString() + "<br />";
+                            strCert += HttpUtility.HtmlEncode(dtMember.Rows[0]["Address1"].ToString()) + "<br />";
                         if (dtMember.Rows[0]["Address2"].ToString().Trim() != string.Empty)
-                            strCert += dtMember.Rows[0]["Address2"].ToString() + "<br />";
+                            strCert += HttpUtility.HtmlEncode(dtMember.Rows[0]["Address2"].ToString()) + "<br />";
                         if (dtMember.Rows[0]["Address3"].ToString().Trim() != string.Empty)
-                            strCert += dtMember.Rows[0]["Address3"].ToString() + "<br />";
+                            strCert += HttpUtility.HtmlEncode(dtMember.Rows[0]["Address3"].ToString()) + "<br />";
                         if (dtMember.Rows[0]["CityName"].ToString().Trim() != string.Empty)
-                            strCert += dtMember.Rows[0]["CityName"].ToString();
+                            strCert += HttpUtility.HtmlEncode(dtMember.Rows[0]["CityName"].ToString());
                         if (dtMember.Rows[0]["PinCode"].ToString().Trim() != string.Empty)
-                            strCert += " - " + dtMember.Rows[0]["PinCode"].ToString();
+                            strCert += " - " + HttpUtility.HtmlEncode(dtMember.Rows[0]["PinCode"].ToString());
                         strCert += "</td></tr>";
 
                         strCert += "<tr><td style='text-align:left;'>";
@@ -183,9 +183,9 @@ namespace BMMSBAL
                             strCert += "For " + OrganisationDetails.Html(org.SignOffName);
                         strCert += "<br />";
                         strCert += "<br />";
-                        strCert += AuthorityPersion;
+                        strCert += HttpUtility.HtmlEncode(AuthorityPersion);
                         strCert += "<br />";
-                        strCert += AuthorityPersionDesign;
+                        strCert += HttpUtility.HtmlEncode(AuthorityPersionDesign);
                         strCert += "</td></tr>";
 
                         strCert += "<tr><td style='text-align:justify;'>";
@@ -205,8 +205,8 @@ namespace BMMSBAL
                         strCert += "</td></tr>";
 
                         strCert += "<tr><td style='text-align:justify;'>";
-                        strCert += "This is to certify that we have paid to Shri. " + dtMember.Rows[0]["MemberName"].ToString() + ", ";
-                        strCert += dtMember.Rows[0]["DesignationName"].ToString() + " of our " + OrganisationDetails.Html(org.TermText) + " sum of Rs." + TotalAmount.ToString("N0") + "/-";
+                        strCert += "This is to certify that we have paid to Shri. " + HttpUtility.HtmlEncode(dtMember.Rows[0]["MemberName"].ToString()) + ", ";
+                        strCert += HttpUtility.HtmlEncode(dtMember.Rows[0]["DesignationName"].ToString()) + " of our " + OrganisationDetails.Html(org.TermText) + " sum of Rs." + TotalAmount.ToString("N0") + "/-";
                         strCert += " toward Sitting Fees during the financial year " + FinancialYear + DatePeriod;
                         strCert += " for attending the " + OrganisationDetails.Html(org.TermText) + "'s Board / Committee meeting(s).";
                         strCert += "<br /><br />";
@@ -214,9 +214,9 @@ namespace BMMSBAL
                             strCert += "For " + OrganisationDetails.Html(org.SignOffName);
                         strCert += "<br />";
                         strCert += "<br />";
-                        strCert += AuthorityPersion;
+                        strCert += HttpUtility.HtmlEncode(AuthorityPersion);
                         strCert += "<br />";
-                        strCert += AuthorityPersionDesign;
+                        strCert += HttpUtility.HtmlEncode(AuthorityPersionDesign);
                         strCert += "<br />";
                         strCert += "_________________________________________________________________________________";
                         strCert += "</td></tr>";
@@ -235,7 +235,7 @@ namespace BMMSBAL
 
                         strCert += "<tr><td style='text-align:center;'>";
                         strCert += "<b>Board & Committee Meeting Sitting Fees - " + FinancialYear + "</b><br /><br />";
-                        strCert += "<b>" + dtMember.Rows[0]["MemberName"].ToString() + ", " + dtMember.Rows[0]["DesignationName"].ToString();
+                        strCert += "<b>" + HttpUtility.HtmlEncode(dtMember.Rows[0]["MemberName"].ToString()) + ", " + HttpUtility.HtmlEncode(dtMember.Rows[0]["DesignationName"].ToString());
                         strCert += "</b><br /><br />";
                         strCert += "</td></tr>";
 

@@ -1373,9 +1373,9 @@ namespace BMMS.Report
                     htmlTxt += "Subject wise report for the Department : " + HttpUtility.HtmlEncode(dtDepartment.Rows[i]["DepartmentName"].ToString());
 
                     if (fromMNO == toMNO)
-                        htmlTxt += "<br />Board No. :  " + fromMNO;
+                        htmlTxt += "<br />Board No. :  " + HttpUtility.HtmlEncode(fromMNO);   // step SP2: HTMLWorker
                     else
-                        htmlTxt += "<br />Board No. from  " + fromMNO + "  to  " + toMNO;
+                        htmlTxt += "<br />Board No. from  " + HttpUtility.HtmlEncode(fromMNO) + "  to  " + HttpUtility.HtmlEncode(toMNO);
 
                     htmlTxt += "</div>";
 

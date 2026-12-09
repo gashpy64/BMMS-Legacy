@@ -1294,8 +1294,8 @@ above the heading.
 
 Fields and buttons:
 
-- The card "Backup": a note, which begins "Note : Backup files are stored in", names the folder on the BMMS server
-  where the backup files are kept. Under the note, the button "Backup Database".
+- The card "Backup": a note, "Note : Backup files are saved in the backup folder of the database server, not on this
+  web server. Your database administrator can copy them from there." Under the note, the button "Backup Database".
 - The card "Backups": the list of the backups made. The columns are S.No., Backup File Name, Backup By, Backup Date Time and User IP
   Address. Backup By shows the name and the login of the person who made the backup ("Name (login)"). Click a column
   heading to sort the list. When no backup was made, the list says "No such records found".
@@ -1311,12 +1311,15 @@ Messages and what to do:
 
 - "The database was backed up to the file ...": the backup was made; the message names the file.
 - "The database could not be backed up. The error is in the error log. Try again; if it fails again, ask your BMMS
-  support to check the backup folder.": no backup was made and no row was added to the list. You stay on the same
-  screen. Try once more; if it fails again, tell your organisation's BMMS support.
+  support to check the backup folder of the database server.": no backup was made and no row was added to the list.
+  You stay on the same screen. Try once more; if it fails again, tell your organisation's BMMS support.
+- The note "Note : Backup is not available on this database. Ask your database administrator or hosting provider
+  about backups." and the button greyed: this database cannot be backed up from BMMS (for example a database in the
+  cloud). Ask your database administrator or the hosting provider how the backups are made.
 
-Notes: the backup file stays in the folder that the note names. Reset Database deletes the list but not the files: see
-"Reset Database". A backup holds all the data of BMMS: keep the folder and any copies where only authorised people can
-read them.
+Notes: the backup file stays in the backup folder of the database server; your database administrator can copy it
+from there. Reset Database deletes the list but not the files: see "Reset Database". A backup holds all the data of
+BMMS: keep the backup files and any copies where only authorised people can read them.
 
 Regular backups: your organisation owns the regular backups of BMMS. Make one every day at a fixed time. Your
 organisation's BMMS support can set up a daily backup on the server that runs by itself; this screen is for a backup
@@ -1340,14 +1343,18 @@ Fields and buttons:
   server that needs a login, or leave both empty for one without login."
 - From Mail Id *: the address every mail goes out from.
 - Bcc: the address that gets a blind copy of every mail. See "Alerts and mails you receive".
-- When you open the screen, the boxes are greyed and the button is Edit. After you press Edit, the boxes are open and
-  the buttons are Update and Cancel.
+- Use secure connection (STARTTLS): a tick box. A help line below the boxes says: "Use secure connection (STARTTLS): tick it when
+  the mail server asks for it, usually on port 587. A server that only accepts SSL from the start (port 465) is not
+  supported." Your mail provider tells you whether the server needs it.
+- When you open the screen, the boxes and the tick box are greyed and the button is Edit. After you press Edit, the
+  boxes are open and the buttons are Update and Cancel.
 
 Steps:
 
 1. Press Edit.
-2. Change the boxes. The saved password is not shown: when the server needs a login, type the Password again, even if
-   you do not change it. The Password box does not take a space, a full stop, a comma or a semicolon.
+2. Change the boxes, and tick "Use secure connection (STARTTLS)" when the mail server asks for it. The saved password
+   is not shown: when the server needs a login, type the Password again, even if you do not change it. The Password box
+   does not take a space, a full stop, a comma or a semicolon.
 3. Press Update. Cancel closes the boxes again without saving; the saved settings stay.
 
 BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings here, every
@@ -1524,7 +1531,7 @@ See "Organisation details" and "Organisation logo" under "System Settings".
 ### Enter the mail settings
 
 1. Open "SMTP Configuration" in the Admin menu. Press Edit.
-2. Change the boxes: SMTP Server, SMTP Server Port, User Name and Password (fill both for a mail server that needs a login, or leave both empty), From Mail Id and Bcc. The saved password is not shown: when the server needs a login, type the Password again.
+2. Change the boxes: SMTP Server, SMTP Server Port, User Name and Password (fill both for a mail server that needs a login, or leave both empty), From Mail Id and Bcc. Tick "Use secure connection (STARTTLS)" when the mail server asks for it (usually on port 587). The saved password is not shown: when the server needs a login, type the Password again.
 3. Press Update. BMMS says "Successfully updated."
 
 BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings here, every mail fails. See "SMTP Configuration" under "Screens".
@@ -1612,7 +1619,9 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
 | "User Name and Password go together: fill both, or leave both empty for a mail server without login" (SMTP Configuration) | Only one of the two boxes is filled in. | Fill in both boxes, or empty both. |
 | "Invalid E-Mail Id" (SMTP Configuration) | From Mail Id must be one plain address. A name with an address in angle brackets, or several addresses, are refused. | Type one plain address in From Mail Id. |
 | A screen says that the item was saved but the mail could not be sent, and that the error is in the error log (for example "The agenda item was saved, but the mail could not be sent. The error is in the error log.") | BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings on SMTP Configuration, every mail fails. The item itself stays saved. | Enter the real mail settings. See "Enter the mail settings" under "Tasks by goal". |
-| Backup Database: "The database could not be backed up." | No backup was made and no row was added to the list. | Try once more. If it fails again, tell your organisation's BMMS support: they check the backup folder. |
+| Backup Database: "The database could not be backed up." | No backup was made and no row was added to the list. | Try once more. If it fails again, tell your organisation's BMMS support: they check the backup folder of the database server. |
+| Backup Database: "Backup is not available on this database." and the button greyed | This database cannot be backed up from BMMS (for example a database in the cloud). | Ask your database administrator or the hosting provider how the backups are made. |
+| "Nothing was saved. The text contains characters that are not allowed, such as < or &#. Remove them and save again." | A box holds characters that BMMS does not allow, such as a "<" followed by a letter, or "&#". | Remove them and save again. On a short "Not saved" page, press "Go back" first. |
 | "Access denied" with the line "Your role does not have access to this page." | Your role does not use that page. | Press "Back to home" to return to the Dashboard. If you need the page, ask your organisation's BMMS support. |
 
 For other messages, see the Messages table of the screen concerned.

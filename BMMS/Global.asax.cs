@@ -17,6 +17,29 @@ namespace BMMS
             // Step LR1: the setting LogRetentionDays for the clean-up of the two log files. Never throws; when the
             // database cannot be read, no log file is deleted until a later read (LogRetention).
             BMMSBAL.LogRetention.Load();
+
+            // Step SP2: the mail server's secure connection (STARTTLS, SMTP Configuration) may use TLS 1.2. Web.config
+            // httpRuntime has no targetFramework, so .NET keeps the 4.0 defaults (SSL 3 and TLS 1.0 only, unless the
+            // server's registry says otherwise). TLS 1.2 is added to what is allowed and SSL 3 is taken away (TLS 1.0
+            // stays for older mail servers); when the setting already leaves the choice to Windows (SystemDefault) it
+            // is not touched. A failure is written to the error log; never throws.
+            try
+            {
+                if (System.Net.ServicePointManager.SecurityProtocol != System.Net.SecurityProtocolType.SystemDefault)
+                    System.Net.ServicePointManager.SecurityProtocol =
+                        (System.Net.ServicePointManager.SecurityProtocol | System.Net.SecurityProtocolType.Tls12)
+                        & ~System.Net.SecurityProtocolType.Ssl3;
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    BMMSBAL.Utilities.WriteErrorLog("Global", "Application_Start", "TLS 1.2 could not be set for mail: " + ex.ToString());
+                }
+                catch (Exception)
+                {
+                }
+            }
         }
 
         protected void Application_End(object sender, EventArgs e)
@@ -106,6 +129,22 @@ namespace BMMS
                 if (error == null)
                     return;
 
+                // Step SP2: a form field refused by request validation ("<" or "&#" typed in a text box) gets its own
+                // plain answer and one short log line (page and field name; no value, no stack). Request validation
+                // itself stays on. A refused address or cookie keeps the safe error page below.
+                string refusedField;
+                if (IsRefusedFormField(error, out refusedField))
+                {
+                    Server.ClearError();
+                    // Not twice: an UpdatePanel postback already logged by the E1 handler keeps that entry
+                    if (context.Items[Utilities.ErrorLoggedKey] == null)
+                        Utilities.WriteErrorLog("Global", "Request validation " + context.Request.HttpMethod,
+                            "Refused: characters that are not allowed (such as < or &#) in form field " + refusedField
+                            + " on " + SafeLogText(context.Request.Path) + ". Nothing was saved.");
+                    WriteRequestValidationAnswer(context);
+                    return;
+                }
+
                 HttpException httpError = error as HttpException;
                 int status = httpError != null ? httpError.GetHttpCode() : 500;
 
@@ -184,6 +223,94 @@ namespace BMMS
                         "<h3>Error</h3>" +
                         "<p>" + (openAgain.Length > 0 ? SafeErrorText : SafeErrorTextNoLink) + "</p>" +
                         "<p>" + openAgain +
+                        "<a href=\"" + VirtualPathUtility.ToAbsolute("~/DashBoard/DashBoard.aspx") + "\">Back to home</a></p>" +
+                        "</body></html>");
+                }
+
+                context.ApplicationInstance.CompleteRequest();
+            }
+            catch (Exception)
+            {
+                WriteEmptyAnswer(context);
+            }
+        }
+
+        // Step SP2: true when the error is request validation of a form field (Request.Form); the field's name, cut
+        // to letters, digits and $ _ . - and 100 characters, for the log. The value is never read.
+        private static bool IsRefusedFormField(Exception error, out string field)
+        {
+            field = string.Empty;
+            Exception e = error;
+            while (e != null && !(e is HttpRequestValidationException))
+                e = e.InnerException;
+            if (e == null)
+                return false;
+
+            // "A potentially dangerous Request.Form value was detected from the client (name=\"...\")."
+            System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(e.Message ?? string.Empty,
+                @"Request\.Form value was detected from the client \(([^=]*)=");
+            if (!m.Success)
+                return false;
+
+            field = SafeLogText(m.Groups[1].Value);
+            if (field.Length == 0)
+                field = "(no name)";
+            return true;
+        }
+
+        // Letters, digits and $ _ . - / only, at most 100 characters: a name or path from the request cannot add lines
+        // or markup to the log
+        private static string SafeLogText(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return string.Empty;
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            foreach (char c in text)
+            {
+                if (sb.Length >= 100)
+                    break;
+                if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '$' || c == '_' || c == '.' || c == '-' || c == '/')
+                    sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        // Step SP2: the answer to a refused form field. A normal postback gets a short page in the style of the safe
+        // error page (status 400) with the fixed text, "Go back" (the browser's Back keeps what was typed) and
+        // "Back to home". An UpdatePanel postback gets the error in the partial-postback format (status 200, as the
+        // ScriptManager answers its own errors) with code 400 and this text, and JScript/AsyncPostBackError.js shows it
+        // in the page's message bar. Never throws.
+        private static void WriteRequestValidationAnswer(HttpContext context)
+        {
+            HttpResponse response = context.Response;
+            try
+            {
+                if (!response.HeadersWritten)
+                    response.ClearHeaders();
+                response.Clear();
+                response.TrySkipIisCustomErrors = true;
+
+                string text = Utilities.RequestValidationMessage;
+                string delta = context.Request.Headers["X-MicrosoftAjax"];
+                if (delta != null && delta.IndexOf("Delta=true", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    response.StatusCode = 200;
+                    response.ContentType = "text/plain";
+                    response.Write(text.Length.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|error|400|" + text + "|");
+                }
+                else
+                {
+                    response.StatusCode = 400;
+                    response.ContentType = "text/html";
+                    response.Write(
+                        "<!DOCTYPE html><html><head><meta charset=\"utf-8\" /><title>BMMS - Not saved</title>" +
+                        "<style>body{background:#F4F6F9;color:#1F2937}h3{color:#111827}a{color:#1E5AA8}a:visited{color:#5B3E96}" +
+                        "a:hover{color:#174A8C}a:focus{outline:3px solid #2563EB;outline-offset:2px}</style>" +
+                        "</head>" +
+                        "<body style=\"font-family:Arial,sans-serif;margin:40px\">" +
+                        "<h3>Not saved</h3>" +
+                        "<p>" + HttpUtility.HtmlEncode(text) + "</p>" +
+                        "<p><a href=\"javascript:history.back()\">Go back</a> | " +
                         "<a href=\"" + VirtualPathUtility.ToAbsolute("~/DashBoard/DashBoard.aspx") + "\">Back to home</a></p>" +
                         "</body></html>");
                 }

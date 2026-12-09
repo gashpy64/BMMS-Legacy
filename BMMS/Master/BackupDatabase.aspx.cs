@@ -29,9 +29,33 @@ namespace BMMS.Master
             {
                 MsgHide();
                 BindSqlBackup();
-                string destinationPath = Server.MapPath("~/Files/SqlBackup");
-                ltrlNote.Text = "<b>Note :</b> Backup files are stored in <b>" + destinationPath + "</b>.";   // step UI3b wording; the folder path kept (D6)
+                ShowBackupAvailability();
             }
+        }
+        #endregion
+
+        #region ShowBackupAvailability
+        // Step SP2: the note names no folder (D6). On a database that cannot be backed up from here (Azure SQL and
+        // the other cloud editions, Sql_Backup_Mgr.IsBackupSupported) the note says so and the button is disabled.
+        private void ShowBackupAvailability()
+        {
+            bool supported;
+            try
+            {
+                supported = Sql_Backup_Mgr.IsBackupSupported();
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Utilities.GoToErrPage(className, "ShowBackupAvailability", ex);
+                return;
+            }
+
+            ltrlNote.Text = supported ? BackupNote : BackupNotAvailableNote;
+            btnBackupDatabase.Enabled = supported;
         }
         #endregion
         
@@ -46,14 +70,22 @@ namespace BMMS.Master
 
             // The prefix "SqlBakup-" is kept as it is (step UI3b, owner decision D2; Known item)
             string Backup_File_Name = "SqlBakup-" + System.DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss")  + ".bak";
-            string destinationPath = Server.MapPath("~/Files/SqlBackup") + "\\" + Backup_File_Name;
 
-            // Step UI3b (D1): a failed backup (folder access, the 600-second timeout, Azure SQL Database) is written
-            // to the error log and shown on the page, instead of the general error page. Only the backup itself is
-            // inside the try; no Audit_Trail_SqlBackup row is written for a failed backup, as before.
+            // Step UI3b (D1): a failed backup (folder access, the 600-second timeout) is written to the error log and
+            // shown on the page, instead of the general error page. Only the backup itself is inside the try; no
+            // Audit_Trail_SqlBackup row is written for a failed backup, as before. Step SP2: the file goes to the
+            // database server's backup folder (Sql_Backup_Mgr), and the edition is checked again before BACKUP, so a
+            // posted click on a database that cannot be backed up from here sends no BACKUP statement.
             try
             {
-                Sql_Backup_Mgr.BackupDatabase(destinationPath);
+                if (!Sql_Backup_Mgr.IsBackupSupported())
+                {
+                    ltrlNote.Text = BackupNotAvailableNote;
+                    btnBackupDatabase.Enabled = false;
+                    return;
+                }
+
+                Sql_Backup_Mgr.BackupDatabase(Backup_File_Name);
             }
             catch (System.Threading.ThreadAbortException)
             {
@@ -82,7 +114,13 @@ namespace BMMS.Master
         // Step UI3b (owner decision D1): the file name only, not the folder
         private const string BackupSavedMessage = "The database was backed up to the file {0}.";
         private const string BackupFailedMessage = "The database could not be backed up. The error is in the error log. "
-            + "Try again; if it fails again, ask your BMMS support to check the backup folder.";
+            + "Try again; if it fails again, ask your BMMS support to check the backup folder of the database server.";
+
+        // Step SP2 (owner's wording, Q5): no folder path (D6)
+        private const string BackupNote = "<b>Note :</b> Backup files are saved in the backup folder of the database server, "
+            + "not on this web server. Your database administrator can copy them from there.";
+        private const string BackupNotAvailableNote = "<b>Note :</b> Backup is not available on this database. "
+            + "Ask your database administrator or hosting provider about backups.";
 
         private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {

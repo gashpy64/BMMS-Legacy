@@ -297,6 +297,11 @@
    Re-running an earlier step that replaces one of the six brings back its
    old text: step 63 reads Partly; run step 63 again (after step 62). After
    BMMS-Rollback-SignIn-Step63.sql it reads Missing.
+   Step 64 (step SP2) adds the column SMTP_Master.EnableSsl and replaces
+   spr_UpdateSMTPMaster, keeping its step 30 marker: 2 markers. Re-running
+   step 30 (also after a re-run of step 3, 18, 21 or 29) brings back the old
+   procedure text: step 64 reads Partly; run step 64 again (after step 63).
+   After BMMS-Rollback-SmtpTls-Step64.sql it reads Missing.
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -782,6 +787,11 @@ INSERT INTO @M VALUES
  CASE WHEN INDEXPROPERTY(OBJECT_ID('dbo.Users'), 'UX_Users_LoginName', 'IsUnique') = 1 THEN 1 ELSE 0 END),
 (63, 'Table Sign_In_Failure (SignIn-Step63)', CASE WHEN OBJECT_ID('dbo.Sign_In_Failure', 'U') IS NOT NULL THEN 1 ELSE 0 END);
 
+-- 64. BMMS-Fix-SmtpTls-Step64.sql, installed after step 63 (one column, spr_UpdateSMTPMaster replaced; step 30 re-run replaces it)
+INSERT INTO @M VALUES
+(64, 'spr_UpdateSMTPMaster (SmtpTls-Step64)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateSMTPMaster')), '') LIKE '%SmtpTls-Step64%' THEN 1 ELSE 0 END),
+(64, 'SMTP_Master.EnableSsl (SmtpTls-Step64)', CASE WHEN COL_LENGTH('dbo.SMTP_Master', 'EnableSsl') IS NOT NULL THEN 1 ELSE 0 END);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -846,6 +856,7 @@ INSERT INTO @Steps VALUES
 (61, 'BMMS-Fix-DefaultLogins-Step61.sql', ''),
 (62, 'BMMS-Fix-RoleExecutive-Step62.sql', 'an earlier step that holds one of its seven objects was re-run after step 62 (it brings back the old role code there), or the Roles row was changed by hand: run step 62 again (after step 61)'),
 (63, 'BMMS-Fix-SignIn-Step63.sql', 'an earlier step that holds one of its six replaced procedures was re-run after step 63: run step 63 again (after step 62)'),
+(64, 'BMMS-Fix-SmtpTls-Step64.sql', 'step 30 was re-run after step 64 (1 of 2: the column stays), or the rollback stopped half way: run step 64 again (after step 63)'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

@@ -633,6 +633,14 @@ body.wb .bmms-comment-by-line
 {
 	min-height: var(--wb-input-height);
 }
+/* Step SP2: a single check box in its field (SMTP Configuration, "Use secure connection (STARTTLS)"): the field is
+   as high as a 40px input and the box is centred in it, so it lines up with the first line of its label (.wb-label
+   padding-top 10px). A disabled CheckBox renders inside a span (aspNetDisabled), so the rule is a class on the field,
+   not a selector on the input. Only rows that carry the class change. */
+.wb-field-check
+{
+	min-height: var(--wb-input-height);
+}
 /* RadioButtonList renders a table */
 .wb-radio-list td
 {

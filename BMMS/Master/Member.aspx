@@ -81,7 +81,7 @@
                                 </HeaderTemplate>
                                 <ItemTemplate>
                                     <img id="imgNoPhoto" alt="" width="50px" src="../Files/MemberPhoto/MalePhoto.png" />
-                                    <img id="imgPhoto" alt="-" width="50px" src='<%#Eval("PhotoPath").ToString().Replace("~/","../")%>' />
+                                    <img id="imgPhoto" alt="-" width="50px" src='<%# HttpUtility.HtmlAttributeEncode(Eval("PhotoPath").ToString().Replace("~/","../")) %>' />
                                 </ItemTemplate>
                                 <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                             </asp:TemplateField>--%>

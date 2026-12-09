@@ -168,7 +168,7 @@
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblMeetingDate" runat="server" SkinID="lblskingen" Text='<%#Eval("MeetingDate", "{0:dd-MMM-yyyy}")%>'></asp:Label>
                                                     <%--&nbsp; / &nbsp;
-                                                    <asp:Label ID="lblMeetingTime" runat="server" SkinID="lblskingen" Text='<%#Eval("MeetingTime")%>'></asp:Label>
+                                                    <asp:Label ID="lblMeetingTime" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("MeetingTime")) %>'></asp:Label>
                                                     Hrs.--%>
                                                 </ItemTemplate>
                                             </asp:TemplateField>

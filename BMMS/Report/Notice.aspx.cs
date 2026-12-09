@@ -23,6 +23,10 @@ namespace BMMS.Report
         // got the notice, Warning when some have no address or some mails failed, Error when none was sent
         private MessageKind noticeKind = MessageKind.Warning;
 
+        // Step SP2: a failure of Send Mail shows this fixed text; the detail is in the error log
+        private const string NoticeFailedMessage = "The notice could not be sent. The error is in the error log. Try again; "
+            + "if it fails again, ask your BMMS support to check the mail settings.";
+
         protected void Page_Load(object sender, EventArgs e)
         {
             Common.InitSetup(className);
@@ -51,7 +55,8 @@ namespace BMMS.Report
             catch (Exception ex)
             {
                 BMMSBAL.Utilities.WriteErrorLog(className, "btnSendMail_Click", ex.ToString());
-                MsgDisplay("The notice could not be sent: " + HttpUtility.HtmlEncode(ex.Message), MessageKind.Error);
+                // Step SP2: fixed text only; the exception text stays in the error log (line above)
+                MsgDisplay(NoticeFailedMessage, MessageKind.Error);
             }
         }
         #endregion

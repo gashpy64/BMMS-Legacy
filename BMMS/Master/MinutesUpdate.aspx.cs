@@ -699,7 +699,7 @@ namespace BMMS.Master
                 if (gr.RowType != DataControlRowType.DataRow)
                     continue;
 
-                string agendaNo = ((Label)gr.FindControl("lblAgendaNo")).Text.Trim();
+                string agendaNo = HttpUtility.HtmlDecode(((Label)gr.FindControl("lblAgendaNo")).Text).Trim();   // step SP2: the label is HTML-encoded
                 bool isFollowup = ((DropDownList)gr.FindControl("ddlDecisionType")).SelectedValue == FollowupDecisionTypeId;
                 string text = ((TextBox)gr.FindControl("txtDueDate")).Text.Trim();
 

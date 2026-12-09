@@ -69,6 +69,9 @@ namespace BMMSBAL
         private static byte[] lbtVector = { 240, 3, 45, 29, 0, 76, 173, 59 };
 
         #region DecryptVal
+        // Step SP2: read only, for an SMTP password saved before DPAPI (Common.UnprotectSecret). Kept through
+        // v1.1.0 (Known item): remove it, the key and the vector when no database has an old-format password.
+        // The routine that wrote that format (EncryptVal) was removed in step SP2.
         public static string DecryptVal(string sEncryptVal)
         {
             byte[] buffer;
@@ -85,38 +88,6 @@ namespace BMMSBAL
             {
                 throw ex;
             }
-            finally
-            {
-                loCryptoClass.Clear();
-                loCryptoProvider.Clear();
-                loCryptoClass = null;
-                loCryptoProvider = null;
-            }
-        }
-        #endregion
-
-        #region EncryptVal
-        public static string EncryptVal(string sInputVal)
-        {
-            TripleDESCryptoServiceProvider loCryptoClass = new TripleDESCryptoServiceProvider();
-            MD5CryptoServiceProvider loCryptoProvider = new MD5CryptoServiceProvider();
-            byte[] lbtBuffer;
-            try
-            {
-                lbtBuffer = System.Text.Encoding.ASCII.GetBytes(sInputVal);
-                loCryptoClass.Key = loCryptoProvider.ComputeHash(ASCIIEncoding.ASCII.GetBytes(lscryptoKey));
-                loCryptoClass.IV = lbtVector;
-                sInputVal = Convert.ToBase64String(loCryptoClass.CreateEncryptor().TransformFinalBlock(lbtBuffer, 0, lbtBuffer.Length));
-                return sInputVal;
-            }
-            catch (CryptographicException ex)
-            {
-                throw ex;
-            }
-            catch (FormatException ex)
-            { throw ex; }
-            catch (Exception ex)
-            { throw ex; }
             finally
             {
                 loCryptoClass.Clear();

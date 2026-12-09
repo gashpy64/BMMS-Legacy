@@ -67,19 +67,19 @@
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Member Name">
                                 <ItemTemplate>
-                                    <asp:Label ID="lblMemberName" runat="server" Text='<% #Eval("MemberName") %>' Visible="true"></asp:Label>
+                                    <asp:Label ID="lblMemberName" runat="server" Text='<%# HttpUtility.HtmlEncode(Eval("MemberName")) %>' Visible="true"></asp:Label>
                                     <asp:Label ID="lblMemberId" runat="server" Text='<% #Eval("MemberId") %>' Visible="false"></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Designation Name">
                                 <ItemTemplate>
-                                    <asp:Label ID="lblDesignationName" runat="server" Text='<% #Eval("DesignationName") %>'
+                                    <asp:Label ID="lblDesignationName" runat="server" Text='<%# HttpUtility.HtmlEncode(Eval("DesignationName")) %>'
                                         Visible="true"></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Member Type Name">
                                 <ItemTemplate>
-                                    <asp:Label ID="lblMemberTypeName" runat="server" Text='<% #Eval("MemberTypeName") %>'
+                                    <asp:Label ID="lblMemberTypeName" runat="server" Text='<%# HttpUtility.HtmlEncode(Eval("MemberTypeName")) %>'
                                         Visible="true"></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
@@ -110,19 +110,19 @@
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Member Name">
                                 <ItemTemplate>
-                                    <asp:Label ID="lblMemberName" runat="server" Text='<% #Eval("MemberName") %>' Visible="true"></asp:Label>
+                                    <asp:Label ID="lblMemberName" runat="server" Text='<%# HttpUtility.HtmlEncode(Eval("MemberName")) %>' Visible="true"></asp:Label>
                                     <asp:Label ID="lblMemberId" runat="server" Text='<% #Eval("MemberId") %>' Visible="false"></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Designation Name">
                                 <ItemTemplate>
-                                    <asp:Label ID="lblDesignationName" runat="server" Text='<% #Eval("DesignationName") %>'
+                                    <asp:Label ID="lblDesignationName" runat="server" Text='<%# HttpUtility.HtmlEncode(Eval("DesignationName")) %>'
                                         Visible="true"></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Member Type Name">
                                 <ItemTemplate>
-                                    <asp:Label ID="lblMemberTypeName" runat="server" Text='<% #Eval("MemberTypeName") %>'
+                                    <asp:Label ID="lblMemberTypeName" runat="server" Text='<%# HttpUtility.HtmlEncode(Eval("MemberTypeName")) %>'
                                         Visible="true"></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>

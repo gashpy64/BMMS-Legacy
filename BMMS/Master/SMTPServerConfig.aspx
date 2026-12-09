@@ -66,9 +66,20 @@
                         <asp:TextBox ID="txtBcc" runat="server"></asp:TextBox>
                     </div>
                 </div>
+                <%-- Step SP2 (D5): STARTTLS; off for an existing row (step 64 default) --%>
+                <div class="wb-row">
+                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_chkEnableSsl">
+                        Use secure connection (STARTTLS)</label>
+                    <div class="wb-field wb-field-check">
+                        <asp:CheckBox ID="chkEnableSsl" runat="server" Checked="false" />
+                    </div>
+                </div>
                 <p class="wb-help">
                     User Name and Password: fill both for a mail server that needs a login, or leave both empty
                     for one without login.</p>
+                <p class="wb-help">
+                    Use secure connection (STARTTLS): tick it when the mail server asks for it, usually on port 587.
+                    A server that only accepts SSL from the start (port 465) is not supported.</p>
                 <p class="wb-help">
                     A new or reset database has a safe default that sends no real mail: server localhost, port 25,
                     no login, From noreply@example.invalid, no Bcc. Until real settings are entered here, every

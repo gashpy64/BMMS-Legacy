@@ -39,6 +39,15 @@
     <WarningLevel>4</WarningLevel>
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
+  <!-- Step SP2: a publish never carries the server's connection file; the server keeps its own copy (or it is
+       placed by hand on a new server). Local runs and the site precompile still read it from the project folder. -->
+  <PropertyGroup>
+    <ExcludeFilesFromDeployment>connectionStrings.config</ExcludeFilesFromDeployment>
+  </PropertyGroup>
+  <!-- Step SP2: no .pdb files in a Release publish (the error log keeps class and method names, not line numbers) -->
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <ExcludeGeneratedDebugSymbol>true</ExcludeGeneratedDebugSymbol>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
     <DebugSymbols>true</DebugSymbols>
     <OutputPath>bin\</OutputPath>

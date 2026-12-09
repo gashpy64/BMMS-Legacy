@@ -30,6 +30,7 @@ namespace BMMSBAL
             string pSMTPServerPort = string.Empty;
             string pUserName = string.Empty;
             string pPassword = string.Empty;
+            bool pEnableSsl = false;
 
             try
             {
@@ -39,6 +40,9 @@ namespace BMMSBAL
                 pSMTPServerPort = dtSMTPMaster.Rows[0]["SMTPServerPort"].ToString();
                 pUserName = dtSMTPMaster.Rows[0]["UserName"].ToString();
                 pPassword = Common.UnprotectSecret(dtSMTPMaster.Rows[0]["Password"].ToString());
+
+                // Step SP2 (database step 64): STARTTLS when the Admin ticked it; off when the column is missing
+                pEnableSsl = Utilities.SmtpEnableSsl(dtSMTPMaster.Rows[0]);
 
                 string pFromMailId = dtSMTPMaster.Rows[0]["FromMailId"].ToString();
 
@@ -99,6 +103,11 @@ namespace BMMSBAL
 
                     using (SmtpClient smtp = new SmtpClient(pSMTPServer, smtpPort))
                     {
+                        // Step SP2: STARTTLS (System.Net.Mail has no implicit SSL, port 465). A server without it
+                        // refuses with an SmtpException: the caller shows its fixed "could not be sent" text and the
+                        // exception goes to the error log below (it never holds the password)
+                        smtp.EnableSsl = pEnableSsl;
+
                         if (pUserName.Trim() != string.Empty)
                             smtp.Credentials = new NetworkCredential(pUserName, pPassword);
 
@@ -112,13 +121,8 @@ namespace BMMSBAL
             }
             catch (Exception ex)
             {
-                string msg = string.Empty;
-                //msg += "| SMTPServer = " + pSMTPServer + " | ";
-                //msg += "| SMTPServerPort = " + pSMTPServerPort + " | ";
-                //msg += "| UserName = " + pUserName + " | ";
-                //msg += "| Password = " + pPassword + " | ";
-
-                Utilities.WriteErrorLog("Mail_Mgr", "SendWebEmail", ex.ToString() + msg.ToString());
+                // Step SP2: the exception only; never the settings or the password
+                Utilities.WriteErrorLog("Mail_Mgr", "SendWebEmail", ex.ToString());
                 return "Error: " + ex.Message.ToString();
             }
         }

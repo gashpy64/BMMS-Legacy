@@ -20,6 +20,8 @@ namespace BMMS.MasterPage
 
             // Step UN6e: ?v=<stamp> on the stylesheet links of the header and of the page's content (AssetVersion.cs)
             AssetVersion.Register(Page, ContentPlaceHolder1);
+            // Step SP2: and on the script that shows the message bar of a failed UpdatePanel postback
+            AssetVersion.StampScript(ScriptManager1, "~/JScript/AsyncPostBackError.js");
 
             if (!IsPostBack)
             {

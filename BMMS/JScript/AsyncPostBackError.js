@@ -10,6 +10,9 @@
 (function () {
     var ServerErrorText = "This action could not be completed because of an error on the server. The error is in the error log. Reload the page and check what was saved before you try again.";
     var TimeoutText = "The server did not answer in time. Reload the page and check what was saved before you try again.";
+    // Step SP2: a form field refused by request validation (Global.asax answers with code 400; the same text as
+    // Utilities.RequestValidationMessage)
+    var RequestValidationText = "Nothing was saved. The text contains characters that are not allowed, such as < or &#. Remove them and save again.";
 
     function showMessage(text) {
         var bar = document.getElementById("wbAsyncError");
@@ -38,7 +41,13 @@
             return;
 
         args.set_errorHandled(true);
-        showMessage(error.name == "Sys.WebForms.PageRequestManagerTimeoutException" ? TimeoutText : ServerErrorText);
+        if (error.name == "Sys.WebForms.PageRequestManagerTimeoutException")
+            showMessage(TimeoutText);
+        else if (error.name == "Sys.WebForms.PageRequestManagerServerErrorException" && error.httpStatusCode == 400
+                 && String(error.message).indexOf(RequestValidationText) >= 0)
+            showMessage(RequestValidationText);
+        else
+            showMessage(ServerErrorText);
 
         // The error name only, for whoever looks at the console; the message stays on the server
         if (window.console && window.console.error)
