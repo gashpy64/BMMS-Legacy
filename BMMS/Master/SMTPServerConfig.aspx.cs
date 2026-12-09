@@ -20,6 +20,10 @@ namespace BMMS.Master
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             // Step UI3b: the tab title from PageSettings.xml
             Common.InitSetup(className);
 
@@ -120,6 +124,9 @@ namespace BMMS.Master
         #region btnUpdate_Click
         protected void btnUpdate_Click(object sender, EventArgs e)
         {
+            // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             string SMTPServer = txtSMTPServer.Text.Trim();
             string SMTPServerPort = txtSMTPServerPort.Text.Trim();
             string UserName = txtUserName.Text.Trim();

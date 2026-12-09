@@ -20,6 +20,10 @@ namespace BMMS.Master
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             // Step UI3c: the tab title from PageSettings.xml (the tab kept the previous page's title before)
             Common.InitSetup(className);
 
@@ -84,6 +88,9 @@ namespace BMMS.Master
         #region btnSaveDeptRule_Click
         protected void btnSaveDeptRule_Click(object sender, EventArgs e)
         {
+            // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             try
             {
                 int ActingUserId = int.Parse(Session["UserId"].ToString());
@@ -139,6 +146,9 @@ namespace BMMS.Master
         #region btnSaveLogRetention_Click
         protected void btnSaveLogRetention_Click(object sender, EventArgs e)
         {
+            // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             try
             {
                 int ActingUserId = int.Parse(Session["UserId"].ToString());
@@ -250,6 +260,9 @@ namespace BMMS.Master
         #region btnSave_Click
         protected void btnSave_Click(object sender, EventArgs e)
         {
+            // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             try
             {
                 int ActingUserId = int.Parse(Session["UserId"].ToString());
@@ -278,6 +291,9 @@ namespace BMMS.Master
         #region btnSaveOrganisation_Click
         protected void btnSaveOrganisation_Click(object sender, EventArgs e)
         {
+            // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             try
             {
                 int ActingUserId = int.Parse(Session["UserId"].ToString());
@@ -313,6 +329,9 @@ namespace BMMS.Master
         #region btnUploadLogo_Click
         protected void btnUploadLogo_Click(object sender, EventArgs e)
         {
+            // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             try
             {
                 int ActingUserId = int.Parse(Session["UserId"].ToString());
@@ -340,6 +359,9 @@ namespace BMMS.Master
         #region btnRemoveLogo_Click
         protected void btnRemoveLogo_Click(object sender, EventArgs e)
         {
+            // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             try
             {
                 int ActingUserId = int.Parse(Session["UserId"].ToString());

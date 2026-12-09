@@ -3,11 +3,11 @@
 - Title: Overview and Architecture
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: SP1 (the sign-in, database step 63: "Sign-in" under the request life cycle, points 2 and 3 of PageAccessModule; the session values); RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); LR1 (the page access log file name in "Page access" point 5); WF2f (style only: one diagram changed from flowchart LR to flowchart TB, nothing else); AZ1 (section "Third-party components"); RA1b (step 41)
-- Commit: 86bdaf8
-- Last updated by: SP1, based on 86bdaf8 (the part "Sign-in", the module's points 2 and 3, the session values); RN1, based on 59d93af (the role name and code); LR1, based on 32a068b (one file name); WF2f, based on 3cd5e12 (the diagram direction only); AZ1, based on 00838ed (the third-party components, Office and Word, the origin of the DLLs, the licences)
+- Applies to: SP3a (point 5 of PageAccessModule: one mode, Enforce; fail closed when the policy cannot be read; every page with a role list also checks its roles in its code); SP1 (the sign-in, database step 63: "Sign-in" under the request life cycle, points 2 and 3 of PageAccessModule; the session values); RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); LR1 (the page access log file name in "Page access" point 5); WF2f (style only: one diagram changed from flowchart LR to flowchart TB, nothing else); AZ1 (section "Third-party components"); RA1b (step 41)
+- Commit: 7a0999a
+- Last updated by: SP3a, based on 7a0999a (point 5 of PageAccessModule); SP1, based on 86bdaf8 (the part "Sign-in", the module's points 2 and 3, the session values); RN1, based on 59d93af (the role name and code); LR1, based on 32a068b (one file name); WF2f, based on 3cd5e12 (the diagram direction only); AZ1, based on 00838ed (the third-party components, Office and Word, the origin of the DLLs, the licences)
 - Status: Draft
-- Verified against: for SP1: git diff against 86bdaf8 of BMMS/Default.aspx.cs (btnLogin_Click, StartSignIn, HandOver, CompleteSignIn), BMMS/PageAccessModule.cs (steps 1b and 1c, SessionMatches, PendingSessionMatches, EndSessionAfterPasswordChange), BMMS/ChangePasswordFirst.aspx.cs, BMMS/Master/ChangePassword.aspx.cs; for LR1: git diff of BMMS/PageAccessModule.cs (the monthly file name); for WF2f: the diagram header line only (style change, the text of the chapter was not re-verified); for AZ1: git diff HEAD (BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSBAL/WordUtilities.cs, the deleted BMMSBAL/DocToString.cs, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1 and Known items), the build and owner results as given; before: BMMS.sln, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSDAL/BMMSDAL.csproj,
+- Verified against: for SP3a: git diff against 7a0999a of BMMS/PageAccessModule.cs (class comment, fail-closed branches, GetPolicy, LoadPolicy) and BMMS/XML/PageAccess.xml (header comment); the first RequireRole call of each page (Grep of BMMS/*.cs); for SP1: git diff against 86bdaf8 of BMMS/Default.aspx.cs (btnLogin_Click, StartSignIn, HandOver, CompleteSignIn), BMMS/PageAccessModule.cs (steps 1b and 1c, SessionMatches, PendingSessionMatches, EndSessionAfterPasswordChange), BMMS/ChangePasswordFirst.aspx.cs, BMMS/Master/ChangePassword.aspx.cs; for LR1: git diff of BMMS/PageAccessModule.cs (the monthly file name); for WF2f: the diagram header line only (style change, the text of the chapter was not re-verified); for AZ1: git diff HEAD (BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSBAL/WordUtilities.cs, the deleted BMMSBAL/DocToString.cs, the deleted and moved files under bin), Lib/iTextSharp/README.txt, Lib/AjaxControlToolkit/README.txt, Database/README.md (section Step AZ1 and Known items), the build and owner results as given; before: BMMS.sln, BMMS/BMMS.csproj, BMMSBAL/BMMSBAL.csproj, BMMSDAL/BMMSDAL.csproj,
   BMMS/Web.config (structure), BMMS/Global.asax.cs, BMMS/PageAccessModule.cs,
   BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMS/Default.aspx.cs,
   BMMS/Master/Department.aspx(.cs), BMMSDAL/CommonDB.cs, BMMSDAL/ConnectDB.cs,
@@ -180,12 +180,15 @@ looks at `.aspx` requests only. In order:
    short error page is shown, the session is kept and the next request checks again.
 4. The role in `Session["RoleCode"]` must be listed for the page (`roles="*"` means any
    logged-in user). A page that is not in the file is not allowed.
-5. The mode is the `mode` attribute of the root element of PageAccess.xml. In `Enforce` mode a
-   denied request gets an "Access denied" page with HTTP 403. In `LogOnly` mode nothing is blocked
-   for role reasons and the request that would be denied is written to the page access log,
-   `App_Data\PageAccessLog-yyyy-MM.txt` (one file per month since step LR1).
-   The file in the repository has `mode="Enforce"`. The policy file is cached and reloaded when it
-   changes; when it cannot be read, only the login requirement applies.
+5. The `mode` attribute of the root element of PageAccess.xml must be `Enforce` (the value in the
+   repository file; the `LogOnly` mode was removed in step SP3a). A denied request gets an "Access
+   denied" page with HTTP 403 and a DENIED line in the page access log,
+   `App_Data\PageAccessLog-yyyy-MM.txt` (one file per month since step LR1). The policy file is
+   cached and reloaded when it changes. When it is missing, cannot be read, is not valid XML or has
+   another mode, the module fails closed (since step SP3a): only the sign-in page, Logout and the
+   error page open, and every other page answers "Access denied" (08-Security, "Page access").
+   Every page with a role list also checks its roles in its own code (`RequireRole`, since step
+   SP3a for all of them), so no page relies on PageAccess.xml alone.
 
 ### Sign-in (since step SP1)
 

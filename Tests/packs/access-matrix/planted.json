@@ -1,7 +1,7 @@
 {
-  "note": "The standing proof that the access matrix catches a wrong PageAccess.xml. Run-Tests.ps1 adds the role below to the page's entry in Tests\\_site\\XML\\PageAccess.xml only (never in the working tree), runs the rows below for every column, and puts the working tree's file back in a finally block. Exactly the one cell must fail; any other result makes the run VOID.",
+  "note": "The standing proof that the access matrix catches a wrong PageAccess.xml. Run-Tests.ps1 takes the role below away from the page's entry in Tests\\_site\\XML\\PageAccess.xml only (never in the working tree), runs the rows below for every column, and puts the working tree's file back in a finally block. Exactly the one cell must fail, with the word given in cell.seen; any other result makes the run VOID. Step SP3a: the page calls RequireRole with its roles written in its code, so a role added to the XML no longer opens it; the proof therefore takes a role away (removeRole) instead of adding one.",
   "page": "Report/MeetingCalendar.aspx",
-  "addRole": "user",
-  "cell": { "address": "Report/MeetingCalendar.aspx", "column": "user" },
+  "removeRole": "controller",
+  "cell": { "address": "Report/MeetingCalendar.aspx", "column": "controller", "seen": "denied" },
   "rows": ["Report/MeetingCalendar.aspx", "Report/MeetingMaster.aspx"]
 }

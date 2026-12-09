@@ -13,8 +13,18 @@
     planted       the standing proof: Tests\_site\XML\PageAccess.xml carries the planted change; only
                   the rows of planted.json, every column; the planted cell is marked so
     planted-full  the same with every row (the one-time proof of the build, owner only)
+    broken        step SP3a, the broken-policy proof: every role signs in while PageAccess.xml is intact, the
+                  pack writes broken-ready.txt in the results folder and waits for broken-go.txt, which the
+                  runner writes after it has cut the closing tag off Tests\_site\XML\PageAccess.xml; then the
+                  site must fail closed (every signed-in page refused, the sign-in page open, the visitor sent
+                  to the sign-in page, at most one POLICY-NOT-LOADED line per 30 seconds)
 
-  It reads files and opens pages of the site copy; it writes nothing but its check records.
+  Step SP3a, main phase: the static check that every page with a role list in PageAccess.xml calls
+  PageAccessModule.RequireRole in its code (BMMS/<page>.cs of the working tree, which the runner has built),
+  the first call with exactly the roles of PageAccess.xml and no call with a role the XML does not give.
+
+  It reads files and opens pages of the site copy; it writes nothing but its check records (and, in the
+  broken phase, the one hand-over file broken-ready.txt in the results folder).
 */
 const fs = require('fs');
 const path = require('path');
@@ -145,14 +155,22 @@ module.exports = {
     if (phase === 'planted' || phase === 'planted-full') {
       const site = readPageAccess(siteXml);
       const roles = site.pages.get(planted.page.toLowerCase()) || [];
-      const inPlace = roles.includes(planted.addRole);
+      // Step SP3a: removeRole takes a role away (the page code would refuse an added role anyway); addRole as before
+      const inPlace = planted.removeRole ? site.pages.has(planted.page.toLowerCase()) && !roles.includes(planted.removeRole) : roles.includes(planted.addRole);
+      const change = planted.removeRole ? planted.removeRole + ' taken away from ' + planted.page : planted.addRole + ' added to ' + planted.page;
       t.record({
-        title: 'Standing proof: the site copy carries the planted change (' + planted.addRole + ' added to ' + planted.page + ')',
+        title: 'Standing proof: the site copy carries the planted change (' + change + ')',
         role: '-', address: 'Tests/_site/XML/PageAccess.xml', expected: 'changed', seen: inPlace ? 'changed' : 'not changed', pass: inPlace, proof: true,
       });
       if (!inPlace) return;
       const proofRows = phase === 'planted' ? rows.filter((r) => planted.rows.some((a) => key(a) === key(r.address))) : rows;
       await runMatrix(t, proofRows, { proof: true, planted: planted.cell });
+      return;
+    }
+
+    // Step SP3a: the broken-policy proof.
+    if (phase === 'broken') {
+      await runBroken(t, rows, siteXml);
       return;
     }
 
@@ -194,6 +212,15 @@ module.exports = {
       title: 'PageAccess.xml is in Enforce mode', role: '-', address: 'BMMS/XML/PageAccess.xml', expected: 'Enforce', seen: xml.mode || '(none)', pass: xml.mode === 'Enforce',
     });
 
+    // 2b. Step SP3a: the roles written in the page code against PageAccess.xml.
+    const codeDiffs = checkPageCode(t.repo, xml);
+    t.record({
+      title: 'Every page with a role list calls RequireRole first with exactly the roles of PageAccess.xml, and no call allows a role the XML does not give',
+      role: '-', address: xml.pages.size + ' pages in PageAccess.xml', expected: 'no difference',
+      seen: codeDiffs.length ? codeDiffs.length + ' difference(s)' : 'no difference', pass: codeDiffs.length === 0,
+      detail: codeDiffs.length ? codeDiffs.join('; ') : '',
+    });
+
     // 3. Agreement of the decided cells with PageAccess.xml.
     const diffs = [];
     for (const r of rows) {
@@ -223,6 +250,127 @@ module.exports = {
     await runMatrix(t, rows, { proof: false, planted: null });
   },
 };
+
+// Step SP3a: the RequireRole calls of each page's code (BMMS/<page>.cs) against the roles of PageAccess.xml. A page with
+// roles="*" needs none. Otherwise the first call in the file (Page_Init or Page_Load) must name exactly the XML's roles,
+// and every call only roles the XML gives (a page may narrow, as Reports.aspx does by report code, never widen).
+function checkPageCode(repo, xml) {
+  const diffs = [];
+  const norm = (list) => list.map((r) => r.toLowerCase()).sort().join(',');
+  for (const [page, roles] of xml.pages) {
+    if (roles.includes('*')) continue;
+    const file = findCodeFile(path.join(repo, 'BMMS'), page);
+    if (!file) { diffs.push(page + ': no code file'); continue; }
+    const code = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+    const calls = [...code.matchAll(/PageAccessModule\.RequireRole\s*\(([^)]*)\)/g)].map((m) => [...m[1].matchAll(/"([^"]*)"/g)].map((x) => x[1]));
+    if (calls.length === 0) { diffs.push(page + ': no RequireRole call (PageAccess.xml: ' + roles.join(',') + ')'); continue; }
+    if (norm(calls[0]) !== norm(roles)) diffs.push(page + ': first RequireRole(' + calls[0].join(',') + '), PageAccess.xml ' + roles.join(','));
+    for (const c of calls) {
+      const extra = c.filter((r) => !roles.map((x) => x.toLowerCase()).includes(r.toLowerCase()));
+      if (extra.length) diffs.push(page + ': RequireRole(' + c.join(',') + ') allows ' + extra.join(',') + ', which PageAccess.xml does not give');
+    }
+  }
+  return diffs;
+}
+
+// The code file of a page, found with the letter case of the disk (PageAccess.xml paths are compared case-blind).
+function findCodeFile(root, page) {
+  let dir = root;
+  const parts = page.split('/');
+  for (let i = 0; i < parts.length; i++) {
+    const want = (i === parts.length - 1 ? parts[i] + '.cs' : parts[i]).toLowerCase();
+    let names;
+    try { names = fs.readdirSync(dir); } catch (e) { return null; }
+    const hit = names.find((n) => n.toLowerCase() === want);
+    if (!hit) return null;
+    dir = path.join(dir, hit);
+  }
+  return dir;
+}
+
+// Step SP3a: the broken-policy proof (phase "broken"). Every signed-in column first opens its Dashboard while the file is
+// intact (the sign-in and the session are made before the break); the pack then hands over to the runner and waits.
+const BROKEN_WAIT_MS = 120000;
+const POLICY_RETRY_SECONDS = 30;
+
+async function runBroken(t, rows, siteXml) {
+  for (const c of SIGNED_IN) await t.session(c);
+  const ready = path.join(t.resultsDir, 'broken-ready.txt');
+  const go = path.join(t.resultsDir, 'broken-go.txt');
+  fs.writeFileSync(ready, 'ready');
+  const waitStart = Date.now();
+  while (!fs.existsSync(go) && Date.now() - waitStart < BROKEN_WAIT_MS) await new Promise((r) => setTimeout(r, 300));
+  const handedOver = fs.existsSync(go);
+  const broken = handedOver && fs.readFileSync(siteXml, 'utf8').indexOf('</pageAccess>') < 0;
+  t.record({
+    title: 'Broken-policy proof: the site copy carries the broken PageAccess.xml (closing tag cut off)', role: '-', address: 'Tests/_site/XML/PageAccess.xml',
+    expected: 'broken', seen: !handedOver ? 'the runner did not hand over' : broken ? 'broken' : 'not broken', pass: broken, proof: true,
+  });
+  if (!broken) throw new Error('the broken-policy proof did not start: ' + (!handedOver ? 'the runner did not hand over' : 'the file is not broken'));
+
+  const started = Date.now();
+  const mark = t.logMark();
+  const byKey = new Map(rows.map((r) => [key(r.address), r]));
+  const skip = new Set(['default.aspx', 'logout.aspx', 'error/errorpage.aspx', 'dashboard/dashboard.aspx', 'master/changepassword.aspx', 'changepasswordfirst.aspx']);
+
+  // Each signed-in role, in the session it opened before the break: its Dashboard and one more page it opens normally.
+  for (const c of SIGNED_IN) {
+    const page = await t.session(c);
+    const own = rows.find((r) => WORDS[r[c]] === 'opens' && !skip.has(key(r.address)));
+    for (const address of ['DashBoard/DashBoard.aspx'].concat(own ? [own.address] : [])) {
+      await brokenCell(t, page, c, address, 'denied', byKey);
+    }
+  }
+
+  // A fresh sign-in after the break: the sign-in page still works (no loop) and the user lands on "Access denied".
+  const s = await t.signIn('controller');
+  const landed = await t.visit(s.page, 'DashBoard/DashBoard.aspx');
+  t.record({
+    title: 'Broken-policy proof: controller signs in after the break and lands on "Access denied" (the sign-in page opens, no loop)',
+    role: 'controller', address: 'Default.aspx', expected: 'denied', seen: landed.kind, pass: landed.kind === 'denied',
+    detail: 'sign-in ended on ' + s.where + '; HTTP ' + landed.status, proof: true,
+  });
+  await s.context.close().catch(() => null);
+
+  // The visitor: the sign-in page opens, every other page sends to it.
+  const v = await t.anonymousPage();
+  try {
+    for (const [address, want] of [['Default.aspx', 'opens'], ['Master/Member.aspx', 'signin'], ['DashBoard/DashBoard.aspx', 'signin']]) {
+      await brokenCell(t, v.page, 'visitor', address, want, byKey);
+    }
+  } finally { await v.context.close().catch(() => null); }
+
+  // A2: at most one POLICY-NOT-LOADED line per retry period (and at least one).
+  const seconds = (Date.now() - started) / 1000;
+  const lines = t.logSince(mark).filter((l) => l.split('\t')[1] === 'POLICY-NOT-LOADED');
+  const most = 1 + Math.floor(seconds / POLICY_RETRY_SECONDS) + 1;
+  t.record({
+    title: 'Broken-policy proof: POLICY-NOT-LOADED written once per load attempt, not once per request (at most one per ' + POLICY_RETRY_SECONDS + ' s)',
+    role: '-', address: 'page access log', expected: '1 to ' + most + ' line(s) in ' + Math.round(seconds) + ' s',
+    seen: lines.length + ' line(s)', pass: lines.length >= 1 && lines.length <= most, accessLog: lines, proof: true,
+  });
+}
+
+async function brokenCell(t, page, column, address, want, byKey) {
+  const mark = t.logMark();
+  const seen = await t.visit(page, address);
+  const login = column === 'visitor' ? null : t.creds.accounts[column].login;
+  const lines = t.logSince(mark).filter((l) => {
+    const f = l.split('\t');
+    if (f.length < 5 || pagePart(f[4]).toLowerCase() !== pagePart(address).toLowerCase()) return false;
+    return login ? f[2].indexOf('(' + login + ')') >= 0 : f[2].trim() === '';
+  });
+  const denials = lines.filter((l) => /\tDENIED\t/.test(l) && /policy not loaded/.test(l)).length;
+  const wantDenials = want === 'denied' ? 1 : 0;
+  const pass = seen.kind === want && denials === wantDenials;
+  const r = byKey.get(key(address));
+  t.record({
+    title: 'Broken-policy proof: ' + column + ' opens ' + address, role: column, address, expected: want, seen: seen.kind,
+    detail: 'HTTP ' + seen.status + (seen.path ? ', ended on ' + seen.path : '') + '; ' + denials + ' DENIED "policy not loaded" line(s), ' + wantDenials + ' expected'
+      + (r ? '; normally "' + r[column] + '"' : ''),
+    pass, proof: true, accessLog: lines, screenshot: pass ? '' : await t.shot(page, 'broken-' + column + '-' + address),
+  });
+}
 
 // The links a role sees: the menu bar, its drop-down lists and the header (Logout is a button, not a link).
 async function readMenu(t, column) {

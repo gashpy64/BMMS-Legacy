@@ -10,7 +10,7 @@ that it fails when it does not.
 | `expected.csv` | One row per address, one column per role, and the rule each row comes from. | The owner, or Claude on the owner's instruction (the build report lists it under "expectations changed"). Never the tester. |
 | `not-in-menu.csv` | Pages a role can open but reaches without a menu link, each with its reason. | The owner (an approved list). |
 | `home-link.csv` | Which roles have the Home link in the menu bar. | The owner. |
-| `planted.json` | The one change to `PageAccess.xml` in the site copy that the standing proof makes. | Claude, in a reviewed step. |
+| `planted.json` | The one change to `PageAccess.xml` in the site copy that the standing proof makes (since step SP3a a role taken away, `removeRole`). | Claude, in a reviewed step. |
 | `pack.js` | The checks. | Claude, in a reviewed step. |
 
 ## Columns and cell words
@@ -119,12 +119,32 @@ Drafting rule (Claude's; confirmed by the owner on 2026-11-11):
    Dashboard. Every link must be an address in `expected.csv` that opens for that role; every page
    a role opens must have a link or a row in `not-in-menu.csv`; a row there that no longer applies
    fails too; the Home link must match `home-link.csv`.
-6. **The standing proof (every run, before the matrix):** Run-Tests.ps1 adds `user` to the entry
-   of Report/MeetingCalendar.aspx in `Tests\_site\XML\PageAccess.xml` only, runs the rows of
-   `planted.json` for every column and puts the working tree's file back in a finally block.
-   Exactly the cell qa_user / Meeting Calendar must fail ("Access denied" expected, "opens"
-   seen). At the end of the run the hash of `Tests\_site\XML\PageAccess.xml` is compared with the
-   working tree's file; a difference, or any other result of the proof, makes the run VOID.
+2b. **The roles in the page code (step SP3a):** every page with a role list in PageAccess.xml
+   (not `*`) must call `PageAccessModule.RequireRole` in its code (`BMMS/<page>.cs` of the working
+   tree): the first call with exactly the roles of the XML, and no call with a role the XML does
+   not give (a page may narrow, as Reports.aspx does by report code, but never widen). A
+   difference is a failed check, for the owner to decide (the XML, the code or the cell).
+6. **The standing proof (every run, before the matrix):** Run-Tests.ps1 takes `controller` away
+   from the entry of Report/MeetingCalendar.aspx in `Tests\_site\XML\PageAccess.xml` only, runs
+   the rows of `planted.json` for every column and puts the working tree's file back in a finally
+   block. Exactly the cell qa_ctrl / Meeting Calendar must fail ("opens" expected, "Access denied"
+   seen; `cell.seen` of planted.json). At the end of the run the hash of
+   `Tests\_site\XML\PageAccess.xml` is compared with the working tree's file; a difference, or any
+   other result of the proof, makes the run VOID. Until step SP3a the proof added `user` to the
+   entry; since every page calls RequireRole with its roles written in its code, an added role no
+   longer opens the page, so the proof takes a role away instead (`removeRole`; `addRole` still
+   works for a page without its own check).
+7. **The broken-policy proof (every run, after the standing proof; step SP3a):** the browser part
+   signs in every role while PageAccess.xml is intact and opens each Dashboard, writes
+   `broken-ready.txt` in the results folder and waits; Run-Tests.ps1 then cuts the closing tag off
+   `Tests\_site\XML\PageAccess.xml` only (no longer valid XML), writes `broken-go.txt`, and puts
+   the working tree's file back in a finally block when the browser part ends. Checked: each
+   signed-in role's Dashboard and one page it normally opens give "Access denied" with exactly
+   one DENIED line "policy not loaded"; qa_ctrl signs in afresh and lands on "Access denied" (the
+   sign-in page opens, no loop); the visitor's sign-in page opens and other pages send to it; the
+   page access log has at least one and at most one POLICY-NOT-LOADED line per 30 seconds. These
+   checks count as checks of the run (a failed one fails it); a proof that does not run or breaks
+   off makes the run VOID.
 
 Nothing in this pack changes a cell to make a run pass. A cell the site does not match is reported
 to the owner as it is.

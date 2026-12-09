@@ -37,7 +37,7 @@ pwsh -NoProfile -File Tests/_runner/Run-Tests.ps1 -Pack access-matrix
   a Reopen) and the dashboard pack expects the action items as the fixture has them; with followup first, dashboard
   checks miss an item and the run can end VOID. The usual order: `-Pack access-matrix,page-assets,dashboard,followup,followup-reports,manager-scope`.
 - `-Pack access-matrix` (step WF3a2): what each role can open, against your rules. Its rules,
-  files and cells: `Tests\packs\access-matrix\README.md`. It starts with its standing proof (below)
+  files and cells: `Tests\packs\access-matrix\README.md`. It starts with its standing proof and, since step SP3a, its broken-policy proof (PageAccess.xml of the site copy made unreadable: the site must fail closed; see the pack README) (below)
   and takes about three minutes in all (measured on this laptop: 2 min 40 s to 3 min 40 s; most of
   it is the site's first requests, which compile the pages).
 - `-Pack dashboard` (steps UN6b, UN6c1, UN6c2a and UN6c2b): the Dashboard's Meetings card per role (meetings, colours,
@@ -122,7 +122,7 @@ the first lines or from `latest.txt` and reads `results.md` there when the run h
 | PASSED | Every check gave what was expected; the self-test caught its planted failures; no new line in the error log. | Go on to your own tests. |
 | FAILED | At least one check did not give what was expected, or the error log has new lines, or a request to another host was stopped. | Read "Failed checks": expected, seen, screenshot. Decide whether the product or the expected result is wrong. |
 | REFUSED | The tester would not start. Nothing was tested. | The first line says why (see "Refusals"). |
-| VOID | The self-test did not catch its planted failures, the access matrix's standing proof failed (or the site copy's PageAccess.xml was not put back), a pack broke off, or the browser part stopped (the first line says which). | No result of that run counts. The tester itself needs attention: tell Claude. |
+| VOID | The self-test did not catch its planted failures, the access matrix's standing proof failed or its broken-policy proof did not complete (or the site copy's PageAccess.xml was not put back), a pack broke off, or the browser part stopped (the first line says which). | No result of that run counts. The tester itself needs attention: tell Claude. |
 | RUNNER FAILED | The tester itself broke. | Nothing can be said about the site; the run does not count. Copy the first line to Claude. |
 | READY | Check only; no pack was run. | Nothing. |
 

@@ -29,10 +29,17 @@
        The folder name is printed at the start and at the end ("Results folder: ...") and written,
        alone, to Tests\_results\latest.txt at the start (step WF3a3).
 
-  With the access-matrix pack (step WF3a2), between 6 and 7: the standing proof. The runner adds one
-  role to one entry of Tests\_site\XML\PageAccess.xml (planted.json of the pack; never the working
-  tree's file), runs the proof rows, and puts the working tree's file back in a finally block. At the
-  end of the run the hash of the site copy's PageAccess.xml must equal the working tree's.
+  With the access-matrix pack (step WF3a2), between 6 and 7: the standing proof. The runner takes one
+  role away from one entry of Tests\_site\XML\PageAccess.xml (planted.json of the pack, removeRole since
+  step SP3a; addRole before; never the working tree's file), runs the proof rows, and puts the working
+  tree's file back in a finally block. At the end of the run the hash of the site copy's PageAccess.xml
+  must equal the working tree's.
+  Step SP3a, then the broken-policy proof: the browser part signs in every role while the file is
+  intact and waits; the runner then cuts the closing tag off Tests\_site\XML\PageAccess.xml (never the
+  working tree's file), the browser part checks that the site fails closed (every signed-in page
+  refused, the sign-in page still open, at most one POLICY-NOT-LOADED line per 30 seconds), and the
+  runner puts the working tree's file back in a finally block. Its checks count as checks of the run;
+  if it does not run or breaks off, the run is VOID.
   For the owner only (the tester agent cannot use it): -ProofFullMatrix runs every row of the matrix
   under the planted change (the one-time proof of the build); exactly one cell must fail there too.
 
@@ -85,24 +92,62 @@ $run = [ordered]@{
     browser = ''; packs = @(); counts = $null; newAccessLogLines = 0; newErrorLogLines = 0; blockedRequests = 0
 }
 $checks = @(); $accessNew = @(); $errorNew = @(); $blocked = @()
-$proofChecks = @(); $proofOthers = @(); $proof = $null
+$proofChecks = @(); $proofOthers = @(); $proof = $null; $bp = $null; $brokenChecks = @()   # Step SP3a: the broken-policy proof
 $exitCode = 2
 $logMarks = @{}
 $siteXml = Join-Path $QaSiteDir 'XML\PageAccess.xml'
 $treeXml = Join-Path $QaRepo 'BMMS\XML\PageAccess.xml'
 
 # Step WF3a2: the planted change of the standing proof, made in the site copy's PageAccess.xml only.
-function Set-QaPlantedChange([object]$Def) {
+function Assert-QaSiteXmlOnly {
     $full = [IO.Path]::GetFullPath($siteXml); $siteRoot = [IO.Path]::GetFullPath($QaSiteDir).TrimEnd('\') + '\'
     if (-not $full.StartsWith($siteRoot, [StringComparison]::OrdinalIgnoreCase) -or $full -ieq [IO.Path]::GetFullPath($treeXml) -or $siteRoot -ieq ([IO.Path]::GetFullPath((Join-Path $QaRepo 'BMMS')).TrimEnd('\') + '\')) { throw 'The planted change may be made in Tests\_site only, never in the working tree.' }
-    if ("$($Def.page)" -notmatch '^[A-Za-z0-9/]+\.aspx$' -or "$($Def.addRole)" -notmatch '^[a-z_]+$') { throw 'planted.json names an unexpected page or role.' }
+}
+# Step SP3a: planted.json takes a role away (removeRole) or adds one (addRole), exactly one of the two.
+# StrictMode is on (Tester.Common.ps1): a property that planted.json does not have is read as '' here.
+function Get-QaJsonText([object]$Obj, [string]$Name) {
+    if ($null -eq $Obj) { return '' }
+    $p = $Obj.PSObject.Properties[$Name]
+    if ($null -eq $p -or $null -eq $p.Value) { return '' }
+    return "$($p.Value)"
+}
+function Get-QaPlantedText([object]$Def) {
+    $remove = Get-QaJsonText $Def 'removeRole'
+    if ($remove) { return "$remove taken away from $($Def.page)" }
+    return "$(Get-QaJsonText $Def 'addRole') added to $($Def.page)"
+}
+function Set-QaPlantedChange([object]$Def) {
+    Assert-QaSiteXmlOnly
+    $add = Get-QaJsonText $Def 'addRole'; $remove = Get-QaJsonText $Def 'removeRole'
+    if ("$($Def.page)" -notmatch '^[A-Za-z0-9/]+\.aspx$' -or ([bool]$add -eq [bool]$remove) -or ($add -and $add -notmatch '^[a-z_]+$') -or ($remove -and $remove -notmatch '^[a-z_]+$')) { throw 'planted.json names an unexpected page or role (give exactly one of addRole and removeRole).' }
     $doc = [xml]::new(); $doc.PreserveWhitespace = $true; $doc.Load($siteXml)
     $node = @($doc.SelectNodes('/pageAccess/pages/page') | Where-Object { $_.GetAttribute('path') -ieq $Def.page })
     if ($node.Count -ne 1) { throw "planted.json names $($Def.page), which is not once in PageAccess.xml." }
     $roles = @($node[0].GetAttribute('roles') -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    if ($roles -contains $Def.addRole) { throw "PageAccess.xml already lets $($Def.addRole) open $($Def.page): the planted change would change nothing." }
-    $node[0].SetAttribute('roles', (($roles + $Def.addRole) -join ','))
+    if ($add) {
+        if ($roles -contains $add) { throw "PageAccess.xml already lets $add open $($Def.page): the planted change would change nothing." }
+        $roles = $roles + $add
+    } else {
+        if ($roles -notcontains $remove) { throw "PageAccess.xml does not let $remove open $($Def.page): the planted change would change nothing." }
+        $roles = @($roles | Where-Object { $_ -ne $remove })
+        # An empty list is allowed: the module then refuses the page to every role (only the planted cell changes)
+    }
+    $node[0].SetAttribute('roles', ($roles -join ','))
     $doc.Save($siteXml)
+}
+# Step SP3a: the broken policy of the second proof: the working tree's file without its closing tag (not valid XML).
+function Set-QaBrokenPolicy {
+    Assert-QaSiteXmlOnly
+    $text = [IO.File]::ReadAllText($treeXml)
+    if ($text.IndexOf('</pageAccess>') -lt 0) { throw 'PageAccess.xml has no closing tag to cut off.' }
+    [IO.File]::WriteAllText($siteXml, $text.Replace('</pageAccess>', ''))
+}
+function Restore-QaSiteXml {
+    $ok = $false
+    for ($try = 1; $try -le 2 -and -not $ok; $try++) {
+        try { Copy-Item -LiteralPath $treeXml -Destination $siteXml -Force -ErrorAction Stop; $ok = $true } catch { Start-Sleep -Milliseconds 1000 }
+    }
+    return $ok
 }
 
 try {
@@ -195,7 +240,7 @@ try {
         if ($matrix) {
             $plantedDef = Get-Content -LiteralPath (Join-Path $QaTests 'packs\access-matrix\planted.json') -Raw | ConvertFrom-Json
             $phase = $(if ($ProofFullMatrix) { 'planted-full' } else { 'planted' })
-            Write-QaStep "6a. Database proof and the standing proof of the access matrix: $($plantedDef.addRole) added to $($plantedDef.page) in Tests\_site\XML\PageAccess.xml only ($(if ($ProofFullMatrix) { 'every row' } else { 'the proof rows' }))"
+            Write-QaStep "6a. Database proof and the standing proof of the access matrix: $(Get-QaPlantedText $plantedDef) in Tests\_site\XML\PageAccess.xml only ($(if ($ProofFullMatrix) { 'every row' } else { 'the proof rows' }))"
             try {
                 Set-QaPlantedChange $plantedDef
                 Start-Sleep -Milliseconds 1500   # the module reloads the policy when the file changes
@@ -203,15 +248,37 @@ try {
                 try { & node (Join-Path $QaTests 'lib\run.js') --results $dir --phase $phase --checks-file checks-planted.json --pack access-matrix 2>&1 | ForEach-Object { Write-Host "     $_" } }
                 finally { Pop-Location }
             } finally {
-                $putBack = $false
-                for ($try = 1; $try -le 2 -and -not $putBack; $try++) {
-                    try { Copy-Item -LiteralPath $treeXml -Destination $siteXml -Force -ErrorAction Stop; $putBack = $true } catch { Start-Sleep -Milliseconds 1000 }
-                }
+                $putBack = Restore-QaSiteXml
                 if (-not $putBack) { Stop-QaSite; Write-QaStep 'The working tree''s PageAccess.xml could NOT be put back in the site copy; the site copy was stopped and the run will be VOID.' }
                 Start-Sleep -Milliseconds 1500
             }
             if (-not $putBack) { throw [QaVoid]::new('the working tree''s PageAccess.xml could not be put back in the site copy (the site copy was stopped)') }
             Write-QaStep '6b. The working tree''s PageAccess.xml put back in the site copy'
+
+            # Step SP3a: the broken-policy proof. The browser part signs in every role and writes broken-ready.txt; the
+            # runner then breaks the site copy's file and writes broken-go.txt; the browser part checks and ends.
+            Write-QaStep '6c. Broken-policy proof: the closing tag cut off Tests\_site\XML\PageAccess.xml only; the site must fail closed'
+            $readyFile = Join-Path $dir 'broken-ready.txt'; $goFile = Join-Path $dir 'broken-go.txt'
+            $brokenProc = $null
+            try {
+                $brokenProc = Start-Process -FilePath 'node' -ArgumentList @((Join-Path $QaTests 'lib\run.js'), '--results', $dir, '--phase', 'broken', '--checks-file', 'checks-broken.json', '--pack', 'access-matrix') `
+                    -WorkingDirectory $QaTests -NoNewWindow -PassThru -RedirectStandardOutput (Join-Path $dir 'broken-out.txt') -RedirectStandardError (Join-Path $dir 'broken-err.txt')
+                $deadline = (Get-Date).AddSeconds(240)
+                while (-not (Test-Path -LiteralPath $readyFile) -and -not $brokenProc.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+                if (Test-Path -LiteralPath $readyFile) {
+                    Set-QaBrokenPolicy
+                    Start-Sleep -Milliseconds 1500   # the module drops the cached policy when the file changes
+                    Set-Content -LiteralPath $goFile -Value 'go'
+                    if (-not $brokenProc.WaitForExit(300000)) { $brokenProc.Kill() }
+                } elseif (-not $brokenProc.HasExited) { $brokenProc.Kill() }
+            } finally {
+                $putBack = Restore-QaSiteXml
+                if (-not $putBack) { Stop-QaSite; Write-QaStep 'The working tree''s PageAccess.xml could NOT be put back in the site copy; the site copy was stopped and the run will be VOID.' }
+                Start-Sleep -Milliseconds 1500
+            }
+            if (-not $putBack) { throw [QaVoid]::new('the working tree''s PageAccess.xml could not be put back in the site copy (the site copy was stopped)') }
+            foreach ($f in @('broken-out.txt', 'broken-err.txt')) { $p = Join-Path $dir $f; if (Test-Path -LiteralPath $p) { Get-Content -LiteralPath $p | ForEach-Object { Write-Host "     $_" } } }
+            Write-QaStep '6d. The working tree''s PageAccess.xml put back in the site copy'
         }
         Write-QaStep $(if ($CheckOnly) { '6. Database proof in the browser' } else { '6. Database proof, 7. self-test and packs: ' + ((@('selftest') + $packs) -join ', ') })
         $nodeArgs = @((Join-Path $QaTests 'lib\run.js'), '--results', $dir)
@@ -311,7 +378,10 @@ try {
             $proof.ran = $true; $proof.fatal = "$($pc.fatal)"
             if ($pc.packs -and @($pc.packs | Where-Object { $_.error }).Count -gt 0) { $proof.fatal = (@($pc.packs | Where-Object { $_.error })[0]).error }
             $pl = @($proofChecks | Where-Object { $_.planted })
-            $proof.plantedCells = $pl.Count; $proof.caught = ($pl.Count -eq 1 -and -not $pl[0].pass -and $pl[0].seen -eq 'opens')
+            # Step SP3a: the word the planted cell must show is cell.seen of planted.json ("opens" when not given, as before)
+            $cellSeen = Get-QaJsonText $plantedDef.cell 'seen'
+            $wantSeen = $(if ($cellSeen) { $cellSeen } else { 'opens' })
+            $proof.plantedCells = $pl.Count; $proof.caught = ($pl.Count -eq 1 -and -not $pl[0].pass -and $pl[0].seen -eq $wantSeen)
             $proof.cells = @($proofChecks | Where-Object { $_.PSObject.Properties['grid'] }).Count
             # Every other cell of the proof must come out as in the real matrix run that follows (the planted
             # change must change exactly one cell); the proof's own checks (files, change in place, sign-in of
@@ -331,6 +401,22 @@ try {
         $proof.ok = $proof.ran -and -not $proof.fatal -and $proof.caught -and $proof.otherFailed -eq 0 -and $proof.xmlPutBack
         $proof.why = $(if (-not $proof.ran) { 'it did not run' } elseif ($proof.fatal) { "it broke off ($($proof.fatal))" } elseif (-not $proof.caught) { "the planted cell was not caught ($($proof.plantedCells) planted cell(s))" } elseif ($proof.otherFailed -gt 0) { "$($proof.otherFailed) other cell(s) or check(s) of the proof did not come out as in the real matrix run" } elseif (-not $proof.xmlPutBack) { 'Tests\_site\XML\PageAccess.xml is not the working tree''s file after the run' } else { '' })
         $run['standingProof'] = $proof
+
+        # Step SP3a: the broken-policy proof. Its checks are checks of the run (a failed one fails the run); a proof
+        # that did not run, broke off or has no checks makes the run VOID.
+        $bp = [ordered]@{ ran = $false; fatal = ''; checks = 0; failed = 0; ok = $false; why = '' }
+        $bf = Join-Path $dir 'checks-broken.json'
+        if (Test-Path -LiteralPath $bf) {
+            $bc = Get-Content -LiteralPath $bf -Raw | ConvertFrom-Json
+            $brokenChecks = @($bc.checks | ForEach-Object { $_.id = "b$($_.id)"; $_.pack = 'access-matrix (broken-policy proof)'; $_ })
+            $bp.ran = $true; $bp.fatal = "$($bc.fatal)"
+            if ($bc.packs -and @($bc.packs | Where-Object { $_.error }).Count -gt 0) { $bp.fatal = (@($bc.packs | Where-Object { $_.error })[0]).error }
+            $bp.checks = $brokenChecks.Count; $bp.failed = @($brokenChecks | Where-Object { -not $_.pass }).Count
+            $checks = @($checks) + $brokenChecks
+        }
+        $bp.ok = $bp.ran -and -not $bp.fatal -and $bp.checks -gt 0
+        $bp.why = $(if (-not $bp.ran) { 'it did not run' } elseif ($bp.fatal) { "it broke off ($($bp.fatal))" } elseif ($bp.checks -eq 0) { 'it recorded no check' } else { '' })
+        $run['brokenPolicyProof'] = $bp
     }
 
     $real = @($checks | Where-Object { -not $_.planted })
@@ -356,6 +442,10 @@ try {
     elseif ($matrix -and -not $proof.ok) {
         $run.result = 'VOID'; $exitCode = 3
         $run.summary = "The access matrix's standing proof failed: $($proof.why). The matrix cannot be trusted in this run; no result counts. Tell Claude."
+    }
+    elseif ($matrix -and -not $bp.ok) {
+        $run.result = 'VOID'; $exitCode = 3
+        $run.summary = "The broken-policy proof of the access matrix did not complete: $($bp.why). No result counts. Tell Claude."
     }
     elseif ($broken.Count -gt 0) {
         $run.result = 'VOID'; $exitCode = 3
@@ -515,13 +605,18 @@ try {
     }
     if ($proof) {
         $md.Add('## Standing proof of the access matrix'); $md.Add('')
-        $md.Add("Before the matrix, the runner added ``$($plantedDef.addRole)`` to the entry of $($plantedDef.page) in ``Tests\_site\XML\PageAccess.xml`` only (never in the working tree), ran $(if ($ProofFullMatrix) { 'every row' } else { 'the rows ' + (@($plantedDef.rows) -join ' and ') }) for every column ($($proof.cells) cells) and put the working tree's file back. Exactly one cell must fail: $($plantedDef.cell.column) on $($plantedDef.cell.address)."); $md.Add('')
+        $md.Add("Before the matrix, the runner made one change to the entry of $($plantedDef.page) in ``Tests\_site\XML\PageAccess.xml`` only ($(Get-QaPlantedText $plantedDef)) (never in the working tree), ran $(if ($ProofFullMatrix) { 'every row' } else { 'the rows ' + (@($plantedDef.rows) -join ' and ') }) for every column ($($proof.cells) cells) and put the working tree's file back. Exactly one cell must fail: $($plantedDef.cell.column) on $($plantedDef.cell.address)."); $md.Add('')
         $pl = @($proofChecks | Where-Object { $_.planted }) | Select-Object -First 1
         $md.Add("- The planted cell: " + $(if ($pl) { "expected $(Say $pl.expected), seen $(Say $pl.seen): " + $(if (-not $pl.pass) { 'caught' } else { 'NOT caught' }) + $(if ($pl.screenshot) { " ([screenshot]($($pl.screenshot)))" } else { '' }) } else { 'not run' }) + '.')
         $md.Add("- Other cells and checks of the proof that did not come out as in the real matrix run: $($proof.otherFailed)" + $(if ($proof.otherFailed -gt 0) { ' (' + (($proofOthers | Select-Object -First 10 | ForEach-Object { "$($_.id) $($_.title): seen $(Say $_.seen)" }) -join '; ') + ')' } else { '' }) + '. Cells that fail in the real run too (a fault of the site, not of the proof) do not count here.')
         $md.Add("- Tests\_site\XML\PageAccess.xml after the run: " + $(if ($proof.xmlPutBack) { 'the same as the working tree''s file (SHA-256 compared)' } else { 'NOT the working tree''s file' }) + '.')
         $md.Add("- Result: " + $(if ($proof.ok) { 'the proof holds.' } else { "the proof failed ($($proof.why)); the run is VOID." }))
         $md.Add('')
+        if ($bp) {
+            $md.Add('## Broken-policy proof of the access matrix (step SP3a)'); $md.Add('')
+            $md.Add('After the standing proof, the browser part signed in every role while PageAccess.xml was intact; the runner then cut the closing tag off `Tests\_site\XML\PageAccess.xml` only (never the working tree''s file), the browser part checked that the site fails closed, and the runner put the working tree''s file back. Its checks are in "All checks" under "access-matrix (broken-policy proof)" and count as checks of this run.'); $md.Add('')
+            $md.Add("- Checks: $($bp.checks), failed: $($bp.failed)."); $md.Add("- Result: " + $(if ($bp.ok) { 'the proof ran to the end.' } else { "the proof did not complete ($($bp.why)); the run is VOID." })); $md.Add('')
+        }
     }
 
     $md.Add('## New lines in the logs of the site copy'); $md.Add('')

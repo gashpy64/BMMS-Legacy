@@ -44,7 +44,8 @@ function parseArgs(argv) {
   }
   if (!out.results) fail('--results is required');
   // Step WF3a2: the standing proof of the access matrix runs as its own phase, into its own checks file.
-  if (!/^(main|planted|planted-full)$/.test(out.phase)) fail('--phase is main, planted or planted-full');
+  // Step SP3a: the broken-policy proof of the access matrix is the phase "broken", into checks-broken.json.
+  if (!/^(main|planted|planted-full|broken)$/.test(out.phase)) fail('--phase is main, planted, planted-full or broken');
   if (!/^checks(-[a-z]+)?\.json$/.test(out.checksFile)) fail('--checks-file is checks.json or checks-<name>.json');
   for (const p of out.packs) if (!/^[a-z0-9][a-z0-9-]*$/.test(p)) fail('pack names are lower-case letters, digits and hyphens: ' + p);
   return out;
@@ -64,7 +65,7 @@ class Tester {
     this.sessions = new Map();
     this.pack = '';
     this.phase = phase || 'main';
-    this.shotPrefix = this.phase === 'main' ? '' : 'p';
+    this.shotPrefix = this.phase === 'main' ? '' : (this.phase === 'broken' ? 'b' : 'p');
     this.siteDir = path.resolve(SITE_DIR);
     this.repo = path.resolve(TESTS, '..');
     // Step LR1: the page access log is one file per month, App_Data\PageAccessLog-yyyy-MM.txt

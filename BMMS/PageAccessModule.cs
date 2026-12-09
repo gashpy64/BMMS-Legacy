@@ -35,21 +35,36 @@ namespace BMMS.Security
     ///   3. The user's role (Session["RoleCode"]) must be listed for the page.
     ///      A page that is not in the policy at all is treated as not allowed.
     ///
-    /// Mode (attribute on the root element of PageAccess.xml):
-    ///   LogOnly - nothing is blocked for role reasons; each request that WOULD be
-    ///             denied is written to the page access log (App_Data\PageAccessLog-yyyy-MM.txt,
-    ///             one file per month since step LR1). Use this first.
-    ///   Enforce - denied requests get an "Access denied" page (HTTP 403).
-    /// The login requirement in step 2 applies in both modes.
+    /// Mode (attribute on the root element of PageAccess.xml): it must be "Enforce". A refused request gets the
+    /// "Access denied" page (HTTP 403) and a DENIED line in the page access log (App_Data\PageAccessLog-yyyy-MM.txt,
+    /// one file per month since step LR1). Step SP3a: the LogOnly mode of before (log, block nothing) is gone; any
+    /// other value, or none, counts as a policy that could not be read.
     ///
     /// The policy file is cached and reloaded automatically when it changes.
-    /// If it cannot be read, only the login requirement is applied and the
-    /// problem is written to the log.
+    /// Step SP3a: fail closed. If the file is missing, cannot be read, is not valid XML or its mode is not Enforce, the
+    /// sign-in page, Logout and the error page still open (a fixed list in this class, so the sign-in page does not
+    /// send itself to itself), every other page gets "Access denied" (a DENIED line with the reason "policy not
+    /// loaded"), and one POLICY-NOT-LOADED line is written per load attempt. The failed load is kept for at most
+    /// 30 seconds (less when the file changes), then the file is read again.
+    /// Every page that is not open to every signed-in user also calls RequireRole with its roles written in its code
+    /// (since step SP3a for all of them), so a page never relies on PageAccess.xml alone.
     /// </summary>
     public class PageAccessModule : IHttpModule
     {
         private const string CacheKey = "BMMS.PageAccess.Policy";
         private static readonly object LogLock = new object();
+        // Step SP3a: one load of the policy at a time, so a failed load writes one POLICY-NOT-LOADED line per attempt
+        private static readonly object LoadLock = new object();
+
+        // Step SP3a: how long a failed load is kept before the file is read again
+        private const int FailedLoadSeconds = 30;
+
+        // Step SP3a: the public pages when the policy could not be read (the same three as the <public> list of
+        // PageAccess.xml), so a visitor still reaches the sign-in page; nothing else opens in that state
+        private static readonly string[] FallbackPublicPages = { "Default.aspx", "Logout.aspx", "Error/ErrorPage.aspx" };
+
+        // Step SP3a: the reason of the DENIED line while the policy is not loaded
+        private const string PolicyNotLoadedReason = "policy not loaded (PageAccess.xml missing, unreadable or not mode Enforce)";
 
         /// <summary>
         /// Step RA1d: the session key of the department set taken at sign-in (UserAccessState.DepartmentSet),
@@ -80,8 +95,7 @@ namespace BMMS.Security
 
         private sealed class Policy
         {
-            public bool Enforce;
-            public string LoadError;
+            public string LoadError;   // Step SP3a: null when the file was read and its mode is Enforce
             public readonly HashSet<string> PublicPages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             public readonly Dictionary<string, string[]> Pages = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
         }
@@ -110,6 +124,9 @@ namespace BMMS.Security
             Policy policy = GetPolicy(ctx);
 
             if (policy.PublicPages.Contains(page))
+                return;
+            // Step SP3a: the policy could not be read; the fixed list keeps the sign-in page, Logout and the error page open
+            if (policy.LoadError != null && IsFallbackPublic(page))
                 return;
 
             // --- 1. must be logged in: a UserId in the session (step UN2) ---------------
@@ -140,6 +157,13 @@ namespace BMMS.Security
                     EndSession(app, ctx, page, endReason, status);
                     return;
                 }
+                // Step SP3a: fail closed, ChangePasswordFirst included
+                if (policy.LoadError != null)
+                {
+                    Log(ctx, "DENIED", page, string.Empty, PolicyNotLoadedReason);
+                    Deny(app, ctx);
+                    return;
+                }
                 if (!string.Equals(page, ChangePasswordFirstPage, StringComparison.OrdinalIgnoreCase))
                     RedirectTo(app, ctx, "~/" + ChangePasswordFirstPage);
                 return;
@@ -151,9 +175,12 @@ namespace BMMS.Security
                 return;
             }
 
+            // Step SP3a: fail closed. Before this step a policy that could not be read let every signed-in request through
+            // (one POLICY-NOT-LOADED line per request); that line is now written once per load attempt (GetPolicy)
             if (policy.LoadError != null)
             {
-                Log(ctx, "POLICY-NOT-LOADED", page, "", policy.LoadError);
+                Log(ctx, "DENIED", page, ctx.Session["RoleCode"] as string ?? string.Empty, PolicyNotLoadedReason);
+                Deny(app, ctx);
                 return;
             }
 
@@ -169,12 +196,6 @@ namespace BMMS.Security
                 ? "role not allowed (allowed: " + string.Join(",", allowed) + ")"
                 : "page is not in PageAccess.xml";
 
-            if (!policy.Enforce)
-            {
-                Log(ctx, "WOULD-DENY", page, role, reason);
-                return;
-            }
-
             Log(ctx, "DENIED", page, role, reason);
             Deny(app, ctx);
         }
@@ -182,8 +203,9 @@ namespace BMMS.Security
         /// <summary>
         /// Step RA1a: a second check inside a page (and before an action) that only some roles may use.
         /// The role is read from the database by the session's UserId, not from Session["RoleCode"], so it
-        /// also holds when PageAccess.xml is in LogOnly mode, for a session opened before a deployment and
-        /// for a role changed during the session. When the user is not an active user with one of the
+        /// also holds when PageAccess.xml allows more than the page, for a session opened before a deployment
+        /// and for a role changed during the session. (Until step SP3a it also held when PageAccess.xml was in
+        /// LogOnly mode; that mode is gone.) When the user is not an active user with one of the
         /// roles, the request gets the same "Access denied" page (HTTP 403) as the module, is written to
         /// the log as DENIED-PAGE, and ends here (Response.End): no event handler of the page runs.
         /// Call it outside any try/catch, as the first line of Page_Load and of the action handler.
@@ -290,6 +312,15 @@ namespace BMMS.Security
             {
                 if (r == "*") return true;
                 if (string.Equals(r, role, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
+        private static bool IsFallbackPublic(string page)
+        {
+            foreach (string p in FallbackPublicPages)
+            {
+                if (string.Equals(p, page, StringComparison.OrdinalIgnoreCase)) return true;
             }
             return false;
         }
@@ -541,16 +572,55 @@ namespace BMMS.Security
             Policy cached = ctx.Cache[CacheKey] as Policy;
             if (cached != null) return cached;
 
-            Policy p = new Policy();
-            string file = ctx.Server.MapPath("~/XML/PageAccess.xml");
+            // Step SP3a: one load at a time; a request that waited takes the result of the load before it
+            lock (LoadLock)
+            {
+                cached = ctx.Cache[CacheKey] as Policy;
+                if (cached != null) return cached;
 
+                string file = ctx.Server.MapPath("~/XML/PageAccess.xml");
+                Policy p = LoadPolicy(file);
+
+                if (p.LoadError == null)
+                {
+                    ctx.Cache.Insert(CacheKey, p, new CacheDependency(file));
+                }
+                else
+                {
+                    // Step SP3a: kept for at most FailedLoadSeconds, and dropped at once when the file is put back or changed,
+                    // so the file is read again; one POLICY-NOT-LOADED line per attempt, not one per request.
+                    // NotRemovable: memory pressure cannot drop it early (which would log a line per request)
+                    CacheDependency dependency = null;
+                    try { dependency = new CacheDependency(file); }
+                    catch (Exception) { dependency = null; }
+                    ctx.Cache.Insert(CacheKey, p, dependency, DateTime.UtcNow.AddSeconds(FailedLoadSeconds), Cache.NoSlidingExpiration,
+                        CacheItemPriority.NotRemovable, null);
+                    Log(ctx, "POLICY-NOT-LOADED", "XML/PageAccess.xml", string.Empty,
+                        p.LoadError + "; every page but the sign-in page, Logout and the error page is refused; read again within "
+                        + FailedLoadSeconds + " seconds");
+                }
+                return p;
+            }
+        }
+
+        // Step SP3a: reads the policy file; LoadError set (and nothing else used) when it is missing, unreadable, not valid
+        // XML, or its mode is not Enforce
+        private static Policy LoadPolicy(string file)
+        {
+            Policy p = new Policy();
             try
             {
                 XmlDocument doc = new XmlDocument();
+                doc.XmlResolver = null;
                 doc.Load(file);
                 XmlElement root = doc.DocumentElement;
 
-                p.Enforce = string.Equals(root.GetAttribute("mode"), "Enforce", StringComparison.OrdinalIgnoreCase);
+                string mode = root.GetAttribute("mode");
+                if (!string.Equals(mode, "Enforce", StringComparison.OrdinalIgnoreCase))
+                {
+                    p.LoadError = "mode is \"" + (mode.Length > 40 ? mode.Substring(0, 40) : mode) + "\", not \"Enforce\"";
+                    return p;
+                }
 
                 foreach (XmlNode n in root.SelectNodes("public/page"))
                     p.PublicPages.Add(NormalizePath(((XmlElement)n).GetAttribute("path")));
@@ -565,14 +635,8 @@ namespace BMMS.Security
             }
             catch (Exception ex)
             {
-                p.LoadError = ex.Message;
+                p.LoadError = ex.GetType().Name + ": " + ex.Message;
             }
-
-            if (p.LoadError == null)
-                ctx.Cache.Insert(CacheKey, p, new CacheDependency(file));
-            else
-                ctx.Cache.Insert(CacheKey, p, null, DateTime.UtcNow.AddSeconds(30), Cache.NoSlidingExpiration);
-
             return p;
         }
 

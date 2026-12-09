@@ -56,6 +56,10 @@ namespace BMMS.Master
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone
+            BMMS.Security.PageAccessModule.RequireRole("controller", "executive");
+
             Common.InitSetup(className);
 
             // Step UN6d: Submit and the read-only line by role, on every request. Step FU1: Submit only while the list

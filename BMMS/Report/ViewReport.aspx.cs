@@ -19,6 +19,10 @@ namespace BMMS.Report
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone; the narrowing for Management below follows
+            BMMS.Security.PageAccessModule.RequireRole("controller", "manager", "mgmt");
+
             // Step RA1b: Management may open only its own report kinds (Minutes, Followup, Followup Summary), fail
             // closed: for a user whose role in the database is mgmt, a missing, empty or unknown Session["ViewReportKind"]
             // (set by Reports.aspx and Followup.aspx on Generate), and the agenda PDF (?pdf=1), are refused. Page_Load

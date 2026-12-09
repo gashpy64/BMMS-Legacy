@@ -19,6 +19,10 @@ namespace BMMS.Master
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone
+            BMMS.Security.PageAccessModule.RequireRole("admin", "controller");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -258,6 +262,9 @@ namespace BMMS.Master
         #region btnSave_Click
         protected void btnSave_Click(object sender, EventArgs e)
         {
+            // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("admin", "controller");
+
             if (PageValidation())
             {
                 CommitteeMemberMgr myCommitteeMemberMgr = new CommitteeMemberMgr();
@@ -359,6 +366,9 @@ namespace BMMS.Master
         #region grvCommitteeMember_RowCommand
         protected void grvCommitteeMember_RowCommand(object sender, GridViewCommandEventArgs e)
         {
+            // Step SP3a: checked again before the row command (Delete among them), outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("admin", "controller");
+
             try
             {
                 if (e.CommandName == "EditRec")

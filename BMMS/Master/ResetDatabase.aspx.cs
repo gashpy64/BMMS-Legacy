@@ -40,10 +40,9 @@ namespace BMMS.Master
                 HttpContext.Current.Response.Redirect("~/", true);
             }
 
-            if (!IsAdministrator())
-            {
-                DenyAccess();
-            }
+            // Step SP3a: Admin only, the role read from the database (RequireRole: the "Access denied" page, a DENIED-PAGE
+            // line, the request ended); before this step the session role was compared and a plain text was answered
+            BMMS.Security.PageAccessModule.RequireRole("admin");
         }
         #endregion
 
@@ -57,8 +56,6 @@ namespace BMMS.Master
 
             if (!IsPostBack)
             {
-                btnResetDatabase.Visible = IsAdministrator();
-
                 try
                 {
                     string databaseName = Utilities.GetDatabaseName();
@@ -87,12 +84,8 @@ namespace BMMS.Master
         protected void btnResetDatabase_Click(object sender, EventArgs e)
         {
             // Defence in depth. Page_Init already refuses the request, but a destructive
-            // action should never rest on a single check.
-            if (!IsAdministrator())
-            {
-                DenyAccess();
-                return;
-            }
+            // action should never rest on a single check. Step SP3a: RequireRole, outside any try
+            BMMS.Security.PageAccessModule.RequireRole("admin");
 
             MsgHide();
 
@@ -167,29 +160,6 @@ namespace BMMS.Master
 
             grvFiles.DataSource = dt;
             grvFiles.DataBind();
-        }
-        #endregion
-
-        #region IsAdministrator
-        private static bool IsAdministrator()
-        {
-            object role = HttpContext.Current.Session["RoleCode"];
-
-            return role != null
-                && string.Equals(role.ToString().Trim(), "admin", StringComparison.OrdinalIgnoreCase);
-        }
-        #endregion
-
-        #region DenyAccess
-        private static void DenyAccess()
-        {
-            HttpContext context = HttpContext.Current;
-
-            context.Response.Clear();
-            context.Response.StatusCode = 403;
-            context.Response.StatusDescription = "Forbidden";
-            context.Response.Write("Access denied.");
-            context.Response.End();
         }
         #endregion
 

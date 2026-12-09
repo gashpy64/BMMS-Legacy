@@ -2,17 +2,20 @@
 <!--
   BMMS page-access policy, read by BMMS.Security.PageAccessModule.
 
-  mode="LogOnly"  -> nothing is blocked for role reasons; requests that WOULD be denied are
-                     written to App_Data\PageAccessLog.txt. Start here.
-  mode="Enforce"  -> denied requests receive an "Access denied" page (HTTP 403).
-  Being logged in is required for every page not listed under <public>, in both modes.
+  mode="Enforce" is required: a refused request gets the "Access denied" page (HTTP 403) and a
+  DENIED line in App_Data\PageAccessLog-yyyy-MM.txt. Step SP3a: there is no other mode. If this
+  file is missing, cannot be read, is not valid XML or has another mode, only the sign-in page,
+  Logout and the error page open; every other page shows "Access denied" (fail closed).
+  Being logged in is required for every page not listed under <public>.
 
   roles="*" means any logged-in user. Otherwise list role codes separated by commas:
   admin, controller, manager, user, mgmt, executive   (Roles.RoleCode in the database).
   A page that is not listed at all is treated as not allowed.
 
-  This first version is derived from what the menu (MenuUserControl.ascx) shows each role.
-  Items marked CONFIRM are guesses that the log-only trial should settle.
+  Step SP3a: every page with a role list also calls PageAccessModule.RequireRole with the same
+  roles written in its code. A change here must be made in the page code too (the access-matrix
+  test pack compares the two); the access matrix (Tests\packs\access-matrix\expected.csv) is
+  the owner's rule for both.
 -->
 <pageAccess mode="Enforce">
   <public>
