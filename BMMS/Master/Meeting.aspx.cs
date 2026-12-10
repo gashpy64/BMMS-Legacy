@@ -92,7 +92,8 @@ namespace BMMS.Master
                 int CommitteeId = int.Parse(ddlCommitteeSearch.SelectedValue);
 
                 DataTable dtMeeting = new DataTable();
-                dtMeeting = MeetingMgr.GetMeetingByCommitteeId(CommitteeId);
+                // Step MD1: the meetings of the committee with the use counts, IsPastMeeting and CanDelete (step 68)
+                dtMeeting = MeetingMgr.GetMeetingListForMaster(CommitteeId);
 
                 ViewState["DataTable"] = dtMeeting;
                 BindGridView();
@@ -123,6 +124,20 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step MD1: a past meeting, or a meeting in use, shows Delete greyed out with the reason
+                    // (spr_GetMeetingListForMaster, step 68, in the order of the delete procedure); visual only,
+                    // spr_DeleteMeetingByMeetingId still refuses (Reason 20 or 21)
+                    DataRowView drv = (DataRowView)e.Row.DataItem;
+                    if (GridDelete.InUse(drv))
+                    {
+                        Button btnDelete = (Button)e.Row.FindControl("btnDelete");
+                        if (GridDelete.Count(drv, "IsPastMeeting") == "1")
+                            GridDelete.Disable(btnDelete, "Past meeting: it cannot be deleted");
+                        else
+                            GridDelete.Disable(btnDelete, GridDelete.Reason(drv,
+                                "MeetingMemberUseCount", "meeting member", "AgendaUseCount", "agenda item", "AttendanceUseCount", "attendance"));
+                    }
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
 

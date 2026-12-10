@@ -85,7 +85,8 @@ namespace BMMS.Master
                 int _intCommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
 
                 DataTable dtCommitteeMember = new DataTable();
-                dtCommitteeMember = CommitteeMemberMgr.GetCommitteeMemberByCommitteeId(_intCommitteeId, -1);
+                // Step MD1: the list of all members of the committee with the use count and CanDelete (step 68)
+                dtCommitteeMember = CommitteeMemberMgr.GetCommitteeMemberForUnTag(_intCommitteeId);
 
                 ViewState["DataTable"] = dtCommitteeMember;
                 BindGridView();
@@ -186,6 +187,13 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step MD1: a committee member with attendance for the committee shows Delete greyed out with the reason
+                    // (spr_GetCommitteeMemberForUnTag, step 68); visual only, the delete procedure still refuses (Reason 21)
+                    DataRowView drv = (DataRowView)e.Row.DataItem;
+                    if (GridDelete.InUse(drv))
+                        GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
+                            GridDelete.Reason(drv, "AttendanceUseCount", "attendance"));
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
 

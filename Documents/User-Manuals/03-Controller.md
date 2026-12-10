@@ -853,6 +853,8 @@ Steps:
 2. To change a member, press Edit on its row, change the boxes and press Update. If you choose no new file under Photo
    Path or Resume Path, the file saved before stays.
 3. To delete a member, press Delete on its row and answer OK to "Delete this member? This cannot be undone.".
+   Delete is greyed on the row of a member that is in use. Hold the pointer on it to see why, for example
+   "In use on 2 committee member rows and 1 meeting chairman row: it cannot be deleted".
 4. Cancel closes the form without saving.
 
 After Save, Update or Delete the list is shown again with the message above it.
@@ -870,7 +872,7 @@ Messages and what to do:
 - "Date of Join should not be greater than current date", "Date of Join should be greater than Date of Birth" and
   "Date of Relieving should be greater than Date of Join": choose another date. The form stays open.
 - "Record Deleted Successfully": the member was deleted.
-- "You cannot delete this record, because it has references.": the member is in use, so it cannot be deleted.
+- "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
 
 Notes: tag a member to a committee on Committee Member Tag / UnTag, and to a meeting on Meeting - Member Tag / UnTag.
 
@@ -909,6 +911,8 @@ Steps:
 1. To add a committee, press Add, fill in the boxes and press Save.
 2. To change a committee, press Edit on its row, change the boxes and press Update.
 3. To delete a committee, press Delete on its row and answer OK to "Delete this committee? This cannot be undone.".
+   Delete is greyed on the row of a committee that is in use. Hold the pointer on it to see why, for example
+   "In use on 3 meeting rows and 5 committee member rows: it cannot be deleted".
 4. Cancel closes the form without saving.
 
 After Save, Update or Delete the list is shown again with the message above it.
@@ -938,9 +942,11 @@ Messages and what to do:
 - "Meeting starting no must be greater than zero.": type 1 or more in Meeting Start No.
 - "Record deleted successfully.": the committee was deleted.
 - "This is a master record, so you cannot delete it.": this committee is a master record and cannot be deleted.
-- "You cannot delete this record, because it has references.": the committee is in use, so it cannot be deleted.
+- "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
 
 ![Committee Master, the list of the committees](images/controller-committee-master-list.png)
+
+[Screenshot: Committee Master, Delete greyed on a committee in use, with its tooltip (file controller-committee-master-in-use.png) - supplied by Gashpy Software]
 
 ### Committee Member Tag / UnTag
 
@@ -981,6 +987,8 @@ Steps:
    fee if one applies, and press Save.
 3. To change a row, press Edit on it, change the boxes and press Update.
 4. To take a member off the committee, press Delete on the row and answer OK to "Remove this member from the committee?".
+   Delete is greyed on the row of a member whose attendance is recorded for this committee. Hold the pointer on it to
+   see why, for example "In use on 1 attendance row: it cannot be deleted".
 5. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -999,7 +1007,7 @@ Messages and what to do:
 - "The meeting or member no longer exists. Reload the page.": reload the page.
 - "Record Not Saved": the row was not saved. Try again.
 - "Record Deleted Successfully": the row was deleted.
-- "You cannot delete this record, because it has references.": the row is in use, so it cannot be deleted.
+- "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
 
 Notes: a meeting can be added for a committee only after members are tagged to it.
 
@@ -1036,15 +1044,19 @@ Steps:
 2. To add a meeting, press Add, fill in the boxes and press Save.
 3. To change a meeting, press Edit on its row, change the boxes and press Update.
 4. To delete a meeting, press Delete on its row and answer OK to "Delete this meeting? This cannot be undone.".
+   Delete is greyed on the row of a meeting that cannot be deleted. Hold the pointer on it to see why:
+   "Past meeting: it cannot be deleted", or the rows that use it, for example "In use on 4 meeting member rows
+   and 2 agenda item rows: it cannot be deleted".
 5. Cancel closes the form without saving.
 
 After Save, Update or Delete the list is shown again with the message above it.
 
 A meeting is open for change for the whole of its Meeting Date and closed from the next day. While it is open you can
-Edit and Delete it. After that BMMS refuses both with "The meeting date has passed, so this meeting can no longer be
-edited or deleted." The Meeting Time does not matter for this rule. When attendance is recorded for the meeting, the
+Edit and Delete it. After that Delete is greyed on its row ("Past meeting: it cannot be deleted"), and Edit is refused
+with "The meeting date has passed, so this meeting can no longer be edited or deleted." The Meeting Time does not
+matter for this rule. When attendance is recorded for the meeting, the
 Meeting Date box is greyed and has no calendar picture; the Venue, the time and the other details can still be changed.
-Delete is refused when the meeting is in use (it has members, agenda items or attendance).
+Delete is also greyed when the meeting is in use (it has members, agenda items or attendance).
 
 When a meeting is saved, BMMS sends a mail "Meeting ([Meeting No]) has been Created" for a new meeting and "Meeting
 ([Meeting No]) has been Updated" for a change. The mail lists the Meeting No, Committee Name, Place, Venue, Meeting
@@ -1079,8 +1091,7 @@ Messages and what to do:
   details can still be changed.": BMMS shows it when you open such a meeting with Edit.
 - "The meeting date has passed, so this meeting can no longer be edited or deleted.": the meeting is closed for change.
 - "Record Deleted Successfully": the meeting was deleted.
-- "You cannot delete this record, because it has references.": the meeting has members, agenda items or attendance, so
-  it cannot be deleted.
+- "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
 - "The meeting could not be deleted. The error is in the error log.": nothing was deleted. The details are kept in the
   error log, which your organisation's BMMS support can read.
 - "The meeting or member no longer exists. Reload the page.": reload the page.
@@ -1120,7 +1131,10 @@ Steps:
 1. Choose the committee in "Committee Name", then the meeting in "Meeting No". The members of the meeting are listed.
 2. To add a member, press Add, choose the Member Name and the Member Type, and press Save.
 3. To change a row, press Edit on it, change the boxes and press Update.
-4. To delete a row, press Delete on it and answer OK to "Remove this member from the meeting?".
+4. To delete a row, press Delete on it and answer OK to "Remove this member from the meeting?". Delete is greyed on
+   the row of a member whose attendance is recorded. Hold the pointer on it to see why, for example
+   "In use on 1 attendance row: it cannot be deleted". When the minutes of the meeting are finalized, Delete is greyed on
+   every row and the pointer shows the minutes message instead; that comes first.
 5. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -1135,14 +1149,14 @@ Messages and what to do:
 - "Successfully Saved": the row was saved. The list is shown again.
 - "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.": BMMS shows
   it when you choose such a meeting. Add is greyed, and Edit and Delete are greyed on every row. Nothing can be changed.
-- "This member's attendance is recorded for the meeting, so they cannot be removed.": the attendance of this member is
-  recorded, so you cannot delete the row.
+- "This member's attendance is recorded for the meeting, so they cannot be removed.": the attendance of this member was
+  recorded after the list was shown. Nothing was deleted.
 - "The member type [member type] cannot be used here: it is inactive or belongs to the other tagging page. Reload the
   page and choose another type.": choose another Member Type.
 - "The meeting or member no longer exists. Reload the page.": reload the page.
 - "Record Not Saved": the row was not saved. Try again.
 - "Record Deleted Successfully": the row was deleted.
-- "You cannot delete this record, because it has references.": the row is in use, so it cannot be deleted.
+- "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
 
 ![Meeting Member Tagging, a committee and a meeting chosen](images/controller-meeting-member-tag-list.png)
 
@@ -1748,7 +1762,7 @@ A member who is not in the Member Name list yet is added on "Member Master" firs
 2. Press Add. BMMS fills in the Meeting No. Fill in Place, Venue, Meeting Date, Meeting Time and Agenda Submission Date.
 3. Press Save. BMMS says "Successfully Saved" and sends the mail of the new meeting. The Dashboard shows the meeting as "Open for submission".
 
-You can change or delete a meeting for the whole of its Meeting Date; after that BMMS refuses both. See "Meeting Master" under "Screens" for the fields and the messages.
+You can change or delete a meeting for the whole of its Meeting Date; after that Edit is refused and Delete is greyed. A meeting with members, agenda items or attendance cannot be deleted either. See "Meeting Master" under "Screens" for the fields and the messages.
 
 ### Tag the meeting members
 

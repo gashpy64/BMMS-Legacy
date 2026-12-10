@@ -104,6 +104,13 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step MD1: a designation in use shows Delete greyed out with the reason (spr_GetDesignation, step 68);
+                    // visual only, spr_DeleteDesignationByDesignationId still refuses (Reason 21)
+                    DataRowView drv = (DataRowView)e.Row.DataItem;
+                    if (GridDelete.InUse(drv))
+                        GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
+                            GridDelete.Reason(drv, "UserUseCount", "user", "MemberUseCount", "member"));
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
 

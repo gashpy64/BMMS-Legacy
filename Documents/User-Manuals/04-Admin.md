@@ -583,6 +583,8 @@ Steps:
 1. To add a department, press Add, fill in the boxes and press Save.
 2. To change a department, press Edit on its row, change the boxes and press Update.
 3. To delete a department, press Delete on its row and answer OK to "Delete this department? This cannot be undone.".
+   Delete is greyed on the row of a department that is in use. Hold the pointer on it to see why, for example
+   "In use on 3 agenda item rows and 1 user row: it cannot be deleted". Make such a department inactive instead.
 4. Cancel closes the form without saving.
 
 After Save, Update or Delete the list is shown again with the message above it.
@@ -598,16 +600,18 @@ Messages and what to do:
   another name.
 - "Record Deleted Successfully": the department was deleted.
 - "This department cannot be deleted: it is mapped to [names]. Remove it from them in User Master first, or make it
-  inactive.": some users still have the department. Remove it from them in User Master, or change the Status of the
-  department to InActive.
-- "This department cannot be deleted: it is used in the department history of users. Make it inactive instead.": change
+  inactive.": a user was given the department after the list was shown. Remove it from them in User Master, or change
   the Status of the department to InActive.
-- "You cannot delete this record, because it has references.": the department is in use. Make it inactive instead.
+- "This department cannot be deleted: it is used in the department history of users. Make it inactive instead.": the department went
+  into the history of a user after the list was shown. Change the Status of the department to InActive.
+- "You cannot delete this record, because it has references.": nothing was deleted; the department became in use after the list was shown, so BMMS still refused the delete. Make it inactive instead.
 - The messages of a save are in "Saving a department" below.
 
 Notes: the other screens offer only the active departments.
 
 ![Department Master, the list of the departments](images/admin-department-master-list.png)
+
+[Screenshot: Department Master, Delete greyed on a department in use, with its tooltip (file admin-department-master-in-use.png) - supplied by Gashpy Software]
 
 #### Saving a department
 
@@ -757,6 +761,8 @@ Steps:
 1. To add a designation, press Add, type the Designation Name and press Save.
 2. To change a designation, press Edit on its row, change the boxes and press Update.
 3. To delete a designation, press Delete on its row and answer OK to "Delete this designation? This cannot be undone.".
+   Delete is greyed on the row of a designation that is in use. Hold the pointer on it to see why, for example
+   "In use on 2 user rows and 1 member row: it cannot be deleted".
 4. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -768,7 +774,7 @@ Messages and what to do:
 - "Duplicate Designation not allowed": another designation has this name (capital letters make no difference). Choose
   another name.
 - "Record Deleted Successfully": the designation was deleted.
-- "You cannot delete this record, because it has references.": the designation is in use, so it cannot be deleted.
+- "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
 
 Notes: Member Master and User Master offer only the active designations. To stop offering a designation, change its
 Status to InActive.
@@ -865,6 +871,8 @@ Steps:
 1. To add a subject type, press Add, fill in the boxes and press Save.
 2. To change a subject type, press Edit on its row, change the boxes and press Update.
 3. To delete a subject type, press Delete on its row and answer OK to "Delete this subject type? This cannot be undone.".
+   Delete is greyed on the row of a subject type that is in use. Hold the pointer on it to see why, for example
+   "In use on 4 agenda item rows: it cannot be deleted".
 4. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -879,7 +887,7 @@ Messages and what to do:
 - "Duplicate Subject Type not allowed": another subject type has this name (capital letters make no difference). Choose
   another name.
 - "Record Deleted Successfully": the subject type was deleted.
-- "You cannot delete this record, because it has references.": the subject type is in use, so it cannot be deleted.
+- "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
 
 ![Subject Type Master, the list of the subject types](images/admin-subject-type-list.png)
 
@@ -909,6 +917,8 @@ Steps:
 1. To add a decision type, press Add, type the Decision Type Name and press Save.
 2. To change a decision type, press Edit on its row, change the boxes and press Update.
 3. To delete a decision type, press Delete on its row and answer OK to "Delete this decision type? This cannot be undone.".
+   Delete is greyed on the row of a decision type that is in use. Hold the pointer on it to see why, for example
+   "In use on 1 minutes row: it cannot be deleted".
 4. Cancel closes the form without saving.
 
 Messages and what to do:
@@ -920,7 +930,7 @@ Messages and what to do:
 - "Duplicate Decision Type not allowed": another decision type has this name (capital letters make no difference).
   Choose another name.
 - "Record Deleted Successfully": the decision type was deleted.
-- "You cannot delete this record, because it has references.": the decision type is in use, so it cannot be deleted.
+- "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
 
 Notes: Update Minutes offers only the active decision types. To stop offering a decision type, change its Status to
 InActive.
@@ -1155,7 +1165,7 @@ When you change the Department, the Reporting Person is set to "- Select -" and 
 2. To add one, press Add, fill in the boxes and press Save. To change one, press Edit on its row, change the boxes and press Update.
 3. The list is shown again with the message above it.
 
-A department, designation, member type or decision type that is in use cannot be deleted: change its Status to InActive instead. See "Department Master", "Designation Master", "Member Type", "Subject Type" and "Decision Type" under "Screens".
+A department, designation, member type, subject type or decision type that is in use cannot be deleted: Delete is greyed on its row (hold the pointer on it to see why). Change its Status to InActive instead. See "Department Master", "Designation Master", "Member Type", "Subject Type" and "Decision Type" under "Screens".
 
 ### Set "Department without an active Manager"
 
@@ -1244,7 +1254,7 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
 | "Not saved: the User ID must have 1 to 12 characters, with no spaces, full stops or semicolons. Nothing was changed." | The User ID is empty, too long, or has a space, a full stop or a semicolon. | Correct the User ID and save again. |
 | A user cannot sign in: "The user ID or password is not correct. After 5 failed tries in a row, sign-in is paused for 15 minutes." | The user typed a wrong User ID or password, or sign-in to the account is paused after 5 failed tries in a row. Reset Password shows the line "Sign-in : Paused ..." while it lasts. | The user waits 15 minutes, or you reset the password on Reset Password: that ends the pause, and the user chooses a new password at the next sign-in. |
 | "This user cannot be deleted: these users have them as reporting person, or were created or last updated by them: [names]." or "This user cannot be deleted because they have history: [history]." or "You cannot delete this record, because it has references." | The user is still named for other users, or has history, or is in use. | Deactivate the user instead. See "Deactivate or activate a user" under "Tasks by goal". |
-| "This department cannot be deleted: it is mapped to [names]. Remove it from them in User Master first, or make it inactive." or "This department cannot be deleted: it is used in the department history of users. Make it inactive instead." | Some users still have the department, or it is used in the department history of users. | Remove the department from those users in User Master, or change the Status of the department to InActive. |
+| "This department cannot be deleted: it is mapped to [names]. Remove it from them in User Master first, or make it inactive." or "This department cannot be deleted: it is used in the department history of users. Make it inactive instead." | A user was given the department, or it went into the department history of users, after the list was shown. While users have the department or it is in their history, Delete is greyed on its row (hold the pointer on it to see why). | Remove the department from those users in User Master, or change the Status of the department to InActive. |
 | "The password was reset to the default password, but the mail could not be sent. The error is in the error log. The user chooses a new password at the next sign-in." | The password was reset, but the mail did not go out. | Tell your organisation's BMMS support; the details are kept in the error log, which they can read. Tell the user the default password (see "Reset Password" under "Screens"). |
 | "User Name and Password go together: fill both, or leave both empty for a mail server without login" (SMTP Configuration) | Only one of the two boxes is filled in. | Fill in both boxes, or empty both. |
 | "Invalid E-Mail Id" (SMTP Configuration) | From Mail Id must be one plain address. A name with an address in angle brackets, or several addresses, are refused. | Type one plain address in From Mail Id. |

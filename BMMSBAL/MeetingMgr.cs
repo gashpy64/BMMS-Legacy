@@ -525,6 +525,14 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region GetMeetingListForMaster
+        // Step MD1: the Meeting Master list with the use counts, IsPastMeeting and CanDelete (database step 68)
+        public static DataTable GetMeetingListForMaster(int CommitteeId)
+        {
+            return MeetingDB.GetMeetingListForMaster(CommitteeId);
+        }
+        #endregion
+
         #region GetMeetingsToActOn
         // Step AF1 (R1 to R3): the meetings of a committee that a finalize or confirm page offers, from the rows of
         // spr_GetMeetingByCommitteeId (View_Meeting gives AgendaStatus and MinutesStatus), in the same order. The

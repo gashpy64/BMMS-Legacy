@@ -188,6 +188,18 @@ namespace BMMSDAL
         }
         #endregion
 
+        #region GetMeetingListForMaster
+        // Step MD1: the meetings of a committee for Meeting Master, with the use counts, IsPastMeeting and CanDelete
+        // (spr_GetMeetingListForMaster, database step 68)
+        public static DataTable GetMeetingListForMaster(int CommitteeId)
+        {
+            SqlParameter[] parameter = new SqlParameter[1];
+            parameter[0] = new SqlParameter("@CommitteeId", CommitteeId);
+
+            return CommonDB.GetDataTable("spr_GetMeetingListForMaster", parameter);
+        }
+        #endregion
+
         #region GetMeetingForController
         public static DataTable GetMeetingForController(int CommitteeId)
         {

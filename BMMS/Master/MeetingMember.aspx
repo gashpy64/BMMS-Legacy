@@ -112,7 +112,8 @@
                 </div>
                 <p class="wb-help">
                     Choose a committee and a meeting to list its members. Click a column heading to sort.
-                    Delete asks for confirmation; a meeting member that is in use cannot be deleted.</p>
+                    Delete asks for confirmation; a meeting member that is in use cannot be deleted.
+                    Its Delete is greyed out; hold the pointer on it to see why.</p>
             </div>
         </asp:Panel>
         <asp:Panel ID="pnlEditMeetingMember" runat="server">

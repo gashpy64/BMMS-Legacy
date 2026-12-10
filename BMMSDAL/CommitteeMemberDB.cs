@@ -140,6 +140,18 @@ namespace BMMSDAL
         }
         #endregion
 
+        #region GetCommitteeMemberForUnTag
+        // Step MD1: all members of a committee for Committee Member Tag / UnTag, with AttendanceUseCount and CanDelete
+        // (spr_GetCommitteeMemberForUnTag, database step 68)
+        public static DataTable GetCommitteeMemberForUnTag(int CommitteeId)
+        {
+            SqlParameter[] parameter = new SqlParameter[1];
+            parameter[0] = new SqlParameter("@CommitteeId", CommitteeId);
+
+            return CommonDB.GetDataTable("spr_GetCommitteeMemberForUnTag", parameter);
+        }
+        #endregion
+
         #region GetCommitteeMemberByMeetingId
         public static DataTable GetCommitteeMemberByMeetingId(int MeetingId)
         {

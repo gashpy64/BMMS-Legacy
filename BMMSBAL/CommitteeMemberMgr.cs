@@ -132,6 +132,14 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region GetCommitteeMemberForUnTag
+        // Step MD1: the Committee Member Tag / UnTag list with AttendanceUseCount and CanDelete (database step 68)
+        public static DataTable GetCommitteeMemberForUnTag(int CommitteeId)
+        {
+            return CommitteeMemberDB.GetCommitteeMemberForUnTag(CommitteeId);
+        }
+        #endregion
+
         #region GetCommitteeMemberByMeetingId
         public static DataTable GetCommitteeMemberByMeetingId(int MeetingId)
         {

@@ -84,7 +84,8 @@
                 </div>
                 <p class="wb-help">
                     Click a column heading to sort. Delete asks for confirmation; a decision type that is
-                    in use cannot be deleted.</p>
+                    in use cannot be deleted.
+                    Its Delete is greyed out; hold the pointer on it to see why.</p>
             </div>
         </asp:Panel>
         <asp:Panel ID="pnlEditDecisionType" runat="server">

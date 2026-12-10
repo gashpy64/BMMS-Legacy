@@ -835,4 +835,58 @@ namespace BMMSBAL
         }
         #endregion
     }
+
+    // Step MD1: Delete on a master grid row, the Member Type way (step 21). The list procedure gives CanDelete and the
+    // use counts (database step 68, BMMS-Fix-MastersInUse-Step68.sql); a row in use shows Delete greyed out with the
+    // reason as its tooltip. Visual only: the delete procedure still checks and refuses with its own message.
+    public static class GridDelete
+    {
+        // True when the list has CanDelete and it is not 1. A list without the column (database step 68 not installed
+        // or rolled back) gives false, so Delete shows on every row as before.
+        public static bool InUse(DataRowView row)
+        {
+            return row != null
+                && row.DataView.Table.Columns.Contains("CanDelete")
+                && Convert.ToInt32(row["CanDelete"]) != 1;
+        }
+
+        // The count of one column as text ("0" when the column is missing or empty)
+        public static string Count(DataRowView row, string column)
+        {
+            if (row == null || !row.DataView.Table.Columns.Contains(column) || row[column] == DBNull.Value)
+                return "0";
+            return Convert.ToInt32(row[column]).ToString();
+        }
+
+        // The in-use reason from the counts: only the counts above 0, each with "row" for 1 and "rows" otherwise,
+        // for example "In use on 2 committee member rows and 1 meeting member row: it cannot be deleted".
+        // Give pairs of column name and what it counts: "AgendaUseCount", "agenda item", "UserUseCount", "user", ...
+        // With no count above 0 the text is "In use: it cannot be deleted".
+        public static string Reason(DataRowView row, params string[] columnAndNoun)
+        {
+            List<string> parts = new List<string>();
+            for (int i = 0; i + 1 < columnAndNoun.Length; i += 2)
+            {
+                int n = Convert.ToInt32(Count(row, columnAndNoun[i]));
+                if (n > 0)
+                    parts.Add(n + " " + columnAndNoun[i + 1] + (n == 1 ? " row" : " rows"));
+            }
+            if (parts.Count == 0)
+                return "In use: it cannot be deleted";
+
+            string list = parts[0];
+            for (int i = 1; i < parts.Count; i++)
+                list += (i == parts.Count - 1 ? " and " : ", ") + parts[i];
+            return "In use on " + list + ": it cannot be deleted";
+        }
+
+        // Delete greyed out (not clickable), the reason as its tooltip; the CSS is .wb-link-btn[disabled]
+        public static void Disable(Button btnDelete, string reason)
+        {
+            if (btnDelete == null)
+                return;
+            btnDelete.Enabled = false;
+            btnDelete.ToolTip = reason;
+        }
+    }
 }

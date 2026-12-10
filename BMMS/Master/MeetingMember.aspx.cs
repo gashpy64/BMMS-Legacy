@@ -224,6 +224,20 @@ namespace BMMS.Master
                         btnDelete.Enabled = false;
                         btnDelete.ToolTip = MeetingChangeReason.MinutesFinalizedMessage;
                     }
+                    else
+                    {
+                        // Step MD1: a meeting member whose attendance is recorded shows Delete greyed out with the reason
+                        // (spr_GetMeetingMemberByMeetingId, step 68); CanDelete is also 0 when the minutes are finalized
+                        // or confirmed, which keeps its own text. Visual only: the delete procedure still refuses (Reason 1 or 2)
+                        DataRowView drv = (DataRowView)e.Row.DataItem;
+                        if (GridDelete.InUse(drv))
+                        {
+                            string attendance = GridDelete.Count(drv, "AttendanceUseCount");
+                            GridDelete.Disable((Button)e.Row.FindControl("btnDelete"), attendance != "0"
+                                ? GridDelete.Reason(drv, "AttendanceUseCount", "attendance")
+                                : MeetingChangeReason.MinutesFinalizedMessage);
+                        }
+                    }
 
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
