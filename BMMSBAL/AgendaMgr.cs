@@ -520,8 +520,13 @@ namespace BMMSBAL
         {
             DataTable dt = AgendaDB.GetAgendaCreationMailId(UserId, DepartmentId);
 
-            if (dt == null || dt.Rows.Count == 0 || !dt.Columns.Contains("Route"))
+            if (dt == null || !dt.Columns.Contains("Route"))
                 throw new InvalidOperationException("spr_GetAgendaCreationMailId returned no row. Run Database/BMMS-Fix-AgendaRouting-Step20.sql.");
+
+            // Step PS1 (BMMS-Fix-ProcedureSweep-Step69.sql): no row at all when the acting user (UserId) is refused;
+            // the callers read that as "no route" (CheckNewItemRoute refuses the save, the mail has no Bcc)
+            if (dt.Rows.Count == 0)
+                return dt;
 
             if (!dt.Columns.Contains("RouteNote"))
                 throw new InvalidOperationException("spr_GetAgendaCreationMailId has no RouteNote column. Run Database/BMMS-Fix-DepartmentApprovers-Step53.sql.");

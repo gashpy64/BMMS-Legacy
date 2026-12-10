@@ -380,8 +380,19 @@ namespace BMMSBAL
         #endregion
 
         #region SaveSendMail
-        public static int SaveSendMail(string Mail_To, string Mail_Subject, string Mail_Body_Text, string Mail_Attachment_Path, int Mail_Send_By)
+        // Step PS1 (BMMS-Fix-ProcedureSweep-Step69.sql): the mail log row is written as the acting user (the session user
+        // of the page that sent the mail). The mail has already gone, so a refusal (Reason 8 or 38: no row written) is
+        // not shown on the page: one error-log line with the procedure, the Reason and the user id only (no address,
+        // no subject). No signed-in user (ActingUserId 0): no call, and the same one error-log line with user id 0.
+        public static void SaveSendMail(string Mail_To, string Mail_Subject, string Mail_Body_Text, string Mail_Attachment_Path, int ActingUserId)
         {
+            if (ActingUserId <= 0)
+            {
+                Utilities.WriteErrorLog("Common", "SaveSendMail",
+                    "spr_SaveSendMail not called: no signed-in user, user id 0. The mail was sent; no log row was written.");
+                return;
+            }
+
             SqlParameter[] parameter = new SqlParameter[5];
             parameter[0] = new SqlParameter("@Mail_To", Mail_To);
             parameter[1] = new SqlParameter("@Mail_Subject", Mail_Subject);
@@ -390,10 +401,30 @@ namespace BMMSBAL
                 parameter[3] = new SqlParameter("@Mail_Attachment_Path", Mail_Attachment_Path);
             else
                 parameter[3] = new SqlParameter("@Mail_Attachment_Path", "-");
-            parameter[4] = new SqlParameter("@Mail_Send_By", Mail_Send_By);
+            parameter[4] = new SqlParameter("@ActingUserId", ActingUserId);
 
-            return CommonDB.ExecuteProcedure("spr_SaveSendMail", parameter);
-
+            // Step PS1 (ux-reviewer Medium, owner 2026-12-11): a database error or a missing step 69 is written to the
+            // error log and not passed on, so the caller still reports the mail (already sent) as sent
+            MeetingChangeResult result;
+            try
+            {
+                result = MeetingChangeResult.FromTable(CommonDB.GetDataTable("spr_SaveSendMail", parameter),
+                    "spr_SaveSendMail", "BMMS-Fix-ProcedureSweep-Step69.sql");
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Utilities.WriteErrorLog("Common", "SaveSendMail",
+                    "spr_SaveSendMail failed: user id " + ActingUserId + ", " + ex.GetType().FullName + ": " + ex.Message
+                    + " The mail was sent; no log row was written.");
+                return;
+            }
+            if (result.Result != 1)
+                Utilities.WriteErrorLog("Common", "SaveSendMail",
+                    "spr_SaveSendMail refused: Reason " + result.Reason + ", user id " + ActingUserId + ". The mail was sent; no log row was written.");
         }
         #endregion
 

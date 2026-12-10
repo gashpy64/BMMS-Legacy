@@ -66,16 +66,20 @@ namespace BMMSBAL
             return AlertDB.GetAlertCount(ActingUserId, out Reason);
         }
 
-        public static int RemoveAlertForUser(int ActingUserId, int AlertUserId)
+        // Step PS1: the result row of step 69 (Result 0 with Reason 8, 38 or 4 when refused)
+        public static MeetingChangeResult RemoveAlertForUser(int ActingUserId, int AlertUserId)
         {
-            return AlertDB.RemoveAlertForUser(ActingUserId, AlertUserId);
+            return MeetingChangeResult.FromTable(AlertDB.RemoveAlertForUser(ActingUserId, AlertUserId),
+                "spr_RemoveAlertForUser", "BMMS-Fix-ProcedureSweep-Step69.sql");
         }
         #endregion
 
         #region UpdateAlertByUserId
-        public static void UpdateAlertByUserId(int UserId, int AlertId)
+        // Step PS1: the acting user's own rows of the alert only (Result 0 with Reason 8, 38 or 4 when refused)
+        public static MeetingChangeResult UpdateAlertByUserId(int ActingUserId, int AlertId)
         {
-            AlertDB.UpdateAlertByUserId(UserId, AlertId);
+            return MeetingChangeResult.FromTable(AlertDB.UpdateAlertByUserId(ActingUserId, AlertId),
+                "spr_UpdateAlertByUserId", "BMMS-Fix-ProcedureSweep-Step69.sql");
         }
         #endregion
 
@@ -87,9 +91,11 @@ namespace BMMSBAL
         #endregion
 
         #region UpdateAlertByMeetingId
-        public static void UpdateAlertByMeetingId(int MeetingId)
+        // Step PS1: only an active Controller (Result 0 with Reason 8, 38 or 4 when refused)
+        public static MeetingChangeResult UpdateAlertByMeetingId(int MeetingId, int ActingUserId)
         {
-            AlertDB.UpdateAlertByMeetingId(MeetingId);
+            return MeetingChangeResult.FromTable(AlertDB.UpdateAlertByMeetingId(MeetingId, ActingUserId),
+                "spr_UpdateAlertByMeetingId", "BMMS-Fix-ProcedureSweep-Step69.sql");
         }
         #endregion        
     }

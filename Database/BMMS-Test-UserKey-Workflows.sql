@@ -268,13 +268,38 @@ BEGIN TRY
     SELECT 'Login audit row written for the user', '1', CAST(COUNT(*) AS VARCHAR(12))
     FROM Audit_Trial_Login WHERE [User_Id] = @Usr AND Login_DateTime >= @Now;
 
-    EXEC spr_AddEditAuditTrailSqlBackup @Backup_File_Name = 'zz-test.bak', @User_Id = @Ctl, @User_IP_Address = '127.0.0.1', @Server_Url = 'zz-test';
+    -- Step 69 (step PS1, BMMS-Fix-ProcedureSweep-Step69.sql): the backup log is written as the acting user, an active
+    -- Admin (Backup Database is an Admin page), and the mail log as the acting user (@ActingUserId replaces @User_Id and
+    -- @Mail_Send_By); both return Result, Reason, ReasonDetail. Before step 69: the old parameters.
+    IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_AddEditAuditTrailSqlBackup')), '') LIKE '%ProcedureSweep-Step69%')
+    BEGIN
+        DECLARE @Adm INT;
+        INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password],
+                           AccountStatus, CreatedOn, CreatedBy, UpdatedOn, UpdatedBy)
+        VALUES ('ZZ workflow admin', @DepartmentId, @DesignationId, NULL, (SELECT RoleId FROM Roles WHERE RoleCode = 'admin'), '',
+                'zzwftestadm', 'not-a-login', 1, @Now, NULL, NULL, NULL);
+        SET @Adm = SCOPE_IDENTITY();
 
-    INSERT INTO @T
-    SELECT 'Backup audit row written for the controller', '1', CAST(COUNT(*) AS VARCHAR(12))
-    FROM Audit_Trail_SqlBackup WHERE [User_Id] = @Ctl;
+        DELETE FROM @R;
+        INSERT INTO @R EXEC spr_AddEditAuditTrailSqlBackup @Backup_File_Name = 'zz-test.bak', @User_IP_Address = '127.0.0.1', @Server_Url = 'zz-test', @ActingUserId = @Adm;
 
-    EXEC spr_SaveSendMail @Mail_To = 'zz@test', @Mail_Subject = 'ZZ workflow test', @Mail_Body_Text = '', @Mail_Attachment_Path = '', @Mail_Send_By = @Mgr;
+        INSERT INTO @T
+        SELECT 'Backup audit row written for the admin [step 69: the acting user, an Admin]', '1 1', CAST(COUNT(*) AS VARCHAR(12)) + ' ' + ISNULL((SELECT CAST(Result AS VARCHAR(4)) FROM @R), '-')
+        FROM Audit_Trail_SqlBackup WHERE [User_Id] = @Adm;
+
+        DELETE FROM @R;
+        INSERT INTO @R EXEC spr_SaveSendMail @Mail_To = 'zz@test', @Mail_Subject = 'ZZ workflow test', @Mail_Body_Text = '', @Mail_Attachment_Path = '', @ActingUserId = @Mgr;
+    END
+    ELSE
+    BEGIN
+        EXEC spr_AddEditAuditTrailSqlBackup @Backup_File_Name = 'zz-test.bak', @User_Id = @Ctl, @User_IP_Address = '127.0.0.1', @Server_Url = 'zz-test';
+
+        INSERT INTO @T
+        SELECT 'Backup audit row written for the controller', '1', CAST(COUNT(*) AS VARCHAR(12))
+        FROM Audit_Trail_SqlBackup WHERE [User_Id] = @Ctl;
+
+        EXEC spr_SaveSendMail @Mail_To = 'zz@test', @Mail_Subject = 'ZZ workflow test', @Mail_Body_Text = '', @Mail_Attachment_Path = '', @Mail_Send_By = @Mgr;
+    END
 
     INSERT INTO @T
     SELECT 'Send-mail audit row written for the manager', '1', CAST(COUNT(*) AS VARCHAR(12))

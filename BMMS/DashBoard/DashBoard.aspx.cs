@@ -51,7 +51,7 @@ namespace BMMS.DashBoard
         private const string AlertsFailedMessage = "The alerts could not be loaded. Reload the page to try again.";
         private const string AlertsBusyMessage = "The server is busy and the alerts could not be loaded. Wait a moment, then reload the page.";
         private const string AlertsInactiveMessage = "The alerts are not available: your account is not active. Sign in again.";
-        private const string AlertNotInListMessage = "This alert is not in your list.";
+        private const string AlertNotInListMessage = "This item no longer exists.";   // step PS1 (was "This alert is not in your list.")
         private const string AlertNotRemovedMessage = "The alert could not be removed from your list. Try again.";
 
         // R recent (the default), U unread, A all
@@ -287,7 +287,11 @@ namespace BMMS.DashBoard
             {
                 try
                 {
-                    AlertMgr.UpdateAlertByUserId(UserId, AlertId);
+                    // Step PS1: Reason 4 (no row of this alert for the session user) is normal here, as the item can
+                    // wait for him without an alert row of his own: nothing is shown. Reason 8 or 38: the refusal text.
+                    MeetingChangeResult readResult = AlertMgr.UpdateAlertByUserId(Common.SessionUserId(), AlertId);
+                    if (readResult.Result != 1 && readResult.Reason != MeetingChangeReason.NotFound)
+                        MsgDisplay(readResult.RefusalMessage(), MessageKind.Warning);
                 }
                 finally
                 {
@@ -564,13 +568,17 @@ namespace BMMS.DashBoard
             if (!found)
                 MsgDisplay("This item no longer exists.", MessageKind.Warning);
 
-            // The procedure marks the row of this alert that belongs to the session's user id, no other
+            // The procedure marks the row of this alert that belongs to the session's user id, no other. Step PS1:
+            // no row of the session user (Reason 4) shows nothing, as from the approvals panel ("This item no longer
+            // exists." comes above only when the item is not found); Reason 8 or 38: the refusal text
             int AlertId;
             if (int.TryParse(lblAlert.Text.Trim(), out AlertId))
             {
                 try
                 {
-                    AlertMgr.UpdateAlertByUserId(UserId, AlertId);
+                    MeetingChangeResult readResult = AlertMgr.UpdateAlertByUserId(Common.SessionUserId(), AlertId);
+                    if (readResult.Result != 1 && readResult.Reason != MeetingChangeReason.NotFound)
+                        MsgDisplay(readResult.RefusalMessage(), MessageKind.Warning);
                 }
                 finally
                 {
@@ -1544,11 +1552,16 @@ namespace BMMS.DashBoard
 
             try
             {
-                int reason = AlertMgr.RemoveAlertForUser(UserId, AlertUserId);
-                if (reason == 8)
-                    MsgDisplay(AlertsInactiveMessage, MessageKind.Warning);
-                else if (reason != 0)
-                    MsgDisplay(AlertNotInListMessage, MessageKind.Warning);
+                // Step PS1 (step 69): another user's row or an unknown id is "not found" (Reason 4): the F1 text; Reason 8
+                // or 38: the refusal text. Nothing was changed on a refusal.
+                MeetingChangeResult removeResult = AlertMgr.RemoveAlertForUser(Common.SessionUserId(), AlertUserId);
+                if (removeResult.Result != 1)
+                {
+                    if (removeResult.Reason == MeetingChangeReason.NotFound)
+                        MsgDisplay(AlertNotInListMessage, MessageKind.Warning);
+                    else
+                        MsgDisplay(removeResult.RefusalMessage(), MessageKind.Warning);
+                }
             }
             catch (Exception ex)
             {

@@ -98,21 +98,45 @@ namespace BMMS.Master
                 return;
             }
 
-            // Step SP1: the user id parsed safely, and the client's address in place of the server's
-            int User_Id = Common.SessionUserId();
+            // Step SP1: the client's address in place of the server's. Step PS1 (BMMS-Fix-ProcedureSweep-Step69.sql): the
+            // audit row is written as the session user, an active Admin; on a refusal the file stays and has no row
             string User_IP_Address = Utilities.GetClientAddress();
             string Server_Url = Request.Url.AbsoluteUri.ToString();
 
-            AuditTrail_Mgr.AddEditAuditTrailSqlBackup(Backup_File_Name, User_Id, User_IP_Address, Server_Url);
+            // The file is written: a failed log call (a database error, or step 69 missing) is written to the error log
+            // and shown with the same text, never as the general error page (ux-reviewer, step PS1)
+            string notRecordedMessage = null;
+            try
+            {
+                MeetingChangeResult auditResult = AuditTrail_Mgr.AddEditAuditTrailSqlBackup(Backup_File_Name, User_IP_Address, Server_Url, Common.SessionUserId());
+                if (auditResult.Result != 1)
+                    notRecordedMessage = BackupNotRecordedMessage;   // Reason 8 or 38, the same text for both
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Utilities.LogUnhandledError(Context, className, "btnBackupDatabase_Click", ex);
+                notRecordedMessage = BackupNotRecordedErrorMessage;
+            }
 
             BindSqlBackup();
-            MsgDisplay(string.Format(BackupSavedMessage, HttpUtility.HtmlEncode(Backup_File_Name)), MessageKind.Success);
+            if (notRecordedMessage == null)
+                MsgDisplay(string.Format(BackupSavedMessage, HttpUtility.HtmlEncode(Backup_File_Name)), MessageKind.Success);
+            else
+                MsgDisplay(string.Format(notRecordedMessage, HttpUtility.HtmlEncode(Backup_File_Name)));
         }
         #endregion
 
         #region Messages
         // Step UI3b (owner decision D1): the file name only, not the folder
         private const string BackupSavedMessage = "The database was backed up to the file {0}.";
+        // Step PS1 (owner wording, gate B): the file was written, the audit row not ({0}: the HtmlEncoded file name only,
+        // never the path, SP2 rule). Refused by the procedure, then a database error.
+        private const string BackupNotRecordedMessage = "The backup file {0} was written, but it was not recorded because your session or role changed. Sign in again.";
+        private const string BackupNotRecordedErrorMessage = "The backup file {0} was written, but it was not recorded; the details are in the error log.";
         private const string BackupFailedMessage = "The database could not be backed up. The error is in the error log. "
             + "Try again; if it fails again, ask your BMMS support to check the backup folder of the database server.";
 

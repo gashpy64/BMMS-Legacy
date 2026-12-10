@@ -149,9 +149,12 @@ INSERT INTO #T SELECT 'Marker DashboardAlerts-Step43 in the eight new objects an
 
 -- Replaced by step 45 (step UN6c2b): with step 45 installed spr_GetDashboardActionItems has two more parameters
 -- (@CommitteeId, @DepartmentId, both optional): 5 parameters, 2 OUTPUT
-INSERT INTO #T SELECT 'Parameters (all, OUTPUT): alerts 8 5, count 4 3, remove 4 2, action items 3 2 (with step 45 installed 5 2), alert function 1 0, open 4 2, save 5 2, action item function 2 0',
-       CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetDashboardActionItems')), '') LIKE '%DashboardSummary-Step45%'
-            THEN '8 5, 4 3, 4 2, 5 2, 1 0, 4 2, 5 2, 2 0' ELSE '8 5, 4 3, 4 2, 3 2, 1 0, 4 2, 5 2, 2 0' END,
+-- Replaced by step 69 (step PS1): with step 69 installed spr_RemoveAlertForUser has 2 parameters, none OUTPUT (a result row)
+INSERT INTO #T SELECT 'Parameters (all, OUTPUT): alerts 8 5, count 4 3, remove 4 2 (with step 69 installed 2 0), action items 3 2 (with step 45 installed 5 2), alert function 1 0, open 4 2, save 5 2, action item function 2 0',
+       '8 5, 4 3, '
+       + CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_RemoveAlertForUser')), '') LIKE '%ProcedureSweep-Step69%' THEN '2 0' ELSE '4 2' END
+       + CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetDashboardActionItems')), '') LIKE '%DashboardSummary-Step45%'
+            THEN ', 5 2, 1 0, 4 2, 5 2, 2 0' ELSE ', 3 2, 1 0, 4 2, 5 2, 2 0' END,
        STUFF((SELECT ', ' + CAST((SELECT COUNT(*) FROM sys.parameters p WHERE p.object_id = OBJECT_ID('dbo.' + o.Name) AND p.parameter_id > 0) AS VARCHAR(12))
                      + ' ' + CAST((SELECT COUNT(*) FROM sys.parameters p WHERE p.object_id = OBJECT_ID('dbo.' + o.Name) AND p.is_output = 1 AND p.parameter_id > 0) AS VARCHAR(12))
               FROM (VALUES (1, 'spr_GetDashboardAlerts'), (2, 'spr_GetAlertCount'), (3, 'spr_RemoveAlertForUser'), (4, 'spr_GetDashboardActionItems'),
@@ -251,6 +254,28 @@ CLOSE UserCursor;
 DEALLOCATE UserCursor;
 INSERT INTO #T SELECT 'EXECUTE: database users who can run step 42''s procedure but not all eight procedures of step 43 (' + CAST(@Users AS VARCHAR(12)) + ' such users asked)',
        '0', CAST(@Cannot AS VARCHAR(12)) + CASE WHEN @Cannot > 0 THEN ':' + @Names ELSE '' END;
+GO
+
+-- Step 69 (step PS1, BMMS-Fix-ProcedureSweep-Step69.sql) replaced the OUTPUT parameters @Result and @Reason of
+-- spr_RemoveAlertForUser by one result row (Result, Reason, ReasonDetail). One call, in the form that is installed.
+IF OBJECT_ID('tempdb..#ZZ43_Remove') IS NOT NULL DROP PROCEDURE #ZZ43_Remove;
+GO
+CREATE PROCEDURE #ZZ43_Remove
+    @ActingUserId INT, @AlertUserId INT, @Res INT OUTPUT, @Rsn INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @Res = NULL; SET @Rsn = NULL;
+    IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_RemoveAlertForUser')), '') LIKE '%ProcedureSweep-Step69%')
+    BEGIN
+        DECLARE @Row TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));
+        INSERT INTO @Row EXEC spr_RemoveAlertForUser @ActingUserId = @ActingUserId, @AlertUserId = @AlertUserId;
+        SELECT TOP 1 @Res = Result, @Rsn = Reason FROM @Row;
+    END
+    ELSE
+        EXEC sp_executesql N'EXEC spr_RemoveAlertForUser @ActingUserId = @A, @AlertUserId = @U, @Result = @R OUTPUT, @Reason = @X OUTPUT',
+                           N'@A INT, @U INT, @R INT OUTPUT, @X INT OUTPUT', @A = @ActingUserId, @U = @AlertUserId, @R = @Res OUTPUT, @X = @Rsn OUTPUT;
+END
 GO
 
 -------------------------------------------------------------------------------
@@ -638,29 +663,29 @@ BEGIN TRY
     SET @Other = (SELECT AlertUserId FROM Alert_User_Map WHERE AlertId = @AlId AND UserId = @Ctl);
 
     SET @Res = NULL; SET @Rsn = NULL;
-    EXEC spr_RemoveAlertForUser @ActingUserId = @Mgr, @AlertUserId = @Other, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
+    EXEC #ZZ43_Remove @ActingUserId = @Mgr, @AlertUserId = @Other, @Res = @Res OUTPUT, @Rsn = @Rsn OUTPUT;   -- step 69: the form installed
     INSERT INTO @T SELECT 'Remove: the Manager sends the Controller''s row id: refused, nothing changes', 'Result 0, Reason 4; Controller row shown 1, Manager row shown 1',
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-')
          + '; Controller row shown ' + CAST((SELECT StatusId FROM Alert_User_Map WHERE AlertUserId = @Other) AS VARCHAR(12))
          + ', Manager row shown ' + CAST((SELECT StatusId FROM Alert_User_Map WHERE AlertUserId = @Id) AS VARCHAR(12));
     SET @Res = NULL; SET @Rsn = NULL;
-    EXEC spr_RemoveAlertForUser @ActingUserId = @Mgr, @AlertUserId = -5, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
+    EXEC #ZZ43_Remove @ActingUserId = @Mgr, @AlertUserId = -5, @Res = @Res OUTPUT, @Rsn = @Rsn OUTPUT;   -- step 69: the form installed
     INSERT INTO @T SELECT 'Remove: an id that does not exist', 'Result 0, Reason 4',
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-');
     SET @Res = NULL; SET @Rsn = NULL;
-    EXEC spr_RemoveAlertForUser @ActingUserId = @Mgr, @AlertUserId = NULL, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
+    EXEC #ZZ43_Remove @ActingUserId = @Mgr, @AlertUserId = NULL, @Res = @Res OUTPUT, @Rsn = @Rsn OUTPUT;   -- step 69: the form installed
     INSERT INTO @T SELECT 'Remove: no id', 'Result 0, Reason 4',
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-');
     SET @Res = NULL; SET @Rsn = NULL;
-    EXEC spr_RemoveAlertForUser @ActingUserId = @Off, @AlertUserId = @Id, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
+    EXEC #ZZ43_Remove @ActingUserId = @Off, @AlertUserId = @Id, @Res = @Res OUTPUT, @Rsn = @Rsn OUTPUT;   -- step 69: the form installed
     INSERT INTO @T SELECT 'Remove: an inactive acting user', 'Result 0, Reason 8; row shown 1',
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + '; row shown ' + CAST((SELECT StatusId FROM Alert_User_Map WHERE AlertUserId = @Id) AS VARCHAR(12));
     SET @Res = NULL; SET @Rsn = NULL;
-    EXEC spr_RemoveAlertForUser @ActingUserId = NULL, @AlertUserId = @Id, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
+    EXEC #ZZ43_Remove @ActingUserId = NULL, @AlertUserId = @Id, @Res = @Res OUTPUT, @Rsn = @Rsn OUTPUT;   -- step 69: the form installed
     INSERT INTO @T SELECT 'Remove: no acting user', 'Result 0, Reason 8',
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-');
     SET @Res = NULL; SET @Rsn = NULL;
-    EXEC spr_RemoveAlertForUser @ActingUserId = @Mgr, @AlertUserId = @Id, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
+    EXEC #ZZ43_Remove @ActingUserId = @Mgr, @AlertUserId = @Id, @Res = @Res OUTPUT, @Rsn = @Rsn OUTPUT;   -- step 69: the form installed
     INSERT INTO @T SELECT 'Remove: the Manager''s own row: removed from his list only; the row and the alert stay in the tables',
            'Result 1, Reason 0; own row shown 0, exists 1; other rows of the alert shown 4; Manager lists 19',
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-')
@@ -673,8 +698,15 @@ BEGIN TRY
     -- Opening an alert: spr_UpdateAlertByUserId (not changed) marks the acting user's row only
     ---------------------------------------------------------------------------
     SET @AlId = (SELECT AlertId FROM Alert_Master WHERE DisplayText = 'ZZ43 MU young');
-    EXEC spr_UpdateAlertByUserId @UserId = @Mgr, @AlertId = @AlId;
-    INSERT INTO @T SELECT 'Mark read (spr_UpdateAlertByUserId, unchanged): only the row of the user id given; the other unread rows of the alert stay unread',
+    -- Step 69 (step PS1): the acting user is @ActingUserId (it replaces @UserId) and a result row is returned
+    IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateAlertByUserId')), '') LIKE '%ProcedureSweep-Step69%')
+    BEGIN
+        DECLARE @ReadRow TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));
+        INSERT INTO @ReadRow EXEC spr_UpdateAlertByUserId @AlertId = @AlId, @ActingUserId = @Mgr;
+    END
+    ELSE
+        EXEC spr_UpdateAlertByUserId @UserId = @Mgr, @AlertId = @AlId;
+    INSERT INTO @T SELECT 'Mark read (spr_UpdateAlertByUserId, unchanged by step 43):only the row of the user id given; the other unread rows of the alert stay unread',
            'Manager row read 1; unread rows of the others 3',
            'Manager row read ' + CAST((SELECT ReadStatus FROM Alert_User_Map WHERE AlertId = @AlId AND UserId = @Mgr) AS VARCHAR(12))
          + '; unread rows of the others ' + CAST((SELECT COUNT(*) FROM Alert_User_Map WHERE AlertId = @AlId AND UserId IN (@Adm, @Sys, @Ctl) AND ReadStatus = 0) AS VARCHAR(12));

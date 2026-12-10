@@ -652,7 +652,14 @@ BEGIN TRY
     INSERT INTO @T SELECT 'MA2, Recent and Unread: the handled row is left out; the header count equals the card''s unread count and counts no marked row', '0 0 1 0',
            @S + ' ' + CAST(CASE WHEN @n2 = @n AND @n2 = @Unr THEN 1 ELSE 0 END AS VARCHAR(1)) + ' '
          + CAST((SELECT COUNT(*) FROM dbo.fn_DashboardAlerts(@MA2) f WHERE f.ReadStatus = 0 AND f.HandledReason IS NOT NULL) AS VARCHAR(4));
-    EXEC spr_RemoveAlertForUser @ActingUserId = @MA2, @AlertUserId = @AU, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
+    -- Step 69 (step PS1): a result row replaced the OUTPUT parameters of spr_RemoveAlertForUser; the form installed
+    IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_RemoveAlertForUser')), '') LIKE '%ProcedureSweep-Step69%')
+    BEGIN
+        DECLARE @RemoveRow TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));
+        INSERT INTO @RemoveRow EXEC spr_RemoveAlertForUser @ActingUserId = @MA2, @AlertUserId = @AU;
+    END
+    ELSE
+        EXEC spr_RemoveAlertForUser @ActingUserId = @MA2, @AlertUserId = @AU, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
     DELETE FROM @L2; INSERT INTO @L2 EXEC spr_GetDashboardAlerts @ActingUserId = @MA2, @Mode = 'A', @PageNo = 1, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT, @TotalRows = @Tot OUTPUT, @UnreadCount = @Unr OUTPUT, @PageShown = @Pg OUTPUT;
     INSERT INTO @T SELECT 'MA2 removes the handled row: removed (StatusId 0), still marked, no longer under All', '0 H 0',
            CAST((SELECT StatusId FROM Alert_User_Map WHERE AlertUserId = @AU) AS VARCHAR(2)) + ' ' + ISNULL((SELECT HandledReason FROM Alert_User_Map WHERE AlertUserId = @AU), '-') + ' '

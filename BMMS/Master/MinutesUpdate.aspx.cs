@@ -17,6 +17,10 @@ namespace BMMS.Master
     {
         private string className = "MinutesUpdate";
 
+        // Step PS1 (owner wording, gate B): the minutes were saved; the alerts procedure refused the session user
+        // (Reason 8 or 38, the same text for both)
+        private const string AlertsNotClearedMessage = "The minutes were saved, but the meeting's alerts were not cleared because your session or role changed. Sign in again and submit the minutes again to clear them.";
+
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -663,9 +667,12 @@ namespace BMMS.Master
                 {
                     // Step FU3: the alerts once, after the commit (they were refreshed after every row)
                     int MeetingId = Convert.ToInt16(ddlMeeting.SelectedValue.ToString());
-                    AlertMgr.UpdateAlertByMeetingId(MeetingId);
 
-                    strMsg = "Successfully Saved";
+                    // Step PS1 (BMMS-Fix-ProcedureSweep-Step69.sql): the procedure checks the session user (an active
+                    // Controller); on a refusal the minutes stay saved and the alerts stay in the lists
+                    MeetingChangeResult alertResult = AlertMgr.UpdateAlertByMeetingId(MeetingId, Common.SessionUserId());
+
+                    strMsg = alertResult.Result == 1 ? "Successfully Saved" : AlertsNotClearedMessage;
                 }
                 else
                 {

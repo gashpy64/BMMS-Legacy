@@ -69,7 +69,7 @@ the run):
 6. Alerts card actions (step UN6c1; last, they change data, and BMMS_Quality is restored before every run): as
    qa_user2, opening an alert lowers the header count by one without a page reload; "Remove from my list" takes
    the row out of this list (also under All); with the row id of qa_mgmt's alert put into the page, Remove is
-   refused with "This alert is not in your list." and both lists keep their rows.
+   refused with "This item no longer exists." (step PS1; was "This alert is not in your list.") and both lists keep their rows.
 7. The link chosen stays chosen (step UN6c1, from the owner's test; `filterKept`: qa_manager with three unread
    action items, qa_manager2 with three unread alerts): with Unread chosen in the Action Items card, opening an item leaves
    the mark on Unread and the list holds the two unread rows; Read then shows the one opened, Show All the three.

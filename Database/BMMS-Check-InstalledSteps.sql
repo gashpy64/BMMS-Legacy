@@ -852,6 +852,13 @@ FROM (VALUES ('spr_GetDepartment'), ('spr_GetDesignation'), ('spr_GetSubjectType
              ('spr_GetCommittee'), ('spr_GetMeetingMemberByMeetingId'), ('spr_GetCommitteeMemberForUnTag'),
              ('spr_GetMeetingListForMaster')) o(Name);
 
+-- 69. BMMS-Fix-ProcedureSweep-Step69.sql, installed after step 68 (10 procedures replaced: the acting user checked)
+INSERT INTO @M
+SELECT 69, o.Name + ' (ProcedureSweep-Step69)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') LIKE '%ProcedureSweep-Step69%' THEN 1 ELSE 0 END
+FROM (VALUES ('spr_GenerateSubjectNoByMeetingId'), ('spr_UpdateAlertByMeetingId'), ('spr_AddEditAuditTrailSqlBackup'),
+             ('spr_UpdateAlertByUserId'), ('spr_RemoveAlertForUser'), ('spr_SaveSendMail'), ('spr_GetAuditTrailMasterByUserId'),
+             ('spr_GetAlertMailId'), ('spr_GetAgendaCreationMailId'), ('spr_GetAgendaUpdateMailId')) o(Name);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -921,6 +928,7 @@ INSERT INTO @Steps VALUES
 (66, 'BMMS-Fix-MastersActingUser-Step66.sql', 'an earlier step that holds one of its 14 replaced procedures was re-run after step 66: run step 66 again (after step 65)'),
 (67, 'BMMS-Fix-ControllerMasters-Step67.sql', 'an earlier step that holds one of its 13 replaced procedures (step D1 included) was re-run after step 67: run step 67 again (after step 66)'),
 (68, 'BMMS-Fix-MastersInUse-Step68.sql', 'no earlier script holds its 9 procedures: one was changed by hand, or the rollback stopped half way: run step 68 again (after step 67)'),
+(69, 'BMMS-Fix-ProcedureSweep-Step69.sql', 'step 43 or 53 (or an older script of the three mail procedures) was re-run after step 69 and put back an old text: run step 69 again (after step 68)'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

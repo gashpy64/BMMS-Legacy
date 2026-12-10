@@ -967,6 +967,12 @@ Messages and what to do:
 - "The database could not be backed up. The error is in the error log. Try again; if it fails again, ask your BMMS
   support to check the backup folder of the database server.": no backup was made and no row was added to the list.
   You stay on the same screen. Try once more; if it fails again, tell your organisation's BMMS support.
+- "The backup file [name] was written, but it was not recorded because your session or role changed. Sign in again.":
+  the backup file was made, but the list has no row for it, because your session ended or your role was changed while
+  the backup ran. Sign in again. The file is in the backup folder under the name shown; you do not need to back up again.
+- "The backup file [name] was written, but it was not recorded; the details are in the error log.": the backup file was
+  made, but the list has no row for it. Tell your organisation's BMMS support, who can read the error log. The file is in
+  the backup folder under the name shown.
 - The note "Note : Backup is not available on this database. Ask your database administrator or hosting provider
   about backups." and the button greyed: this database cannot be backed up from BMMS (for example a database in the
   cloud). Ask your database administrator or the hosting provider how the backups are made.

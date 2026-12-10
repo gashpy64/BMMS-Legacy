@@ -134,23 +134,16 @@ namespace BMMSDAL
 
         #region RemoveAlertForUser
         // Step UN6c1 (step 43): "Remove from my list". The procedure hides the row only when it is the acting user's
-        // own. Returns 0 when done, otherwise 8 (user missing or inactive) or 4 (the row is another user's or does not
-        // exist); then nothing was changed.
-        public static int RemoveAlertForUser(int ActingUserId, int AlertUserId)
+        // own. Step PS1 (BMMS-Fix-ProcedureSweep-Step69.sql): one row Result, Reason, ReasonDetail in place of the
+        // OUTPUT parameters; Reason 8 (user missing or inactive), 38 (a role the Dashboard does not allow) or 4 (the
+        // row is another user's or does not exist); then nothing was changed.
+        public static DataTable RemoveAlertForUser(int ActingUserId, int AlertUserId)
         {
-            SqlParameter result = new SqlParameter("@Result", SqlDbType.Int);
-            result.Direction = ParameterDirection.Output;
-            SqlParameter reason = new SqlParameter("@Reason", SqlDbType.Int);
-            reason.Direction = ParameterDirection.Output;
-
-            SqlParameter[] parameter = new SqlParameter[4];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@ActingUserId", ActingUserId);
             parameter[1] = new SqlParameter("@AlertUserId", AlertUserId);
-            parameter[2] = result;
-            parameter[3] = reason;
 
-            CommonDB.ExecuteProcedure("spr_RemoveAlertForUser", parameter);
-            return MinutesDB.RefusalReason(result, reason);
+            return CommonDB.GetDataTable("spr_RemoveAlertForUser", parameter);
         }
         #endregion
 
@@ -162,13 +155,15 @@ namespace BMMSDAL
         #endregion
 
         #region UpdateAlertByUserId
-        public static void UpdateAlertByUserId(int UserId, int AlertId)
+        // Step PS1 (BMMS-Fix-ProcedureSweep-Step69.sql): marks the acting user's own rows of the alert read; one row
+        // Result, Reason, ReasonDetail (Reason 8, 38, or 4 when the acting user has no row of the alert)
+        public static DataTable UpdateAlertByUserId(int ActingUserId, int AlertId)
         {
             SqlParameter[] parameter = new SqlParameter[2];
-            parameter[0] = new SqlParameter("@UserId", UserId);
+            parameter[0] = new SqlParameter("@ActingUserId", ActingUserId);
             parameter[1] = new SqlParameter("@AlertId", AlertId);
 
-            CommonDB.ExecuteProcedure("spr_UpdateAlertByUserId", parameter); ;
+            return CommonDB.GetDataTable("spr_UpdateAlertByUserId", parameter);
         }
         #endregion
 
@@ -183,12 +178,14 @@ namespace BMMSDAL
         #endregion
 
         #region UpdateAlertByMeetingId
-        public static void UpdateAlertByMeetingId(int MeetingId)
+        // Step PS1 (BMMS-Fix-ProcedureSweep-Step69.sql): only an active Controller; one row Result, Reason, ReasonDetail
+        public static DataTable UpdateAlertByMeetingId(int MeetingId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@MeetingId", MeetingId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
-            CommonDB.ExecuteProcedure("spr_UpdateAlertByMeetingId", parameter); ;
+            return CommonDB.GetDataTable("spr_UpdateAlertByMeetingId", parameter);
         }
         #endregion
 

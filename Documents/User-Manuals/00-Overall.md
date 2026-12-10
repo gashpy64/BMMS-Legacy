@@ -194,7 +194,7 @@ or a rejection, the day of the decision; for an item that was edited, the day it
 
 When you open an alert, its panel has the button "Remove from my list". It removes the alert from your list
 only; other people keep theirs. If the item is edited later, the alert comes back, unread. If the page
-cannot find the alert in your list it says "This alert is not in your list."
+cannot find the alert in your list it says "This item no longer exists."
 
 Handled alerts (Managers): when one Manager of a department approves or rejects an item, the alerts of the other
 Managers of the department about that item are handled. A handled alert is listed under All only, in grey, with a line

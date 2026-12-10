@@ -718,6 +718,10 @@ Messages and what to do:
 - Any other message that stops Save minutes (for example a due date before the meeting date) is followed by "Nothing
   was saved." Even the rows before the one that was refused were not saved. What you typed stays on the screen:
   correct it and press Save minutes again.
+- "The minutes were saved, but the meeting's alerts were not cleared because your session or role changed. Sign in
+  again and submit the minutes again to clear them.": the minutes are saved, but the alerts of the meeting's items
+  still show on the Dashboards. Your session ended or your role was changed while you worked. Sign in again, open the
+  meeting in Update Minutes and press Save minutes once more; then the alerts are cleared.
 - "Your session is no longer valid. Please log in again.": sign in again. The list is not shown.
 - "You are not allowed to update the minutes.": your role may not update minutes. The list is not shown.
 

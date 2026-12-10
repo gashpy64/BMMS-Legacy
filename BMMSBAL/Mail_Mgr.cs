@@ -115,7 +115,7 @@ namespace BMMSBAL
                     }
                 }
 
-                Common.SaveSendMail(ToMailId, Subject, BodyText, AttachFileName, int.Parse(HttpContext.Current.Session["UserId"].ToString()));
+                Common.SaveSendMail(ToMailId, Subject, BodyText, AttachFileName, Common.SessionUserId());   // step PS1
 
                 return "Success";
             }

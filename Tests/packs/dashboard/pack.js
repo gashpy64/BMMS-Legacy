@@ -526,7 +526,7 @@ async function alertActionChecks(t, data) {
   await chooseAlertMode(page, 'All');
   card = await readAlertsCard(page);
   rec('Remove with the alert row id of ' + a.otherAccount + ' put in the page: refused with a message, own list (All) unchanged',
-    { foreignIdUsed: true, message: 'This alert is not in your list.', rows: a.unread - 1 },
+    { foreignIdUsed: true, message: 'This item no longer exists.', rows: a.unread - 1 },
     { foreignIdUsed: /^\d+$/.test(foreignId) && foreignId !== ownId, message: refusal, rows: card.rows.length });
   await t.visit(other, DASHBOARD);
   await chooseAlertMode(other, 'All');

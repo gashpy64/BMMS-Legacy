@@ -465,8 +465,16 @@ BEGIN TRY
     INSERT INTO @T SELECT 'R7 delete: item 4 had 2 AMN rows; deleted by CT1: no row of its alert left', '2; Result 1, Reason 0; 0',
            @Txt + '; ' + ISNULL((SELECT Txt FROM @R), '-') + '; ' + CAST((SELECT COUNT(*) FROM Alert_User_Map WHERE AlertId = @n) AS VARCHAR(4));
 
-    EXEC dbo.spr_UpdateAlertByMeetingId @MeetingId = @Mt;
-    INSERT INTO @T SELECT 'R7 Agenda Finalisation (spr_UpdateAlertByMeetingId): MB''s and MD''s lists hold no row of the meeting''s items any more', '0 0',
+    -- Step 69 (step PS1): the procedure checks the acting user (an active Controller, the Update Minutes page) and
+    -- returns Result, Reason, ReasonDetail; before step 69 it took the meeting only
+    IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateAlertByMeetingId')), '') LIKE '%ProcedureSweep-Step69%')
+    BEGIN
+        DECLARE @MeetingAlertsRow TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));
+        INSERT INTO @MeetingAlertsRow EXEC dbo.spr_UpdateAlertByMeetingId @MeetingId = @Mt, @ActingUserId = @CT1;
+    END
+    ELSE
+        EXEC dbo.spr_UpdateAlertByMeetingId @MeetingId = @Mt;
+    INSERT INTO @T SELECT 'R7 Update Minutes (spr_UpdateAlertByMeetingId): MB''s and MD''s lists hold no row of the meeting''s items any more', '0 0',
            CAST((SELECT COUNT(*) FROM dbo.fn_DashboardAlerts(@MB) f JOIN Alert_Master am ON am.AlertId = f.AlertId
                  JOIN Agenda a ON am.SourceType = 'Agenda' AND a.AgendaId = am.SourceTypeId WHERE a.MeetingId = @Mt) AS VARCHAR(4)) + ' '
          + CAST((SELECT COUNT(*) FROM dbo.fn_DashboardAlerts(@MD) f JOIN Alert_Master am ON am.AlertId = f.AlertId

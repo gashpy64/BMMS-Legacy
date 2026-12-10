@@ -1170,6 +1170,12 @@ namespace BMMS.Master
                 return "Success";
 
             DataTable dtRoute = AgendaMgr.GetAgendaCreationMailId(int.Parse(Session["UserId"].ToString()), DepartmentId);
+
+            // Step PS1 (BMMS-Fix-ProcedureSweep-Step69.sql): no row when the session user is no longer an active user of
+            // Agenda Entry's roles (Reason 8 or 38 in the procedure): nothing is saved, the Reason 8 text is shown
+            if (dtRoute.Rows.Count == 0)
+                return new MeetingChangeResult { Result = 0, Reason = MeetingChangeReason.ActingUserInvalid }.RefusalMessage();
+
             string route = dtRoute.Rows[0]["Route"].ToString();
 
             if (route == "I")

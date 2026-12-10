@@ -87,7 +87,8 @@ namespace BMMS.Report
                 DateTime To_Date = Convert.ToDateTime(Convert.ToDateTime(txtToDate.Text.Trim()).ToString("dd-MMM-yyyy"));
 
                 DataTable dtAuditTrail = new DataTable();
-                dtAuditTrail = AuditTrail_Mgr.GetAuditTrailMasterByUserId(UserId, From_Date, To_Date);
+                // Step PS1 (BMMS-Fix-ProcedureSweep-Step69.sql): no rows unless the session user is an active Admin
+                dtAuditTrail = AuditTrail_Mgr.GetAuditTrailMasterByUserId(UserId, From_Date, To_Date, Common.SessionUserId());
                 UserMgr.AddUserDisplayColumn(dtAuditTrail, "Update_By");
 
                 ViewState["dtAuditTrail"] = dtAuditTrail;
