@@ -278,7 +278,7 @@ namespace BMMS.Master
                     {
                         // A meeting without agenda items can still be finalized, so its attendance can be entered
                         // (step 23); it has no minutes to finalize later (Reason 19)
-                        MeetingChangeResult noItems = AgendaMgr.AgendaFinalizeByMeetingId(MeetingId);
+                        MeetingChangeResult noItems = AgendaMgr.AgendaFinalizeByMeetingId(MeetingId, Common.SessionUserId());   // step SP3b2
 
                         sMsg = noItems.Result == 1 ? "Agenda Finalized (no agenda items)." : noItems.RefusalMessage();
                         MsgDisplay(sMsg, sMsg == "Agenda Finalized (no agenda items)." ? MessageKind.Success : MessageKind.Warning);
@@ -311,7 +311,7 @@ namespace BMMS.Master
                         }
 
                         // Refused if another tab finalized it first (BMMS-Fix-MeetingLocks.sql)
-                        MeetingChangeResult result = AgendaMgr.AgendaFinalizeByMeetingId(MeetingId);
+                        MeetingChangeResult result = AgendaMgr.AgendaFinalizeByMeetingId(MeetingId, Common.SessionUserId());   // step SP3b2
 
                         sMsg = result.Result == 1 ? "Agenda Finalized" : result.RefusalMessage();
 

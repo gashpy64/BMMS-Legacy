@@ -204,7 +204,7 @@ namespace BMMS.Master
                     else
                     {
                         // Refused if another tab confirmed it first (BMMS-Fix-MeetingLocks.sql)
-                        MeetingChangeResult result = AgendaMgr.MinutesConfirmByMeetingId(MeetingId, int.Parse(Session["UserId"].ToString()));
+                        MeetingChangeResult result = AgendaMgr.MinutesConfirmByMeetingId(MeetingId, Common.SessionUserId());   // step SP3b2: the acting user
 
                         sMsg = result.Result == 1 ? "Minutes confirmed." : result.RefusalMessage();
 

@@ -249,7 +249,7 @@ namespace BMMS.Master
                     // Older meetings keep the checks below.
                     if (MeetingMgr.GetMeetingWorkflowState(MeetingId).IsNew)
                     {
-                        MeetingChangeResult newResult = AgendaMgr.MinutesFinalizeByMeetingId(MeetingId, int.Parse(Session["UserId"].ToString()));
+                        MeetingChangeResult newResult = AgendaMgr.MinutesFinalizeByMeetingId(MeetingId, Common.SessionUserId());   // step SP3b2: the acting user
                         MsgDisplay(newResult.Result == 1 ? "Minutes Finalized" : newResult.RefusalMessage(), newResult.Result == 1 ? MessageKind.Success : MessageKind.Warning);
                         if (newResult.Result == 1)
                             ReloadAfterFinalize();      // step AF1 (R4)
@@ -277,7 +277,7 @@ namespace BMMS.Master
                         {
 
                             // Refused if another tab finalized it first (BMMS-Fix-MeetingLocks.sql)
-                            MeetingChangeResult result = AgendaMgr.MinutesFinalizeByMeetingId(MeetingId, int.Parse(Session["UserId"].ToString()));
+                            MeetingChangeResult result = AgendaMgr.MinutesFinalizeByMeetingId(MeetingId, Common.SessionUserId());   // step SP3b2: the acting user
 
                             sMsg = result.Result == 1 ? "Minutes Finalized" : result.RefusalMessage();
                             finalized = result.Result == 1;

@@ -160,10 +160,12 @@ namespace BMMSDAL
         #endregion
 
         #region DeleteMeetingMemberByMeetingMemberId
-        public static DataTable DeleteMeetingMemberByMeetingMemberId(int MeetingMemberId)
+        // Step SP3b2: ActingUserId, the session user (BMMS-Fix-ActingUser-Step65.sql: an active Admin or Controller only)
+        public static DataTable DeleteMeetingMemberByMeetingMemberId(int MeetingMemberId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@MeetingMemberId", MeetingMemberId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
             // One row: Result, Reason, ReasonDetail (BMMS-Fix-MeetingLocks.sql)
             return CommonDB.GetDataTable("spr_DeleteMeetingMemberByMeetingMemberId", parameter);

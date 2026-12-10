@@ -463,9 +463,10 @@ namespace BMMSBAL
         #endregion
 
         #region AgendaFinalizeByMeetingId
-        public static MeetingChangeResult AgendaFinalizeByMeetingId(int MeetingId)
+        // Step SP3b2: ActingUserId, the session user (an active Controller only; Reason 8 or 38 otherwise)
+        public static MeetingChangeResult AgendaFinalizeByMeetingId(int MeetingId, int ActingUserId)
         {
-            return MeetingChangeResult.FromTable(AgendaDB.AgendaFinalizeByMeetingId(MeetingId));
+            return MeetingChangeResult.FromTable(AgendaDB.AgendaFinalizeByMeetingId(MeetingId, ActingUserId));
         }
         #endregion
 

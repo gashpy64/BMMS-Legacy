@@ -160,7 +160,8 @@ namespace BMMS.Master
                 }
 
                 // Open for the whole of the meeting date, closed from the next day; no date stays open (step M1)
-                if (MeetingMgr.IsMeetingOpenForChange(dtMeeting.Rows[0]["MeetingDate"], DateTime.Today))
+                // Step SP3b2: the business date, the one the procedures use
+                if (MeetingMgr.IsMeetingOpenForChange(dtMeeting.Rows[0]["MeetingDate"], Common.BusinessToday()))
                 {
 
                     if (e.CommandName == "EditRec")
@@ -201,12 +202,12 @@ namespace BMMS.Master
 
                             // The procedure checks the date again (database server date), and members, agenda
                             // items and attendance, and removes the meeting's alerts with it (step D1)
-                            MeetingChangeResult result = MeetingMgr.DeleteMeetingByMeetingId(MeetingId);
+                            MeetingChangeResult result = MeetingMgr.DeleteMeetingByMeetingId(MeetingId, Common.SessionUserId());   // step SP3b2
 
                             if (result.Result == 1)
                                 MsgDisplay("Record Deleted Successfully", MessageKind.Success);
                             else
-                                MsgDisplay(result.RefusalMessage());
+                                MsgDisplay(result.RefusalMessage(true));   // step SP3b2: Reason 38 says "Nothing was deleted"
                         }
                         catch (Exception ex)
                         {
@@ -316,9 +317,10 @@ namespace BMMS.Master
                     myMeeting.MeetingColorCode = ""; // txtColor.Value.Trim();
 
                     myMeeting.CreatedOn = System.DateTime.Now;
-                    myMeeting.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    // Step SP3b2: the acting user, from the session (spr_AddEditMeeting checks an active Admin or Controller)
+                    myMeeting.CreatedBy = Common.SessionUserId();
                     myMeeting.UpdatedOn = System.DateTime.Now;
-                    myMeeting.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myMeeting.UpdatedBy = Common.SessionUserId();
 
 
                     // Date / committee locked by attendance: say so without calling the procedure.
@@ -426,9 +428,10 @@ namespace BMMS.Master
 
             string dateRule = string.Empty;
 
-            if (meetingDateChanged && MeetingDate.Date < DateTime.Today)
+            DateTime today = Common.BusinessToday();   // step SP3b2: the business date, the one the procedure uses
+            if (meetingDateChanged && MeetingDate.Date < today)
                 dateRule = MeetingChangeReason.MeetingBeforeToday;
-            else if (submissionDateChanged && AgendaSubmissionDate.Date < DateTime.Today)
+            else if (submissionDateChanged && AgendaSubmissionDate.Date < today)
                 dateRule = MeetingChangeReason.SubmissionBeforeToday;
             else if (AgendaSubmissionDate.Date > MeetingDate.Date)
                 dateRule = MeetingChangeReason.SubmissionAfterMeeting;
@@ -536,7 +539,7 @@ namespace BMMS.Master
             DataTable dtSaved = MeetingMgr.GetMeetingByMeetingId(MeetingId);
 
             return dtSaved.Rows.Count == 0
-                || MeetingMgr.IsMeetingOpenForChange(dtSaved.Rows[0]["MeetingDate"], DateTime.Today);
+                || MeetingMgr.IsMeetingOpenForChange(dtSaved.Rows[0]["MeetingDate"], Common.BusinessToday());   // step SP3b2
         }
         #endregion
 

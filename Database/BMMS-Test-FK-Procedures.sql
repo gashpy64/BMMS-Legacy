@@ -13,6 +13,8 @@
    Result: one grid, one row per test. Status should be PASS for every row.
    SKIPPED means the data needed for that test does not exist (for example no
    Minutes rows yet); it is not a failure.
+   Since step 65 the Controller procedures are called with an active
+   Controller (login Controller first), the chairman with an active Admin.
    ============================================================================ */
 
 SET NOCOUNT ON;
@@ -57,6 +59,9 @@ IF (COL_LENGTH('dbo.Users', 'IsSystem') IS NOT NULL)
     EXEC sp_executesql N'SELECT @id = UserId FROM dbo.Users WHERE IsSystem = 1', N'@id INT OUTPUT', @id = @SystemUser OUTPUT;
 DECLARE @AdminId INT = (SELECT TOP 1 u.UserId FROM Users u JOIN Roles r ON r.RoleId = u.RoleId
                         WHERE r.RoleCode = 'admin' AND u.AccountStatus = 1 ORDER BY u.UserId);   -- acting user for the protected procedures
+DECLARE @Ctl65 INT = (SELECT TOP 1 u.UserId FROM Users u INNER JOIN Roles r ON r.RoleId = u.RoleId
+                      WHERE r.RoleCode = 'controller' AND u.AccountStatus = 1 AND ISNULL(u.IsSystem, 0) = 0
+                      ORDER BY CASE WHEN u.LoginName = 'Controller' THEN 0 ELSE 1 END, u.UserId);  -- step 65: an active Controller, login Controller first
 
 BEGIN TRANSACTION;
 
@@ -103,7 +108,7 @@ BEGIN TRY
         -- Step 15: the chairman can only change while the minutes are not finalized
         UPDATE Meeting SET MinutesStatus = 'Open' WHERE MeetingId = @MeetingId;
 
-        EXEC spr_UpdateMeetingChairman @MeetingId = @MeetingId, @CommitteeId = @CommitteeId, @ChairmanNameId = -1;
+        EXEC spr_UpdateMeetingChairman @MeetingId = @MeetingId, @CommitteeId = @CommitteeId, @ChairmanNameId = -1, @ActingUserId = @AdminId;
 
         INSERT INTO @T
         SELECT 3, 'Chairman that does not exist is ignored',
@@ -114,7 +119,7 @@ BEGIN TRY
         INSERT INTO Committee_Member (CommitteeId, MemberId, MemberTypeId, AppointmentDate, CessationDate, IsFeeApplicable, ApplicableFee, CreatedOn, CreatedBy)
         VALUES (@CommitteeId, @MemberId, (SELECT TOP 1 MemberTypeId FROM Member_Type ORDER BY MemberTypeId), '2000-01-01', '', 0, 0, @Now, @AnyUserId);
 
-        EXEC spr_UpdateMeetingChairman @MeetingId = @MeetingId, @CommitteeId = @CommitteeId, @ChairmanNameId = @MemberId;
+        EXEC spr_UpdateMeetingChairman @MeetingId = @MeetingId, @CommitteeId = @CommitteeId, @ChairmanNameId = @MemberId, @ActingUserId = @AdminId;
 
         INSERT INTO @T
         SELECT 4, 'Chairman that exists is saved',
@@ -201,12 +206,14 @@ BEGIN TRY
 
         -- The action item is still there, so the agenda delete has to remove it.
         -- Step 16: an agenda item can be deleted by its acting user while the agenda and minutes are open.
-        UPDATE Meeting SET AgendaStatus = 'Open', MinutesStatus = 'Open'
+        -- Step 65: only a Controller deletes, and not for a meeting dated before today: date it tomorrow (rolled back).
+        UPDATE Meeting SET AgendaStatus = 'Open', MinutesStatus = 'Open',
+               MeetingDate = CASE WHEN MeetingDate IS NULL THEN NULL ELSE DATEADD(DAY, 1, CAST(CAST(GETDATE() AS date) AS DATETIME)) END
         WHERE MeetingId = (SELECT MeetingId FROM Agenda WHERE AgendaId = @AgendaId);
 
         DELETE FROM @RU;
         IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteAgendaByAgendaId')), '') LIKE '%MeetingLocks-Step16%')
-            INSERT INTO @RU EXEC spr_DeleteAgendaByAgendaId @AgendaId = @AgendaId, @ActingUserId = @AdminId;
+            INSERT INTO @RU EXEC spr_DeleteAgendaByAgendaId @AgendaId = @AgendaId, @ActingUserId = @Ctl65;
         ELSE
             EXEC spr_DeleteAgendaByAgendaId @AgendaId = @AgendaId;
 
@@ -242,7 +249,7 @@ BEGIN TRY
         -- Step 15: the agenda can only be finalized from AgendaStatus 'Open'
         UPDATE Meeting SET AgendaStatus = 'Open' WHERE MeetingId = @MeetingId;
 
-        EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @MeetingId;
+        EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @MeetingId, @ActingUserId = @Ctl65;
 
         INSERT INTO @T
         SELECT 14, 'Agenda finalize: old action item is gone', '0', CAST(COUNT(*) AS VARCHAR(12))
@@ -300,8 +307,8 @@ BEGIN TRY
         UPDATE Meeting SET MinutesStatus = 'Open' WHERE MeetingId = @MeetingId;
 
         -- Twice on purpose: the second run must not add anything (from step 15 it is refused).
-        EXEC spr_MinutesFinalizeByMeetingId @MeetingId = @MeetingId, @UserId = @AnyUserId;
-        EXEC spr_MinutesFinalizeByMeetingId @MeetingId = @MeetingId, @UserId = @AnyUserId;
+        EXEC spr_MinutesFinalizeByMeetingId @MeetingId = @MeetingId, @UserId = @Ctl65;
+        EXEC spr_MinutesFinalizeByMeetingId @MeetingId = @MeetingId, @UserId = @Ctl65;
 
         INSERT INTO @T
         SELECT 16, 'Minutes finalize: one action item per follow-up minute', '1', CAST(COUNT(*) AS VARCHAR(12))

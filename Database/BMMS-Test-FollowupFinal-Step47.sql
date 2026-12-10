@@ -910,6 +910,8 @@ BEGIN TRY
          + CAST((SELECT COUNT(*) FROM Action_Item_Status_History WHERE ActionItemId = @I18) AS VARCHAR(12));
 
     -- spr_DeleteAgendaByAgendaId: K 19 on M2 (agenda open, minutes open)
+    -- Step 65: no delete for a meeting dated before today: M2 is dated tomorrow from here (rolled back)
+    UPDATE Meeting SET MeetingDate = DATEADD(DAY, 1, CAST(CAST(GETDATE() AS date) AS DATETIME)) WHERE MeetingId = @M2;
     DELETE FROM @Res;
     SET @N = (SELECT AgendaId FROM @Item WHERE K = 19);
     INSERT INTO @Res EXEC dbo.spr_DeleteAgendaByAgendaId @AgendaId = @N, @ActingUserId = @Ctl;
@@ -920,7 +922,7 @@ BEGIN TRY
 
     -- spr_AgendaFinalizeByMeetingId: M3 (agenda open) deletes and re-creates its minutes, so K 20's action item goes
     DELETE FROM @Res;
-    INSERT INTO @Res EXEC dbo.spr_AgendaFinalizeByMeetingId @MeetingId = @M3;
+    INSERT INTO @Res EXEC dbo.spr_AgendaFinalizeByMeetingId @MeetingId = @M3, @ActingUserId = @Ctl;
     INSERT INTO @T SELECT 'spr_AgendaFinalizeByMeetingId (M3, agenda open; K 20): Result; the action item and its history rows', '1; 0 0',
            ISNULL((SELECT CAST(MAX(Result) AS VARCHAR(12)) FROM @Res), '-') + '; '
          + CAST((SELECT COUNT(*) FROM Action_Item WHERE ActionItemId = @I20) AS VARCHAR(12)) + ' '

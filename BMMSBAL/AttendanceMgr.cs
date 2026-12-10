@@ -99,7 +99,8 @@ namespace BMMSBAL
     public class AttendanceMgr
     {
         #region UpdateAttendance
-        public static int UpdateAttendance(AttendanceBAL AttendanceBAL)
+        // Step SP3b2: Result, Reason, ReasonDetail (BMMS-Fix-ActingUser-Step65.sql); Result 1 saved
+        public static MeetingChangeResult UpdateAttendance(AttendanceBAL AttendanceBAL)
         {
             AttendanceDAL AttendanceDAL = new AttendanceDAL();
 
@@ -110,7 +111,7 @@ namespace BMMSBAL
             AttendanceDAL.Attendance = AttendanceBAL.Attendance;
             AttendanceDAL.UpdatedBy = AttendanceBAL.UpdatedBy;
 
-            return AttendanceDB.UpdateAttendance(AttendanceDAL);
+            return MeetingChangeResult.FromTable(AttendanceDB.UpdateAttendance(AttendanceDAL));
         }
         #endregion
 

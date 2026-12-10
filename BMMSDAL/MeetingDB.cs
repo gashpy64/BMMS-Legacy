@@ -314,12 +314,14 @@ namespace BMMSDAL
         #endregion
 
         #region UpdateMeetingChairman
-        public static DataTable UpdateMeetingChairman(int MeetingId, int CommitteeId, int ChairmanNameId)
+        // Step SP3b2: ActingUserId, the session user (BMMS-Fix-ActingUser-Step65.sql: an active Admin or Controller only)
+        public static DataTable UpdateMeetingChairman(int MeetingId, int CommitteeId, int ChairmanNameId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[3];
+            SqlParameter[] parameter = new SqlParameter[4];
             parameter[0] = new SqlParameter("@MeetingId", MeetingId);
             parameter[1] = new SqlParameter("@CommitteeId", CommitteeId);
             parameter[2] = new SqlParameter("@ChairmanNameId", ChairmanNameId);
+            parameter[3] = new SqlParameter("@ActingUserId", ActingUserId);
 
             // One row: Result, Reason, ReasonDetail (BMMS-Fix-MeetingLocks.sql)
             return CommonDB.GetDataTable("spr_UpdateMeetingChairman", parameter);
@@ -362,10 +364,12 @@ namespace BMMSDAL
 
         #region DeleteMeetingByMeetingId
         // Step D1: Result, Reason, ReasonDetail (BMMS-Fix-MeetingDelete-D1.sql)
-        public static DataTable DeleteMeetingByMeetingId(int MeetingId)
+        // Step SP3b2: ActingUserId, the session user (BMMS-Fix-ActingUser-Step65.sql: an active Admin or Controller only)
+        public static DataTable DeleteMeetingByMeetingId(int MeetingId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@MeetingId", MeetingId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
             return CommonDB.GetDataTable("spr_DeleteMeetingByMeetingId", parameter);
         }

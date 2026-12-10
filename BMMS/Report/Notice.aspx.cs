@@ -27,6 +27,13 @@ namespace BMMS.Report
         private const string NoticeFailedMessage = "The notice could not be sent. The error is in the error log. Try again; "
             + "if it fails again, ask your BMMS support to check the mail settings.";
 
+        // Step SP3b2 (owner decision D6): no notice for a meeting whose date is before today (business date); on the
+        // meeting date and before it, allowed. The meeting is read again by its id at the click.
+        private const string NoticeNotSentDatePassedMessage =
+            "The notice was not sent: the meeting date ({0}) has passed. A notice can be sent up to and on the meeting date.";
+        private const string NoticeNotCreatedDatePassedMessage =
+            "The notice was not created: the meeting date ({0}) has passed. A notice can be created up to and on the meeting date.";
+
         protected void Page_Load(object sender, EventArgs e)
         {
             // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
@@ -51,6 +58,14 @@ namespace BMMS.Report
             // show nothing and leave no log entry
             try
             {
+                // Step SP3b2: the meeting date, read again now
+                string datePassed = MeetingDatePassedText(NoticeNotSentDatePassedMessage);
+                if (datePassed != string.Empty)
+                {
+                    MsgDisplay(datePassed);
+                    return;
+                }
+
                 string result = CreateBodyText();
 
                 if (result != string.Empty)
@@ -244,6 +259,16 @@ namespace BMMS.Report
             // Built in memory and opened by ViewReport.aspx?pdf=1; nothing is written to ~/Files/PDF (step 26).
             // Two pop-ups of the same user at once: the last one built wins.
             MsgHide();
+
+            // Step SP3b2: the meeting date, read again now; no PDF is built
+            string datePassed = MeetingDatePassedText(NoticeNotCreatedDatePassedMessage);
+            if (datePassed != string.Empty)
+            {
+                pnlNoticeDownload.Visible = false;
+                MsgDisplay(datePassed);
+                return;
+            }
+
             byte[] pdf = CreatePDF();
 
             if (pdf != null)
@@ -459,6 +484,29 @@ namespace BMMS.Report
                 txtMeetingTime.Text = dtMeeting.Rows[0]["MeetingTime"].ToString();
 
             }
+        }
+        #endregion
+
+        #region MeetingDatePassedText
+        // Step SP3b2: the refusal text (Format holds {0} for the meeting date, dd-MMM-yyyy as on this page) when the
+        // selected meeting's saved date is before the business date (Common.BusinessToday, the date of the procedures);
+        // empty when the notice is allowed (on or before the meeting date, or a meeting with no date: the rule of
+        // MeetingMgr.IsMeetingOpenForChange). A meeting that no longer exists is left to the existing code.
+        private string MeetingDatePassedText(string Format)
+        {
+            int MeetingId;
+            if (!int.TryParse(ddlMeeting.SelectedValue, out MeetingId) || MeetingId <= 0)
+                return string.Empty;
+
+            DataTable dtMeeting = MeetingMgr.GetMeetingByMeetingId(MeetingId);
+            if (dtMeeting.Rows.Count == 0)
+                return string.Empty;
+
+            object meetingDate = dtMeeting.Rows[0]["MeetingDate"];
+            if (MeetingMgr.IsMeetingOpenForChange(meetingDate, Common.BusinessToday()))
+                return string.Empty;
+
+            return string.Format(Format, Convert.ToDateTime(meetingDate).ToString("dd-MMM-yyyy"));
         }
         #endregion
 

@@ -22,7 +22,10 @@
      * no new alerts, action items or alert mail for it; a late action item
        of an agenda it created goes to the Controllers; it cannot approve
        or reject (Reason 12); an ordinary Admin is unchanged; saved rows kept
-     * the Reset Database seed (procedure text only; it is not run here)
+     * the Reset Database seed (procedure text only; it is not run here);
+       since step 61 (RD1) the seed is the admin plus one login per role
+       (five with IsSystem 0, five placeholder addresses); checks 49 to 51
+       follow it (step SP3b2)
 
    Everything runs inside one transaction that is ROLLED BACK. The only
    lasting effect is that identity values skip a few numbers.
@@ -438,12 +441,14 @@ BEGIN TRY
     -- Step 63 (SignIn-Step63) added MustChangePassword after IsSystem: the column list ends ...,[IsSystem],[MustChangePassword])
     INSERT INTO @T SELECT 'Reset Database: Users insert lists IsSystem', '1',
            CASE WHEN @Def LIKE '%,[[]UpdatedBy],[[]IsSystem],[[]MustChangePassword])%' THEN '1' ELSE '0' END;
-    INSERT INTO @T SELECT 'Reset Database: one seed user with IsSystem 1, three with 0', '1 3',
+    INSERT INTO @T SELECT 'Reset Database: one seed user with IsSystem 1, five with 0', '1 5',
            CAST((LEN(@Def) - LEN(REPLACE(@Def, 'GETDATE(), 1, GETDATE(), 1, 1', ''))) / LEN('GETDATE(), 1, GETDATE(), 1, 1') AS VARCHAR(4)) + ' '
          + CAST((LEN(@Def) - LEN(REPLACE(@Def, 'GETDATE(), 1, GETDATE(), 1, 0', ''))) / LEN('GETDATE(), 1, GETDATE(), 1, 0') AS VARCHAR(4));
     INSERT INTO @T SELECT 'Reset Database: the IsSystem 1 row is the "admin" seed', '1',
-           CASE WHEN SUBSTRING(@Def, CHARINDEX('SELECT ''admin'', 1, 1,', @Def), 300) LIKE 'SELECT ''admin'', 1, 1,%GETDATE(), 1, GETDATE(), 1, 1%' THEN '1' ELSE '0' END;
-    INSERT INTO @T SELECT 'Reset Database: seed e-mail addresses are placeholders', '3',
+           CASE WHEN CHARINDEX('VALUES (''admin'', 1, 1,', @Def) > 0
+                 AND SUBSTRING(@Def, CHARINDEX('VALUES (''admin'', 1, 1,', @Def), 300)
+                     LIKE 'VALUES (''admin'', 1, 1,%GETDATE(), 1, GETDATE(), 1, 1%' THEN '1' ELSE '0' END;
+    INSERT INTO @T SELECT 'Reset Database: seed e-mail addresses are placeholders', '5',
            CAST((LEN(@Def) - LEN(REPLACE(@Def, '@example.invalid''', ''))) / LEN('@example.invalid''') AS VARCHAR(4));
 
 END TRY

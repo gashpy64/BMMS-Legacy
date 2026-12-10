@@ -27,7 +27,8 @@
      * a Confirm made between page load and save is caught (Reason 35); the
        action item is read under UPDLOCK, HOLDLOCK (text check: one query
        window cannot hold two sessions; the two-tab check is the owner's)
-     * the acting user of spr_UpdateMinutes as today (no role check)
+     * the acting user of spr_UpdateMinutes: since step 65 a Manager is
+       refused (Reason 38), the Controller saves
      * spr_GetConfirmedFollowupMinutes: the confirmed minutes for an active
        Controller; Reason 8 for a missing, inactive or system user; Reason 4
        for a Manager and an Executive user; no rows when refused
@@ -357,13 +358,18 @@ BEGIN TRY
          + CAST((SELECT COUNT(*) FROM Action_Item WHERE ActionItemId = @I4) AS VARCHAR(12));
 
     ---------------------------------------------------------------------------
-    -- 8. The acting user of spr_UpdateMinutes, as today (its acting-user check is a later step)
+    -- 8. The acting user of spr_UpdateMinutes (step 65: an active Controller only)
     ---------------------------------------------------------------------------
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMinutes @Code = 'Directions', @MinutesId = @Mi5, @DecisionTypeId = @Followup,
          @Directions = N'ZZ58 directions 5', @ActualResolution = N'', @ShortText = N'', @CreatedBy = @Mgr, @UpdatedBy = @Mgr;
-    INSERT INTO @T SELECT 'AS TODAY: spr_UpdateMinutes has no role check; a save with a Manager as UpdatedBy is made and records him', 'Result 1, Reason 0; UpdatedBy the Manager',
+    INSERT INTO @T SELECT 'Step 65: spr_UpdateMinutes with a Manager as UpdatedBy is refused (Reason 38) and records nothing', 'Result 0, Reason 38; UpdatedBy not the Manager',
            ISNULL((SELECT TOP 1 Txt FROM @R), 'none') + '; UpdatedBy '
-         + CASE WHEN (SELECT UpdatedBy FROM Minutes WHERE MinutesId = @Mi5) = @Mgr THEN 'the Manager' ELSE 'another user' END;
+         + CASE WHEN (SELECT UpdatedBy FROM Minutes WHERE MinutesId = @Mi5) = @Mgr THEN 'the Manager' ELSE 'not the Manager' END;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMinutes @Code = 'Directions', @MinutesId = @Mi5, @DecisionTypeId = @Followup,
+         @Directions = N'ZZ58 directions 5', @ActualResolution = N'', @ShortText = N'', @CreatedBy = @Ctl, @UpdatedBy = @Ctl;
+    INSERT INTO @T SELECT 'The same save by the Controller is made and records him', 'Result 1, Reason 0; UpdatedBy the Controller',
+           ISNULL((SELECT TOP 1 Txt FROM @R), 'none') + '; UpdatedBy '
+         + CASE WHEN (SELECT UpdatedBy FROM Minutes WHERE MinutesId = @Mi5) = @Ctl THEN 'the Controller' ELSE 'another user' END;
 
     ---------------------------------------------------------------------------
     -- 9. spr_GetConfirmedFollowupMinutes (items 1, 4 and 5 are confirmed now)

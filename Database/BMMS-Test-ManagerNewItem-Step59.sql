@@ -35,7 +35,7 @@
        same move after another Manager edited the item's comment; a
        delete removes the rows; Agenda Finalisation removes them from the list
      * the refusals: an inactive Manager (Reason 8) and the system account
-       (Reason 30) save nothing and add no row
+       (Reason 38 since step 65) save nothing and add no row
      * spr_GetManagerItemCreationMailId (R3 and the owner's addition): an
        active Manager gets the active Controllers with an address; a User, a
        Controller, an Admin and the system account Reason 4; an inactive
@@ -362,8 +362,8 @@ BEGIN TRY
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC #ZZ59_Mgr 'Save', 0, @MOff, @DA, @C, @Mt, N'ZZ59 by inactive';
     SET @Txt = ISNULL((SELECT Txt FROM @R), '-');
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC #ZZ59_Mgr 'Save', 0, @Sys, @DA, @C, @Mt, N'ZZ59 by system';
-    INSERT INTO @T SELECT 'R5: the inactive Manager (Reason 8) and the system account (Reason 30) save no item and add no alert',
-           'Result 0, Reason 8 | Result 0, Reason 30; 0',
+    INSERT INTO @T SELECT 'R5: the inactive Manager (Reason 8) and the system account (Reason 38 since step 65, the role check) save no item and add no alert',
+           'Result 0, Reason 8 | Result 0, Reason 38; 0',
            @Txt + ' | ' + ISNULL((SELECT Txt FROM @R), '-') + '; ' + CAST((SELECT COUNT(*) FROM Agenda WHERE MeetingId = @Mt) - @n AS VARCHAR(4));
 
     ---------------------------------------------------------------------------

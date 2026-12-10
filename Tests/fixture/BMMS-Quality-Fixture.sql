@@ -143,7 +143,7 @@ END
 GO
 
 DECLARE @R TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));
-DECLARE @R1 TABLE (Result INT);
+DECLARE @R1 TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));  -- spr_UpdateAttendance (step 65 adds Reason, ReasonDetail)
 DECLARE @Step VARCHAR(200);
 DECLARE @Err NVARCHAR(2048);
 DECLARE @Why NVARCHAR(400);
@@ -464,13 +464,13 @@ BEGIN TRY
         SET @Mt = CASE @No WHEN 3 THEN @Mt3 WHEN 4 THEN @Mt4 WHEN 5 THEN @Mt5 ELSE @Mt6 END;
 
         SET @Step = 'meeting 0000' + CAST(@No AS VARCHAR(12)) + ': Agenda Finalisation';
-        DELETE FROM @R; INSERT INTO @R EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @Mt;
+        DELETE FROM @R; INSERT INTO @R EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @Mt, @ActingUserId = @QaController;
         IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
 
         IF (@No >= 4)
         BEGIN
             SET @Step = 'meeting 0000' + CAST(@No AS VARCHAR(12)) + ': chairman';
-            DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @Mt, @CommitteeId = @C, @ChairmanNameId = @M1;
+            DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @Mt, @CommitteeId = @C, @ChairmanNameId = @M1, @ActingUserId = @QaController;
             IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
 
             SET @Step = 'meeting 0000' + CAST(@No AS VARCHAR(12)) + ': attendance';

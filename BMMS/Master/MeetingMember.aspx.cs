@@ -477,12 +477,12 @@ namespace BMMS.Master
                     // any other error goes to the outer catch and the error page.
                     try
                     {
-                        MeetingChangeResult result = MeetingMemberMgr.DeleteMeetingMemberByMeetingMemberId(MeetingMemberId);
+                        MeetingChangeResult result = MeetingMemberMgr.DeleteMeetingMemberByMeetingMemberId(MeetingMemberId, ActingUserId());   // step SP3b2
 
                         if (result.Result == 1)
                             MsgDisplay("Record Deleted Successfully", MessageKind.Success);
                         else
-                            MsgDisplay(result.RefusalMessage());
+                            MsgDisplay(result.RefusalMessage(true));   // step SP3b2: Reason 38 says "Nothing was deleted"
                     }
                     catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
                     {

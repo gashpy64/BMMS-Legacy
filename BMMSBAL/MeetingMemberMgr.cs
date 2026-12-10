@@ -141,9 +141,10 @@ namespace BMMSBAL
         #endregion
 
         #region DeleteMeetingMemberByMeetingMemberId
-        public static MeetingChangeResult DeleteMeetingMemberByMeetingMemberId(int MeetingMemberId)
+        // Step SP3b2: ActingUserId, the session user (an active Admin or Controller only; Reason 8 or 38 otherwise)
+        public static MeetingChangeResult DeleteMeetingMemberByMeetingMemberId(int MeetingMemberId, int ActingUserId)
         {
-            return MeetingChangeResult.FromTable(MeetingMemberDB.DeleteMeetingMemberByMeetingMemberId(MeetingMemberId));
+            return MeetingChangeResult.FromTable(MeetingMemberDB.DeleteMeetingMemberByMeetingMemberId(MeetingMemberId, ActingUserId));
         }
         #endregion
 

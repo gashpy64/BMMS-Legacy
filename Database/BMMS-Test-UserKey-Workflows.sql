@@ -216,7 +216,7 @@ BEGIN TRY
     ---------------------------------------------------------------------------
     -- Agenda finalized (creates the minutes)
     ---------------------------------------------------------------------------
-    EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @MeetingId;
+    EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @MeetingId, @ActingUserId = @Ctl;  -- step 65: the acting Controller
 
     SET @MinutesId = (SELECT TOP 1 MinutesId FROM Minutes WHERE AgendaId = @AgendaId ORDER BY MinutesId);
 

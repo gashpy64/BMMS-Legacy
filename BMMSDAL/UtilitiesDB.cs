@@ -48,6 +48,20 @@ namespace BMMSDAL
         }
         #endregion
 
+        #region GetBusinessToday
+        // Step SP3b2: the business date of the meeting and agenda rules (spr_GetBusinessToday, dbo.fn_BusinessToday,
+        // BMMS-Fix-ActingUser-Step65.sql): UTC plus App_Setting BusinessUtcOffsetMinutes (330, India time)
+        public static DateTime GetBusinessToday()
+        {
+            DataTable dt = CommonDB.GetDataTable("spr_GetBusinessToday", null);
+
+            if (dt.Rows.Count == 0 || dt.Rows[0]["BusinessToday"] == DBNull.Value)
+                throw new InvalidOperationException("spr_GetBusinessToday returned no date. Run Database/BMMS-Fix-ActingUser-Step65.sql.");
+
+            return Convert.ToDateTime(dt.Rows[0]["BusinessToday"]).Date;
+        }
+        #endregion
+
         #region GetSMTPMaster
         public static DataTable GetSMTPMaster()
         {

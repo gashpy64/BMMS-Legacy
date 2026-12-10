@@ -73,6 +73,9 @@ DECLARE @R TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));
 DECLARE @Now DATETIME = GETDATE();
 DECLARE @Past DATETIME = DATEADD(DAY, -7, CAST(CAST(GETDATE() AS date) AS DATETIME));
 DECLARE @Sys INT = (SELECT TOP 1 UserId FROM Users WHERE IsSystem = 1 ORDER BY UserId);
+DECLARE @Ctl65 INT = (SELECT TOP 1 u.UserId FROM Users u INNER JOIN Roles r ON r.RoleId = u.RoleId
+                      WHERE r.RoleCode = 'controller' AND u.AccountStatus = 1 AND ISNULL(u.IsSystem, 0) = 0
+                      ORDER BY CASE WHEN u.LoginName = 'Controller' THEN 0 ELSE 1 END, u.UserId);  -- step 65: an active Controller, login Controller first
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
 -- A decision type other than 1 (Action), so finalizing creates no action items
 DECLARE @DecisionTypeId INT = (SELECT TOP 1 DecisionTypeId FROM Decision_Type ORDER BY CASE WHEN DecisionTypeId = 1 THEN 1 ELSE 0 END, DecisionTypeId);
@@ -80,10 +83,10 @@ DECLARE @C INT, @C2 INT, @DeptA INT, @DeptB INT;
 DECLARE @MO INT, @MN INT, @MA INT, @MF INT, @MX INT, @MC INT;
 DECLARE @Ag INT, @Expected VARCHAR(400), @ViewCols VARCHAR(MAX), @ProcCols VARCHAR(MAX);
 
-IF (@Sys IS NULL OR @SubjectTypeId IS NULL OR @DecisionTypeId IS NULL
+IF (@Sys IS NULL OR @Ctl65 IS NULL OR @SubjectTypeId IS NULL OR @DecisionTypeId IS NULL
     OR NOT EXISTS (SELECT 1 FROM Agenda_Status WHERE AgendaStatusCode = 'ACA'))
 BEGIN
-    INSERT INTO @T VALUES ('The system account, a subject type, a decision type or agenda status ACA is missing', 'PASS', 'SKIPPED');
+    INSERT INTO @T VALUES ('The system account, an active Controller, a subject type, a decision type or agenda status ACA is missing', 'PASS', 'SKIPPED');
     GOTO Report;
 END
 
@@ -301,7 +304,7 @@ BEGIN TRY
     ---------------------------------------------------------------------------
     -- The Close/Open meeting goes through Finalize and Confirm (the real procedures)
     ---------------------------------------------------------------------------
-    DELETE FROM @R; INSERT INTO @R EXEC spr_MinutesFinalizeByMeetingId @MeetingId = @MA, @UserId = @Sys;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_MinutesFinalizeByMeetingId @MeetingId = @MA, @UserId = @Ctl65;
     INSERT INTO @T SELECT 'Finalize the Close/Open meeting (spr_MinutesFinalizeByMeetingId)', 'Result 1; F',
            'Result ' + ISNULL((SELECT TOP 1 CAST(Result AS VARCHAR(2)) FROM @R), 'none') + '; '
            + ISNULL((SELECT MinutesStatus FROM Meeting WHERE MeetingId = @MA), 'NULL');
@@ -316,7 +319,7 @@ BEGIN TRY
     INSERT INTO @T SELECT 'Its rows after finalizing', 'Z22A1,Z22A2',
            ISNULL(STUFF((SELECT ',' + AgendaNo FROM #VM ORDER BY Seq FOR XML PATH(''), TYPE).value('.', 'VARCHAR(MAX)'), 1, 1, ''), 'none');
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_MinutesConfirmByMeetingId @MeetingId = @MA, @UserId = @Sys;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_MinutesConfirmByMeetingId @MeetingId = @MA, @UserId = @Ctl65;
     DELETE FROM #VM; INSERT INTO #VM EXEC spr_GetMinutesReport @CommitteeId = @C, @DepartmentId = -1, @MeetingNoSearch = 0, @MeetingId = @MA,
         @FromMeetingId = 0, @ToMeetingId = 0, @SubjectNoSearch = 0, @FromSubjectNo = 0, @ToSubjectNo = 0;
     INSERT INTO @T SELECT 'Confirm it (spr_MinutesConfirmByMeetingId): still listed and printed', 'Result 1; C; 2 rows',

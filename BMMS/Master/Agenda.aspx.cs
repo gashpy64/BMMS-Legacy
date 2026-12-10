@@ -386,7 +386,7 @@ namespace BMMS.Master
                             MsgDisplay(accessMsg);
                             ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
                         }
-                        else if (dtAgendaEdit.Rows.Count > 0 && !MeetingMgr.IsMeetingOpenForChange(dtAgendaEdit.Rows[0]["MeetingDate"], DateTime.Today))
+                        else if (dtAgendaEdit.Rows.Count > 0 && !MeetingMgr.IsMeetingOpenForChange(dtAgendaEdit.Rows[0]["MeetingDate"], Common.BusinessToday()))
                         {
                             // Every role; Update checks again (step M5)
                             MsgDisplay(ItemMeetingDatePassedMessage);
@@ -550,7 +550,7 @@ namespace BMMS.Master
                         {
                             try
                             {
-                                MeetingChangeResult deleteResult = AgendaMgr.DeleteAgendaByAgendaId(AgendaId, ActingUserId);
+                                MeetingChangeResult deleteResult = AgendaMgr.DeleteAgendaByAgendaId(AgendaId, Common.SessionUserId());   // step SP3b2
 
 
                                 /// Subject no auto regeneration based on Department
@@ -564,7 +564,10 @@ namespace BMMS.Master
                                 //    AgendaMgr.UpdateSubjectNoByAgendaId(AgendaIdTemp, SubjectNo);
                                 //}
 
-                                MsgDisplay(deleteResult.Result == 1 ? "Record Deleted Successfully" : deleteResult.RefusalMessage(), deleteResult.Result == 1 ? MessageKind.Success : MessageKind.Warning);
+                                // Step SP3b2: the procedure's meeting-date refusal (Reason 20) in the page's words; Reason 38 "Nothing was deleted"
+                                MsgDisplay(deleteResult.Result == 1 ? "Record Deleted Successfully"
+                                           : deleteResult.Reason == MeetingChangeReason.MeetingDatePassed ? ItemMeetingDatePassedMessage
+                                           : deleteResult.RefusalMessage(true), deleteResult.Result == 1 ? MessageKind.Success : MessageKind.Warning);
                             }
                             catch (Exception ex)
                             {
@@ -633,7 +636,7 @@ namespace BMMS.Master
                     MsgDisplay(agendaLock.RefusalMessage());
                     ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                 }
-                else if (!MeetingMgr.IsMeetingOpenForChange(dtMeeting.Rows[0]["MeetingDate"], DateTime.Today))
+                else if (!MeetingMgr.IsMeetingOpenForChange(dtMeeting.Rows[0]["MeetingDate"], Common.BusinessToday()))
                 {
                     // The Agenda Submission Date blocks nothing; Save checks the meeting date again (step M4)
                     MsgDisplay(MeetingDatePassedMessage);
@@ -891,7 +894,7 @@ namespace BMMS.Master
 
                     // Another tab may have finalized the agenda since the form opened: check before
                     // saving. The procedure checks again (BMMS-Fix-MeetingLocks-Step16.sql).
-                    int ActingUserId = int.Parse(Session["UserId"].ToString());
+                    int ActingUserId = Common.SessionUserId();   // step SP3b2: the acting user the procedures check
                     MeetingChangeResult agendaLock = AgendaMgr.GetAgendaLock(myAgenda.MeetingId, ActingUserId);
 
                     // Step C2: Update only of an item of this user's list (Save is a new item)
@@ -952,7 +955,10 @@ namespace BMMS.Master
                         // Save first; the "Agenda Created" mail goes out only when the database accepted the new
                         // item, and the item stays saved when the mail fails (step M2)
                         if (!saved)
-                            sMsg = result.RefusalMessage();
+                            // Step SP3b2: the procedure's meeting-date refusal (Reason 20) in the page's words
+                            sMsg = result.Reason == MeetingChangeReason.MeetingDatePassed
+                                 ? (btnSave.Text == "Save" ? MeetingDatePassedMessage : ItemMeetingDatePassedMessage)
+                                 : result.RefusalMessage();
                         else if (btnSave.Text == "Save" && GenerateMail(myAgenda.DepartmentId, sentToControllerNote) != "Success")
                         {
                             mailFailed = true;
@@ -1009,10 +1015,11 @@ namespace BMMS.Master
             if (dtMeeting.Rows.Count == 0)
                 return "Success";   // an unknown meeting is refused by the procedure
 
-            if (!MeetingMgr.IsMeetingOpenForChange(dtMeeting.Rows[0]["MeetingDate"], DateTime.Today))
+            // Step SP3b2: the business date, the one the procedures use
+            if (!MeetingMgr.IsMeetingOpenForChange(dtMeeting.Rows[0]["MeetingDate"], Common.BusinessToday()))
                 return MeetingDatePassedMessage;
 
-            if (MeetingMgr.IsAfterAgendaSubmissionDate(dtMeeting.Rows[0]["AgendaSubmissionDate"], DateTime.Today))
+            if (MeetingMgr.IsAfterAgendaSubmissionDate(dtMeeting.Rows[0]["AgendaSubmissionDate"], Common.BusinessToday()))
                 Notice = " This item was added after the Agenda Submission Date (" + FormatDate(dtMeeting.Rows[0]["AgendaSubmissionDate"]) + ").";
 
             return "Success";
@@ -1028,7 +1035,7 @@ namespace BMMS.Master
             if (dtItem.Rows.Count == 0)
                 return true;
 
-            return MeetingMgr.IsMeetingOpenForChange(dtItem.Rows[0]["MeetingDate"], DateTime.Today);
+            return MeetingMgr.IsMeetingOpenForChange(dtItem.Rows[0]["MeetingDate"], Common.BusinessToday());   // step SP3b2
         }
         #endregion
 

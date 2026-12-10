@@ -34,7 +34,7 @@
          and of an item of a department not his (Reason 30, nothing changed)
      R3  a Manager's new item in his second department (saved, AMA), in a
          department not his and in his inactive department (Reason 30, no
-         item), by a User through the Manager's procedure (Reason 30)
+         item), by a User through the Manager's procedure (Reason 38 since step 65)
      6   a new item of MB in B alerts M2 (a Manager of B whose home is A)
      R4  fn_ReportingPersonAllowed; Create and Update with a Manager of the
          department, a Manager of another department, a Controller, an
@@ -614,8 +614,8 @@ BEGIN TRY
     SET @S = @S + ' | ' + ISNULL((SELECT Txt FROM @R), '-');
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC #ZZ54_Item 'Save', 0, @UA, @DA, @Com, @MFut, N'ZZ54 new of UA';
     SET @S = @S + ' | ' + ISNULL((SELECT Txt FROM @R), '-');
-    INSERT INTO @T SELECT 'R3 M2 in C (not his) / M2 in I (his, inactive) / UA (a User) through the Manager''s procedure: Reason 30; items added in all (1: the item in B)',
-           'Result 0, Reason 30 | Result 0, Reason 30 | Result 0, Reason 30; 1',
+    INSERT INTO @T SELECT 'R3 M2 in C (not his) / M2 in I (his, inactive): Reason 30; UA (a User) through the Manager''s procedure: Reason 38 since step 65; items added in all (1: the item in B)',
+           'Result 0, Reason 30 | Result 0, Reason 30 | Result 0, Reason 38; 1',
            @S + '; ' + CAST((SELECT COUNT(*) FROM Agenda WHERE MeetingId = @MFut) - @n AS VARCHAR(4));
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC #ZZ54_Item 'Save', 0, @MB, @DB, @Com, @MFut, N'ZZ54 new of MB in B';

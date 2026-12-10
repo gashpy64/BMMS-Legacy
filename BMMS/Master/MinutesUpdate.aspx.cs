@@ -515,7 +515,7 @@ namespace BMMS.Master
             myMinutesBAL.MinutesId = int.Parse(hdnMinutesId.Value);
             myMinutesBAL.Directions = ftxtDirections.Text.Trim();
             myMinutesBAL.ActualResolution = "";
-            myMinutesBAL.UpdatedBy = int.Parse(Session["UserId"].ToString());
+            myMinutesBAL.UpdatedBy = Common.SessionUserId();   // step SP3b2: the acting user (an active Controller only)
 
             ShowRefusal(MinutesMgr.UpdateMinutes(myMinutesBAL));
 
@@ -557,7 +557,7 @@ namespace BMMS.Master
             myMinutesBAL.Directions = "";
             myMinutesBAL.ActualResolution = ftxtActualResolution.Text.Trim();
             //myMinutesBAL.ActualResolution = txtaActualResolution.InnerHtml.ToString();
-            myMinutesBAL.UpdatedBy = int.Parse(Session["UserId"].ToString());
+            myMinutesBAL.UpdatedBy = Common.SessionUserId();   // step SP3b2: the acting user (an active Controller only)
 
             ShowRefusal(MinutesMgr.UpdateMinutes(myMinutesBAL));
 

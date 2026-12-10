@@ -19,7 +19,10 @@
    a few numbers.
 
    Result: one grid, one row per check. Status should be PASS for every row.
-   SKIPPED means there is no committee member to test with.
+   SKIPPED means there is no committee member, or no active system account
+   (login admin), to test with. Since step 65 the procedure is called with
+   the system account (an Admin, as the Attendance page allows) and returns
+   Result, Reason and ReasonDetail.
 
    It has no USE line: select the database in SSMS first. It stops if the
    current database name does not start with "BMMS".
@@ -38,9 +41,11 @@ GO
 
 DECLARE @T TABLE (TestNo INT IDENTITY(1,1), Test VARCHAR(120), Expected VARCHAR(50), Actual VARCHAR(250));
 DECLARE @R TABLE (Result INT);
+DECLARE @RA TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));  -- spr_UpdateAttendance (step 65: Result, Reason, ReasonDetail)
 
 DECLARE @Today DATETIME = CAST(CAST(GETDATE() AS date) AS DATETIME);
-DECLARE @UserId INT = (SELECT TOP 1 UserId FROM Users ORDER BY UserId);
+-- Step 65: the acting user must be an active Admin or Controller: the system account (login admin, Admin role)
+DECLARE @UserId INT = (SELECT TOP 1 UserId FROM Users WHERE LoginName = 'admin' AND IsSystem = 1 AND AccountStatus = 1 ORDER BY UserId);
 DECLARE @CommitteeId INT;
 DECLARE @MemberId INT;
 
@@ -59,9 +64,9 @@ DECLARE @TodayLate INT;
 DECLARE @Future INT;
 DECLARE @NoDate INT;
 
-IF (@CommitteeId IS NULL)
+IF (@CommitteeId IS NULL OR @UserId IS NULL)
 BEGIN
-    INSERT INTO @T VALUES ('No committee member to test with', 'PASS', 'SKIPPED');
+    INSERT INTO @T VALUES ('No committee member, or no active system account (login admin), to test with', 'PASS', 'SKIPPED');
 END
 ELSE
 BEGIN
@@ -121,10 +126,10 @@ BEGIN TRY
     ---------------------------------------------------------------------------
     -- Future meeting: new attendance refused, nothing written
     ---------------------------------------------------------------------------
-    DELETE FROM @R;
-    INSERT INTO @R EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @Future, @MemberOf = 'C',
+    DELETE FROM @RA;
+    INSERT INTO @RA EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @Future, @MemberOf = 'C',
          @MemberId = @MemberId, @Attendance = 'P', @UpdatedBy = @UserId;
-    INSERT INTO @T SELECT 'Future meeting, new attendance: Result', '0', CAST(Result AS VARCHAR(12)) FROM @R;
+    INSERT INTO @T SELECT 'Future meeting, new attendance: Result', '0', CAST(Result AS VARCHAR(12)) FROM @RA;
 
     INSERT INTO @T
     SELECT 'Future meeting, new attendance: rows written', '0', CAST(COUNT(*) AS VARCHAR(12))
@@ -133,19 +138,19 @@ BEGIN TRY
     ---------------------------------------------------------------------------
     -- Meeting today (00:00 and 23:59): allowed
     ---------------------------------------------------------------------------
-    DELETE FROM @R;
-    INSERT INTO @R EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @TodayMidnight, @MemberOf = 'C',
+    DELETE FROM @RA;
+    INSERT INTO @RA EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @TodayMidnight, @MemberOf = 'C',
          @MemberId = @MemberId, @Attendance = 'P', @UpdatedBy = @UserId;
-    INSERT INTO @T SELECT 'Meeting today 00:00, new attendance: Result', '1', CAST(Result AS VARCHAR(12)) FROM @R;
+    INSERT INTO @T SELECT 'Meeting today 00:00, new attendance: Result', '1', CAST(Result AS VARCHAR(12)) FROM @RA;
 
     INSERT INTO @T
     SELECT 'Meeting today 00:00, new attendance: row saved as P', '1', CAST(COUNT(*) AS VARCHAR(12))
     FROM Attendance WHERE MeetingId = @TodayMidnight AND MemberId = @MemberId AND Attendance = 'P';
 
-    DELETE FROM @R;
-    INSERT INTO @R EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @TodayLate, @MemberOf = 'C',
+    DELETE FROM @RA;
+    INSERT INTO @RA EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @TodayLate, @MemberOf = 'C',
          @MemberId = @MemberId, @Attendance = 'P', @UpdatedBy = @UserId;
-    INSERT INTO @T SELECT 'Meeting today 23:59 (later than now), new attendance: Result', '1', CAST(Result AS VARCHAR(12)) FROM @R;
+    INSERT INTO @T SELECT 'Meeting today 23:59 (later than now), new attendance: Result', '1', CAST(Result AS VARCHAR(12)) FROM @RA;
 
     INSERT INTO @T
     SELECT 'Meeting today 23:59, new attendance: row saved', '1', CAST(COUNT(*) AS VARCHAR(12))
@@ -154,19 +159,19 @@ BEGIN TRY
     ---------------------------------------------------------------------------
     -- Past meeting: new attendance allowed, then an edit allowed
     ---------------------------------------------------------------------------
-    DELETE FROM @R;
-    INSERT INTO @R EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @Past, @MemberOf = 'C',
+    DELETE FROM @RA;
+    INSERT INTO @RA EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @Past, @MemberOf = 'C',
          @MemberId = @MemberId, @Attendance = 'P', @UpdatedBy = @UserId;
-    INSERT INTO @T SELECT 'Past meeting, new attendance: Result', '1', CAST(Result AS VARCHAR(12)) FROM @R;
+    INSERT INTO @T SELECT 'Past meeting, new attendance: Result', '1', CAST(Result AS VARCHAR(12)) FROM @RA;
 
     INSERT INTO @T
     SELECT 'Past meeting, new attendance: row saved as P', '1', CAST(COUNT(*) AS VARCHAR(12))
     FROM Attendance WHERE MeetingId = @Past AND MemberId = @MemberId AND Attendance = 'P';
 
-    DELETE FROM @R;
-    INSERT INTO @R EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @Past, @MemberOf = 'C',
+    DELETE FROM @RA;
+    INSERT INTO @RA EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @Past, @MemberOf = 'C',
          @MemberId = @MemberId, @Attendance = 'A', @UpdatedBy = @UserId;
-    INSERT INTO @T SELECT 'Past meeting, edit P -> A: Result', '1', CAST(Result AS VARCHAR(12)) FROM @R;
+    INSERT INTO @T SELECT 'Past meeting, edit P -> A: Result', '1', CAST(Result AS VARCHAR(12)) FROM @RA;
 
     INSERT INTO @T
     SELECT 'Past meeting, edit P -> A: still one row, now A', '1 A', CAST(COUNT(*) AS VARCHAR(12)) + ' ' + ISNULL(MAX(Attendance), 'NULL')
@@ -178,10 +183,10 @@ BEGIN TRY
     INSERT INTO Attendance (CommitteeId, MeetingId, MemberOf, MemberId, Attendance, SittingFees, UpdatedOn, UpdatedBy)
     VALUES (@CommitteeId, @Future, 'C', @MemberId, 'P', 0, GETDATE(), @UserId);
 
-    DELETE FROM @R;
-    INSERT INTO @R EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @Future, @MemberOf = 'C',
+    DELETE FROM @RA;
+    INSERT INTO @RA EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @Future, @MemberOf = 'C',
          @MemberId = @MemberId, @Attendance = 'A', @UpdatedBy = @UserId;
-    INSERT INTO @T SELECT 'Future meeting, edit of existing attendance: Result', '0', CAST(Result AS VARCHAR(12)) FROM @R;
+    INSERT INTO @T SELECT 'Future meeting, edit of existing attendance: Result', '0', CAST(Result AS VARCHAR(12)) FROM @RA;
 
     INSERT INTO @T
     SELECT 'Future meeting, edit of existing attendance: row unchanged (P)', '1 P', CAST(COUNT(*) AS VARCHAR(12)) + ' ' + ISNULL(MAX(Attendance), 'NULL')
@@ -190,10 +195,10 @@ BEGIN TRY
     ---------------------------------------------------------------------------
     -- Meeting with no date: refused
     ---------------------------------------------------------------------------
-    DELETE FROM @R;
-    INSERT INTO @R EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @NoDate, @MemberOf = 'C',
+    DELETE FROM @RA;
+    INSERT INTO @RA EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @NoDate, @MemberOf = 'C',
          @MemberId = @MemberId, @Attendance = 'P', @UpdatedBy = @UserId;
-    INSERT INTO @T SELECT 'Meeting with no date, new attendance: Result', '0', CAST(Result AS VARCHAR(12)) FROM @R;
+    INSERT INTO @T SELECT 'Meeting with no date, new attendance: Result', '0', CAST(Result AS VARCHAR(12)) FROM @RA;
 
     INSERT INTO @T
     SELECT 'Meeting with no date, new attendance: rows written', '0', CAST(COUNT(*) AS VARCHAR(12))

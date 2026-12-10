@@ -302,6 +302,13 @@
    step 30 (also after a re-run of step 3, 18, 21 or 29) brings back the old
    procedure text: step 64 reads Partly; run step 64 again (after step 63).
    After BMMS-Rollback-SmtpTls-Step64.sql it reads Missing.
+   Step 65 (step SP3b2) adds the setting row BusinessUtcOffsetMinutes, the
+   functions fn_BusinessToday, fn_ActingUserRefusal and fn_AgendaItemRefusal
+   and the procedure spr_GetBusinessToday, and replaces 16 procedures, each
+   keeping its earlier markers: 21 markers. Re-running an earlier step that
+   replaces one of the 16 (step D1 included) brings back its old text: step 65
+   reads Partly; run step 65 again (after step 64). After
+   BMMS-Rollback-ActingUser-Step65.sql it reads Missing.
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -792,6 +799,22 @@ INSERT INTO @M VALUES
 (64, 'spr_UpdateSMTPMaster (SmtpTls-Step64)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateSMTPMaster')), '') LIKE '%SmtpTls-Step64%' THEN 1 ELSE 0 END),
 (64, 'SMTP_Master.EnableSsl (SmtpTls-Step64)', CASE WHEN COL_LENGTH('dbo.SMTP_Master', 'EnableSsl') IS NOT NULL THEN 1 ELSE 0 END);
 
+-- 65. BMMS-Fix-ActingUser-Step65.sql, installed after step 64 (16 procedures replaced, 4 new objects, one setting row)
+INSERT INTO @M
+SELECT 65, o.Name + ' (ActingUser-Step65)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') LIKE '%ActingUser-Step65%' THEN 1 ELSE 0 END
+FROM (VALUES ('spr_AgendaFinalizeByMeetingId'), ('spr_UpdateMinutes'), ('spr_MinutesFinalizeByMeetingId'), ('spr_MinutesConfirmByMeetingId'),
+             ('spr_UpdateAgendaShortText'), ('spr_AddEditMeeting'), ('spr_DeleteMeetingByMeetingId'), ('spr_AddEditMeetingMember'),
+             ('spr_DeleteMeetingMemberByMeetingMemberId'), ('spr_UpdateMeetingChairman'), ('spr_UpdateAttendance'),
+             ('spr_GetAgendaByMeetingIdDeptId'), ('spr_AddEditAgenda'), ('spr_AddEditAgendaByManager'), ('spr_AddEditAgendaByController'),
+             ('spr_DeleteAgendaByAgendaId'), ('fn_BusinessToday'), ('spr_GetBusinessToday'), ('fn_ActingUserRefusal'),
+             ('fn_AgendaItemRefusal')) o(Name);
+DECLARE @BT65Row INT = 0;
+IF (OBJECT_ID('dbo.App_Setting', 'U') IS NOT NULL)
+    EXEC sp_executesql N'SELECT @r = COUNT(*) FROM dbo.App_Setting WHERE SettingCode = ''BusinessUtcOffsetMinutes'';',
+        N'@r INT OUTPUT', @r = @BT65Row OUTPUT;
+INSERT INTO @M VALUES
+(65, 'App_Setting row BusinessUtcOffsetMinutes (ActingUser-Step65)', CASE WHEN @BT65Row = 1 THEN 1 ELSE 0 END);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -857,6 +880,7 @@ INSERT INTO @Steps VALUES
 (62, 'BMMS-Fix-RoleExecutive-Step62.sql', 'an earlier step that holds one of its seven objects was re-run after step 62 (it brings back the old role code there), or the Roles row was changed by hand: run step 62 again (after step 61)'),
 (63, 'BMMS-Fix-SignIn-Step63.sql', 'an earlier step that holds one of its six replaced procedures was re-run after step 63: run step 63 again (after step 62)'),
 (64, 'BMMS-Fix-SmtpTls-Step64.sql', 'step 30 was re-run after step 64 (1 of 2: the column stays), or the rollback stopped half way: run step 64 again (after step 63)'),
+(65, 'BMMS-Fix-ActingUser-Step65.sql', 'an earlier step that holds one of its 16 replaced procedures (step D1 included) was re-run after step 65: run step 65 again (after step 64)'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

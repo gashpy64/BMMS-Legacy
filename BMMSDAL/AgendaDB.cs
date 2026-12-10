@@ -643,10 +643,12 @@ namespace BMMSDAL
         #endregion
 
         #region AgendaFinalizeByMeetingId
-        public static DataTable AgendaFinalizeByMeetingId(int MeetingId)
+        // Step SP3b2: ActingUserId, the session user (BMMS-Fix-ActingUser-Step65.sql: an active Controller only)
+        public static DataTable AgendaFinalizeByMeetingId(int MeetingId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@MeetingId", MeetingId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
             // One row: Result, Reason, ReasonDetail (BMMS-Fix-MeetingLocks.sql)
             return CommonDB.GetDataTable("spr_AgendaFinalizeByMeetingId", parameter);

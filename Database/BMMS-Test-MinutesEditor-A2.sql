@@ -206,7 +206,7 @@ DECLARE @Short5 NVARCHAR(MAX) = N'ZZ A2 sanctioned';
 DECLARE @Empty NVARCHAR(MAX) = N'';
 
 DECLARE @R TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));
-DECLARE @R1 TABLE (Result INT);
+DECLARE @R1 TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));  -- spr_UpdateAttendance (step 65 adds Reason, ReasonDetail)
 DECLARE @Res INT, @Rea INT, @Det NVARCHAR(2000), @Step NVARCHAR(200);
 
 DECLARE @CommitteeId INT, @M1 INT, @M2 INT, @M3 INT, @Meet1 INT, @Meet2 INT;
@@ -411,7 +411,7 @@ BEGIN TRY
     -- 7. Agenda Finalisation: the agenda closes and each approved item gets its Minutes row
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail)
-    EXEC dbo.spr_AgendaFinalizeByMeetingId @MeetingId = @Meet1;
+    EXEC dbo.spr_AgendaFinalizeByMeetingId @MeetingId = @Meet1, @ActingUserId = @Ctl;
     SELECT @Res = NULL, @Rea = NULL, @Det = NULL;
     SELECT TOP 1 @Res = Result, @Rea = Reason, @Det = ReasonDetail FROM @R;
     IF (ISNULL(@Res, 0) <> 1)
@@ -422,7 +422,7 @@ BEGIN TRY
 
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail)
-    EXEC dbo.spr_AgendaFinalizeByMeetingId @MeetingId = @Meet2;
+    EXEC dbo.spr_AgendaFinalizeByMeetingId @MeetingId = @Meet2, @ActingUserId = @Ctl;
     SELECT @Res = NULL, @Rea = NULL, @Det = NULL;
     SELECT TOP 1 @Res = Result, @Rea = Reason, @Det = ReasonDetail FROM @R;
     IF (ISNULL(@Res, 0) <> 1)
@@ -434,7 +434,7 @@ BEGIN TRY
     -- 8. Chairman A921 (after Agenda Finalisation, as step 23 requires)
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail)
-    EXEC dbo.spr_UpdateMeetingChairman @MeetingId = @Meet1, @CommitteeId = @CommitteeId, @ChairmanNameId = @M1;
+    EXEC dbo.spr_UpdateMeetingChairman @MeetingId = @Meet1, @CommitteeId = @CommitteeId, @ChairmanNameId = @M1, @ActingUserId = @Ctl;
     SELECT @Res = NULL, @Rea = NULL, @Det = NULL;
     SELECT TOP 1 @Res = Result, @Rea = Reason, @Det = ReasonDetail FROM @R;
     IF (ISNULL(@Res, 0) <> 1)
@@ -445,7 +445,7 @@ BEGIN TRY
 
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail)
-    EXEC dbo.spr_UpdateMeetingChairman @MeetingId = @Meet2, @CommitteeId = @CommitteeId, @ChairmanNameId = @M1;
+    EXEC dbo.spr_UpdateMeetingChairman @MeetingId = @Meet2, @CommitteeId = @CommitteeId, @ChairmanNameId = @M1, @ActingUserId = @Ctl;
     SELECT @Res = NULL, @Rea = NULL, @Det = NULL;
     SELECT TOP 1 @Res = Result, @Rea = Reason, @Det = ReasonDetail FROM @R;
     IF (ISNULL(@Res, 0) <> 1)

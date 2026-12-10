@@ -19,7 +19,8 @@
    the agenda numbering note N3). Parts 2, 3 and 4 take the committee only
    when the name also starts with "ZZ D1". Dates are the database server
    date; the page compares with the web server date (the same machine on
-   BMMS_Test).
+   BMMS_Test). Since step 65 part 2 deletes as an active Controller (login
+   Controller first).
 
    PART 1  Inserts the committee and seven meetings (Agenda and Minutes
            status Open), numbered as Meeting Master numbers them:
@@ -286,13 +287,22 @@ DECLARE @Ok INT;
 DECLARE @Msg NVARCHAR(2048);
 DECLARE @OpenTran INT;
 DECLARE @Unknown INT;
+DECLARE @Ctl65 INT = (SELECT TOP 1 u.UserId FROM Users u INNER JOIN Roles r ON r.RoleId = u.RoleId
+                      WHERE r.RoleCode = 'controller' AND u.AccountStatus = 1 AND ISNULL(u.IsSystem, 0) = 0
+                      ORDER BY CASE WHEN u.LoginName = 'Controller' THEN 0 ELSE 1 END, u.UserId);  -- step 65: an active Controller, login Controller first
+
+IF (@Ctl65 IS NULL)
+BEGIN
+    RAISERROR('No active Controller to delete with (step 65: the acting user must be an active Admin or Controller). Nothing was changed.', 16, 1);
+    RETURN;
+END
 
 -- ---- Check 1: 00901 today is deleted with its alert; the control alerts stay --------------------------
 SELECT @A0 = COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceTypeId = @M01;
 SELECT @U0 = COUNT(*) FROM Alert_User_Map m JOIN Alert_Master am ON am.AlertId = m.AlertId WHERE am.SourceType = 'Meeting' AND am.SourceTypeId = @M01;
 SET @Res = NULL; SET @Rsn = NULL; SET @Det = NULL;
 DELETE FROM @R;
-INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M01;
+INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M01, @ActingUserId = @Ctl65;
 SELECT TOP 1 @Res = Result, @Rsn = Reason, @Det = ReasonDetail FROM @R;
 SELECT @Exists = COUNT(*) FROM Meeting WHERE MeetingId = @M01;
 SELECT @A1 = COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceTypeId = @M01;
@@ -315,7 +325,7 @@ SELECT @A0 = COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceT
 SELECT @U0 = COUNT(*) FROM Alert_User_Map m JOIN Alert_Master am ON am.AlertId = m.AlertId WHERE am.SourceType = 'Meeting' AND am.SourceTypeId = @M02;
 SET @Res = NULL; SET @Rsn = NULL; SET @Det = NULL;
 DELETE FROM @R;
-INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M02;
+INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M02, @ActingUserId = @Ctl65;
 SELECT TOP 1 @Res = Result, @Rsn = Reason, @Det = ReasonDetail FROM @R;
 SELECT @Exists = COUNT(*) FROM Meeting WHERE MeetingId = @M02;
 SELECT @A1 = COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceTypeId = @M02;
@@ -339,7 +349,7 @@ BEGIN
     SELECT @U0 = COUNT(*) FROM Alert_User_Map m JOIN Alert_Master am ON am.AlertId = m.AlertId WHERE am.SourceType = 'Meeting' AND am.SourceTypeId = @M03;
     SET @Res = NULL; SET @Rsn = NULL; SET @Det = NULL;
     DELETE FROM @R;
-    INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M03;
+    INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M03, @ActingUserId = @Ctl65;
     SELECT TOP 1 @Res = Result, @Rsn = Reason, @Det = ReasonDetail FROM @R;
     SELECT @Exists = COUNT(*) FROM Meeting WHERE MeetingId = @M03;
     SELECT @A1 = COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceTypeId = @M03;
@@ -357,7 +367,7 @@ SELECT @A0 = COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceT
 SELECT @U0 = COUNT(*) FROM Alert_User_Map m JOIN Alert_Master am ON am.AlertId = m.AlertId WHERE am.SourceType = 'Meeting' AND am.SourceTypeId = @M04;
 SET @Res = NULL; SET @Rsn = NULL; SET @Det = NULL;
 DELETE FROM @R;
-INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M04;
+INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M04, @ActingUserId = @Ctl65;
 SELECT TOP 1 @Res = Result, @Rsn = Reason, @Det = ReasonDetail FROM @R;
 SELECT @Exists = COUNT(*) FROM Meeting WHERE MeetingId = @M04;
 SELECT @A1 = COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceTypeId = @M04;
@@ -374,7 +384,7 @@ SELECT @A0 = COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceT
 SELECT @U0 = COUNT(*) FROM Alert_User_Map m JOIN Alert_Master am ON am.AlertId = m.AlertId WHERE am.SourceType = 'Meeting' AND am.SourceTypeId = @M06;
 SET @Res = NULL; SET @Rsn = NULL; SET @Det = NULL;
 DELETE FROM @R;
-INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M06;
+INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M06, @ActingUserId = @Ctl65;
 SELECT TOP 1 @Res = Result, @Rsn = Reason, @Det = ReasonDetail FROM @R;
 SELECT @Exists = COUNT(*) FROM Meeting WHERE MeetingId = @M06;
 SELECT @A1 = COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceTypeId = @M06;
@@ -391,7 +401,7 @@ SELECT @A0 = COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceT
 SELECT @U0 = COUNT(*) FROM Alert_User_Map m JOIN Alert_Master am ON am.AlertId = m.AlertId WHERE am.SourceType = 'Meeting' AND am.SourceTypeId = @M07;
 SET @Res = NULL; SET @Rsn = NULL; SET @Det = NULL;
 DELETE FROM @R;
-INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M07;
+INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M07, @ActingUserId = @Ctl65;
 SELECT TOP 1 @Res = Result, @Rsn = Reason, @Det = ReasonDetail FROM @R;
 SELECT @Exists = COUNT(*) FROM Meeting WHERE MeetingId = @M07;
 SELECT @A1 = COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceTypeId = @M07;
@@ -407,7 +417,7 @@ VALUES (6, N'00907 meeting member: refused with Reason 21 ''Members'', nothing r
 SELECT @Unknown = ISNULL(MAX(MeetingId), 0) + 100000 FROM Meeting;
 SET @Res = NULL; SET @Rsn = NULL; SET @Det = NULL;
 DELETE FROM @R;
-INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @Unknown;
+INSERT INTO @R (Result, Reason, ReasonDetail) EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @Unknown, @ActingUserId = @Ctl65;
 SELECT TOP 1 @Res = Result, @Rsn = Reason, @Det = ReasonDetail FROM @R;
 SET @Ok = CASE WHEN @Res = 0 AND @Rsn = 4 THEN 1 ELSE 0 END;
 INSERT INTO @T (CheckNo, CheckName, Outcome, Detail)
@@ -429,7 +439,7 @@ SELECT @U0 = COUNT(*) FROM Alert_User_Map m JOIN Alert_Master am ON am.AlertId =
 SET @Msg = NULL;
 BEGIN TRY
     -- Called directly (not INSERT ... EXEC), so the procedure runs its own transaction
-    EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M05;
+    EXEC dbo.spr_DeleteMeetingByMeetingId @MeetingId = @M05, @ActingUserId = @Ctl65;
 END TRY
 BEGIN CATCH
     SET @Msg = ERROR_MESSAGE();

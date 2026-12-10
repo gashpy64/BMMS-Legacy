@@ -765,6 +765,26 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region BusinessToday (step SP3b2)
+        // Step SP3b2: "today" of the meeting and agenda rules and the Notice: the business date of the database
+        // (dbo.fn_BusinessToday: UTC plus App_Setting BusinessUtcOffsetMinutes, 330 = India), the same date the
+        // procedures use, also on Azure where the web and database clocks are UTC. Read once per request.
+        public static DateTime BusinessToday()
+        {
+            const string key = "BMMS.BusinessToday";
+            HttpContext context = HttpContext.Current;
+
+            if (context != null && context.Items[key] is DateTime)
+                return (DateTime)context.Items[key];
+
+            DateTime today = BMMSDAL.UtilitiesDB.GetBusinessToday();
+            if (context != null)
+                context.Items[key] = today;
+
+            return today;
+        }
+        #endregion
+
         #region SessionUserId / TryParseId (step SP1)
         // Step SP1: the signed-in user's id from the session (Session["UserId"], set at sign-in), parsed as a whole
         // number; 0 when there is none or it is not a whole number above 0. Replaces Convert.ToInt16, which failed above

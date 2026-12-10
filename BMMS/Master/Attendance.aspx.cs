@@ -270,7 +270,7 @@ namespace BMMS.Master
                     }
 
                     // The procedure checks again under a lock; if it refuses, no attendance is saved
-                    MeetingChangeResult chairman = MeetingMgr.UpdateMeetingChairman(MeetingId, CommitteeId, ChairmanNameId);
+                    MeetingChangeResult chairman = MeetingMgr.UpdateMeetingChairman(MeetingId, CommitteeId, ChairmanNameId, Common.SessionUserId());   // step SP3b2
                     if (chairman.Result != 1)
                     {
                         MsgDisplay(chairman.RefusalMessage());
@@ -283,6 +283,9 @@ namespace BMMS.Master
 
                     if (committeeSaved && meetingSaved)
                         sMsg = "Attendance Successfully Updated";
+                    else if (actingUserRefusal != null)
+                        // Step SP3b2: the procedure refused the acting user (Reason 8 or 38); the chairman is normally refused first
+                        sMsg = actingUserRefusal.RefusalMessage();
                     else if (MeetingMgr.IsMinutesFinalized(MeetingId))
                         sMsg = MeetingChangeReason.MinutesFinalizedMessage;
                     else if (MeetingMgr.GetMeetingWorkflowState(MeetingId).AttendanceBlocked)
@@ -332,15 +335,32 @@ namespace BMMS.Master
                     {
                         myAttendance.Attendance = "A";
                     }
-                    myAttendance.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myAttendance.UpdatedBy = Common.SessionUserId();   // step SP3b2: the acting user
 
-                    if (AttendanceMgr.UpdateAttendance(myAttendance) != 1)
+                    if (!SaveAttendanceRow(myAttendance))
                         allSaved = false;
 
                 }
             }
 
             return allSaved;
+        }
+        #endregion
+
+        #region SaveAttendanceRow
+        // Step SP3b2: one row through spr_UpdateAttendance; a refusal of the acting user (Reason 8 or 38) is kept for the
+        // message. False when the row was not saved.
+        private MeetingChangeResult actingUserRefusal;
+
+        private bool SaveAttendanceRow(AttendanceBAL myAttendance)
+        {
+            MeetingChangeResult result = AttendanceMgr.UpdateAttendance(myAttendance);
+
+            if (result.Result != 1 && actingUserRefusal == null
+                && (result.Reason == MeetingChangeReason.ActingUserInvalid || result.Reason == MeetingChangeReason.RoleNotAllowed))
+                actingUserRefusal = result;
+
+            return result.Result == 1;
         }
         #endregion
 
@@ -372,9 +392,9 @@ namespace BMMS.Master
                     {
                         myAttendance.Attendance = "A";
                     }
-                    myAttendance.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myAttendance.UpdatedBy = Common.SessionUserId();   // step SP3b2: the acting user
 
-                    if (AttendanceMgr.UpdateAttendance(myAttendance) != 1)
+                    if (!SaveAttendanceRow(myAttendance))
                         allSaved = false;
 
                 }

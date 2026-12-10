@@ -24,6 +24,8 @@
 
    Result: one grid, one row per check. Status should be PASS for every row.
    SKIPPED means a lookup row needed for that check does not exist.
+   Since step 65 every procedure is called with an active Controller as the
+   acting user (login Controller first).
 
    It has no USE line: select the database in SSMS first (the test copy). It
    stops if the current database name does not start with "BMMS".
@@ -47,7 +49,7 @@ GO
 
 DECLARE @T TABLE (TestNo INT IDENTITY(1,1), Test VARCHAR(160), Expected VARCHAR(120), Actual VARCHAR(400));
 DECLARE @R TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));
-DECLARE @R1 TABLE (Result INT);
+DECLARE @R1 TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));  -- spr_UpdateAttendance (step 65 adds Reason, ReasonDetail)
 DECLARE @S TABLE (AgendaStatus VARCHAR(50), MinutesStatus VARCHAR(50), IsHeld INT, IsMinutesFinalized INT);
 
 DECLARE @Now DATETIME = GETDATE();
@@ -58,7 +60,9 @@ DECLARE @Member1 INT = (SELECT TOP 1 MemberId FROM Member ORDER BY MemberId);
 DECLARE @Member2 INT = (SELECT TOP 1 MemberId FROM Member WHERE MemberId <> (SELECT TOP 1 MemberId FROM Member ORDER BY MemberId) ORDER BY MemberId);
 -- A meeting type (2, 3 or 6) first: since step 21 a meeting member needs one
 DECLARE @MemberTypeId INT = (SELECT TOP 1 MemberTypeId FROM Member_Type ORDER BY CASE WHEN MemberTypeId IN (2, 3, 6) THEN 0 ELSE 1 END, MemberTypeId);
-DECLARE @UserId INT = (SELECT TOP 1 UserId FROM Users ORDER BY UserId);
+DECLARE @UserId INT = (SELECT TOP 1 u.UserId FROM Users u INNER JOIN Roles r ON r.RoleId = u.RoleId
+                      WHERE r.RoleCode = 'controller' AND u.AccountStatus = 1 AND ISNULL(u.IsSystem, 0) = 0
+                      ORDER BY CASE WHEN u.LoginName = 'Controller' THEN 0 ELSE 1 END, u.UserId);  -- step 65: the acting user, an active Controller, login Controller first
 DECLARE @HasFollowup INT = CASE WHEN EXISTS (SELECT 1 FROM Decision_Type WHERE DecisionTypeId = 1) THEN 1 ELSE 0 END;
 
 DECLARE @MOpen INT, @MF INT, @MC INT, @MNull INT, @MFuture INT, @MFlow INT;
@@ -186,27 +190,27 @@ BEGIN TRY
     INSERT INTO Attendance (CommitteeId, MeetingId, MemberOf, MemberId, Attendance, SittingFees, UpdatedOn, UpdatedBy)
     VALUES (@CommitteeId, @MOpen, 'M', @Member2, 'P', 0, @Now, @UserId);
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteMeetingMemberByMeetingMemberId @MeetingMemberId = @MMAtt;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteMeetingMemberByMeetingMemberId @MeetingMemberId = @MMAtt, @ActingUserId = @UserId;
     INSERT INTO @T SELECT 'Member delete, attendance recorded', 'Result 0, Reason 2, row kept',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2))
            + CASE WHEN EXISTS (SELECT 1 FROM Meeting_Member WHERE MeetingMemberId = @MMAtt) THEN ', row kept' ELSE ', row DELETED' END FROM @R;
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteMeetingMemberByMeetingMemberId @MeetingMemberId = @MM;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteMeetingMemberByMeetingMemberId @MeetingMemberId = @MM, @ActingUserId = @UserId;
     INSERT INTO @T SELECT 'Member delete, minutes Open, no attendance', 'Result 1, Reason 0, row gone',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2))
            + CASE WHEN EXISTS (SELECT 1 FROM Meeting_Member WHERE MeetingMemberId = @MM) THEN ', row kept' ELSE ', row gone' END FROM @R;
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteMeetingMemberByMeetingMemberId @MeetingMemberId = @MMF;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteMeetingMemberByMeetingMemberId @MeetingMemberId = @MMF, @ActingUserId = @UserId;
     INSERT INTO @T SELECT 'Member delete, minutes finalized (F)', 'Result 0, Reason 1, row kept',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2))
            + CASE WHEN EXISTS (SELECT 1 FROM Meeting_Member WHERE MeetingMemberId = @MMF) THEN ', row kept' ELSE ', row DELETED' END FROM @R;
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteMeetingMemberByMeetingMemberId @MeetingMemberId = @MMC;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteMeetingMemberByMeetingMemberId @MeetingMemberId = @MMC, @ActingUserId = @UserId;
     INSERT INTO @T SELECT 'Member delete, minutes confirmed (C)', 'Result 0, Reason 1, row kept',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2))
            + CASE WHEN EXISTS (SELECT 1 FROM Meeting_Member WHERE MeetingMemberId = @MMC) THEN ', row kept' ELSE ', row DELETED' END FROM @R;
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteMeetingMemberByMeetingMemberId @MeetingMemberId = -1;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteMeetingMemberByMeetingMemberId @MeetingMemberId = -1, @ActingUserId = @UserId;
     INSERT INTO @T SELECT 'Member delete, unknown row', 'Result 0, Reason 4',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2)) FROM @R;
 
@@ -244,22 +248,22 @@ BEGIN TRY
     ---------------------------------------------------------------------------
     -- Chairman
     ---------------------------------------------------------------------------
-    DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @MOpen, @CommitteeId = @CommitteeId, @ChairmanNameId = @Member1;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @MOpen, @CommitteeId = @CommitteeId, @ChairmanNameId = @Member1, @ActingUserId = @UserId;
     INSERT INTO @T SELECT 'Chairman, minutes Open', 'Result 1, Reason 0, set',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2))
            + CASE WHEN (SELECT ChairmanNameId FROM Meeting WHERE MeetingId = @MOpen) = @Member1 THEN ', set' ELSE ', not set' END FROM @R;
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @MF, @CommitteeId = @CommitteeId, @ChairmanNameId = @Member1;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @MF, @CommitteeId = @CommitteeId, @ChairmanNameId = @Member1, @ActingUserId = @UserId;
     INSERT INTO @T SELECT 'Chairman, minutes finalized (F)', 'Result 0, Reason 1, unchanged',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2))
            + CASE WHEN (SELECT ChairmanNameId FROM Meeting WHERE MeetingId = @MF) IS NULL THEN ', unchanged' ELSE ', CHANGED' END FROM @R;
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @MC, @CommitteeId = @CommitteeId, @ChairmanNameId = @Member1;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @MC, @CommitteeId = @CommitteeId, @ChairmanNameId = @Member1, @ActingUserId = @UserId;
     INSERT INTO @T SELECT 'Chairman, minutes confirmed (C)', 'Result 0, Reason 1, unchanged',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2))
            + CASE WHEN (SELECT ChairmanNameId FROM Meeting WHERE MeetingId = @MC) IS NULL THEN ', unchanged' ELSE ', CHANGED' END FROM @R;
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @MOpen, @CommitteeId = @CommitteeId, @ChairmanNameId = -1;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @MOpen, @CommitteeId = @CommitteeId, @ChairmanNameId = -1, @ActingUserId = @UserId;
     INSERT INTO @T SELECT 'Chairman, unknown member', 'Result 0, Reason 4, unchanged',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2))
            + CASE WHEN (SELECT ChairmanNameId FROM Meeting WHERE MeetingId = @MOpen) = @Member1 THEN ', unchanged' ELSE ', CHANGED' END FROM @R;
@@ -268,7 +272,7 @@ BEGIN TRY
         INSERT INTO @T VALUES ('Chairman, meeting of another committee', '', 'SKIPPED');
     ELSE
     BEGIN
-        DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @MOpen, @CommitteeId = @OtherCommitteeId, @ChairmanNameId = @Member2;
+        DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @MOpen, @CommitteeId = @OtherCommitteeId, @ChairmanNameId = @Member2, @ActingUserId = @UserId;
         INSERT INTO @T SELECT 'Chairman, meeting of another committee', 'Result 0, Reason 4',
                'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2)) FROM @R;
     END
@@ -284,7 +288,7 @@ BEGIN TRY
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2)) + ', ' + ReasonDetail
            + ', still ' + (SELECT MinutesStatus FROM Meeting WHERE MeetingId = @MFlow) FROM @R;
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @MFlow;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @MFlow, @ActingUserId = @UserId;
     SET @MinutesId = (SELECT TOP 1 m.MinutesId FROM Minutes m JOIN Agenda a ON a.AgendaId = m.AgendaId WHERE a.MeetingId = @MFlow);
     INSERT INTO @T SELECT 'Agenda finalize from Open', 'Result 1, Reason 0, Close, minutes 1',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2))
@@ -295,17 +299,17 @@ BEGIN TRY
     UPDATE Minutes SET StatusId = 1, Directions = 'ZZ edited', DecisionTypeId = CASE WHEN @HasFollowup = 1 THEN 1 ELSE DecisionTypeId END
     WHERE MinutesId = @MinutesId;
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @MFlow;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @MFlow, @ActingUserId = @UserId;
     INSERT INTO @T SELECT 'Agenda finalize again (second tab)', 'Result 0, Reason 3, Close, edited minutes kept',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2)) + ', ' + ReasonDetail
            + CASE WHEN EXISTS (SELECT 1 FROM Minutes WHERE MinutesId = @MinutesId AND CAST(Directions AS VARCHAR(50)) = 'ZZ edited')
                   THEN ', edited minutes kept' ELSE ', MINUTES RE-CREATED' END FROM @R;
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @Missing;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @Missing, @ActingUserId = @UserId;
     INSERT INTO @T SELECT 'Agenda finalize, unknown meeting', 'Result 0, Reason 4',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2)) FROM @R;
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @MNull;
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @MNull, @ActingUserId = @UserId;
     INSERT INTO @T SELECT 'Agenda finalize, AgendaStatus NULL (treated as Open)', 'Result 1, Reason 0',
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2)) FROM @R;
 

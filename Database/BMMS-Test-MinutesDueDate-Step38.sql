@@ -63,7 +63,9 @@ DECLARE @R TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000),
 DECLARE @Now DATETIME = GETDATE();
 DECLARE @MDate DATETIME = DATEADD(DAY, 10, CAST(CAST(GETDATE() AS date) AS DATETIME));   -- the meeting date
 DECLARE @Sys INT = (SELECT TOP 1 UserId FROM Users WHERE IsSystem = 1 ORDER BY UserId);
-DECLARE @Actor INT = (SELECT TOP 1 UserId FROM Users WHERE IsSystem = 0 AND AccountStatus = 1 ORDER BY UserId);
+DECLARE @Actor INT = (SELECT TOP 1 u.UserId FROM Users u INNER JOIN Roles r ON r.RoleId = u.RoleId
+                      WHERE r.RoleCode = 'controller' AND u.AccountStatus = 1 AND ISNULL(u.IsSystem, 0) = 0
+                      ORDER BY CASE WHEN u.LoginName = 'Controller' THEN 0 ELSE 1 END, u.UserId);  -- step 65: an active Controller, login Controller first
 DECLARE @Dept INT = (SELECT TOP 1 DepartmentId FROM Department ORDER BY DepartmentId);
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
 DECLARE @Followup INT = (SELECT DecisionTypeId FROM Decision_Type WHERE DecisionTypeId = 1);

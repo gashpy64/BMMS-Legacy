@@ -111,9 +111,25 @@ namespace BMMSBAL
                     return MeetingChangeReason.NotManagerOfDepartmentMessage;   // step UD1c
                 case MeetingChangeReason.ConfirmedFollowupDecision:
                     return MeetingChangeReason.ConfirmedFollowupDecisionMessage(new System.Collections.Generic.List<string> { ReasonDetail });   // step FU3
+                case MeetingChangeReason.RoleNotAllowed:
+                    return MeetingChangeReason.RoleNotAllowedMessage;   // step SP3b2
+                case MeetingChangeReason.AgendaDecided:
+                    return MeetingChangeReason.AgendaDecidedMessage(ReasonDetail);   // step SP3b2
+                case MeetingChangeReason.NotOwnItem:
+                    return MeetingChangeReason.NotOwnItemMessage;   // step SP3b2
                 default:
                     return "Record Not Saved";
             }
+        }
+
+        /// <summary>Step SP3b2: the message of a refused delete: Reason 38 says "Nothing was deleted"; every other reason as
+        /// RefusalMessage().</summary>
+        public string RefusalMessage(bool IsDelete)
+        {
+            if (IsDelete && Reason == MeetingChangeReason.RoleNotAllowed)
+                return MeetingChangeReason.RoleNotAllowedDeleteMessage;
+
+            return RefusalMessage();
         }
     }
 
@@ -146,6 +162,31 @@ namespace BMMSBAL
         public const int DepartmentHasNoManager = 29;   // step 53 (UD1b): a new item's department has no active Manager and the setting says refuse; ReasonDetail the department
         public const int NotManagerOfDepartment = 30;   // step 54 (UD1c): a Manager's new item or Update outside his departments (fn_ManagerDepartments)
         public const int ConfirmedFollowupDecision = 35; // step 58 (FU3): Update Minutes, a decision changed away from Followup while the followup is confirmed; ReasonDetail the agenda number
+        public const int RoleNotAllowed = 38;  // step 65 (SP3b2): the acting user's role is not one the page allows (fn_ActingUserRefusal)
+        public const int AgendaDecided = 39;   // step 65 (SP3b2): agenda Update after the Manager or Controller approved or rejected; ReasonDetail 'Manager:Rejected', 'Controller:Approved' ...
+        public const int NotOwnItem = 40;      // step 65 (SP3b2): agenda Update by the User role of an item another user entered
+
+        /// <summary>Step SP3b2 (BMMS-Fix-ActingUser-Step65.sql): the procedure refused the acting user's role.</summary>
+        public const string RoleNotAllowedMessage =
+            "Nothing was saved: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role.";
+
+        /// <summary>Step SP3b2: the same for a delete.</summary>
+        public const string RoleNotAllowedDeleteMessage =
+            "Nothing was deleted: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role.";
+
+        /// <summary>Step SP3b2: an agenda Update of an item another user entered (the text of Agenda Entry's own check).</summary>
+        public const string NotOwnItemMessage = "You can open only the agenda items you entered.";
+
+        /// <summary>Step SP3b2: an agenda Update after the item was approved or rejected; Detail 'Manager:Rejected',
+        /// 'Controller:Approved' and so on. The text of Agenda Entry's own Edit check.</summary>
+        public static string AgendaDecidedMessage(string Detail)
+        {
+            string[] parts = (Detail ?? string.Empty).Split(':');
+            if (parts.Length == 2 && (parts[0] == "Manager" || parts[0] == "Controller") && parts[1] != string.Empty)
+                return "This Agenda was " + System.Web.HttpUtility.HtmlEncode(parts[1]) + " by " + parts[0];
+
+            return "This Agenda was approved or rejected, so it can no longer be changed.";
+        }
 
         /// <summary>Step FU3 (BMMS-Fix-ConfirmedDecision-Step58.sql): Update Minutes refused because the followup of these
         /// agenda items is confirmed; the whole Submit saved nothing. Agenda numbers HTML-encoded.</summary>
@@ -604,7 +645,8 @@ namespace BMMSBAL
         #region IsMeetingOpenForChange
         // Edit and Delete on Meeting Master, and a new item in Agenda Entry (step M4): open for the whole of the
         // meeting date, closed from the next day (step M1; MeetingTime is not looked at). A meeting with no date
-        // stays open so that it can be corrected.
+        // stays open so that it can be corrected. Step SP3b2: the pages pass Common.BusinessToday(), the date the
+        // procedures use (dbo.fn_BusinessToday), and the Notice uses the same rule.
         public static bool IsMeetingOpenForChange(object MeetingDate, DateTime Today)
         {
             if (MeetingDate == null || MeetingDate == DBNull.Value)
@@ -657,9 +699,10 @@ namespace BMMSBAL
         #endregion
 
         #region UpdateMeetingChairman
-        public static MeetingChangeResult UpdateMeetingChairman(int MeetingId, int CommitteeId, int ChairmanNameId)
+        // Step SP3b2: ActingUserId, the session user (an active Admin or Controller only; Reason 8 or 38 otherwise)
+        public static MeetingChangeResult UpdateMeetingChairman(int MeetingId, int CommitteeId, int ChairmanNameId, int ActingUserId)
         {
-            return MeetingChangeResult.FromTable(MeetingDB.UpdateMeetingChairman(MeetingId, CommitteeId, ChairmanNameId));
+            return MeetingChangeResult.FromTable(MeetingDB.UpdateMeetingChairman(MeetingId, CommitteeId, ChairmanNameId, ActingUserId));
         }
         #endregion
 
@@ -706,10 +749,11 @@ namespace BMMSBAL
         #endregion
 
         #region DeleteMeetingByMeetingId
-        // Step D1: Result, Reason (4 not found, 20 date passed, 21 in use) and ReasonDetail
-        public static MeetingChangeResult DeleteMeetingByMeetingId(int MeetingId)
+        // Step D1: Result, Reason (4 not found, 20 date passed, 21 in use) and ReasonDetail. Step SP3b2: ActingUserId, the
+        // session user (an active Admin or Controller only; Reason 8 or 38 otherwise); the date is the business date
+        public static MeetingChangeResult DeleteMeetingByMeetingId(int MeetingId, int ActingUserId)
         {
-            return MeetingChangeResult.FromTable(MeetingDB.DeleteMeetingByMeetingId(MeetingId));
+            return MeetingChangeResult.FromTable(MeetingDB.DeleteMeetingByMeetingId(MeetingId, ActingUserId));
         }
         #endregion
 

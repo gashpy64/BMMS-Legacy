@@ -1408,6 +1408,9 @@ Steps:
    secretary where BMMS knows one, otherwise with "Authorized Signatory".
 3. To mail the notice, press Send Mail. BMMS mails the same notice to each member who has a mail address.
 
+You can create and send the notice up to and on the meeting date. For a meeting whose date has passed BMMS refuses
+both. A meeting saved without a date is not refused.
+
 The notice changes no status.
 
 Messages and what to do:
@@ -1423,6 +1426,11 @@ Messages and what to do:
   mail was sent. Tag the members first (see "Committee Member Tag / UnTag" and "Meeting - Member Tag / UnTag").
 - "Tamil or Hindi text cannot be printed correctly in a PDF; use Send Mail.": the letters hold Tamil or Hindi text, so
   Create PDF makes no PDF. Use Send Mail.
+- "The notice was not sent: the meeting date ([date]) has passed. A notice can be sent up to and on the meeting date.": the
+  meeting date (shown as, for example, 05-Dec-2026) is before today, so no mail went out. Nothing more to do: a notice
+  cannot be sent after the meeting, and a meeting whose date has passed can no longer be changed on Meeting Master.
+- "The notice was not created: the meeting date ([date]) has passed. A notice can be created up to and on the meeting
+  date.": the meeting date is before today, so no letter was made. Nothing more to do, as for Send Mail above.
 
 ### Reports (Agenda Summary, Agenda Details, Minutes, Minutes Extract)
 
@@ -1790,7 +1798,7 @@ See "Agenda Finalize" under "Screens" for the question, what happens when you pr
 2. To print the notice, press Create PDF. The notice letters open in a new window, one letter for each member of the meeting.
 3. To mail the notice, press Send Mail. BMMS mails the same notice to each member who has a mail address and says "Notice sent to [n] of [m] members."
 
-The notice does not wait for the agenda and changes no status. See "Notice" under "Screens".
+The notice does not wait for the agenda and changes no status. It can be created and sent up to and on the meeting date. See "Notice" under "Screens".
 
 ### Record the attendance
 
@@ -1975,6 +1983,8 @@ exists."
 | "The meeting date has passed, so agenda items can no longer be added to this meeting." or "The meeting date has passed, so agenda items can no longer be edited or deleted." | The date of the meeting has passed. | You cannot add an item after the meeting date, and you cannot open, update or delete an item of a meeting whose date has passed. |
 | "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted. Controller changes after finalization are switched off in System Settings." | The Admin has switched off the setting that lets you change the agenda after it is finalized. Nothing was changed. | Ask your Admin, who keeps this setting on System Settings. |
 | "The agenda item was saved, but the mail could not be sent. The error is in the error log." (or "The agenda item was updated, but ...") | The item is saved and is in the list. Only the mail did not go out. | Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
+| "Nothing was saved: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role." (on a delete: "Nothing was deleted: your role does not allow this change. ...") | On Agenda Entry, Agenda Finalize, Update Minutes, Finalize Minutes, Minutes Confirmation, Meeting Master, Meeting - Member Tag / UnTag or Attendance: your role was changed while you were signed in, or your account no longer has the role that this screen needs. Nothing was changed. | Sign in again. If the message comes back, ask your Admin to check your role. |
+| "The notice was not sent: the meeting date ([date]) has passed. ..." or "The notice was not created: ..." | The date of the meeting is before today. | Nothing more to do: a notice can be created and sent up to and on the meeting date only, and a meeting whose date has passed can no longer be changed. |
 | "Access denied" with the line "Your role does not have access to this page." | Your role does not use that page. | Press "Back to home" to return to the Dashboard. If you need the page, ask your Admin. |
 
 For other messages, see the Messages table of the screen concerned.

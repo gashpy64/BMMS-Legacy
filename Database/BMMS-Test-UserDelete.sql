@@ -272,7 +272,10 @@ BEGIN TRY
         -- Step 15: minutes finalize only from 'Open', confirm only from 'F' (rolled back)
         UPDATE Meeting SET MinutesStatus = 'Open' WHERE MeetingId = @MeetingId;
 
+        -- Step 65: only an active Controller finalizes or confirms: UserC acts as one for this call (rolled back)
+        UPDATE Users SET RoleId = @CtrlRoleId20, AccountStatus = 1 WHERE UserId = @UserC;
         EXEC spr_MinutesFinalizeByMeetingId @MeetingId = @MeetingId, @UserId = @UserC;
+        UPDATE Users SET RoleId = @RoleId, AccountStatus = 0 WHERE UserId = @UserC;
 
         DELETE FROM @R;
         INSERT INTO @R EXEC spr_DeleteUserByUserId @UserId = @UserC, @ActingUserId = @AdminId;
@@ -283,7 +286,10 @@ BEGIN TRY
 
         UPDATE Meeting SET MinutesStatus = 'F' WHERE MeetingId = @MeetingId;
 
+        -- Step 65: only an active Controller finalizes or confirms: UserC acts as one for this call (rolled back)
+        UPDATE Users SET RoleId = @CtrlRoleId20, AccountStatus = 1 WHERE UserId = @UserC;
         EXEC spr_MinutesConfirmByMeetingId @MeetingId = @MeetingId, @UserId = @UserC;
+        UPDATE Users SET RoleId = @RoleId, AccountStatus = 0 WHERE UserId = @UserC;
 
         DELETE FROM @R;
         INSERT INTO @R EXEC spr_DeleteUserByUserId @UserId = @UserC, @ActingUserId = @AdminId;
@@ -313,7 +319,10 @@ BEGIN TRY
 
         UPDATE Meeting SET MinutesStatus = 'Open' WHERE MeetingId = @MeetingId;
 
+        -- Step 65: only an active Controller finalizes or confirms: UserC acts as one for this call (rolled back)
+        UPDATE Users SET RoleId = @CtrlRoleId20, AccountStatus = 1 WHERE UserId = @UserC;
         EXEC spr_MinutesFinalizeByMeetingId @MeetingId = @MeetingId, @UserId = @UserC;
+        UPDATE Users SET RoleId = @RoleId, AccountStatus = 0 WHERE UserId = @UserC;
 
         DELETE FROM @R;
         INSERT INTO @R EXEC spr_DeleteUserByUserId @UserId = @UserC, @ActingUserId = @AdminId;

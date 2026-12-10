@@ -15,14 +15,16 @@
        ReasonDetail); today / today, today / later, between, equal to the
        meeting date, a time of day on the dates (saved); a refused create
        saves no meeting and no alert
-     * edit: an old meeting (dates in the past) and a meeting whose submission
-       date has passed, edited without changing the dates (saved); a changed
+     * edit: a meeting whose submission date has passed, edited without
+       changing the dates (saved); an old meeting (dates in the past) is
+       refused since step 65 (Reason 20, before the date rules); a changed
        date before today, a submission date after the meeting date, a date
        missing (refused); the same date at another time of day is no change;
        the order Reason 4, 6 and 10 before the date rules; refused edits
        change nothing and create no alert
    No mail is sent: only database procedures run. Today is the database server
-   date, as in the procedure; do not run it across midnight.
+   date (since step 65 the procedure uses the business date, the same day on
+   the test copy); do not run it across midnight.
 
    Everything runs inside one transaction that is ROLLED BACK. The only
    lasting effect is that identity values skip a few numbers. It uses no
@@ -118,7 +120,7 @@ BEGIN TRY
     SET @Ctl = SCOPE_IDENTITY();
 
     -- Meetings saved before step 24 (inserted directly): an old one, one whose submission date has passed,
-    -- an old one with attendance, a future one with an agenda item
+    -- one with attendance (dated today since step 65), a future one with an agenda item
     INSERT INTO Meeting (MeetingNo, CommitteeId, Place, Venue, MeetingDate, MeetingTime, AgendaSubmissionDate, AgendaStatus, MinutesStatus)
     VALUES ('99241', @C, 'ZZ24 test', 'ZZ old venue', @Old, '10:00', @OldSub, 'Open', 'Open');
     SET @MOld = SCOPE_IDENTITY();
@@ -126,7 +128,7 @@ BEGIN TRY
     VALUES ('99242', @C, 'ZZ24 test', 'ZZ venue', @Plus5, '10:00', @Yesterday, 'Open', 'Open');
     SET @MFut = SCOPE_IDENTITY();
     INSERT INTO Meeting (MeetingNo, CommitteeId, Place, Venue, MeetingDate, MeetingTime, AgendaSubmissionDate, AgendaStatus, MinutesStatus)
-    VALUES ('99243', @C, 'ZZ24 test', 'ZZ venue', @Old, '10:00', @OldSub, 'Open', 'Open');
+    VALUES ('99243', @C, 'ZZ24 test', 'ZZ venue', @Today, '10:00', @Today, 'Open', 'Open');  -- step 65: dated today (a past meeting can no longer be edited)
     SET @MAtt = SCOPE_IDENTITY();
     INSERT INTO Attendance (CommitteeId, MeetingId, MemberOf, MemberId, Attendance, SittingFees, UpdatedOn, UpdatedBy)
     VALUES (@C, @MAtt, 'M', @MemberId, 'P', 0, @Now, @Sys);
@@ -213,13 +215,13 @@ BEGIN TRY
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MOld, @MeetingNo = '99241', @CommitteeId = @C,
          @Place = 'ZZ24 test', @Venue = 'ZZ new venue', @MeetingDate = @Old, @MeetingTime = '10:00', @AgendaSubmissionDate = @OldSub, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Ctl, @UpdatedOn = @Now, @UpdatedBy = @Ctl;
-    INSERT INTO @T SELECT 'Edit: old meeting (both dates in the past), venue changed, dates unchanged', 'Result 1, Reason 0; ZZ new venue',
+    INSERT INTO @T SELECT 'Edit: old meeting (both dates in the past), venue changed, dates unchanged: refused since step 65 (Reason 20)', 'Result 0, Reason 20; ZZ old venue',
            ISNULL((SELECT TOP 1 Txt FROM @R), 'none') + '; ' + ISNULL((SELECT Venue FROM Meeting WHERE MeetingId = @MOld), 'NULL');
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MOld, @MeetingNo = '99241', @CommitteeId = @C,
          @Place = 'ZZ24 test', @Venue = 'ZZ newer venue', @MeetingDate = @Old, @MeetingTime = '10:00', @AgendaSubmissionDate = @OldSubLate, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Ctl, @UpdatedOn = @Now, @UpdatedBy = @Ctl;
-    INSERT INTO @T SELECT 'Edit: old meeting, submission date sent at another time of day (no change)', 'Result 1, Reason 0', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
+    INSERT INTO @T SELECT 'Edit: old meeting, submission date sent at another time of day: refused since step 65 (Reason 20)', 'Result 0, Reason 20', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MFut, @MeetingNo = '99242', @CommitteeId = @C,
          @Place = 'ZZ24 test', @Venue = 'ZZ venue', @MeetingDate = @Plus5, @MeetingTime = '11:30', @AgendaSubmissionDate = @Yesterday, @MeetingColorCode = '',
@@ -235,24 +237,35 @@ BEGIN TRY
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MOld, @MeetingNo = '99241', @CommitteeId = @C,
          @Place = 'ZZ24 test', @Venue = 'ZZ refused', @MeetingDate = @Old, @MeetingTime = '10:00', @AgendaSubmissionDate = @Yesterday, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Ctl, @UpdatedOn = @Now, @UpdatedBy = @Ctl;
-    INSERT INTO @T SELECT 'Edit: old meeting, submission date changed to yesterday', 'Result 0, Reason 16, SubmissionBeforeToday', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
+    INSERT INTO @T SELECT 'Edit: old meeting, submission date changed to yesterday: Reason 20 (step 65) before the date rules', 'Result 0, Reason 20', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MOld, @MeetingNo = '99241', @CommitteeId = @C,
          @Place = 'ZZ24 test', @Venue = 'ZZ refused', @MeetingDate = @Old, @MeetingTime = '10:00', @AgendaSubmissionDate = @Today, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Ctl, @UpdatedOn = @Now, @UpdatedBy = @Ctl;
-    INSERT INTO @T SELECT 'Edit: old meeting, submission date changed to today (after the meeting date)', 'Result 0, Reason 16, SubmissionAfterMeeting', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
+    INSERT INTO @T SELECT 'Edit: old meeting, submission date changed to today (after the meeting date): Reason 20 (step 65)', 'Result 0, Reason 20', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MOld, @MeetingNo = '99241', @CommitteeId = @C,
          @Place = 'ZZ24 test', @Venue = 'ZZ refused', @MeetingDate = @Yesterday, @MeetingTime = '10:00', @AgendaSubmissionDate = @OldSub, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Ctl, @UpdatedOn = @Now, @UpdatedBy = @Ctl;
-    INSERT INTO @T SELECT 'Edit: old meeting, meeting date changed to yesterday', 'Result 0, Reason 16, MeetingBeforeToday', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
+    INSERT INTO @T SELECT 'Edit: old meeting, meeting date changed to yesterday: Reason 20 (step 65)', 'Result 0, Reason 20', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MOld, @MeetingNo = '99241', @CommitteeId = @C,
          @Place = 'ZZ24 test', @Venue = 'ZZ refused', @MeetingDate = @Old, @MeetingTime = '10:00', @AgendaSubmissionDate = @NoDate, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Ctl, @UpdatedOn = @Now, @UpdatedBy = @Ctl;
-    INSERT INTO @T SELECT 'Edit: no agenda submission date', 'Result 0, Reason 16, Missing', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
+    INSERT INTO @T SELECT 'Edit: old meeting, no agenda submission date: Reason 20 (step 65)', 'Result 0, Reason 20', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
-    INSERT INTO @T SELECT 'Edit: the refused edits changed nothing and created no alert', 'ZZ newer venue; same dates; 0',
+    -- The same date rules on a meeting not yet held (99242: meeting in 5 days, submission date yesterday)
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MFut, @MeetingNo = '99242', @CommitteeId = @C,
+         @Place = 'ZZ24 test', @Venue = 'ZZ refused', @MeetingDate = @Yesterday, @MeetingTime = '11:30', @AgendaSubmissionDate = @Yesterday, @MeetingColorCode = '',
+         @CreatedOn = @Now, @CreatedBy = @Ctl, @UpdatedOn = @Now, @UpdatedBy = @Ctl;
+    INSERT INTO @T SELECT 'Edit: future meeting, meeting date changed to yesterday', 'Result 0, Reason 16, MeetingBeforeToday', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
+
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MFut, @MeetingNo = '99242', @CommitteeId = @C,
+         @Place = 'ZZ24 test', @Venue = 'ZZ refused', @MeetingDate = @Plus5, @MeetingTime = '11:30', @AgendaSubmissionDate = @NoDate, @MeetingColorCode = '',
+         @CreatedOn = @Now, @CreatedBy = @Ctl, @UpdatedOn = @Now, @UpdatedBy = @Ctl;
+    INSERT INTO @T SELECT 'Edit: future meeting, no agenda submission date', 'Result 0, Reason 16, Missing', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
+
+    INSERT INTO @T SELECT 'Edit: the refused edits changed nothing and created no alert (99241 keeps its venue)', 'ZZ old venue; same dates; 0',
            ISNULL((SELECT Venue FROM Meeting WHERE MeetingId = @MOld), 'NULL') + '; '
          + CASE WHEN EXISTS (SELECT 1 FROM Meeting WHERE MeetingId = @MOld AND CAST(MeetingDate AS date) = CAST(@Old AS date)
                              AND CAST(AgendaSubmissionDate AS date) = CAST(@OldSub AS date)) THEN 'same dates' ELSE 'dates changed' END + '; '
@@ -299,14 +312,14 @@ BEGIN TRY
     INSERT INTO @T SELECT 'Edit: unknown meeting with bad dates: Reason 4 first', 'Result 0, Reason 4', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MAtt, @MeetingNo = '99243', @CommitteeId = @C,
-         @Place = 'ZZ24 test', @Venue = 'ZZ', @MeetingDate = @Yesterday, @MeetingTime = '10:00', @AgendaSubmissionDate = @OldSub, @MeetingColorCode = '',
+         @Place = 'ZZ24 test', @Venue = 'ZZ', @MeetingDate = @Yesterday, @MeetingTime = '10:00', @AgendaSubmissionDate = @Today, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Ctl, @UpdatedOn = @Now, @UpdatedBy = @Ctl;
-    INSERT INTO @T SELECT 'Edit: attendance recorded, meeting date changed to yesterday: Reason 6 first', 'Result 0, Reason 6, MeetingDate', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
+    INSERT INTO @T SELECT 'Edit: attendance recorded (meeting today), meeting date changed to yesterday: Reason 6 first', 'Result 0, Reason 6, MeetingDate', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MAtt, @MeetingNo = '99243', @CommitteeId = @C,
-         @Place = 'ZZ24 test', @Venue = 'ZZ att venue', @MeetingDate = @Old, @MeetingTime = '10:00', @AgendaSubmissionDate = @OldSub, @MeetingColorCode = '',
+         @Place = 'ZZ24 test', @Venue = 'ZZ att venue', @MeetingDate = @Today, @MeetingTime = '10:00', @AgendaSubmissionDate = @Today, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Ctl, @UpdatedOn = @Now, @UpdatedBy = @Ctl;
-    INSERT INTO @T SELECT 'Edit: attendance recorded, venue only (dates in the past, unchanged)', 'Result 1, Reason 0', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
+    INSERT INTO @T SELECT 'Edit: attendance recorded (meeting today), venue only (dates unchanged)', 'Result 1, Reason 0', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MAg, @MeetingNo = '99244', @CommitteeId = @C2,
          @Place = 'ZZ24 test', @Venue = 'ZZ', @MeetingDate = @Yesterday, @MeetingTime = '10:00', @AgendaSubmissionDate = @Plus2, @MeetingColorCode = '',
@@ -318,7 +331,7 @@ BEGIN TRY
          @CreatedOn = @Now, @CreatedBy = @Ctl, @UpdatedOn = @Now, @UpdatedBy = @Ctl;
     INSERT INTO @T SELECT 'Edit: agenda items, same committee, meeting date before the submission date', 'Result 0, Reason 16, SubmissionAfterMeeting', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
-    INSERT INTO @T SELECT 'Edit: "updated" alerts only for the saved edits of the old meeting', '2',
+    INSERT INTO @T SELECT 'Edit: no "updated" alert for the old meeting (every edit refused since step 65)', '0',
            CAST((SELECT COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceTypeId = @MOld AND AlertTypeCode = 'MU') AS VARCHAR(12));
 
 END TRY

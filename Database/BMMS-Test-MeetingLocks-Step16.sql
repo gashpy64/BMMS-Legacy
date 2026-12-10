@@ -25,6 +25,10 @@
 
    Result: one grid, one row per check. Status should be PASS for every row.
    SKIPPED means a lookup row needed for the checks does not exist.
+   Since step 65 the meetings are dated today (a past meeting can no longer
+   be edited), a date change moves the date to tomorrow, the role is checked
+   first (Reason 38 for a Manager or Admin through the Controller procedure
+   and for a User's delete), and the delete of an item is the Controller's.
 
    It has no USE line: select the database in SSMS first (the test copy). It
    stops if the current database name does not start with "BMMS".
@@ -50,14 +54,17 @@ DECLARE @T TABLE (TestNo INT IDENTITY(1,1), Test VARCHAR(160), Expected VARCHAR(
 DECLARE @R TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000),
                   Txt AS ('Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(3))
                           + CASE WHEN ReasonDetail <> '' THEN ', ' + CAST(ReasonDetail AS VARCHAR(200)) ELSE '' END));
-DECLARE @R1 TABLE (Result INT);
+DECLARE @R1 TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));  -- spr_UpdateAttendance (step 65 adds Reason, ReasonDetail)
 DECLARE @L TABLE (HasAttendance INT, HasAgenda INT);
 DECLARE @AL TABLE (AllowChange INT, Reason INT, ReasonDetail NVARCHAR(2000));
 DECLARE @SG TABLE (SettingCode VARCHAR(50), SettingValue VARCHAR(250), Description VARCHAR(250), LastChangedOn DATETIME, LastChangedBy VARCHAR(100));
 
 DECLARE @Now DATETIME = GETDATE();
 DECLARE @Today DATETIME = CAST(CAST(GETDATE() AS date) AS DATETIME);
-DECLARE @MDate DATETIME = DATEADD(DAY, -10, CAST(CAST(GETDATE() AS date) AS DATETIME));
+-- Step 65: a meeting dated before today can no longer be edited and its agenda no longer changed (Reason 20), so the
+-- meetings are dated today (they were 10 days back); a date change moves the date to tomorrow (it moved it to today)
+DECLARE @MDate DATETIME = CAST(CAST(GETDATE() AS date) AS DATETIME);
+DECLARE @Tomorrow DATETIME = DATEADD(DAY, 1, CAST(CAST(GETDATE() AS date) AS DATETIME));
 DECLARE @MDate15 DATETIME = DATEADD(HOUR, 15, @MDate);
 -- Step 52 (MR1) refuses a Manager's approve or reject after the meeting date (Reason 28), so meeting 99904, whose item
 -- the Manager approves, is dated 10 days ahead (step UD1b); its agenda submission date stays @MDate
@@ -245,12 +252,12 @@ BEGIN TRY
     INSERT INTO @T SELECT 'Meeting without attendance: venue change', 'Result 1, Reason 0', Txt FROM @R;
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MB, @MeetingNo = '99902', @CommitteeId = @C16,
-         @Place = 'ZZ', @Venue = 'ZZ venue B', @MeetingDate = @Today, @MeetingTime = '11:00', @AgendaSubmissionDate = @MDate, @MeetingColorCode = '',
+         @Place = 'ZZ', @Venue = 'ZZ venue B', @MeetingDate = @Tomorrow, @MeetingTime = '11:00', @AgendaSubmissionDate = @MDate, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Admin, @UpdatedOn = @Now, @UpdatedBy = @Admin;
     INSERT INTO @T SELECT 'Meeting without attendance: date change', 'Result 1, Reason 0', Txt FROM @R;
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MB, @MeetingNo = '99902', @CommitteeId = @C17,
-         @Place = 'ZZ', @Venue = 'ZZ venue B', @MeetingDate = @Today, @MeetingTime = '11:00', @AgendaSubmissionDate = @MDate, @MeetingColorCode = '',
+         @Place = 'ZZ', @Venue = 'ZZ venue B', @MeetingDate = @Tomorrow, @MeetingTime = '11:00', @AgendaSubmissionDate = @MDate, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Admin, @UpdatedOn = @Now, @UpdatedBy = @Admin;
     INSERT INTO @T SELECT 'Meeting without attendance or agenda: committee change', 'Result 1, Reason 0', Txt FROM @R;
     INSERT INTO @T SELECT 'Meeting without attendance: committee is now the other one', '1', CAST(COUNT(*) AS VARCHAR(12)) FROM Meeting WHERE MeetingId = @MB AND CommitteeId = @C17;
@@ -265,7 +272,7 @@ BEGIN TRY
     SET @Rows = (SELECT COUNT(*) FROM Alert_Master WHERE SourceType = 'Meeting' AND SourceTypeId = @MA);
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MA, @MeetingNo = '99901', @CommitteeId = @C16,
-         @Place = 'ZZ new place', @Venue = 'ZZ new venue', @MeetingDate = @Today, @MeetingTime = '15:00', @AgendaSubmissionDate = @MDate, @MeetingColorCode = '',
+         @Place = 'ZZ new place', @Venue = 'ZZ new venue', @MeetingDate = @Tomorrow, @MeetingTime = '15:00', @AgendaSubmissionDate = @MDate, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Admin, @UpdatedOn = @Later, @UpdatedBy = @Admin;
     INSERT INTO @T SELECT 'Meeting with attendance: date change refused', 'Result 0, Reason 6, MeetingDate', Txt FROM @R;
     INSERT INTO @T SELECT 'Meeting with attendance: date unchanged', CONVERT(VARCHAR(10), @MDate, 120), CONVERT(VARCHAR(10), MeetingDate, 120) FROM Meeting WHERE MeetingId = @MA;
@@ -276,7 +283,7 @@ BEGIN TRY
     INSERT INTO @T SELECT 'Meeting with attendance: committee change refused', 'Result 0, Reason 6, CommitteeId', Txt FROM @R;
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MA, @MeetingNo = '99901', @CommitteeId = @C17,
-         @Place = 'ZZ new place', @Venue = 'ZZ new venue', @MeetingDate = @Today, @MeetingTime = '15:00', @AgendaSubmissionDate = @MDate, @MeetingColorCode = '',
+         @Place = 'ZZ new place', @Venue = 'ZZ new venue', @MeetingDate = @Tomorrow, @MeetingTime = '15:00', @AgendaSubmissionDate = @MDate, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Admin, @UpdatedOn = @Later, @UpdatedBy = @Admin;
     INSERT INTO @T SELECT 'Meeting with attendance: date and committee change refused', 'Result 0, Reason 6, MeetingDate,CommitteeId', Txt FROM @R;
 
@@ -296,7 +303,7 @@ BEGIN TRY
     INSERT INTO @T SELECT 'Meeting with agenda items: agenda rows untouched', '1', CAST(COUNT(*) AS VARCHAR(12)) FROM Agenda WHERE MeetingId = @MAg AND CommitteeId = @C16;
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeeting @Code = 'Update', @MeetingId = @MAg, @MeetingNo = '99903', @CommitteeId = @C16,
-         @Place = 'ZZ', @Venue = 'ZZ', @MeetingDate = @Today, @MeetingTime = '10:00', @AgendaSubmissionDate = @MDate, @MeetingColorCode = '',
+         @Place = 'ZZ', @Venue = 'ZZ', @MeetingDate = @Tomorrow, @MeetingTime = '10:00', @AgendaSubmissionDate = @MDate, @MeetingColorCode = '',
          @CreatedOn = @Now, @CreatedBy = @Admin, @UpdatedOn = @Now, @UpdatedBy = @Admin;
     INSERT INTO @T SELECT 'Meeting with agenda items, no attendance: date change', 'Result 1, Reason 0', Txt FROM @R;
 
@@ -414,16 +421,16 @@ BEGIN TRY
          @DepartmentId = @DepartmentId, @SubjectTypeId = @SubjectTypeId, @ShortText = 'ZZ mgr as ctrl', @AgendaType = 'Entry', @AgendaText = 'ZZ', @AgendaTextPath = @E,
          @ProposedResolution = 'ZZ', @FilePath = @E, @MgrComments = @E, @ControllerComments = @E, @CurrentStatus = 'New',
          @CreatedOn = @Now, @CreatedBy = @Mgr, @UpdatedOn = @Now, @UpdatedBy = @Mgr, @SubjectNo = NULL, @ActingUserId = @Mgr;
-    INSERT INTO @T SELECT 'Agenda finalized, option on: Manager through the Controller procedure refused', 'Result 0, Reason 5, Finalized', Txt FROM @R;
+    INSERT INTO @T SELECT 'Agenda finalized, option on: Manager through the Controller procedure refused (role, step 65)', 'Result 0, Reason 38', Txt FROM @R;
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditAgendaByController @Code = 'Save', @AgendaId = 0, @AgendaNo = '', @CommitteeId = @C16, @MeetingId = @MClose,
          @DepartmentId = @DepartmentId, @SubjectTypeId = @SubjectTypeId, @ShortText = 'ZZ admin as ctrl', @AgendaType = 'Entry', @AgendaText = 'ZZ', @AgendaTextPath = @E,
          @ProposedResolution = 'ZZ', @FilePath = @E, @MgrComments = @E, @ControllerComments = @E, @CurrentStatus = 'New',
          @CreatedOn = @Now, @CreatedBy = @Admin, @UpdatedOn = @Now, @UpdatedBy = @Admin, @SubjectNo = NULL, @ActingUserId = @Admin;
-    INSERT INTO @T SELECT 'Agenda finalized, option on: Admin through the Controller procedure refused', 'Result 0, Reason 5, Finalized', Txt FROM @R;
+    INSERT INTO @T SELECT 'Agenda finalized, option on: Admin through the Controller procedure refused (role, step 65)', 'Result 0, Reason 38', Txt FROM @R;
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_DeleteAgendaByAgendaId @AgendaId = @AClose, @ActingUserId = @Usr;
-    INSERT INTO @T SELECT 'Agenda finalized, option on: User delete refused', 'Result 0, Reason 5, Finalized', Txt FROM @R;
+    INSERT INTO @T SELECT 'Agenda finalized, option on: User delete refused (role, step 65: delete is for the Controller)', 'Result 0, Reason 38', Txt FROM @R;
 
     -- Minutes finalized: nobody, the Controller included
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditAgendaByController @Code = 'Update', @AgendaId = @AFin, @AgendaNo = 'Z16-99906-001', @CommitteeId = @C16, @MeetingId = @MFin,
@@ -455,10 +462,10 @@ BEGIN TRY
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_DeleteAgendaByAgendaId @AgendaId = @AOpen, @ActingUserId = 0;
     INSERT INTO @T SELECT 'Agenda: acting user 0 refused', 'Result 0, Reason 8', Txt FROM @R;
 
-    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_DeleteAgendaByAgendaId @AgendaId = @AOpen, @ActingUserId = @Usr;
-    INSERT INTO @T SELECT 'Agenda Open: User deletes', 'Result 1, Reason 0', Txt FROM @R;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_DeleteAgendaByAgendaId @AgendaId = @AOpen, @ActingUserId = @Ctrl;
+    INSERT INTO @T SELECT 'Agenda Open: Controller deletes (step 65: the User no longer)', 'Result 1, Reason 0', Txt FROM @R;
 
-    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_DeleteAgendaByAgendaId @AgendaId = -1, @ActingUserId = @Usr;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_DeleteAgendaByAgendaId @AgendaId = -1, @ActingUserId = @Ctrl;
     INSERT INTO @T SELECT 'Agenda: delete of an unknown item', 'Result 0, Reason 4', Txt FROM @R;
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditAgenda @Code = 'Save', @AgendaId = 0, @AgendaNo = '', @CommitteeId = @C16, @MeetingId = @MNull,
@@ -604,12 +611,12 @@ BEGIN TRY
     DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C16, @MeetingId = @MAppt, @MemberOf = 'M', @MemberId = @M3, @Attendance = 'P', @UpdatedBy = @Ctrl;
     INSERT INTO @T SELECT 'Attendance: invitee row (M) not affected', '1', CAST(Result AS VARCHAR(2)) FROM @R1;
 
-    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MAppt, @CommitteeId = @C16, @ChairmanNameId = @M3;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MAppt, @CommitteeId = @C16, @ChairmanNameId = @M3, @ActingUserId = @Ctrl;
     INSERT INTO @T SELECT 'Chairman: member appointed after the date refused', 'Result 0, Reason 9, ZZ16 After', Txt FROM @R;
-    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MAppt, @CommitteeId = @C16, @ChairmanNameId = @M1;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MAppt, @CommitteeId = @C16, @ChairmanNameId = @M1, @ActingUserId = @Ctrl;
     INSERT INTO @T SELECT 'Chairman: member on the committee saved', 'Result 1, Reason 0', Txt FROM @R;
     UPDATE Meeting SET ChairmanNameId = @M3 WHERE MeetingId = @MAppt;
-    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MAppt, @CommitteeId = @C16, @ChairmanNameId = @M3;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MAppt, @CommitteeId = @C16, @ChairmanNameId = @M3, @ActingUserId = @Ctrl;
     INSERT INTO @T SELECT 'Chairman: unchanged chairman saved earlier can be saved again', 'Result 1, Reason 0', Txt FROM @R;
 
 END TRY
