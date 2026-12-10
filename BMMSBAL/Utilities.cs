@@ -318,11 +318,12 @@ namespace BMMSBAL
 
         #region UpdateSMTPMaster
         // Step SP2: EnableSsl added (database step 64, @EnableSsl)
-        public static DataTable UpdateSMTPMaster(string SMTPServer, string SMTPServerPort,
-            string UserName, string Password, string FromMailId, string Bcc, bool EnableSsl)
+        // Step SP3b3 (database step 66): ActingUserId is the session user; Result 1 when saved, Reason 8 or 38 refused
+        public static MeetingChangeResult UpdateSMTPMaster(string SMTPServer, string SMTPServerPort,
+            string UserName, string Password, string FromMailId, string Bcc, bool EnableSsl, int ActingUserId)
         {
-            return UtilitiesDB.UpdateSMTPMaster(SMTPServer, SMTPServerPort,
-                UserName, Password, FromMailId, Bcc, EnableSsl);
+            return MeetingChangeResult.FromTable(UtilitiesDB.UpdateSMTPMaster(SMTPServer, SMTPServerPort,
+                UserName, Password, FromMailId, Bcc, EnableSsl, ActingUserId), "spr_UpdateSMTPMaster", "BMMS-Fix-MastersActingUser-Step66.sql");
         }
         #endregion
 

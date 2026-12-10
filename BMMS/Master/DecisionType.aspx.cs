@@ -167,16 +167,17 @@ namespace BMMS.Master
                     myDecisionType.DecisionTypeName = txtDecisionTypeName.Text.Trim();
                     myDecisionType.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
                     myDecisionType.CreatedOn = System.DateTime.Now;
-                    myDecisionType.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    myDecisionType.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myDecisionType.UpdatedOn = System.DateTime.Now;
-                    myDecisionType.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myDecisionType.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
-                    int result = myDecisionTypeMgr.AddEditDecisionType(myDecisionType);
+                    // Step SP3b3: the procedure checks the session user (Reason 8 or 38: nothing saved, its own message)
+                    MeetingChangeResult result = myDecisionTypeMgr.AddEditDecisionType(myDecisionType);
 
-                    if (result == 1)
+                    if (result.Result == 1)
                         sMsg = "Successfully Saved";
                     else
-                        sMsg = "Record Not Saved";
+                        sMsg = result.RefusalMessage(false);
                 }
                 catch (Exception ex)
                 {
@@ -267,12 +268,13 @@ namespace BMMS.Master
 
                     try
                     {
-                        int Result = DecisionTypeMgr.DeleteDecisionTypeByDecisionTypeId(DecisionTypeId);
+                        // Step SP3b3: the procedure checks the session user (Reason 8 or 38), then the references (21)
+                        MeetingChangeResult Result = DecisionTypeMgr.DeleteDecisionTypeByDecisionTypeId(DecisionTypeId, Common.SessionUserId());
 
-                        if (Result == 1)
+                        if (Result.Result == 1)
                             MsgDisplay("Record Deleted Successfully", MessageKind.Success);
                         else
-                            MsgDisplay(Common.GetAppSetting("delete_reference"));
+                            MsgDisplay(Result.RefusalMessage(true));
                     }
                     catch (Exception ex)
                     {

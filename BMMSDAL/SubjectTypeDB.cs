@@ -133,7 +133,9 @@ namespace BMMSDAL
         #endregion
 
         #region AddEditSubjectType
-        public static int AddEditSubjectType(SubjectTypeDAL SubjectTypeDAL)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): one row Result, Reason, ReasonDetail. The acting user is
+        // @CreatedBy (Save) / @UpdatedBy (Update), the session user; Reason 8 or 38 when refused, nothing saved.
+        public static DataTable AddEditSubjectType(SubjectTypeDAL SubjectTypeDAL)
         {
             SqlParameter[] parameter = new SqlParameter[10];
             parameter[0] = new SqlParameter("@Code", SubjectTypeDAL.Code);
@@ -147,20 +149,20 @@ namespace BMMSDAL
             parameter[8] = new SqlParameter("@UpdatedOn", SubjectTypeDAL.UpdatedOn);
             parameter[9] = new SqlParameter("@UpdatedBy", SubjectTypeDAL.UpdatedBy);
 
-            return CommonDB.ExecuteProcedure("spr_AddEditSubjectType", parameter);           
+            return CommonDB.GetDataTable("spr_AddEditSubjectType", parameter);
         }
         #endregion
 
         #region DeleteSubjectTypeBySubjectTypeId
-        public static int DeleteSubjectTypeBySubjectTypeId(int SubjectTypeId)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): @ActingUserId, the session user; one row Result, Reason,
+        // ReasonDetail (Reason 8 or 38: refused, 21: in use; nothing deleted).
+        public static DataTable DeleteSubjectTypeBySubjectTypeId(int SubjectTypeId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@SubjectTypeId", SubjectTypeId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
-            DataTable dtResult = new DataTable();
-            dtResult = CommonDB.GetDataTable("spr_DeleteSubjectTypeBySubjectTypeId", parameter);
-
-            return Convert.ToInt16(dtResult.Rows[0]["Result"].ToString());
+            return CommonDB.GetDataTable("spr_DeleteSubjectTypeBySubjectTypeId", parameter);
         }
         #endregion
     }

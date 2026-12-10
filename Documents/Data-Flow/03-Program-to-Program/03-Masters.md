@@ -3,11 +3,11 @@
 - Title: Program to Program: Master Lists
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: SF3 (the Display Order No check of Department and Subject Type on the server, the Committee texts "greater than zero" and the master-record text); WF2e3 (the master lists written: Department, Designation, Member Type, Subject Type, Decision Type, Member, Committee, Committee Member Tag / UnTag; new sections "The master lists", "Who can use each master", "Delete rules", "Messages of the masters"; "Scope", "Programs involved", "Refusal paths", "Where each rule lives", "Tables read and written", "Drawn from" extended; closes DA-G-005); IU1 (step 55: the Committee Created and Updated mail is sent again, to the same users as the alert rows; one shared rule); UD1b (step 53: no alert row for the Admin role on a committee save); user-ud1a
-- Commit: 7aff295
-- Last updated by: SF3, based on 7aff295 (the Display Order No check of Department and Subject Type on the server, the Committee texts "greater than zero" and the master-record text); WF2e3, based on dcc4cf8 (the master lists; the committee alert and mail sections were last updated by IU1, based on 79f50ea, and are kept as they were)
+- Applies to: SP3b3 (database step 66: the acting user and the role checked in the save and delete procedures of Member, Committee, Committee Member, Designation, Subject Type, Decision Type and the Department delete; the result row of every save; the Committee mail only after a saved committee; the Committee Member delete message shown after the list is reloaded: "The master lists", "Who can use each master", "Messages of the masters", "Main flow", "Refusal paths", "Where each rule lives"); SF3 (the Display Order No check of Department and Subject Type on the server, the Committee texts "greater than zero" and the master-record text); WF2e3 (the master lists written: Department, Designation, Member Type, Subject Type, Decision Type, Member, Committee, Committee Member Tag / UnTag; new sections "The master lists", "Who can use each master", "Delete rules", "Messages of the masters"; "Scope", "Programs involved", "Refusal paths", "Where each rule lives", "Tables read and written", "Drawn from" extended; closes DA-G-005); IU1 (step 55: the Committee Created and Updated mail is sent again, to the same users as the alert rows; one shared rule); UD1b (step 53: no alert row for the Admin role on a committee save); user-ud1a
+- Commit: 7bd3b94
+- Last updated by: SP3b3, based on 7bd3b94 (the parts named under Applies to); SF3, based on 7aff295 (the Display Order No check of Department and Subject Type on the server, the Committee texts "greater than zero" and the master-record text); WF2e3, based on dcc4cf8 (the master lists; the committee alert and mail sections were last updated by IU1, based on 79f50ea, and are kept as they were)
 - Status: Draft
-- Verified against: for SF3: the step's diff (git diff of 7aff295 against the working tree) and the changed page code; for WF2e3: BMMS/Master/Department.aspx.cs, Designation.aspx.cs, MemberType.aspx.cs, SubjectType.aspx.cs, DecisionType.aspx.cs, Member.aspx.cs, Committee.aspx.cs, CommitteeMember.aspx.cs (the save, validation and delete handlers; no .aspx markup was needed), BMMSBAL/DepartmentMgr.cs, MemberTypeMgr.cs, MemberMgr.cs, MeetingMgr.cs (MeetingChangeResult.RefusalMessage, MeetingChangeReason), Common.cs (GetAppSetting), BMMSDAL/DepartmentDB.cs, DesignationDB.cs, MemberTypeDB.cs, SubjectTypeDB.cs, MemberDB.cs, CommitteeDB.cs, CommitteeMemberDB.cs, CommonDB.cs (ExecuteProcedure), BMMS/UserControl/MenuUserControl.ascx, BMMS/XML/PageAccess.xml, BMMS/XML/AppSettings.xml (keys delete_reference, delete_msg, data.notDelete), BMMS/PageAccessModule.cs (RequireRole, the module); the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_AddEditDepartment, spr_AddEditDesignation, spr_AddEditSubjectType, spr_AddEditDecisionType, spr_AddEditMemberType, spr_AddEditMember, spr_AddEditCommittee, spr_AddEditCommitteeMember, spr_DeleteDepartmentByDeptId, spr_DeleteDesignationByDesignationId, spr_DeleteMemberTypeByMemberTypeId, spr_DeleteSubjectTypeBySubjectTypeId, spr_DeleteDecisionTypeByDecisionTypeId, spr_DeleteMemberByMemberId, spr_DeleteCommitteeByCommitteeId, spr_DeleteCommitteeMemberByCommitteeMemberId), Database/BMMS-Fix-Delete-Procedures.sql, BMMS-Fix-FK-Procedures.sql, BMMS-Fix-MemberTypes-Step21.sql, BMMS-Fix-RoleAccess-Step40.sql, BMMS-Fix-UserHistory-Step39.sql, BMMS-Fix-GovernanceLog-Step56.sql (spr_AddEditDepartment); for IU1: the step's diff (BMMS/Master/Committee.aspx.cs, BMMSBAL/AlertMgr.cs, BMMSDAL/AlertDB.cs), Database/BMMS-Fix-InactiveUsers-Step55.sql, BMMS-Test-InactiveUsers-Step55.sql, Database/README.md (section Step IU1); for UD1b: Database/BMMS-Fix-DepartmentApprovers-Step53.sql (the alert insert of spr_AddEditCommittee and the comment), Database/README.md (section Step UD1b)
+- Verified against: for SP3b3: git diff against 7bd3b94 of BMMS/Master/Member.aspx.cs, Committee.aspx.cs, CommitteeMember.aspx.cs, Designation.aspx.cs, SubjectType.aspx.cs, DecisionType.aspx.cs, Department.aspx.cs, BMMSBAL (the Mgr classes, MeetingMgr.FromTable) and BMMSDAL (the DB classes); Database/BMMS-Fix-MastersActingUser-Step66.sql (the role and acting-user lines); Database/README.md (section Step SP3b3); the owner's tests of 2026-12-10 as given; for SF3: the step's diff (git diff of 7aff295 against the working tree) and the changed page code; for WF2e3: BMMS/Master/Department.aspx.cs, Designation.aspx.cs, MemberType.aspx.cs, SubjectType.aspx.cs, DecisionType.aspx.cs, Member.aspx.cs, Committee.aspx.cs, CommitteeMember.aspx.cs (the save, validation and delete handlers; no .aspx markup was needed), BMMSBAL/DepartmentMgr.cs, MemberTypeMgr.cs, MemberMgr.cs, MeetingMgr.cs (MeetingChangeResult.RefusalMessage, MeetingChangeReason), Common.cs (GetAppSetting), BMMSDAL/DepartmentDB.cs, DesignationDB.cs, MemberTypeDB.cs, SubjectTypeDB.cs, MemberDB.cs, CommitteeDB.cs, CommitteeMemberDB.cs, CommonDB.cs (ExecuteProcedure), BMMS/UserControl/MenuUserControl.ascx, BMMS/XML/PageAccess.xml, BMMS/XML/AppSettings.xml (keys delete_reference, delete_msg, data.notDelete), BMMS/PageAccessModule.cs (RequireRole, the module); the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_AddEditDepartment, spr_AddEditDesignation, spr_AddEditSubjectType, spr_AddEditDecisionType, spr_AddEditMemberType, spr_AddEditMember, spr_AddEditCommittee, spr_AddEditCommitteeMember, spr_DeleteDepartmentByDeptId, spr_DeleteDesignationByDesignationId, spr_DeleteMemberTypeByMemberTypeId, spr_DeleteSubjectTypeBySubjectTypeId, spr_DeleteDecisionTypeByDecisionTypeId, spr_DeleteMemberByMemberId, spr_DeleteCommitteeByCommitteeId, spr_DeleteCommitteeMemberByCommitteeMemberId), Database/BMMS-Fix-Delete-Procedures.sql, BMMS-Fix-FK-Procedures.sql, BMMS-Fix-MemberTypes-Step21.sql, BMMS-Fix-RoleAccess-Step40.sql, BMMS-Fix-UserHistory-Step39.sql, BMMS-Fix-GovernanceLog-Step56.sql (spr_AddEditDepartment); for IU1: the step's diff (BMMS/Master/Committee.aspx.cs, BMMSBAL/AlertMgr.cs, BMMSDAL/AlertDB.cs), Database/BMMS-Fix-InactiveUsers-Step55.sql, BMMS-Test-InactiveUsers-Step55.sql, Database/README.md (section Step IU1); for UD1b: Database/BMMS-Fix-DepartmentApprovers-Step53.sql (the alert insert of spr_AddEditCommittee and the comment), Database/README.md (section Step UD1b)
 - To confirm: nothing open
 - Change record (WF2e3): the master lists written (the Scope line that the lists were not written, the CONFIRM lines and the old To confirm line removed). The committee alert and mail text is unchanged. Corrected in the committee alert text: nothing. Code findings of this step are listed in the step record, not here. WF2e3 correction (consistency pass): checked against 02, 11 and 13 (no audit row for the master saves and deletes, department status change in the governance log) and against the code texts of Reasons 4, 8 and 25; no text changed. WF2e3: security review Low fixes: the committee flag is written as a meaning (marked deleted), and KA and KD have their meaning (department activated, department deactivated) at the first use.
 
@@ -67,26 +67,28 @@ sequenceDiagram
     P->>B: the fields, the acting user
     B->>S: one call
     S->>T: insert or update
-    S-->>B: rows affected, or Result and Reason
-    B-->>P: the number, or the message for the Reason
+    S-->>B: Result, Reason and ReasonDetail
+    B-->>P: the result, or the message for the Reason
     P-->>U: "Successfully Saved" or the refusal text
     U->>P: Delete (a row of the list)
-    P->>B: the id
+    P->>B: the id, the acting user
     B->>S: one call
+    S->>S: the acting user and the role (step 66, Member Type since step 21)
     S->>T: the reference counts, then the delete
-    S-->>B: Result (and Reason for Department and Member Type)
-    B-->>P: Result or message
+    S-->>B: Result, Reason and ReasonDetail
+    B-->>P: the result, or the message for the Reason
+    P->>P: reload the list
     P-->>U: "Record Deleted Successfully" or the refusal text
 ```
 
 | From | To | Data | Notes |
 |---|---|---|---|
 | Admin or Controller | Master page | The fields, Save or Delete | Admin: the five code masters and the three below; Controller: Member, Committee, Committee Member |
-| Master page | Mgr and DB class | The fields and the signed-in user id (Session["UserId"]) | The user id is stored as CreatedBy and UpdatedBy by every page; only Department and Member Type send it as the acting user that the procedure checks |
-| DB class | Save procedure | One call | The Department and Member Type procedures read the acting user's role; the others do not |
+| Master page | Mgr and DB class | The fields and the signed-in user id (Common.SessionUserId(), from the session only; 0 without a session) | Every page sends it as CreatedBy and UpdatedBy and, on a delete, as the acting user; never a value from the page |
+| DB class | Save or delete procedure | One call | Every save and delete procedure checks the acting user and the role (Member Type since step 21, the Department save since step 56, the others since step 66) |
 | Save procedure | Master table | Insert (code Save) or update (code Update) | |
 | Delete procedure | Master table | The delete, after the reference counts | See "Delete rules" |
-| Procedure | Master page | The number of rows affected (Designation, Subject Type, Decision Type, Member, Committee), or Result, Reason and ReasonDetail (Department, Member Type, Committee Member) | See "Messages of the masters" |
+| Procedure | Master page | Result, Reason and ReasonDetail (every master since step 66; before, Designation, Subject Type, Decision Type, Member and Committee answered with the number of rows affected or nothing) | See "Messages of the masters" |
 
 ### The masters, one by one
 
@@ -112,14 +114,14 @@ HTTP 403).
 
 | Master | PageAccess.xml roles | Menu | Check on the page | Check in the procedure |
 |---|---|---|---|---|
-| Department Master | admin | Master menu, Admin | RequireRole admin in Page_Load (role read from the database) | spr_AddEditDepartment: Reason 8 (acting user missing or inactive), Reason 4 (not an Admin). The delete procedure has no role check |
-| Designation Master | admin | Master menu, Admin | RequireRole admin | none |
+| Department Master | admin | Master menu, Admin | RequireRole admin in Page_Load (role read from the database) | spr_AddEditDepartment: Reason 8 (acting user missing or inactive), Reason 4 (not an Admin). spr_DeleteDepartmentByDeptId since step 66: Reason 8, Reason 38 |
+| Designation Master | admin | Master menu, Admin | RequireRole admin | Since step 66 the save and the delete: Reason 8, Reason 38 |
 | Member Type | admin | Master menu, Admin | RequireRole admin | spr_AddEditMemberType and spr_DeleteMemberTypeByMemberTypeId: Reason 8, Reason 4 |
-| Subject Type | admin | Master menu, Admin | RequireRole admin | none |
-| Decision Type | admin | Master menu, Admin | RequireRole admin | none |
-| Member Master | admin, controller | Master menu, Admin and Controller | none beyond PageAccess.xml | none. Rule under owner review. |
-| Committee Master | admin, controller | Master menu, Admin and Controller | none beyond PageAccess.xml | none (spr_GetMeetingCommitteeMailId, read after the save, refuses a role other than Admin and Controller: Reason 4). Rule under owner review. |
-| Committee Member Tag / UnTag | admin, controller | Master menu, Admin and Controller | none beyond PageAccess.xml | none (Reason 4 of spr_AddEditCommitteeMember means a Code other than Save or Update, or a row that does not exist, not a role). Rule under owner review. |
+| Subject Type | admin | Master menu, Admin | RequireRole admin | Since step 66 the save and the delete: Reason 8, Reason 38 |
+| Decision Type | admin | Master menu, Admin | RequireRole admin | Since step 66 the save and the delete: Reason 8, Reason 38 |
+| Member Master | admin, controller | Master menu, Admin and Controller | RequireRole admin, controller (Page_Load, Save, the row command; since SP3a) | Since step 66 the save and the delete: Reason 8, Reason 38 (Admin or Controller). Next step RA2 takes the Admin out |
+| Committee Master | admin, controller | Master menu, Admin and Controller | RequireRole admin, controller (Page_Load, Save, the row command; since SP3a) | Since step 66 the save and the delete: Reason 8, Reason 38 (Admin or Controller); spr_GetMeetingCommitteeMailId, read after the save, refuses a role other than Admin and Controller (Reason 4). Next step RA2 takes the Admin out |
+| Committee Member Tag / UnTag | admin, controller | Master menu, Admin and Controller | RequireRole admin, controller (Page_Load, Save, the row command; since SP3a) | Since step 66 the save and the delete: Reason 8, Reason 38 (Admin or Controller); Reason 4 of spr_AddEditCommitteeMember still means a Code other than Save or Update, or a row that does not exist. Next step RA2 takes the Admin out |
 
 ## Delete rules
 
@@ -193,8 +195,8 @@ sequenceDiagram
 
 | Text | Where | When |
 |---|---|---|
-| "Successfully Saved" | Every master page | The save was accepted (Designation, Subject Type, Decision Type, Member: one row affected; Department, Member Type, Committee Member: Result 1). The Committee page does not read the row count: it shows this after the save when the mail went out |
-| "Record Not Saved" | Department, Designation, Subject Type, Decision Type, Member | The save did not answer success: the number of rows affected is not 1, or (Department) a Reason with no text of its own, such as Reason 3 |
+| "Successfully Saved" | Every master page | The save returned Result 1. The Committee page shows it after the save when the mail went out |
+| "Record Not Saved" | Department, Designation, Subject Type, Decision Type, Member, Committee | The save returned Result 0 with a Reason that has no text of its own (Reason 0: nothing was written; Department: such as Reason 3) |
 | "Record Not Saved" | Member Type, Committee Member | The default of the Reason table when the Reason has no text of its own |
 | "Duplicate [master] not allowed" | Department, Designation, Subject Type, Decision Type; "Duplicate Committee Name not allowed" on Committee | The name equals another row's name on the loaded list; the test is made by the page |
 | "Another member type already has this code." and "Another member type already has this name." | Member Type | Reason 3 with detail DuplicateCode or DuplicateName |
@@ -203,12 +205,13 @@ sequenceDiagram
 | "Only an Admin can change member types." | Member Type | Reason 4 |
 | "Not saved: only an Admin can change departments. Nothing was changed." | Department | Reason 4 |
 | "Not saved: your account is not active. Sign in again. Nothing was changed." | Department | Reason 8 |
-| "Your session is no longer valid. Please log in again." | Member Type, Committee Member | Reason 8 |
+| "Your session is no longer valid. Please log in again." | Member Type, Member, Committee, Committee Member, Designation, Subject Type, Decision Type; the Department delete | Reason 8 |
+| "Nothing was saved: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role." (on a delete: "Nothing was deleted: your role does not allow this change. ...") | Member, Committee, Committee Member, Designation, Subject Type, Decision Type; the Department delete | Reason 38 (step 66) |
 | "The member type [type] cannot be used here: it is inactive or belongs to the other tagging page. Reload the page and choose another type." | Committee Member | Reason 13 of spr_AddEditCommitteeMember |
 | "The meeting or member no longer exists. Reload the page." | Committee Member | Reason 4 (the same text the meeting pages use for their Reason 4) |
 | "Record Deleted Successfully" | Every master except Committee | The delete was done |
 | "Record deleted successfully." | Committee | The delete was done (AppSettings.xml key delete_msg) |
-| "You cannot delete this record, because it has references." | Every master | The in-use message (AppSettings.xml key delete_reference) |
+| "You cannot delete this record, because it has references." | Every master | The in-use message (AppSettings.xml key delete_reference): Reason 21 of the step 66 delete procedures, Reason 5 of the Department delete. Committee Member shows it (and every other delete message) after the list is reloaded; before SP3b3 the reload hid it |
 
 The Edit button of a reserved member type shows the reserved text and does not open the form. On an Edit of a member type that is
 in use, Used On is disabled with the note "In use on [n] committee and [m] meeting member rows, so it stays on this page."
@@ -229,11 +232,12 @@ sequenceDiagram
 
     C->>P: Save the committee
     P->>S: committee fields, acting user
+    S->>S: the acting user and the role (Reason 8 or 38: nothing written, no mail)
     S->>T: the committee row
     S->>F: the users for the alert
     S->>T: the alert (CC on Save, CU on Update)
     S->>T: one unread row for each user of the list, except the person who saved
-    S-->>P: the save is done (no Result row)
+    S-->>P: Result, Reason and ReasonDetail (the mail below only when Result is 1)
     P->>M: acting user
     M->>F: the users for the mail
     M-->>P: the addresses of those users, except the person who saved (Reason 0)
@@ -267,18 +271,19 @@ the alert rows of the event.
 | Department save: Reason 8 or 4 | spr_AddEditDepartment | The two "Not saved" texts; nothing changed |
 | Member Type save or delete: Reasons 3, 4, 5, 7, 8 | spr_AddEditMemberType, spr_DeleteMemberTypeByMemberTypeId | The texts of "Messages of the masters" and "Delete rules"; a value the user can correct (Reason 3 other than NotFound, Reason 5) keeps the form open |
 | Committee Member save: Reason 4 or 13 | spr_AddEditCommitteeMember | The two texts above; the list is reloaded |
+| Any master save or delete: Reason 8 or 38 (step 66) | The save and delete procedures of Member, Committee, Committee Member, Designation, Subject Type, Decision Type; the Department delete | The two texts of "Messages of the masters"; nothing written; Committee sends no mail |
 | A delete with a reference | The delete procedures | The in-use message, or the Department texts |
 | The Bcc procedure refuses (Reason not 0) | Committee.aspx.cs GenerateMail | Logs "spr_GetMeetingCommitteeMailId refused the acting user" with the Reason; the committee stays saved; the page shows the warning "The committee was saved, but the mail could not be sent. The error is in the error log." |
 | No address in the list | Committee.aspx.cs GenerateMail | No mail is sent; green "The committee was saved. No mail was sent because there were no recipients." |
 | The mail fails (address check or send) | Mail_Mgr, Committee.aspx.cs | The committee stays saved; the warning above; the error is in the error log |
-| The save itself fails | The page | The error page, as before. For the Committee page nothing is mailed; spr_AddEditCommittee returns no Result or Reason, so a refusal cannot be reported |
+| The save itself fails | The page | The error page, as before. For the Committee page nothing is mailed |
 
 ## Where each rule lives
 
 | Rule | C# | Procedure or function |
 |---|---|---|
-| Admin only for the five code masters | RequireRole admin in Page_Load of Department, Designation, MemberType, SubjectType, DecisionType; PageAccess.xml | spr_AddEditDepartment (Reasons 8, 4), spr_AddEditMemberType and spr_DeleteMemberTypeByMemberTypeId (Reasons 8, 4) |
-| Admin and Controller for Member, Committee, Committee Member | PageAccess.xml and the menu only | none. Rule under owner review. |
+| Admin only for the five code masters | RequireRole admin in Page_Load of Department, Designation, MemberType, SubjectType, DecisionType; PageAccess.xml | spr_AddEditDepartment (Reasons 8, 4), spr_AddEditMemberType and spr_DeleteMemberTypeByMemberTypeId (Reasons 8, 4); since step 66 spr_DeleteDepartmentByDeptId and the Designation, Subject Type and Decision Type save and delete procedures (Reasons 8, 38) |
+| Admin and Controller for Member, Committee, Committee Member | PageAccess.xml, the menu and RequireRole admin, controller (since SP3a) | Since step 66 the save and delete procedures (fn_ActingUserRefusal, Reasons 8, 38; one role line each) |
 | Duplicate name (Department, Designation, Subject Type, Decision Type, Committee) | PageValidation of each page, on the list already loaded, any case | none |
 | Duplicate code and name of a member type, lengths, characters | PageValidation (Used On, Display Order) | spr_AddEditMemberType (Reason 3) |
 | Reserved member types cannot be changed or deleted | MemberType.aspx.cs (Edit), MemberTypeMgr.ReservedMessage | spr_AddEditMemberType and spr_DeleteMemberTypeByMemberTypeId (Reason 7) |

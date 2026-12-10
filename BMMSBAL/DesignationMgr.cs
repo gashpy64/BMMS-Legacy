@@ -118,7 +118,8 @@ namespace BMMSBAL
         #endregion
 
         #region AddEditDesignation
-        public int AddEditDesignation(DesignationBAL DesignationBAL)
+        // Step SP3b3 (database step 66): Result 1 when saved; Reason 8 or 38 when the session user is refused
+        public MeetingChangeResult AddEditDesignation(DesignationBAL DesignationBAL)
         {
             DesignationDAL DesignationDAL = new DesignationDAL();
             DesignationDAL.Code = DesignationBAL.Code;
@@ -131,14 +132,15 @@ namespace BMMSBAL
             DesignationDAL.UpdatedOn = DesignationBAL.UpdatedOn;
             DesignationDAL.UpdatedBy = DesignationBAL.UpdatedBy;
 
-            return DesignationDB.AddEditDesignation(DesignationDAL);
+            return MeetingChangeResult.FromTable(DesignationDB.AddEditDesignation(DesignationDAL), "spr_AddEditDesignation", "BMMS-Fix-MastersActingUser-Step66.sql");
         }
         #endregion
 
         #region DeleteDesignationByDesignationId
-        public static int DeleteDesignationByDesignationId(int DesignationId)
+        // Step SP3b3 (database step 66): ActingUserId is the session user; Reason 8 or 38 refused, 21 in use
+        public static MeetingChangeResult DeleteDesignationByDesignationId(int DesignationId, int ActingUserId)
         {
-            return DesignationDB.DeleteDesignationByDesignationId(DesignationId);
+            return MeetingChangeResult.FromTable(DesignationDB.DeleteDesignationByDesignationId(DesignationId, ActingUserId), "spr_DeleteDesignationByDesignationId", "BMMS-Fix-MastersActingUser-Step66.sql");
         }
         #endregion
         

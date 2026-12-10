@@ -62,6 +62,10 @@
        inserts the row and a second save updates it (each rolled back)
      * last: SMTP_Master rows and values are as before the test
    The mail settings of the test copy are only compared, never shown.
+   Since step 66 the committee save and spr_UpdateSMTPMaster check the acting
+   user and return Result, Reason, ReasonDetail (kept out of the grid): the
+   committee save by user 1 (the Admin after the reset), the mail settings
+   save with @ActingUserId = an active Admin.
 
    Result: one grid, one row per check. Status should be PASS for every row.
    The procedure's own Result row of part 1 appears as a small grid above it.
@@ -461,7 +465,8 @@ BEGIN TRY
 
     INSERT INTO @T VALUES ('After reset: a new user can be added by user 1', 'Yes', CASE WHEN @NewUserId IS NULL THEN 'No' ELSE 'Yes' END);
 
-    EXEC spr_AddEditCommittee @Code = 'Save', @CommitteeId = 0, @CommitteeCode = 'ZT9', @CommitteeName = 'ZZ reset test committee',
+    DELETE FROM @R;   -- step 66: the save returns Result, Reason, ReasonDetail (before step 66 no row)
+    INSERT INTO @R EXEC spr_AddEditCommittee @Code = 'Save', @CommitteeId = 0, @CommitteeCode = 'ZT9', @CommitteeName = 'ZZ reset test committee',
          @Board = 0, @IncorporationDate = @Now, @MeetingStartNo = 1, @CommitteeColorCode = '#FFFFFF', @CessationDate = '',
          @StatusId = 1, @CreatedOn = @Now, @CreatedBy = 1, @UpdatedOn = @Now, @UpdatedBy = 1;
 
@@ -549,6 +554,7 @@ DECLARE @SmtpRows INT;
 DECLARE @SmtpRows2 INT;
 DECLARE @SmtpSnap VARCHAR(MAX);
 DECLARE @SmtpSnap2 VARCHAR(MAX);
+DECLARE @SmtpActing INT;   -- step 66: the acting user of spr_UpdateSMTPMaster
 DECLARE @HelperResult INT;
 DECLARE @HelperReason INT;
 
@@ -688,12 +694,27 @@ BEGIN
         FROM @R;
 
         -- The SMTP page save on an empty table inserts the row; a second save updates that row
+        -- Step 66: the acting user (an active Admin) is passed once step 66 is installed; its result row goes to @R
         DELETE FROM SMTP_Master;
-        EXEC spr_UpdateSMTPMaster @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '2525', @UserName = '', @Password = '',
-             @FromMailId = 'sample@example.invalid', @Bcc = '';
-        EXEC #ZZ_Step30_Smtp @Rows = @SmtpRows OUTPUT, @Snapshot = @SmtpSnap OUTPUT;
-        EXEC spr_UpdateSMTPMaster @SMTPServer = 'localhost', @SMTPServerPort = '25', @UserName = '', @Password = '',
-             @FromMailId = 'noreply@example.invalid', @Bcc = '';
+        DELETE FROM @R;
+        IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateSMTPMaster')), '') LIKE '%MastersActingUser-Step66%')
+        BEGIN
+            SET @SmtpActing = (SELECT TOP 1 u.UserId FROM Users u JOIN Roles r ON r.RoleId = u.RoleId
+                               WHERE r.RoleCode = 'admin' AND u.AccountStatus = 1 ORDER BY u.UserId);
+            INSERT INTO @R EXEC spr_UpdateSMTPMaster @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '2525', @UserName = '', @Password = '',
+                 @FromMailId = 'sample@example.invalid', @Bcc = '', @ActingUserId = @SmtpActing;
+            EXEC #ZZ_Step30_Smtp @Rows = @SmtpRows OUTPUT, @Snapshot = @SmtpSnap OUTPUT;
+            INSERT INTO @R EXEC spr_UpdateSMTPMaster @SMTPServer = 'localhost', @SMTPServerPort = '25', @UserName = '', @Password = '',
+                 @FromMailId = 'noreply@example.invalid', @Bcc = '', @ActingUserId = @SmtpActing;
+        END
+        ELSE
+        BEGIN
+            EXEC spr_UpdateSMTPMaster @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '2525', @UserName = '', @Password = '',
+                 @FromMailId = 'sample@example.invalid', @Bcc = '';
+            EXEC #ZZ_Step30_Smtp @Rows = @SmtpRows OUTPUT, @Snapshot = @SmtpSnap OUTPUT;
+            EXEC spr_UpdateSMTPMaster @SMTPServer = 'localhost', @SMTPServerPort = '25', @UserName = '', @Password = '',
+                 @FromMailId = 'noreply@example.invalid', @Bcc = '';
+        END
         EXEC #ZZ_Step30_Smtp @Rows = @SmtpRows2 OUTPUT, @Snapshot = @SmtpSnap2 OUTPUT;
         INSERT INTO @T SELECT 'spr_UpdateSMTPMaster: an empty table gets one row, a second save updates it (rows, rows) [step 30]',
                '1 1, saved',

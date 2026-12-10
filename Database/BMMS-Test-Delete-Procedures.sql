@@ -11,6 +11,10 @@
    stays deleted. (Before this change the deletes were permanent.)
 
    Users are no longer tested here: see BMMS-Test-UserDelete.sql.
+   Since step 66 (BMMS-Fix-MastersActingUser-Step66.sql) the Committee,
+   Committee_Member, Designation, Subject_Type and Decision_Type deletes need an
+   acting user: an active Admin is passed (each result row then also has Reason;
+   Reason 21 for a referenced row). Before step 66 they are called as before.
    If a given test prints "No unreferenced row found", that's informational,
    not a failure — it just means every row of that type currently has a
    reference, so only the "blocked" half of that test could run.
@@ -38,6 +42,12 @@ GO
 
 BEGIN TRANSACTION;
 
+-- Step 66: the acting user of the five master deletes (an active Admin); NULL before step 66 (called as before)
+DECLARE @Step66 INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteCommitteeByCommitteeId')), '') LIKE '%MastersActingUser-Step66%' THEN 1 ELSE 0 END;
+DECLARE @Acting66 INT = (SELECT TOP 1 u.UserId FROM Users u JOIN Roles r ON r.RoleId = u.RoleId
+                         WHERE r.RoleCode = 'admin' AND u.AccountStatus = 1 ORDER BY u.UserId);
+PRINT '  Step 66 installed: ' + CAST(@Step66 AS VARCHAR) + ' (1: the deletes get @ActingUserId = ' + ISNULL(CAST(@Acting66 AS VARCHAR), 'none') + ')';
+
 -------------------------------------------------------------------------------
 PRINT '=== 1. Committee ===';
 -------------------------------------------------------------------------------
@@ -51,14 +61,20 @@ DECLARE @UnrefCommitteeId INT = (
 IF @RefCommitteeId IS NOT NULL
 BEGIN
     PRINT '  Referenced CommitteeId = ' + CAST(@RefCommitteeId AS VARCHAR) + ' (expect Result = 0):';
-    EXEC spr_DeleteCommitteeByCommitteeId @CommitteeId = @RefCommitteeId;
+    IF (@Step66 = 1)
+        EXEC spr_DeleteCommitteeByCommitteeId @CommitteeId = @RefCommitteeId, @ActingUserId = @Acting66;
+    ELSE
+        EXEC spr_DeleteCommitteeByCommitteeId @CommitteeId = @RefCommitteeId;
 END
 ELSE PRINT '  No referenced Committee found to test.';
 
 IF @UnrefCommitteeId IS NOT NULL
 BEGIN
     PRINT '  Unreferenced CommitteeId = ' + CAST(@UnrefCommitteeId AS VARCHAR) + ' (expect Result = 1):';
-    EXEC spr_DeleteCommitteeByCommitteeId @CommitteeId = @UnrefCommitteeId;
+    IF (@Step66 = 1)
+        EXEC spr_DeleteCommitteeByCommitteeId @CommitteeId = @UnrefCommitteeId, @ActingUserId = @Acting66;
+    ELSE
+        EXEC spr_DeleteCommitteeByCommitteeId @CommitteeId = @UnrefCommitteeId;
     PRINT '  Row count after (expect 0):';
     SELECT COUNT(*) AS RemainingRows FROM Committee WHERE CommitteeId = @UnrefCommitteeId;
 END
@@ -80,14 +96,20 @@ DECLARE @UnrefCommitteeMemberId INT = (
 IF @RefCommitteeMemberId IS NOT NULL
 BEGIN
     PRINT '  Referenced CommitteeMemberId = ' + CAST(@RefCommitteeMemberId AS VARCHAR) + ' (expect Result = 0):';
-    EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = @RefCommitteeMemberId;
+    IF (@Step66 = 1)
+        EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = @RefCommitteeMemberId, @ActingUserId = @Acting66;
+    ELSE
+        EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = @RefCommitteeMemberId;
 END
 ELSE PRINT '  No referenced Committee_Member found to test.';
 
 IF @UnrefCommitteeMemberId IS NOT NULL
 BEGIN
     PRINT '  Unreferenced CommitteeMemberId = ' + CAST(@UnrefCommitteeMemberId AS VARCHAR) + ' (expect Result = 1):';
-    EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = @UnrefCommitteeMemberId;
+    IF (@Step66 = 1)
+        EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = @UnrefCommitteeMemberId, @ActingUserId = @Acting66;
+    ELSE
+        EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = @UnrefCommitteeMemberId;
     PRINT '  Row count after (expect 0):';
     SELECT COUNT(*) AS RemainingRows FROM Committee_Member WHERE CommitteeMemberId = @UnrefCommitteeMemberId;
 END
@@ -113,14 +135,20 @@ DECLARE @UnrefDesignationId INT = (
 IF @RefDesignationId IS NOT NULL
 BEGIN
     PRINT '  Referenced DesignationId = ' + CAST(@RefDesignationId AS VARCHAR) + ' (expect Result = 0):';
-    EXEC spr_DeleteDesignationByDesignationId @DesignationId = @RefDesignationId;
+    IF (@Step66 = 1)
+        EXEC spr_DeleteDesignationByDesignationId @DesignationId = @RefDesignationId, @ActingUserId = @Acting66;
+    ELSE
+        EXEC spr_DeleteDesignationByDesignationId @DesignationId = @RefDesignationId;
 END
 ELSE PRINT '  No referenced Designation found to test.';
 
 IF @UnrefDesignationId IS NOT NULL
 BEGIN
     PRINT '  Unreferenced DesignationId = ' + CAST(@UnrefDesignationId AS VARCHAR) + ' (expect Result = 1):';
-    EXEC spr_DeleteDesignationByDesignationId @DesignationId = @UnrefDesignationId;
+    IF (@Step66 = 1)
+        EXEC spr_DeleteDesignationByDesignationId @DesignationId = @UnrefDesignationId, @ActingUserId = @Acting66;
+    ELSE
+        EXEC spr_DeleteDesignationByDesignationId @DesignationId = @UnrefDesignationId;
     PRINT '  Row count after (expect 0):';
     SELECT COUNT(*) AS RemainingRows FROM Designation WHERE DesignationId = @UnrefDesignationId;
 END
@@ -209,14 +237,20 @@ DECLARE @UnrefSubjectTypeId INT = (
 IF @RefSubjectTypeId IS NOT NULL
 BEGIN
     PRINT '  Referenced SubjectTypeId = ' + CAST(@RefSubjectTypeId AS VARCHAR) + ' (expect Result = 0):';
-    EXEC spr_DeleteSubjectTypeBySubjectTypeId @SubjectTypeId = @RefSubjectTypeId;
+    IF (@Step66 = 1)
+        EXEC spr_DeleteSubjectTypeBySubjectTypeId @SubjectTypeId = @RefSubjectTypeId, @ActingUserId = @Acting66;
+    ELSE
+        EXEC spr_DeleteSubjectTypeBySubjectTypeId @SubjectTypeId = @RefSubjectTypeId;
 END
 ELSE PRINT '  No referenced Subject_Type found to test.';
 
 IF @UnrefSubjectTypeId IS NOT NULL
 BEGIN
     PRINT '  Unreferenced SubjectTypeId = ' + CAST(@UnrefSubjectTypeId AS VARCHAR) + ' (expect Result = 1):';
-    EXEC spr_DeleteSubjectTypeBySubjectTypeId @SubjectTypeId = @UnrefSubjectTypeId;
+    IF (@Step66 = 1)
+        EXEC spr_DeleteSubjectTypeBySubjectTypeId @SubjectTypeId = @UnrefSubjectTypeId, @ActingUserId = @Acting66;
+    ELSE
+        EXEC spr_DeleteSubjectTypeBySubjectTypeId @SubjectTypeId = @UnrefSubjectTypeId;
     PRINT '  Row count after (expect 0):';
     SELECT COUNT(*) AS RemainingRows FROM Subject_Type WHERE SubjectTypeId = @UnrefSubjectTypeId;
 END
@@ -235,14 +269,20 @@ DECLARE @UnrefDecisionTypeId INT = (
 IF @RefDecisionTypeId IS NOT NULL
 BEGIN
     PRINT '  Referenced DecisionTypeId = ' + CAST(@RefDecisionTypeId AS VARCHAR) + ' (expect Result = 0):';
-    EXEC spr_DeleteDecisionTypeByDecisionTypeId @DecisionTypeId = @RefDecisionTypeId;
+    IF (@Step66 = 1)
+        EXEC spr_DeleteDecisionTypeByDecisionTypeId @DecisionTypeId = @RefDecisionTypeId, @ActingUserId = @Acting66;
+    ELSE
+        EXEC spr_DeleteDecisionTypeByDecisionTypeId @DecisionTypeId = @RefDecisionTypeId;
 END
 ELSE PRINT '  No referenced Decision_Type found to test.';
 
 IF @UnrefDecisionTypeId IS NOT NULL
 BEGIN
     PRINT '  Unreferenced DecisionTypeId = ' + CAST(@UnrefDecisionTypeId AS VARCHAR) + ' (expect Result = 1):';
-    EXEC spr_DeleteDecisionTypeByDecisionTypeId @DecisionTypeId = @UnrefDecisionTypeId;
+    IF (@Step66 = 1)
+        EXEC spr_DeleteDecisionTypeByDecisionTypeId @DecisionTypeId = @UnrefDecisionTypeId, @ActingUserId = @Acting66;
+    ELSE
+        EXEC spr_DeleteDecisionTypeByDecisionTypeId @DecisionTypeId = @UnrefDecisionTypeId;
     PRINT '  Row count after (expect 0):';
     SELECT COUNT(*) AS RemainingRows FROM Decision_Type WHERE DecisionTypeId = @UnrefDecisionTypeId;
 END

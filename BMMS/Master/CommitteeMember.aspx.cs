@@ -293,9 +293,9 @@ namespace BMMS.Master
                     else
                         myCommitteeMember.ApplicableFee = Convert.ToDecimal(txtApplicableFee.Text.Trim());
                     myCommitteeMember.CreatedOn = System.DateTime.Now;
-                    myCommitteeMember.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    myCommitteeMember.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myCommitteeMember.UpdatedOn = System.DateTime.Now;
-                    myCommitteeMember.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myCommitteeMember.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
                     // Refused when the type is not an active committee type (BMMS-Fix-MemberTypes-Step21.sql)
                     MeetingChangeResult result = myCommitteeMemberMgr.AddEditCommitteeMember(myCommitteeMember);
@@ -303,7 +303,7 @@ namespace BMMS.Master
                     if (result.Result == 1)
                         sMsg = "Successfully Saved";
                     else
-                        sMsg = result.RefusalMessage();
+                        sMsg = result.RefusalMessage(false);   // step SP3b3: also Reason 8 or 38 (the session user)
                 }
                 catch (Exception ex)
                 {
@@ -403,23 +403,31 @@ namespace BMMS.Master
                 if (e.CommandName == "DeleteRec")
                 {
                     int CommitteeMemberId = Convert.ToInt32(e.CommandArgument);
+                    string DeleteMsg;
+                    MessageKind DeleteKind = MessageKind.Warning;
 
                     try
                     {
-                        int Result = CommitteeMemberMgr.DeleteCommitteeMemberByCommitteeMemberId(CommitteeMemberId);
+                        // Step SP3b3: the procedure checks the session user (Reason 8 or 38), then the references (21)
+                        MeetingChangeResult Result = CommitteeMemberMgr.DeleteCommitteeMemberByCommitteeMemberId(CommitteeMemberId, Common.SessionUserId());
 
-                        if (Result == 1)
-                            MsgDisplay("Record Deleted Successfully", MessageKind.Success);
+                        if (Result.Result == 1)
+                        {
+                            DeleteMsg = "Record Deleted Successfully";
+                            DeleteKind = MessageKind.Success;
+                        }
                         else
-                            MsgDisplay(Common.GetAppSetting("delete_reference"));
+                            DeleteMsg = Result.RefusalMessage(true);
                     }
                     catch (Exception ex)
                     {
-                        string _ErrMsg = Common.GetAppSetting("delete_reference");
-                        MsgDisplay(_ErrMsg);
+                        DeleteMsg = Common.GetAppSetting("delete_reference");
                     }
 
+                    // Step SP3b3: reload the grid first, then show the message, as the Save does: the reload
+                    // (ddlCommittee_SelectedIndexChanged) hides the message area, so a message shown before it was never seen
                     ddlCommittee_SelectedIndexChanged(this, e);
+                    MsgDisplay(DeleteMsg, DeleteKind);
                 }
             }
             catch (Exception ex)

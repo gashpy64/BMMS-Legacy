@@ -213,24 +213,26 @@ namespace BMMSDAL
         #endregion
 
         #region DeleteDepartmentByDeptId
-        public static int DeleteDepartmentByDeptId(int DeptId)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): @ActingUserId, the session user; one row Result, Reason,
+        // ReasonDetail (Reason 8 or 38: refused, 21: in use; nothing deleted).
+        public static DataTable DeleteDepartmentByDeptId(int DeptId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@DeptId", DeptId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
-            DataTable dtResult = new DataTable();
-            dtResult = CommonDB.GetDataTable("spr_DeleteDepartmentByDeptId", parameter);
-
-            return Convert.ToInt16(dtResult.Rows[0]["Result"].ToString());
+            return CommonDB.GetDataTable("spr_DeleteDepartmentByDeptId", parameter);
         }
         #endregion
 
         #region DeleteDepartment
         // Step UD1a: the whole row, Result plus (with BMMS-Fix-UserHistory-Step39.sql) Reason and ReasonDetail
-        public static DataTable DeleteDepartment(int DeptId)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): @ActingUserId, the session user (Reason 8 or 38: refused)
+        public static DataTable DeleteDepartment(int DeptId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@DeptId", DeptId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
             return CommonDB.GetDataTable("spr_DeleteDepartmentByDeptId", parameter);
         }

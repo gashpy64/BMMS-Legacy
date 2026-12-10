@@ -129,7 +129,9 @@ namespace BMMSDAL
         #endregion
 
         #region AddEditDecisionType
-        public static int AddEditDecisionType(DecisionTypeDAL DecisionTypeDAL)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): one row Result, Reason, ReasonDetail. The acting user is
+        // @CreatedBy (Save) / @UpdatedBy (Update), the session user; Reason 8 or 38 when refused, nothing saved.
+        public static DataTable AddEditDecisionType(DecisionTypeDAL DecisionTypeDAL)
         {
             SqlParameter[] parameter = new SqlParameter[9];
             parameter[0] = new SqlParameter("@Code", DecisionTypeDAL.Code);
@@ -142,20 +144,20 @@ namespace BMMSDAL
             parameter[7] = new SqlParameter("@UpdatedOn", DecisionTypeDAL.UpdatedOn);
             parameter[8] = new SqlParameter("@UpdatedBy", DecisionTypeDAL.UpdatedBy);
 
-            return CommonDB.ExecuteProcedure("spr_AddEditDecisionType", parameter);           
+            return CommonDB.GetDataTable("spr_AddEditDecisionType", parameter);
         }
         #endregion
 
         #region DeleteDecisionTypeByDecisionTypeId
-        public static int DeleteDecisionTypeByDecisionTypeId(int DecisionTypeId)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): @ActingUserId, the session user; one row Result, Reason,
+        // ReasonDetail (Reason 8 or 38: refused, 21: in use; nothing deleted).
+        public static DataTable DeleteDecisionTypeByDecisionTypeId(int DecisionTypeId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@DecisionTypeId", DecisionTypeId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
-            DataTable dtResult = new DataTable();
-            dtResult = CommonDB.GetDataTable("spr_DeleteDecisionTypeByDecisionTypeId", parameter);
-
-            return Convert.ToInt16(dtResult.Rows[0]["Result"].ToString());
+            return CommonDB.GetDataTable("spr_DeleteDecisionTypeByDecisionTypeId", parameter);
         }
         #endregion
     }

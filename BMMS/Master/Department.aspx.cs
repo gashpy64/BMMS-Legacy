@@ -187,14 +187,14 @@ namespace BMMS.Master
                     myDept.OrderNo = orderNo;
                     myDept.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
                     myDept.CreatedOn = System.DateTime.Now;
-                    myDept.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    myDept.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myDept.UpdatedOn = System.DateTime.Now;
-                    myDept.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myDept.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
                     // Step GM1a: the signed-in user is the acting user; the procedure refuses any role but Admin (Reason 4)
                     // and an inactive account (Reason 8) before anything is changed
                     string refusal;
-                    int result = myDeptMgr.AddEditDepartment(myDept, int.Parse(Session["UserId"].ToString()), out refusal);
+                    int result = myDeptMgr.AddEditDepartment(myDept, Common.SessionUserId(), out refusal);
 
                     if (result == 1)
                         sMsg = "Successfully Saved";
@@ -301,7 +301,8 @@ namespace BMMS.Master
                     try
                     {
                         // Step UD1a: a department mapped to users, or in their history, gets its own message
-                        string refusal = DepartmentMgr.DeleteDepartment(DeptId);
+                        // Step SP3b3: the procedure checks the session user first (Reason 8 or 38)
+                        string refusal = DepartmentMgr.DeleteDepartment(DeptId, Common.SessionUserId());
 
                         if (refusal == null)
                             MsgDisplay("Record Deleted Successfully", MessageKind.Success);

@@ -129,7 +129,9 @@ namespace BMMSDAL
         #endregion
 
         #region AddEditDesignation
-        public static int AddEditDesignation(DesignationDAL DesignationDAL)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): one row Result, Reason, ReasonDetail. The acting user is
+        // @CreatedBy (Save) / @UpdatedBy (Update), the session user; Reason 8 or 38 when refused, nothing saved.
+        public static DataTable AddEditDesignation(DesignationDAL DesignationDAL)
         {
             SqlParameter[] parameter = new SqlParameter[9];
             parameter[0] = new SqlParameter("@Code", DesignationDAL.Code);
@@ -142,20 +144,20 @@ namespace BMMSDAL
             parameter[7] = new SqlParameter("@UpdatedOn", DesignationDAL.UpdatedOn);
             parameter[8] = new SqlParameter("@UpdatedBy", DesignationDAL.UpdatedBy);
 
-            return CommonDB.ExecuteProcedure("spr_AddEditDesignation", parameter);           
+            return CommonDB.GetDataTable("spr_AddEditDesignation", parameter);
         }
         #endregion
 
         #region DeleteDesignationByDesignationId
-        public static int DeleteDesignationByDesignationId(int DesignationId)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): @ActingUserId, the session user; one row Result, Reason,
+        // ReasonDetail (Reason 8 or 38: refused, 21: in use; nothing deleted).
+        public static DataTable DeleteDesignationByDesignationId(int DesignationId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@DesignationId", DesignationId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
-            DataTable dtResult = new DataTable();
-            dtResult = CommonDB.GetDataTable("spr_DeleteDesignationByDesignationId", parameter);
-
-            return Convert.ToInt16(dtResult.Rows[0]["Result"].ToString());
+            return CommonDB.GetDataTable("spr_DeleteDesignationByDesignationId", parameter);
         }
         #endregion
     }

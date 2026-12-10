@@ -200,26 +200,34 @@ namespace BMMS.Master
                         myCommittee.CessationDate = "";
                     myCommittee.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
                     myCommittee.CreatedOn = System.DateTime.Now;
-                    myCommittee.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    myCommittee.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myCommittee.UpdatedOn = System.DateTime.Now;
-                    myCommittee.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myCommittee.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
 
                     // Step IU1: save first; the "Committee Created / Updated" mail goes out only after the save, as on the
                     // Meeting page. A save error goes to the error page as before (nothing is mailed then).
-                    int result = myCommitteeMgr.AddEditCommittee(myCommittee);
+                    // Step SP3b3: the procedure checks the session user; a refused or unsaved committee sends no mail.
+                    MeetingChangeResult result = myCommitteeMgr.AddEditCommittee(myCommittee);
 
-                    string strResult = "Success";
+                    if (result.Result != 1)
+                    {
+                        sMsg = result.RefusalMessage(false);
+                    }
+                    else
+                    {
+                        string strResult = "Success";
 
-                    if (btnSave.Text == "Save")
-                        strResult = GenerateMail("Created");
-                    else if (btnSave.Text == "Update")
-                        strResult = GenerateMail("Updated");
+                        if (btnSave.Text == "Save")
+                            strResult = GenerateMail("Created");
+                        else if (btnSave.Text == "Update")
+                            strResult = GenerateMail("Updated");
 
-                    // The committee is saved either way; the mail error itself is in the error log
-                    sMsg = strResult == "Success" ? "Successfully Saved"
-                         : strResult == NoRecipientsResult ? NoRecipientsMessage
-                         : MailNotSentMessage;
+                        // The committee is saved either way; the mail error itself is in the error log
+                        sMsg = strResult == "Success" ? "Successfully Saved"
+                             : strResult == NoRecipientsResult ? NoRecipientsMessage
+                             : MailNotSentMessage;
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -296,7 +304,7 @@ namespace BMMS.Master
                 // The Bcc is the users the CC / CU alert rows were written for (active, not the system account, not the
                 // Admin role, not the person who saved), with an address
                 int reason;
-                string Bcc = AlertMgr.GetMeetingCommitteeMailId(int.Parse(Session["UserId"].ToString()), out reason);
+                string Bcc = AlertMgr.GetMeetingCommitteeMailId(Common.SessionUserId(), out reason);
 
                 if (reason != 0)
                 {
@@ -432,12 +440,13 @@ namespace BMMS.Master
                         }
                         else
                         {
-                            int Result = CommitteeMgr.DeleteCommitteeByCommitteeId(CommitteeId);
+                            // Step SP3b3: the procedure checks the session user (Reason 8 or 38), then the references (21)
+                            MeetingChangeResult Result = CommitteeMgr.DeleteCommitteeByCommitteeId(CommitteeId, Common.SessionUserId());
 
-                            if (Result == 1)
+                            if (Result.Result == 1)
                                 MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);
                             else
-                                MsgDisplay(Common.GetAppSetting("delete_reference"));
+                                MsgDisplay(Result.RefusalMessage(true));
                         }
                     }
                     catch (Exception ex)

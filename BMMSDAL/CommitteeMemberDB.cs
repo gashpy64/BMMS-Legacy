@@ -210,15 +210,15 @@ namespace BMMSDAL
         #endregion
 
         #region DeleteCommitteeMemberByCommitteeMemberId
-        public static int DeleteCommitteeMemberByCommitteeMemberId(int CommitteeMemberId)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): @ActingUserId, the session user; one row Result, Reason,
+        // ReasonDetail (Reason 8 or 38: refused, 21: in use; nothing deleted).
+        public static DataTable DeleteCommitteeMemberByCommitteeMemberId(int CommitteeMemberId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@CommitteeMemberId", CommitteeMemberId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
-            DataTable dtResult = new DataTable();
-            dtResult = CommonDB.GetDataTable("spr_DeleteCommitteeMemberByCommitteeMemberId", parameter);
-
-            return Convert.ToInt16(dtResult.Rows[0]["Result"].ToString());
+            return CommonDB.GetDataTable("spr_DeleteCommitteeMemberByCommitteeMemberId", parameter);
         }
         #endregion
     }

@@ -15,6 +15,9 @@
    Minutes rows yet); it is not a failure.
    Since step 65 the Controller procedures are called with an active
    Controller (login Controller first), the chairman with an active Admin.
+   Since step 66 the member save and delete check the acting user: the save
+   gets an active Admin in @CreatedBy / @UpdatedBy, the delete @ActingUserId
+   (both return Result, Reason, ReasonDetail then).
    ============================================================================ */
 
 SET NOCOUNT ON;
@@ -62,6 +65,9 @@ DECLARE @AdminId INT = (SELECT TOP 1 u.UserId FROM Users u JOIN Roles r ON r.Rol
 DECLARE @Ctl65 INT = (SELECT TOP 1 u.UserId FROM Users u INNER JOIN Roles r ON r.RoleId = u.RoleId
                       WHERE r.RoleCode = 'controller' AND u.AccountStatus = 1 AND ISNULL(u.IsSystem, 0) = 0
                       ORDER BY CASE WHEN u.LoginName = 'Controller' THEN 0 ELSE 1 END, u.UserId);  -- step 65: an active Controller, login Controller first
+-- Step 66: the member save and delete check the acting user (an active Admin then)
+DECLARE @Step66 INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMemberByMemberId')), '') LIKE '%MastersActingUser-Step66%' THEN 1 ELSE 0 END;
+DECLARE @MemberActing INT = CASE WHEN @Step66 = 1 THEN @AdminId ELSE @AnyUserId END;
 
 BEGIN TRANSACTION;
 
@@ -70,11 +76,13 @@ BEGIN TRY
     ---------------------------------------------------------------------------
     -- Member.State_Id
     ---------------------------------------------------------------------------
-    EXEC spr_AddEditMember @Code = 'Save', @MemberId = 0, @MemberCode = 'ZZFKTEST', @MemberName = 'FK test member',
+    -- Step 66: one row Result, Reason, ReasonDetail (before step 66 no row)
+    INSERT INTO @RU EXEC spr_AddEditMember @Code = 'Save', @MemberId = 0, @MemberCode = 'ZZFKTEST', @MemberName = 'FK test member',
          @SexId = @SexId, @DesignationId = @DesignationId, @DOB = '', @Address1 = '', @Address2 = '', @Address3 = '',
          @CityName = '', @State_Id = '0', @PinCode = '', @DOJ = '', @EmailId = '', @DinNo = '', @PhotoPath = '',
-         @ResumePath = '', @RelievingDate = '', @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @AnyUserId,
-         @UpdatedOn = @Now, @UpdatedBy = @AnyUserId;
+         @ResumePath = '', @RelievingDate = '', @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @MemberActing,
+         @UpdatedOn = @Now, @UpdatedBy = @MemberActing;
+    DELETE FROM @RU;
 
     SET @MemberId = (SELECT MemberId FROM Member WHERE MemberCode = 'ZZFKTEST');
 
@@ -127,7 +135,14 @@ BEGIN TRY
         FROM Meeting WHERE MeetingId = @MeetingId;
 
         DELETE FROM @R;
-        INSERT INTO @R EXEC spr_DeleteMemberByMemberId @MemberId = @MemberId;
+        IF (@Step66 = 1)
+        BEGIN
+            DELETE FROM @RU;
+            INSERT INTO @RU EXEC spr_DeleteMemberByMemberId @MemberId = @MemberId, @ActingUserId = @MemberActing;
+            INSERT INTO @R SELECT Result FROM @RU;
+        END
+        ELSE
+            INSERT INTO @R EXEC spr_DeleteMemberByMemberId @MemberId = @MemberId;
 
         INSERT INTO @T
         SELECT 5, 'Delete of a member who is a chairman: Result', '0', CAST(Result AS VARCHAR(12)) FROM @R;

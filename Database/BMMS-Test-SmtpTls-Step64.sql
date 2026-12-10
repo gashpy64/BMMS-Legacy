@@ -24,6 +24,11 @@
        a save with 1 on an empty table inserts one row with 1
      * spr_sys_SetSmtpDefault (the reset's default row) gives one row with 0
    After the rollback: SMTP_Master rows and values (with EnableSsl) as before.
+   Since step 66 (BMMS-Fix-MastersActingUser-Step66.sql) the procedure has a
+   last parameter @ActingUserId and returns Result, Reason, ReasonDetail: the
+   saves go through #ZZ_Step64_Save, which passes an active Admin then and
+   keeps the row out of the grid; the parameter list expected has
+   @ActingUserId at the end then. Before step 66 the saves are as before.
 
    Result: one grid, one row per check (13 rows). Status should be PASS for
    every row.
@@ -64,6 +69,30 @@ GO
 -- has no key) and joined by #
 -------------------------------------------------------------------------------
 IF OBJECT_ID('tempdb..#ZZ_Step64_Smtp') IS NOT NULL DROP PROCEDURE #ZZ_Step64_Smtp;
+IF OBJECT_ID('tempdb..#ZZ_Step64_Save') IS NOT NULL DROP PROCEDURE #ZZ_Step64_Save;
+GO
+-- One save through spr_UpdateSMTPMaster; @EnableSsl NULL is the same as leaving it out (its default). Since step 66
+-- the acting user (an active Admin) is passed and the result row is kept out of the grid.
+CREATE PROCEDURE #ZZ_Step64_Save
+    @SMTPServer VARCHAR(50), @SMTPServerPort VARCHAR(50), @UserName VARCHAR(50), @Password VARCHAR(MAX),
+    @FromMailId VARCHAR(50), @Bcc VARCHAR(50), @EnableSsl BIT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @R TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));
+    DECLARE @Acting INT;
+
+    IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateSMTPMaster')), '') LIKE '%MastersActingUser-Step66%')
+    BEGIN
+        SET @Acting = (SELECT TOP 1 u.UserId FROM dbo.Users u JOIN dbo.Roles r ON r.RoleId = u.RoleId
+                       WHERE r.RoleCode = 'admin' AND u.AccountStatus = 1 ORDER BY u.UserId);
+        INSERT INTO @R EXEC dbo.spr_UpdateSMTPMaster @SMTPServer = @SMTPServer, @SMTPServerPort = @SMTPServerPort, @UserName = @UserName,
+             @Password = @Password, @FromMailId = @FromMailId, @Bcc = @Bcc, @EnableSsl = @EnableSsl, @ActingUserId = @Acting;
+    END
+    ELSE
+        EXEC dbo.spr_UpdateSMTPMaster @SMTPServer = @SMTPServer, @SMTPServerPort = @SMTPServerPort, @UserName = @UserName,
+             @Password = @Password, @FromMailId = @FromMailId, @Bcc = @Bcc, @EnableSsl = @EnableSsl;
+END
 GO
 CREATE PROCEDURE #ZZ_Step64_Smtp
     @Rows INT OUTPUT,
@@ -102,7 +131,8 @@ INSERT INTO @T SELECT 'Markers SmtpTls-Step64 and SmtpDefault-Step30 in spr_Upda
        CASE WHEN @Proc LIKE '%SmtpTls-Step64%' THEN '1' ELSE '0' END + ' '
      + CASE WHEN @Proc LIKE '%SmtpDefault-Step30%' THEN '1' ELSE '0' END;
 INSERT INTO @T SELECT 'spr_UpdateSMTPMaster: parameters (names, order, types)',
-       '@SMTPServer varchar(50),@SMTPServerPort varchar(50),@UserName varchar(50),@Password varchar(-1),@FromMailId varchar(50),@Bcc varchar(50),@EnableSsl bit(1)',
+       '@SMTPServer varchar(50),@SMTPServerPort varchar(50),@UserName varchar(50),@Password varchar(-1),@FromMailId varchar(50),@Bcc varchar(50),@EnableSsl bit(1)'
+     + CASE WHEN @Proc LIKE '%MastersActingUser-Step66%' THEN ',@ActingUserId int(4)' ELSE '' END,   -- step 66
        ISNULL(STUFF((SELECT ',' + p.name + ' ' + TYPE_NAME(p.user_type_id) + '(' + CAST(p.max_length AS VARCHAR(6)) + ')'
                      FROM sys.parameters p WHERE p.object_id = OBJECT_ID('dbo.spr_UpdateSMTPMaster')
                      ORDER BY p.parameter_id FOR XML PATH(''), TYPE).value('.', 'VARCHAR(MAX)'), 1, 1, ''), '');
@@ -130,7 +160,7 @@ BEGIN TRY
     INSERT INTO dbo.SMTP_Master (SMTPServer, SMTPServerPort, UserName, [Password], FromMailId, Bcc)
     VALUES ('localhost', '25', '', '', 'noreply@example.invalid', '');
 
-    EXEC spr_UpdateSMTPMaster @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '587', @UserName = 'zz64user',
+    EXEC #ZZ_Step64_Save @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '587', @UserName = 'zz64user',
          @Password = 'dpapi:not-a-secret', @FromMailId = 'zz64@example.invalid', @Bcc = 'zz64copy@example.invalid', @EnableSsl = 1;
     EXEC #ZZ_Step64_Smtp @Rows = @Rows OUTPUT, @Snapshot = @Snap OUTPUT;
     INSERT INTO @T SELECT 'A save with @EnableSsl 1 stores 1 and the six other values (rows, values)', '1 saved',
@@ -138,14 +168,14 @@ BEGIN TRY
          + CASE WHEN @Snap COLLATE Latin1_General_BIN2 = 'smtp.sample.invalid|587|zz64user|dpapi:not-a-secret|zz64@example.invalid|zz64copy@example.invalid|1'
                 THEN 'saved' ELSE 'DIFFERENT' END;
 
-    EXEC spr_UpdateSMTPMaster @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '587', @UserName = 'zz64user',
+    EXEC #ZZ_Step64_Save @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '587', @UserName = 'zz64user',
          @Password = 'dpapi:not-a-secret', @FromMailId = 'zz64@example.invalid', @Bcc = 'zz64copy@example.invalid', @EnableSsl = 0;
     INSERT INTO @T SELECT 'A save with @EnableSsl 0 stores 0', '0',
            CAST((SELECT MAX(CAST(EnableSsl AS INT)) FROM dbo.SMTP_Master) AS VARCHAR(4));
 
-    EXEC spr_UpdateSMTPMaster @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '587', @UserName = 'zz64user',
+    EXEC #ZZ_Step64_Save @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '587', @UserName = 'zz64user',
          @Password = 'dpapi:not-a-secret', @FromMailId = 'zz64@example.invalid', @Bcc = 'zz64copy@example.invalid', @EnableSsl = 1;
-    EXEC spr_UpdateSMTPMaster @SMTPServer = 'smtp2.sample.invalid', @SMTPServerPort = '25', @UserName = '',
+    EXEC #ZZ_Step64_Save @SMTPServer = 'smtp2.sample.invalid', @SMTPServerPort = '25', @UserName = '',
          @Password = '', @FromMailId = 'zz64b@example.invalid', @Bcc = '';
     EXEC #ZZ_Step64_Smtp @Rows = @Rows OUTPUT, @Snapshot = @Snap OUTPUT;
     INSERT INTO @T SELECT 'After a save with 1, a save without @EnableSsl (the build before SP2) keeps 1 and saves the rest', '1 saved',
@@ -154,7 +184,7 @@ BEGIN TRY
                 THEN 'saved' ELSE 'DIFFERENT' END;
 
     DELETE FROM dbo.SMTP_Master;
-    EXEC spr_UpdateSMTPMaster @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '2525', @UserName = '',
+    EXEC #ZZ_Step64_Save @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '2525', @UserName = '',
          @Password = '', @FromMailId = 'zz64@example.invalid', @Bcc = '';
     EXEC #ZZ_Step64_Smtp @Rows = @Rows OUTPUT, @Snapshot = @Snap OUTPUT;
     INSERT INTO @T SELECT 'Empty table, a save without @EnableSsl: one row with 0', '1 saved',
@@ -163,7 +193,7 @@ BEGIN TRY
                 THEN 'saved' ELSE 'DIFFERENT' END;
 
     DELETE FROM dbo.SMTP_Master;
-    EXEC spr_UpdateSMTPMaster @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '587', @UserName = '',
+    EXEC #ZZ_Step64_Save @SMTPServer = 'smtp.sample.invalid', @SMTPServerPort = '587', @UserName = '',
          @Password = '', @FromMailId = 'zz64@example.invalid', @Bcc = '', @EnableSsl = 1;
     EXEC #ZZ_Step64_Smtp @Rows = @Rows OUTPUT, @Snapshot = @Snap OUTPUT;
     INSERT INTO @T SELECT 'Empty table, a save with @EnableSsl 1: one row with 1', '1 saved',
@@ -206,6 +236,7 @@ FROM @T;
 GO
 
 IF OBJECT_ID('tempdb..#ZZ_Step64_Smtp') IS NOT NULL DROP PROCEDURE #ZZ_Step64_Smtp;
+IF OBJECT_ID('tempdb..#ZZ_Step64_Save') IS NOT NULL DROP PROCEDURE #ZZ_Step64_Save;
 GO
 
 SET NOEXEC OFF;

@@ -856,6 +856,7 @@ After Save, Update or Delete the list is shown again with the message above it.
 
 Messages and what to do:
 
+- If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Successfully Saved": the member was saved.
 - "Record Not Saved": the member was not saved. Try again.
 - "Member name is required field", "Sex is required field", "Designation name is required field", "Date of birth is
@@ -918,6 +919,7 @@ screen says so in green (see below). An address that is not valid is skipped wit
 
 Messages and what to do:
 
+- If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Successfully Saved": the committee was saved and its mail was sent (an address that is not valid is skipped
   without a message).
 - In green: "The committee was saved. No mail was sent because there were no recipients.": the committee is saved;
@@ -980,6 +982,7 @@ Steps:
 
 Messages and what to do:
 
+- If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Please Select Committee Name": you pressed Add before you chose a committee. Choose the committee first.
 - "No UnTagged Members Available for this Committee": every member is tagged to this committee already. Add the new
   member on Member Master first.
@@ -1983,7 +1986,8 @@ exists."
 | "The meeting date has passed, so agenda items can no longer be added to this meeting." or "The meeting date has passed, so agenda items can no longer be edited or deleted." | The date of the meeting has passed. | You cannot add an item after the meeting date, and you cannot open, update or delete an item of a meeting whose date has passed. |
 | "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted. Controller changes after finalization are switched off in System Settings." | The Admin has switched off the setting that lets you change the agenda after it is finalized. Nothing was changed. | Ask your Admin, who keeps this setting on System Settings. |
 | "The agenda item was saved, but the mail could not be sent. The error is in the error log." (or "The agenda item was updated, but ...") | The item is saved and is in the list. Only the mail did not go out. | Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
-| "Nothing was saved: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role." (on a delete: "Nothing was deleted: your role does not allow this change. ...") | On Agenda Entry, Agenda Finalize, Update Minutes, Finalize Minutes, Minutes Confirmation, Meeting Master, Meeting - Member Tag / UnTag or Attendance: your role was changed while you were signed in, or your account no longer has the role that this screen needs. Nothing was changed. | Sign in again. If the message comes back, ask your Admin to check your role. |
+| "Nothing was saved: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role." (on a delete: "Nothing was deleted: your role does not allow this change. ...") | On Agenda Entry, Agenda Finalize, Update Minutes, Finalize Minutes, Minutes Confirmation, Meeting Master, Meeting - Member Tag / UnTag, Attendance, Member Master, Committee Master or Committee Member Tag / UnTag: your role was changed while you were signed in, or your account no longer has the role that this screen needs. Nothing was changed. | Sign in again. If the message comes back, ask your Admin to check your role. |
+| "Your session is no longer valid. Please log in again." after Save, Update or Delete on Member Master, Committee Master or Committee Member Tag / UnTag | Your session ended, or your account was made inactive while you were signed in. Nothing was changed. | Sign in again. If your account is inactive, ask your Admin. |
 | "The notice was not sent: the meeting date ([date]) has passed. ..." or "The notice was not created: ..." | The date of the meeting is before today. | Nothing more to do: a notice can be created and sent up to and on the meeting date only, and a meeting whose date has passed can no longer be changed. |
 | "Access denied" with the line "Your role does not have access to this page." | Your role does not use that page. | Press "Back to home" to return to the Dashboard. If you need the page, ask your Admin. |
 

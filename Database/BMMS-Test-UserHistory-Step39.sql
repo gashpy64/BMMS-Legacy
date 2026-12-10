@@ -237,6 +237,8 @@ DECLARE @rMgmt INT = (SELECT TOP 1 RoleId FROM Roles WHERE RoleCode = 'mgmt' ORD
 DECLARE @Desig INT = (SELECT TOP 1 DesignationId FROM Designation ORDER BY DesignationId);
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
 DECLARE @Adm INT, @Adm2 INT, @M1 INT, @M2 INT, @U1 INT, @U2 INT, @U4 INT, @U5 INT;
+-- Step 66: spr_DeleteDepartmentByDeptId needs @ActingUserId (an active Admin) once step 66 is installed
+DECLARE @Step66 INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteDepartmentByDeptId')), '') LIKE '%MastersActingUser-Step66%' THEN 1 ELSE 0 END;
 DECLARE @DA INT, @DB INT, @DC INT, @DD INT, @DE INT, @DF INT, @DX INT;
 DECLARE @C INT, @Mt INT, @Ag INT;
 DECLARE @L VARCHAR(MAX), @S VARCHAR(400), @N1 INT, @N2 INT;
@@ -484,15 +486,31 @@ BEGIN TRY
     SET @L = CAST(@DC AS VARCHAR(12)) + ',' + CAST(@DE AS VARCHAR(12));
     DELETE FROM @R; INSERT INTO @R EXEC #ZZ39_Edit @UserId = @U4, @RoleId = @rMgr, @DepartmentId = @DC, @List = @L, @PassList = 1, @Actor = @Adm;
 
-    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteDepartmentByDeptId @DeptId = @DE;
+    DELETE FROM @R;
+    IF (@Step66 = 1)   -- step 66: the acting user (an active Admin)
+        INSERT INTO @R EXEC spr_DeleteDepartmentByDeptId @DeptId = @DE, @ActingUserId = @Adm;
+    ELSE
+        INSERT INTO @R EXEC spr_DeleteDepartmentByDeptId @DeptId = @DE;
     INSERT INTO @T SELECT 'Delete a department mapped to a Manager (not his home)', 'Result 0, Reason 25, Mapped:ZZ39 user four | kept',
            (SELECT Txt FROM @R) + ' | ' + CASE WHEN EXISTS (SELECT 1 FROM Department WHERE DepartmentId = @DE) THEN 'kept' ELSE 'deleted' END;
-    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteDepartmentByDeptId @DeptId = @DD;
+    DELETE FROM @R;
+    IF (@Step66 = 1)   -- step 66: the acting user (an active Admin)
+        INSERT INTO @R EXEC spr_DeleteDepartmentByDeptId @DeptId = @DD, @ActingUserId = @Adm;
+    ELSE
+        INSERT INTO @R EXEC spr_DeleteDepartmentByDeptId @DeptId = @DD;
     INSERT INTO @T SELECT 'Delete a department with only a closed mapping', 'Result 0, Reason 25, History | kept',
            (SELECT Txt FROM @R) + ' | ' + CASE WHEN EXISTS (SELECT 1 FROM Department WHERE DepartmentId = @DD) THEN 'kept' ELSE 'deleted' END;
-    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteDepartmentByDeptId @DeptId = @DC;
+    DELETE FROM @R;
+    IF (@Step66 = 1)   -- step 66: the acting user (an active Admin)
+        INSERT INTO @R EXEC spr_DeleteDepartmentByDeptId @DeptId = @DC, @ActingUserId = @Adm;
+    ELSE
+        INSERT INTO @R EXEC spr_DeleteDepartmentByDeptId @DeptId = @DC;
     INSERT INTO @T SELECT 'Delete a home department (Users): refused as before', 'Result 0, Reason 5', (SELECT Txt FROM @R);
-    DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteDepartmentByDeptId @DeptId = @DF;
+    DELETE FROM @R;
+    IF (@Step66 = 1)   -- step 66: the acting user (an active Admin)
+        INSERT INTO @R EXEC spr_DeleteDepartmentByDeptId @DeptId = @DF, @ActingUserId = @Adm;
+    ELSE
+        INSERT INTO @R EXEC spr_DeleteDepartmentByDeptId @DeptId = @DF;
     INSERT INTO @T SELECT 'Delete an unused department', 'Result 1, Reason 0 | deleted',
            (SELECT Txt FROM @R) + ' | ' + CASE WHEN EXISTS (SELECT 1 FROM Department WHERE DepartmentId = @DF) THEN 'kept' ELSE 'deleted' END;
 

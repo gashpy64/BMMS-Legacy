@@ -78,10 +78,11 @@ namespace BMMSDAL
 
         #region UpdateSMTPMaster
         public static DataTable UpdateSMTPMaster(string SMTPServer, string SMTPServerPort,
-            string UserName, string Password, string FromMailId, string Bcc, bool EnableSsl)
+            string UserName, string Password, string FromMailId, string Bcc, bool EnableSsl, int ActingUserId)
         {
             // Step SP2: @EnableSsl (database step 64; install Fix 64 before this build)
-            SqlParameter[] parameter = new SqlParameter[7];
+            // Step SP3b3: @ActingUserId, the session user (database step 66); one row Result, Reason, ReasonDetail
+            SqlParameter[] parameter = new SqlParameter[8];
             parameter[0] = new SqlParameter("@SMTPServer", SMTPServer);
             parameter[1] = new SqlParameter("@SMTPServerPort", SMTPServerPort);
             parameter[2] = new SqlParameter("@UserName", UserName);
@@ -89,6 +90,7 @@ namespace BMMSDAL
             parameter[4] = new SqlParameter("@FromMailId", FromMailId);
             parameter[5] = new SqlParameter("@Bcc", Bcc);
             parameter[6] = new SqlParameter("@EnableSsl", SqlDbType.Bit) { Value = EnableSsl };
+            parameter[7] = new SqlParameter("@ActingUserId", ActingUserId);
 
             return CommonDB.GetDataTable("spr_UpdateSMTPMaster", parameter); ;
         }

@@ -579,6 +579,7 @@ After Save, Update or Delete the list is shown again with the message above it.
 
 Messages and what to do:
 
+- If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Display Order must be a number from 0 to 999.": type a whole number from 0 to 999 in Display Order No. The form
   stays open.
 - "Department Name is required field" and "Display Order is a required field.": fill in the box that the message names.
@@ -756,6 +757,7 @@ After Save, Update or Delete the list is shown again with the message above it.
 
 Messages and what to do:
 
+- If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Successfully Saved": the member was saved.
 - "Record Not Saved": the member was not saved. Try again.
 - "Member name is required field", "Sex is required field", "Designation name is required field", "Date of birth is
@@ -818,6 +820,7 @@ screen says so in green (see below). An address that is not valid is skipped wit
 
 Messages and what to do:
 
+- If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Successfully Saved": the committee was saved and its mail was sent (an address that is not valid is skipped
   without a message).
 - In green: "The committee was saved. No mail was sent because there were no recipients.": the committee is saved;
@@ -880,6 +883,7 @@ Steps:
 
 Messages and what to do:
 
+- If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Please Select Committee Name": you pressed Add before you chose a committee. Choose the committee first.
 - "No UnTagged Members Available for this Committee": every member is tagged to this committee already. Add the new
   member on Member Master first.
@@ -1120,6 +1124,7 @@ Steps:
 
 Messages and what to do:
 
+- If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Successfully Saved": the designation was saved. The list is shown again.
 - "Record Not Saved": the designation was not saved. Try again.
 - "Designation Name is required field": type the Designation Name. The form stays open.
@@ -1227,6 +1232,7 @@ Steps:
 
 Messages and what to do:
 
+- If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Successfully Saved": the subject type was saved. The list is shown again.
 - "Record Not Saved": the subject type was not saved. Try again.
 - "Display Order must be a number from 0 to 999.": type a whole number from 0 to 999 in Display Order No. The form
@@ -1270,6 +1276,7 @@ Steps:
 
 Messages and what to do:
 
+- If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Successfully Saved": the decision type was saved. The list is shown again.
 - "Record Not Saved": the decision type was not saved. Try again.
 - "Decision Type Name is required field": type the Decision Type Name. The form stays open.
@@ -1362,6 +1369,7 @@ mail fails.
 
 Messages and what to do:
 
+- If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Successfully updated.": the settings were saved. The boxes are greyed again.
 - "SMTP Server is required field", "SMTP Server Port is required field" and "From Mail Id is required field": fill in
   the box that the message names.
@@ -1622,7 +1630,9 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
 | Backup Database: "The database could not be backed up." | No backup was made and no row was added to the list. | Try once more. If it fails again, tell your organisation's BMMS support: they check the backup folder of the database server. |
 | Backup Database: "Backup is not available on this database." and the button greyed | This database cannot be backed up from BMMS (for example a database in the cloud). | Ask your database administrator or the hosting provider how the backups are made. |
 | "Nothing was saved. The text contains characters that are not allowed, such as < or &#. Remove them and save again." | A box holds characters that BMMS does not allow, such as a "<" followed by a letter, or "&#". | Remove them and save again. On a short "Not saved" page, press "Go back" first. |
-| "Nothing was saved: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role." (on a delete: "Nothing was deleted: your role does not allow this change. ...") | On Meeting Master, Meeting - Member Tag / UnTag or Attendance: your role was changed while you were signed in, or your account no longer has the Admin role. Nothing was changed. | Sign in again. If the message comes back, ask another Admin or your organisation's BMMS support to check your role. |
+| "Nothing was saved: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role." (on a delete: "Nothing was deleted: your role does not allow this change. ...") | On Meeting Master, Meeting - Member Tag / UnTag, Attendance, Member Master, Committee Master, Committee Member Tag / UnTag, Designation Master, Subject Type, Decision Type, SMTP Configuration, or a delete on Department Master: your role was changed while you were signed in, or your account no longer has the Admin role. Nothing was changed. | Sign in again. If the message comes back, ask another Admin or your organisation's BMMS support to check your role. |
+| "Your session is no longer valid. Please log in again." after Save, Update or Delete on Member Master, Committee Master, Committee Member Tag / UnTag, Designation Master, Subject Type, Decision Type, Member Type or SMTP Configuration, or a delete on Department Master | Your session ended, or your account was made inactive while you were signed in. Nothing was changed. | Sign in again. If your account is inactive, ask another Admin or your organisation's BMMS support. |
+| "Not saved: your account is not active. Sign in again. Nothing was changed." after Save on Department Master | Your session ended, or your account was made inactive while you were signed in. Nothing was changed. | Sign in again. If your account is inactive, ask another Admin or your organisation's BMMS support. |
 | "Access denied" with the line "Your role does not have access to this page." | Your role does not use that page. | Press "Back to home" to return to the Dashboard. If you need the page, ask your organisation's BMMS support. |
 
 For other messages, see the Messages table of the screen concerned.

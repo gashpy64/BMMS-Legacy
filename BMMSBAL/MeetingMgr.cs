@@ -48,6 +48,16 @@ namespace BMMSBAL
             return r;
         }
 
+        /// <summary>Step SP3b3: the same for a procedure of a later step; the error names that procedure and its Fix
+        /// script when the row has no Reason (the step is not installed).</summary>
+        public static MeetingChangeResult FromTable(DataTable dt, string Procedure, string FixScript)
+        {
+            if (dt == null || dt.Rows.Count == 0 || !dt.Columns.Contains("Reason"))
+                throw new InvalidOperationException(Procedure + " returned no Reason. Run Database/" + FixScript + ".");
+
+            return FromTable(dt);
+        }
+
         /// <summary>Message for the page when Result = 0.</summary>
         public string RefusalMessage()
         {

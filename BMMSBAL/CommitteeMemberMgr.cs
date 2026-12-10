@@ -188,9 +188,11 @@ namespace BMMSBAL
         #endregion
 
         #region DeleteCommitteeMemberByCommitteeMemberId
-        public static int DeleteCommitteeMemberByCommitteeMemberId(int CommitteeMemberId)
+        // Step SP3b3 (database step 66): ActingUserId is the session user; Reason 8 or 38 refused, 21 in use
+        public static MeetingChangeResult DeleteCommitteeMemberByCommitteeMemberId(int CommitteeMemberId, int ActingUserId)
         {
-            return CommitteeMemberDB.DeleteCommitteeMemberByCommitteeMemberId(CommitteeMemberId);
+            return MeetingChangeResult.FromTable(CommitteeMemberDB.DeleteCommitteeMemberByCommitteeMemberId(CommitteeMemberId, ActingUserId),
+                "spr_DeleteCommitteeMemberByCommitteeMemberId", "BMMS-Fix-MastersActingUser-Step66.sql");
         }
         #endregion
 

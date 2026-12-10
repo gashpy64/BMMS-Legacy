@@ -157,8 +157,15 @@ namespace BMMS.Master
             // machine can read, so mail would fail after the database moves to another server.
             string Password = PlainPassword == string.Empty ? string.Empty : Common.ProtectSecret(PlainPassword);
 
-            Utilities.UpdateSMTPMaster(SMTPServer, SMTPServerPort,
-                UserName, Password, FromMailId, Bcc, chkEnableSsl.Checked);
+            // Step SP3b3: the procedure checks the session user (Reason 8 or 38: nothing saved, its own message)
+            MeetingChangeResult result = Utilities.UpdateSMTPMaster(SMTPServer, SMTPServerPort,
+                UserName, Password, FromMailId, Bcc, chkEnableSsl.Checked, Common.SessionUserId());
+
+            if (result.Result != 1)
+            {
+                MsgDisplay(result.RefusalMessage(false));
+                return;
+            }
 
             DefaultSetting();
             MsgDisplay("Successfully updated.", MessageKind.Success);

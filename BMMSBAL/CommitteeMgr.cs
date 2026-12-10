@@ -160,7 +160,8 @@ namespace BMMSBAL
         #endregion
 
         #region AddEditCommittee
-        public int AddEditCommittee(CommitteeBAL CommitteeBAL)
+        // Step SP3b3 (database step 66): Result 1 when saved; Reason 8 or 38 when the session user is refused
+        public MeetingChangeResult AddEditCommittee(CommitteeBAL CommitteeBAL)
         {
             CommitteeDAL CommitteeDAL = new CommitteeDAL();
             CommitteeDAL.Code = CommitteeBAL.Code;
@@ -178,14 +179,15 @@ namespace BMMSBAL
             CommitteeDAL.UpdatedOn = CommitteeBAL.UpdatedOn;
             CommitteeDAL.UpdatedBy = CommitteeBAL.UpdatedBy;
 
-            return CommitteeDB.AddEditCommittee(CommitteeDAL);
+            return MeetingChangeResult.FromTable(CommitteeDB.AddEditCommittee(CommitteeDAL), "spr_AddEditCommittee", "BMMS-Fix-MastersActingUser-Step66.sql");
         }
         #endregion
 
         #region DeleteCommitteeByCommitteeId
-        public static int DeleteCommitteeByCommitteeId(int CommitteeId)
+        // Step SP3b3 (database step 66): ActingUserId is the session user; Reason 8 or 38 refused, 21 in use
+        public static MeetingChangeResult DeleteCommitteeByCommitteeId(int CommitteeId, int ActingUserId)
         {
-            return CommitteeDB.DeleteCommitteeByCommitteeId(CommitteeId);
+            return MeetingChangeResult.FromTable(CommitteeDB.DeleteCommitteeByCommitteeId(CommitteeId, ActingUserId), "spr_DeleteCommitteeByCommitteeId", "BMMS-Fix-MastersActingUser-Step66.sql");
         }
         #endregion
 

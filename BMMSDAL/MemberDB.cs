@@ -276,7 +276,9 @@ namespace BMMSDAL
         #endregion
 
         #region AddEditMember
-        public static int AddEditMember(MemberDAL MemberDAL)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): one row Result, Reason, ReasonDetail. The acting user is
+        // @CreatedBy (Save) / @UpdatedBy (Update), the session user; Reason 8 or 38 when refused, nothing saved.
+        public static DataTable AddEditMember(MemberDAL MemberDAL)
         {
             SqlParameter[] parameter = new SqlParameter[24];
             parameter[0] = new SqlParameter("@Code", MemberDAL.Code);
@@ -304,20 +306,20 @@ namespace BMMSDAL
             parameter[22] = new SqlParameter("@UpdatedOn", MemberDAL.UpdatedOn);
             parameter[23] = new SqlParameter("@UpdatedBy", MemberDAL.UpdatedBy);
 
-            return CommonDB.ExecuteProcedure("spr_AddEditMember", parameter);
+            return CommonDB.GetDataTable("spr_AddEditMember", parameter);
         }
         #endregion
 
         #region DeleteMemberByMemberId
-        public static int DeleteMemberByMemberId(int MemberId)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): @ActingUserId, the session user; one row Result, Reason,
+        // ReasonDetail (Reason 8 or 38: refused, 21: in use; nothing deleted).
+        public static DataTable DeleteMemberByMemberId(int MemberId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@MemberId", MemberId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
-            DataTable dtResult = new DataTable();
-            dtResult = CommonDB.GetDataTable("spr_DeleteMemberByMemberId", parameter);
-
-            return Convert.ToInt16(dtResult.Rows[0]["Result"].ToString());
+            return CommonDB.GetDataTable("spr_DeleteMemberByMemberId", parameter);
         }
         #endregion
     }

@@ -189,9 +189,11 @@ namespace BMMSBAL
         #endregion
 
         #region DeleteDepartmentByDeptId
-        public static int DeleteDepartmentByDeptId(int DeptId)
+        // Step SP3b3 (database step 66): ActingUserId is the session user
+        public static MeetingChangeResult DeleteDepartmentByDeptId(int DeptId, int ActingUserId)
         {
-            return DepartmentDB.DeleteDepartmentByDeptId(DeptId);
+            return MeetingChangeResult.FromTable(DepartmentDB.DeleteDepartmentByDeptId(DeptId, ActingUserId),
+                "spr_DeleteDepartmentByDeptId", "BMMS-Fix-MastersActingUser-Step66.sql");
         }
         #endregion
 
@@ -201,13 +203,22 @@ namespace BMMSBAL
         /// Reason 25 (BMMS-Fix-UserHistory-Step39.sql): still mapped to users (ReasonDetail "Mapped:names") or used in
         /// the department history ("History"); any other refusal keeps the general "in use" message. Without
         /// step 39 the procedure returns Result only, as before.
+        /// Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): ActingUserId is the session user; Reason 8 or 38 (the
+        /// procedure refused the user) give the fixed messages of step 65 ("Nothing was deleted: ...").
         /// </summary>
-        public static string DeleteDepartment(int DeptId)
+        public static string DeleteDepartment(int DeptId, int ActingUserId)
         {
-            DataTable dt = DepartmentDB.DeleteDepartment(DeptId);
+            DataTable dt = DepartmentDB.DeleteDepartment(DeptId, ActingUserId);
 
             if (dt.Rows.Count > 0 && Convert.ToInt32(dt.Rows[0]["Result"]) == 1)
                 return null;
+
+            if (dt.Rows.Count > 0 && dt.Columns.Contains("Reason"))
+            {
+                int reason = Convert.ToInt32(dt.Rows[0]["Reason"]);
+                if (reason == MeetingChangeReason.ActingUserInvalid || reason == MeetingChangeReason.RoleNotAllowed)
+                    return MeetingChangeResult.FromTable(dt).RefusalMessage(true);
+            }
 
             if (dt.Rows.Count > 0 && dt.Columns.Contains("Reason") && Convert.ToInt32(dt.Rows[0]["Reason"]) == 25)
             {

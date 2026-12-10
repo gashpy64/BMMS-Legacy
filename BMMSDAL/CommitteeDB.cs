@@ -189,7 +189,9 @@ namespace BMMSDAL
         #endregion
 
         #region AddEditCommittee
-        public static int AddEditCommittee(CommitteeDAL CommitteeDAL)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): one row Result, Reason, ReasonDetail. The acting user is
+        // @CreatedBy (Save) / @UpdatedBy (Update), the session user; Reason 8 or 38 when refused, nothing saved.
+        public static DataTable AddEditCommittee(CommitteeDAL CommitteeDAL)
         {
             SqlParameter[] parameter = new SqlParameter[14];
             parameter[0] = new SqlParameter("@Code", CommitteeDAL.Code);
@@ -207,20 +209,20 @@ namespace BMMSDAL
             parameter[12] = new SqlParameter("@UpdatedOn", CommitteeDAL.UpdatedOn);
             parameter[13] = new SqlParameter("@UpdatedBy", CommitteeDAL.UpdatedBy);
 
-            return CommonDB.ExecuteProcedure("spr_AddEditCommittee", parameter);
+            return CommonDB.GetDataTable("spr_AddEditCommittee", parameter);
         }
         #endregion
 
         #region DeleteCommitteeByCommitteeId
-        public static int DeleteCommitteeByCommitteeId(int CommitteeId)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): @ActingUserId, the session user; one row Result, Reason,
+        // ReasonDetail (Reason 8 or 38: refused, 21: in use; nothing deleted).
+        public static DataTable DeleteCommitteeByCommitteeId(int CommitteeId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@CommitteeId", CommitteeId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
-            DataTable dtResult = new DataTable();
-            dtResult = CommonDB.GetDataTable("spr_DeleteCommitteeByCommitteeId", parameter);
-
-            return Convert.ToInt32(dtResult.Rows[0]["Result"].ToString());
+            return CommonDB.GetDataTable("spr_DeleteCommitteeByCommitteeId", parameter);
         }
         #endregion
     }
