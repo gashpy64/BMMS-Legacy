@@ -73,7 +73,12 @@ Written rules the draft also cites (Database\README.md and the code comments of 
 - **W4:** after Reset Password, the first sign-in of any role asks for a new password
   (ChangePasswordFirst.aspx; RA1a test users).
 - **W5:** Admin's Master menu shows all twelve items (RA1a browser check 1), so Admin opens the
-  six committee and meeting masters too.
+  six committee and meeting masters too. Replaced by RA2 (below) since 2026-12-10.
+- **RA2 owner 2026-12-10:** Member Master, Committee Master, Committee Member Tag / UnTag, Meeting
+  Master, Meeting - Member Tag / UnTag and Attendance are for the Controller only; the Admin (and
+  the protected system account) get "Access denied", and the Admin's Master menu shows the six
+  setup masters only. Six admin cells changed from "opens" to "Access denied"; the matrix still
+  has 56 rows and 448 cells.
 - **W6:** Executive opens Followup (Minutes menu; step A2 browser checks) and, since step UN6d
   (owner decision 2026-11-15), reads it only: no Save, no Submit, the ticks disabled; every save of
   the page is decided on the server (Controller only). The page still opens for Executive, so

@@ -13,8 +13,10 @@ items: the agenda, the meetings, the minutes, the follow-up and the reports. You
 functional rights, and you do not use the technical items. You have no Admin menu, you cannot open
 User Master, the code masters, Reset Password, Backup Database or Audit Trail, and you change
 only your own password. If you open one of those screens by its address, BMMS shows "Access denied".
-The one screen you share with the Admin is the Governance Matrix (Reports menu). It only shows information; it saves
-nothing.
+The committee and meeting screens of the Master menu (Member Master, Committee Master, Committee Member Tag / UnTag,
+Meeting Master, Meeting - Member Tag / UnTag and Attendance) are yours only; the Admin does not use them. If no
+Controller is available, the Admin creates or reactivates a Controller user. The one screen you share with the Admin is
+the Governance Matrix (Reports menu). It only shows information; it saves nothing.
 
 The Minutes report shows you every meeting that has minutes, in every status, drafts included.
 Each meeting carries its minutes status, in the report and in the list you choose from:
@@ -107,7 +109,7 @@ change anything, and "Cannot" means your role has no access to it.
 | Agenda Entry | Can | You see every item of the meeting, choose the department of a new item, and you are the only role that can delete an item. |
 | Approve or reject agenda items (on the Dashboard) | Can | The items that wait for the Controller: the items a Manager approved and the items sent straight to the Controller. |
 | Agenda Finalize | Can | Agenda menu. |
-| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Can | You share these screens with the Admin. |
+| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Can | Only you use these screens. |
 | Notice and Send Mail (Reports menu) | Can | Only you use these screens. |
 | Update Minutes, Finalize Minutes, Minutes Confirmation (Minutes menu) | Can | Only you use these screens. |
 | Followup | Can | You set the Status of a followup, confirm it and reopen it. Executive only reads the Followup page. |
@@ -512,8 +514,8 @@ How to read the rows:
   the Admin rows only, marked "(system account)".
 - The transactions are: agenda entry by a User, by a Manager and by the Controller; Manager approval or rejection;
   Controller approval or rejection; agenda finalisation; minutes update, finalisation and confirmation; Followup save,
-  confirm and reopen; action items (who receives them, and who can open them on the Dashboard); meeting and committee
-  create and update; attendance; User Master; Department Master; System Settings.
+  confirm and reopen; action items (who receives them, and who can open them on the Dashboard); "Meeting create and
+  update"; "Committee create and update"; "Attendance"; User Master; Department Master; System Settings.
 - The "Rule note" explains the route. For agenda entry by a User it says whether a Manager approves first and then a
   Controller, which Users go straight to the Controller (their Reporting Person is a Controller), which Users cannot
   enter new items (their Reporting Person is inactive), and, where the department has no active Manager, what the
@@ -564,9 +566,10 @@ Messages and what to do:
 - "You are not allowed to see this page.": your role cannot open the matrix.
 - In "Changed by", "(user no longer exists)" means the person who made the change has been removed.
 
-Notes: for an earlier date the matrix applies the rules installed now, as the notes on the screen say; it shows who
-held each role on that date. If you reload the screen after Show, the browser may ask whether to send the form again;
-a fresh visit starts from the defaults.
+Notes: for an earlier date the matrix applies the rules installed now, as the notes on the screen say; it shows who held
+each role on that date. So the rows "Meeting create and update", "Committee create and update" and "Attendance" list the
+Controllers only for every date, even for a date when the Admin could still use those screens. If you reload the screen
+after Show, the browser may ask whether to send the form again; a fresh visit starts from the defaults.
 
 ![Governance Matrix as the Controller (Reports menu), the Matrix view for today (part 1 of 4)](images/controller-governance-matrix-today-1.png)
 
@@ -824,7 +827,7 @@ Steps:
 Purpose: to keep the list of members, the people you tag to committees and to meetings. You add a member, change the
 details of a member, or delete a member.
 
-Who sees it: the Controller and the Admin.
+Who sees it: only you, the Controller.
 
 Open it from the Master menu, item Member Master. The breadcrumb reads "Master / Member Master".
 
@@ -879,7 +882,7 @@ Purpose: to keep the committees whose meetings BMMS handles. You add a committee
 committee. A meeting can be added for a committee only after members are tagged to it (see "Committee Member Tag /
 UnTag").
 
-Who sees it: the Controller and the Admin.
+Who sees it: only you, the Controller.
 
 Open it from the Master menu, item Committee Master. The breadcrumb reads "Master / Committee Master".
 
@@ -944,7 +947,7 @@ Messages and what to do:
 Purpose: to tag members to a committee: who sits on it, as which member type, from which date, and whether sitting fees
 apply. You can change a row, or delete it to take the member off the committee.
 
-Who sees it: the Controller and the Admin.
+Who sees it: only you, the Controller.
 
 Open it from the Master menu, item Committee Member Tag / UnTag. The page is headed "Committee Member Tagging" and the
 breadcrumb reads "Master / Committee Member Tagging".
@@ -1007,7 +1010,7 @@ Notes: a meeting can be added for a committee only after members are tagged to i
 Purpose: to create the meetings of a committee, and to change or delete a meeting while it is open for change. BMMS
 gives each new meeting the next number of its committee. The Dashboard shows a new meeting as "Open for submission".
 
-Who sees it: the Controller and the Admin.
+Who sees it: only you, the Controller.
 
 Open it from the Master menu, item Meeting Master. The breadcrumb reads "Master / Meeting Master".
 
@@ -1089,7 +1092,7 @@ Messages and what to do:
 Purpose: to tag members to one meeting, with the member type that applies to meetings, and to change or delete those
 rows. The members of the committee are tagged on Committee Member Tag / UnTag, not here.
 
-Who sees it: the Controller and the Admin.
+Who sees it: only you, the Controller.
 
 Open it from the Master menu, item Meeting - Member Tag / UnTag. The page is headed "Meeting Member Tagging" and the
 breadcrumb reads "Master / Meeting Member Tagging".
@@ -1148,7 +1151,7 @@ Messages and what to do:
 Purpose: to record who was present at a meeting and who chaired it. The screen lists the members of the committee and
 the members tagged to the meeting.
 
-Who sees it: the Controller and the Admin.
+Who sees it: only you, the Controller.
 
 Open it from the Master menu, item Attendance. The screen is headed "Attendance", with "Master / Attendance" above the
 heading.
@@ -1927,7 +1930,7 @@ Alerts:
   user gets neither. When no other user has a mail address, no mail is sent at all, not even to you, and the screen says
   so in green (see the next point). An address that is not valid is skipped without a message. The alert has the type
   "Creation" or "Updated" and its link reads "Meeting ([committee code]-[meeting no])" or "Committee ([code])". You get
-  such an alert when another Controller or the Admin saves a meeting or a committee.
+  such an alert when another Controller saves a meeting or a committee.
 - After you save a meeting or a committee, the screen can say:
   - "Successfully Saved": the item is saved and the mail was sent.
   - "The meeting was saved. No mail was sent because there were no recipients." (for a committee: "The committee was

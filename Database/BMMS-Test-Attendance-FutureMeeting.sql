@@ -46,6 +46,10 @@ DECLARE @RA TABLE (Result INT, Reason INT, ReasonDetail NVARCHAR(2000));  -- spr
 DECLARE @Today DATETIME = CAST(CAST(GETDATE() AS date) AS DATETIME);
 -- Step 65: the acting user must be an active Admin or Controller: the system account (login admin, Admin role)
 DECLARE @UserId INT = (SELECT TOP 1 UserId FROM Users WHERE LoginName = 'admin' AND IsSystem = 1 AND AccountStatus = 1 ORDER BY UserId);
+-- Step 67 (ControllerMasters-Step67, step RA2): Attendance is Controller only; the acting user is an active Controller
+IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateAttendance')), '') LIKE '%ControllerMasters-Step67%')
+    SET @UserId = (SELECT TOP 1 u.UserId FROM Users u INNER JOIN Roles r ON r.RoleId = u.RoleId
+                   WHERE r.RoleCode = 'controller' AND u.AccountStatus = 1 AND u.IsSystem = 0 ORDER BY u.UserId);
 DECLARE @CommitteeId INT;
 DECLARE @MemberId INT;
 

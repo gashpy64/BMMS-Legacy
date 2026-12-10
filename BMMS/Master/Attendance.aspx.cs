@@ -22,7 +22,8 @@ namespace BMMS.Master
         {
             // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
             // otherwise), so the page does not rely on PageAccess.xml alone
-            BMMS.Security.PageAccessModule.RequireRole("admin", "controller");
+            // Step RA2 (owner 2026-12-10): Controller only; the Admin and the protected system account are refused
+            BMMS.Security.PageAccessModule.RequireRole("controller");
 
             Common.InitSetup(className);
 
@@ -245,6 +246,8 @@ namespace BMMS.Master
         #region btnUpdate_Click
         protected void btnUpdate_Click(object sender, EventArgs e)
         {
+            // Step RA2: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("controller");
             MsgHide();
             if (PageValidation())
             {

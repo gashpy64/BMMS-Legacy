@@ -69,6 +69,10 @@ DECLARE @Sys INT = (SELECT TOP 1 UserId FROM Users WHERE IsSystem = 1 ORDER BY U
 DECLARE @Ctl65 INT = (SELECT TOP 1 u.UserId FROM Users u INNER JOIN Roles r ON r.RoleId = u.RoleId
                       WHERE r.RoleCode = 'controller' AND u.AccountStatus = 1 AND ISNULL(u.IsSystem, 0) = 0
                       ORDER BY CASE WHEN u.LoginName = 'Controller' THEN 0 ELSE 1 END, u.UserId);  -- step 65: an active Controller, login Controller first
+-- Step 67 (ControllerMasters-Step67, step RA2): Attendance (chairman and attendance) is Controller only; before it
+-- the system account saves them, as since step 65
+DECLARE @AttActor INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateAttendance')), '') LIKE '%ControllerMasters-Step67%'
+                             THEN @Ctl65 ELSE @Sys END;
 DECLARE @SubjectTypeId INT = (SELECT TOP 1 SubjectTypeId FROM Subject_Type ORDER BY SubjectTypeId);
 DECLARE @MemberTypeId INT = (SELECT TOP 1 MemberTypeId FROM Member_Type ORDER BY MemberTypeId);
 DECLARE @DecisionOther INT = (SELECT TOP 1 DecisionTypeId FROM Decision_Type WHERE DecisionTypeId <> 1 ORDER BY DecisionTypeId);
@@ -189,13 +193,13 @@ BEGIN TRY
     DELETE FROM @S; INSERT INTO @S (IsNew, AgendaFinalized, AttendanceRecorded, MinutesTotal, MinutesUpdated) EXEC spr_GetMeetingWorkflowState @MeetingId = @MN;
     INSERT INTO @T SELECT 'State of the new meeting at the start (new, agenda, attendance, updated/total)', '1,0,0,0/0', ISNULL((SELECT TOP 1 Txt FROM @S), 'none');
 
-    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MN, @CommitteeId = @C, @ChairmanNameId = @M1, @ActingUserId = @Sys;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MN, @CommitteeId = @C, @ChairmanNameId = @M1, @ActingUserId = @AttActor;
     INSERT INTO @T SELECT 'Chairman before Agenda Finalisation', 'Result 0, Reason 17', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
-    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MN, @CommitteeId = @C, @ChairmanNameId = @MOut, @ActingUserId = @Sys;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MN, @CommitteeId = @C, @ChairmanNameId = @MOut, @ActingUserId = @AttActor;
     INSERT INTO @T SELECT 'Chairman not on the committee, before Agenda Finalisation: 17 comes before 9', 'Result 0, Reason 17', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
-    DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MN, @MemberOf = 'C', @MemberId = @M1, @Attendance = 'P', @UpdatedBy = @Sys;
+    DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MN, @MemberOf = 'C', @MemberId = @M1, @Attendance = 'P', @UpdatedBy = @AttActor;
     INSERT INTO @T SELECT 'Attendance before Agenda Finalisation: refused, nothing saved', 'Result 0; 0 rows',
            'Result ' + ISNULL((SELECT TOP 1 CAST(Result AS VARCHAR(2)) FROM @R1), 'none') + '; '
          + CAST((SELECT COUNT(*) FROM Attendance WHERE MeetingId = @MN) AS VARCHAR(12)) + ' rows';
@@ -231,13 +235,13 @@ BEGIN TRY
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_MinutesFinalizeByMeetingId @MeetingId = @MN, @UserId = @Ctl65;
     INSERT INTO @T SELECT 'Finalise Minutes before attendance', 'Result 0, Reason 18', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
-    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MN, @CommitteeId = @C, @ChairmanNameId = @MOut, @ActingUserId = @Sys;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MN, @CommitteeId = @C, @ChairmanNameId = @MOut, @ActingUserId = @AttActor;
     INSERT INTO @T SELECT 'Chairman not on the committee, agenda finalized: Reason 9 as before', 'Result 0, Reason 9', LEFT(ISNULL((SELECT TOP 1 Txt FROM @R), 'none'), 18);
 
-    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MN, @CommitteeId = @C, @ChairmanNameId = @M1, @ActingUserId = @Sys;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MN, @CommitteeId = @C, @ChairmanNameId = @M1, @ActingUserId = @AttActor;
     INSERT INTO @T SELECT 'Chairman after Agenda Finalisation', 'Result 1, Reason 0', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
-    DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MN, @MemberOf = 'C', @MemberId = @M1, @Attendance = 'A', @UpdatedBy = @Sys;
+    DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MN, @MemberOf = 'C', @MemberId = @M1, @Attendance = 'A', @UpdatedBy = @AttActor;
     DELETE FROM @S; INSERT INTO @S (IsNew, AgendaFinalized, AttendanceRecorded, MinutesTotal, MinutesUpdated) EXEC spr_GetMeetingWorkflowState @MeetingId = @MN;
     INSERT INTO @T SELECT 'Attendance saved with nobody present: not yet "attendance entered"', 'Result 1; 1,1,0,0/2',
            'Result ' + ISNULL((SELECT TOP 1 CAST(Result AS VARCHAR(2)) FROM @R1), 'none') + '; ' + ISNULL((SELECT TOP 1 Txt FROM @S), 'none');
@@ -246,7 +250,7 @@ BEGIN TRY
         @Directions = '', @ActualResolution = '', @ShortText = 'ZZ23 item 1', @CreatedBy = @Sys, @UpdatedBy = @Ctl65;
     INSERT INTO @T SELECT 'Update Minutes with a chairman but nobody present', 'Result 0, Reason 18', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
-    DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MN, @MemberOf = 'C', @MemberId = @M2, @Attendance = 'P', @UpdatedBy = @Sys;
+    DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MN, @MemberOf = 'C', @MemberId = @M2, @Attendance = 'P', @UpdatedBy = @AttActor;
     DELETE FROM @S; INSERT INTO @S (IsNew, AgendaFinalized, AttendanceRecorded, MinutesTotal, MinutesUpdated) EXEC spr_GetMeetingWorkflowState @MeetingId = @MN;
     INSERT INTO @T SELECT 'A member present: attendance entered', 'Result 1; 1,1,1,0/2',
            'Result ' + ISNULL((SELECT TOP 1 CAST(Result AS VARCHAR(2)) FROM @R1), 'none') + '; ' + ISNULL((SELECT TOP 1 Txt FROM @S), 'none');
@@ -280,10 +284,10 @@ BEGIN TRY
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_MinutesFinalizeByMeetingId @MeetingId = @MN, @UserId = @Ctl65;
     INSERT INTO @T SELECT 'Finalise again: Reason 3 as before', 'Result 0, Reason 3, F', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
-    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MN, @CommitteeId = @C, @ChairmanNameId = @M2, @ActingUserId = @Sys;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MN, @CommitteeId = @C, @ChairmanNameId = @M2, @ActingUserId = @AttActor;
     INSERT INTO @T SELECT 'Chairman after Finalise: Reason 1 as before', 'Result 0, Reason 1', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
-    DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MN, @MemberOf = 'C', @MemberId = @M1, @Attendance = 'P', @UpdatedBy = @Sys;
+    DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MN, @MemberOf = 'C', @MemberId = @M1, @Attendance = 'P', @UpdatedBy = @AttActor;
     INSERT INTO @T SELECT 'Attendance after Finalise: refused as before', 'Result 0', 'Result ' + ISNULL((SELECT TOP 1 CAST(Result AS VARCHAR(2)) FROM @R1), 'none');
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMinutes @Code = 'Directions', @MinutesId = @Min2, @DecisionTypeId = @DecisionOther,
@@ -311,8 +315,8 @@ BEGIN TRY
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AgendaFinalizeByMeetingId @MeetingId = @MZ, @ActingUserId = @Ctl65;
     INSERT INTO @T SELECT 'No agenda items: Agenda Finalisation allowed by the procedure', 'Result 1, Reason 0', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
-    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MZ, @CommitteeId = @C, @ChairmanNameId = @M1, @ActingUserId = @Sys;
-    DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MZ, @MemberOf = 'C', @MemberId = @M1, @Attendance = 'P', @UpdatedBy = @Sys;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MZ, @CommitteeId = @C, @ChairmanNameId = @M1, @ActingUserId = @AttActor;
+    DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MZ, @MemberOf = 'C', @MemberId = @M1, @Attendance = 'P', @UpdatedBy = @AttActor;
     INSERT INTO @T SELECT 'No agenda items: chairman and attendance allowed', 'Result 1, Reason 0; Result 1',
            ISNULL((SELECT TOP 1 Txt FROM @R), 'none') + '; Result ' + ISNULL((SELECT TOP 1 CAST(Result AS VARCHAR(2)) FROM @R1), 'none');
 
@@ -345,10 +349,10 @@ BEGIN TRY
     DELETE FROM @S; INSERT INTO @S (IsNew, AgendaFinalized, AttendanceRecorded, MinutesTotal, MinutesUpdated) EXEC spr_GetMeetingWorkflowState @MeetingId = @MO;
     INSERT INTO @T SELECT 'Meeting without CreatedOn: counts as older', '0', ISNULL((SELECT TOP 1 CAST(IsNew AS VARCHAR(2)) FROM @S), 'none');
 
-    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MO, @CommitteeId = @C, @ChairmanNameId = @M1, @ActingUserId = @Sys;
+    DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MO, @CommitteeId = @C, @ChairmanNameId = @M1, @ActingUserId = @AttActor;
     INSERT INTO @T SELECT 'Older meeting, agenda open: chairman allowed as before', 'Result 1, Reason 0', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
-    DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MO, @MemberOf = 'C', @MemberId = @M1, @Attendance = 'P', @UpdatedBy = @Sys;
+    DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MO, @MemberOf = 'C', @MemberId = @M1, @Attendance = 'P', @UpdatedBy = @AttActor;
     INSERT INTO @T SELECT 'Older meeting, agenda open: attendance allowed as before', 'Result 1', 'Result ' + ISNULL((SELECT TOP 1 CAST(Result AS VARCHAR(2)) FROM @R1), 'none');
 
     DELETE FROM @S; INSERT INTO @S (IsNew, AgendaFinalized, AttendanceRecorded, MinutesTotal, MinutesUpdated) EXEC spr_GetMeetingWorkflowState @MeetingId = @MO2;

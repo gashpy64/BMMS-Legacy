@@ -67,7 +67,11 @@ DECLARE @Ctl65 INT = (SELECT TOP 1 u.UserId FROM Users u INNER JOIN Roles r ON r
                       ORDER BY CASE WHEN u.LoginName = 'Controller' THEN 0 ELSE 1 END, u.UserId);  -- step 65: an active Controller, login Controller first
 -- Step 66: the member save and delete check the acting user (an active Admin then)
 DECLARE @Step66 INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMemberByMemberId')), '') LIKE '%MastersActingUser-Step66%' THEN 1 ELSE 0 END;
-DECLARE @MemberActing INT = CASE WHEN @Step66 = 1 THEN @AdminId ELSE @AnyUserId END;
+-- Step 67 (ControllerMasters-Step67, step RA2): Member Master and Attendance are Controller only; the member save and
+-- delete and the chairman save then act as the active Controller
+DECLARE @Step67 INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMemberByMemberId')), '') LIKE '%ControllerMasters-Step67%' THEN 1 ELSE 0 END;
+DECLARE @MemberActing INT = CASE WHEN @Step67 = 1 THEN @Ctl65 WHEN @Step66 = 1 THEN @AdminId ELSE @AnyUserId END;
+DECLARE @ChairActing INT = CASE WHEN @Step67 = 1 THEN @Ctl65 ELSE @AdminId END;
 
 BEGIN TRANSACTION;
 
@@ -116,7 +120,7 @@ BEGIN TRY
         -- Step 15: the chairman can only change while the minutes are not finalized
         UPDATE Meeting SET MinutesStatus = 'Open' WHERE MeetingId = @MeetingId;
 
-        EXEC spr_UpdateMeetingChairman @MeetingId = @MeetingId, @CommitteeId = @CommitteeId, @ChairmanNameId = -1, @ActingUserId = @AdminId;
+        EXEC spr_UpdateMeetingChairman @MeetingId = @MeetingId, @CommitteeId = @CommitteeId, @ChairmanNameId = -1, @ActingUserId = @ChairActing;
 
         INSERT INTO @T
         SELECT 3, 'Chairman that does not exist is ignored',
@@ -127,7 +131,7 @@ BEGIN TRY
         INSERT INTO Committee_Member (CommitteeId, MemberId, MemberTypeId, AppointmentDate, CessationDate, IsFeeApplicable, ApplicableFee, CreatedOn, CreatedBy)
         VALUES (@CommitteeId, @MemberId, (SELECT TOP 1 MemberTypeId FROM Member_Type ORDER BY MemberTypeId), '2000-01-01', '', 0, 0, @Now, @AnyUserId);
 
-        EXEC spr_UpdateMeetingChairman @MeetingId = @MeetingId, @CommitteeId = @CommitteeId, @ChairmanNameId = @MemberId, @ActingUserId = @AdminId;
+        EXEC spr_UpdateMeetingChairman @MeetingId = @MeetingId, @CommitteeId = @CommitteeId, @ChairmanNameId = @MemberId, @ActingUserId = @ChairActing;
 
         INSERT INTO @T
         SELECT 4, 'Chairman that exists is saved',

@@ -3,11 +3,11 @@
 - Title: Program to Program: Meeting Create, Update and Notice
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: UI3c (the Delete confirmation "Delete this meeting? This cannot be undone." in the diagram); WF2f (Tables read and written: the Reads of spr_DeleteMeetingByMeetingId); WF2e2 (the whole meeting flow: create, update, delete, the date rules, the locks, members and Chairman, the notice by mail and print, the refusal paths of the save, Attendance as far as the Meeting pages touch it); IU1 (step 55: the Created and Updated mail goes to the same users as the alert rows; one shared rule; no recipients, no mail); UD1b (step 53: no alert row for the Admin role on a meeting save); user-ud1a
-- Commit: 3cd5e12
-- Last updated by: UI3c, based on 26471a2 (the Delete confirmation); WF2f, based on 3cd5e12 (one table row); WF2e2, based on 8a1f3b7
+- Applies to: RA2 (database step 67 and code: Meeting, Meeting Member and Attendance for the Controller only (the scope, the actor of every flow, the rule table); the meeting mail list Controller only; the limit "No acting-user check" brought up to date); UI3c (the Delete confirmation "Delete this meeting? This cannot be undone." in the diagram); WF2f (Tables read and written: the Reads of spr_DeleteMeetingByMeetingId); WF2e2 (the whole meeting flow: create, update, delete, the date rules, the locks, members and Chairman, the notice by mail and print, the refusal paths of the save, Attendance as far as the Meeting pages touch it); IU1 (step 55: the Created and Updated mail goes to the same users as the alert rows; one shared rule; no recipients, no mail); UD1b (step 53: no alert row for the Admin role on a meeting save); user-ud1a
+- Commit: 24dfa31
+- Last updated by: RA2, based on 24dfa31 (the parts named under Applies to); UI3c, based on 26471a2 (the Delete confirmation); WF2f, based on 3cd5e12 (one table row); WF2e2, based on 8a1f3b7
 - Status: Draft
-- Verified against: for UI3c: the step's diff (git diff of 26471a2 against the working tree) and Database/README.md section Step UI3c; for WF2f: the module text of spr_DeleteMeetingByMeetingId and spr_GetCommitteeMemberByMeetingId in the catalog export of BMMS_Test of 2026-11-29 at 3cd5e12 (the notice recipients in this file, lines 367 and 477, agree with the procedure); for WF2e2: BMMS/Master/Meeting.aspx(.cs) (read in full), BMMS/Master/MeetingMember.aspx.cs, BMMS/Master/Attendance.aspx.cs, BMMS/Report/Notice.aspx.cs, BMMS/Report/SendMail.aspx.cs (read in full), BMMS/JScript/Validation.js (MeetingValidation, MeetingMemberValidation, MeetingMemberEditValidation), BMMS/XML/PageAccess.xml, BMMS/XML/AppSettings.xml (delete_reference), BMMSBAL/MeetingMgr.cs (MeetingChangeReason, MeetingChangeResult, IsMeetingOpenForChange, HasAttendance, IsMinutesFinalized, GetMeetingWorkflowState), BMMSBAL/AttendanceMgr.cs, BMMSBAL/Common.cs (GetCommitteeMemberMailId), BMMSDAL/MeetingDB.cs, MeetingMemberDB.cs, AttendanceDB.cs, MemberDB.cs, CommitteeMemberDB.cs; catalog of BMMS_Test at step 57 (spr_AddEditMeeting, spr_DeleteMeetingByMeetingId, spr_GetNextMeetingNo, spr_GetLastMeetingByCommitteeId, spr_GetMeetingByMeetingId, spr_GetMeetingByCommitteeId, spr_GetMeetingEditLockByMeetingId, spr_GetMeetingWorkflowState, fn_WorkflowState, spr_CheckMeetingHeldByMeetingId, spr_GetMeetingStatusByMeetingId, spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman, spr_GetMeetingChairman, spr_UpdateAttendance, spr_GetAttendanceByMeetingId, spr_GetCommitteeMemberByMeetingId, spr_GetCommitteeMemberByCommitteeId, spr_GetCompanySecretary, spr_GetMeetingCommitteeMailId, fn_FunctionalUsers, columns.txt, indexes.txt), Database/BMMS-Fix-WorkflowOrder-Step23.sql (WorkflowOrderFrom), Database/README.md (sections Step 16, Step 23, Step 24 table, Step 28, Step M1, Step D1), System-Manual/07-Mail.md (send and address rules), System-Manual/08-Security.md ("Procedures that rely on page access only"); for IU1: the step's diff (BMMS/Master/Meeting.aspx.cs, BMMSBAL/AlertMgr.cs, BMMSDAL/AlertDB.cs), Database/BMMS-Fix-InactiveUsers-Step55.sql, BMMS-Test-InactiveUsers-Step55.sql, Database/README.md (section Step IU1); for UD1b: Database/BMMS-Fix-DepartmentApprovers-Step53.sql (the alert insert of spr_AddEditMeeting, MC branch, and the comment), Database/README.md (section Step UD1b)
+- Verified against: for RA2: git diff against 24dfa31 of BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMS/Master/Meeting.aspx.cs, MeetingMember.aspx.cs and Attendance.aspx.cs (the RequireRole lines); Database/BMMS-Fix-ControllerMasters-Step67.sql (the role lines); Database/README.md (sections Step SP3b2 and Step RA2); for UI3c: the step's diff (git diff of 26471a2 against the working tree) and Database/README.md section Step UI3c; for WF2f: the module text of spr_DeleteMeetingByMeetingId and spr_GetCommitteeMemberByMeetingId in the catalog export of BMMS_Test of 2026-11-29 at 3cd5e12 (the notice recipients in this file, lines 367 and 477, agree with the procedure); for WF2e2: BMMS/Master/Meeting.aspx(.cs) (read in full), BMMS/Master/MeetingMember.aspx.cs, BMMS/Master/Attendance.aspx.cs, BMMS/Report/Notice.aspx.cs, BMMS/Report/SendMail.aspx.cs (read in full), BMMS/JScript/Validation.js (MeetingValidation, MeetingMemberValidation, MeetingMemberEditValidation), BMMS/XML/PageAccess.xml, BMMS/XML/AppSettings.xml (delete_reference), BMMSBAL/MeetingMgr.cs (MeetingChangeReason, MeetingChangeResult, IsMeetingOpenForChange, HasAttendance, IsMinutesFinalized, GetMeetingWorkflowState), BMMSBAL/AttendanceMgr.cs, BMMSBAL/Common.cs (GetCommitteeMemberMailId), BMMSDAL/MeetingDB.cs, MeetingMemberDB.cs, AttendanceDB.cs, MemberDB.cs, CommitteeMemberDB.cs; catalog of BMMS_Test at step 57 (spr_AddEditMeeting, spr_DeleteMeetingByMeetingId, spr_GetNextMeetingNo, spr_GetLastMeetingByCommitteeId, spr_GetMeetingByMeetingId, spr_GetMeetingByCommitteeId, spr_GetMeetingEditLockByMeetingId, spr_GetMeetingWorkflowState, fn_WorkflowState, spr_CheckMeetingHeldByMeetingId, spr_GetMeetingStatusByMeetingId, spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman, spr_GetMeetingChairman, spr_UpdateAttendance, spr_GetAttendanceByMeetingId, spr_GetCommitteeMemberByMeetingId, spr_GetCommitteeMemberByCommitteeId, spr_GetCompanySecretary, spr_GetMeetingCommitteeMailId, fn_FunctionalUsers, columns.txt, indexes.txt), Database/BMMS-Fix-WorkflowOrder-Step23.sql (WorkflowOrderFrom), Database/README.md (sections Step 16, Step 23, Step 24 table, Step 28, Step M1, Step D1), System-Manual/07-Mail.md (send and address rules), System-Manual/08-Security.md ("Procedures that rely on page access only"); for IU1: the step's diff (BMMS/Master/Meeting.aspx.cs, BMMSBAL/AlertMgr.cs, BMMSDAL/AlertDB.cs), Database/BMMS-Fix-InactiveUsers-Step55.sql, BMMS-Test-InactiveUsers-Step55.sql, Database/README.md (section Step IU1); for UD1b: Database/BMMS-Fix-DepartmentApprovers-Step53.sql (the alert insert of spr_AddEditMeeting, MC branch, and the comment), Database/README.md (section Step UD1b)
 - To confirm: (1) editing a meeting date on or after its day: owner decision open (WF2e2; see "Date rules")
 
 ## Scope
@@ -19,8 +19,9 @@ the mail when a meeting is created (MC, Created mail) or updated (MU, Updated ma
 rule, fn_FunctionalUsers: every active user other than the person who saved, the protected system account and the users of the Admin role
 (since step UD1b the Admin role gets no alert row). The existing Admin rows stay in the table and are not listed.
 
-The three Meeting pages (Meeting, Meeting Member, Attendance) are open to the roles admin and controller in PageAccess.xml; Notice and
-Send Mail are open to the Controller only. The send and address rules of the mails are in System-Manual/07-Mail.md and are not repeated
+The three Meeting pages (Meeting, Meeting Member, Attendance) are open to the role controller only in PageAccess.xml since step RA2
+(admin and controller before); Notice and Send Mail are open to the Controller only. Each of the three pages checks the role again in
+Page_Load and in its save, delete and update handlers (RequireRole controller). The send and address rules of the mails are in System-Manual/07-Mail.md and are not repeated
 here. Attendance is described only as it is today.
 
 ## Programs involved
@@ -48,7 +49,7 @@ here. Attendance is described only as it is today.
 
 ```mermaid
 flowchart TB
-    aCtl(["Controller or Admin"])
+    aCtl(["Controller"])
     pMeeting("Meeting.aspx")
     pMember("MeetingMember.aspx")
     pAtt("Attendance.aspx")
@@ -94,7 +95,7 @@ flowchart TB
 
 | From | To | Data | Notes |
 |---|---|---|---|
-| Controller or Admin | Meeting, Meeting Member, Attendance | The fields of each page | PageAccess.xml: admin and controller for the three pages |
+| Controller | Meeting, Meeting Member, Attendance | The fields of each page | PageAccess.xml: controller for the three pages (since step RA2) |
 | The pages | MeetingMgr, MeetingMemberMgr, AttendanceMgr | Parameters | Through the DAL classes MeetingDB, MeetingMemberDB, AttendanceDB |
 | MeetingMgr | spr_AddEditMeeting | Meeting fields, the acting user as CreatedBy and UpdatedBy | One call, one result row (Result, Reason, ReasonDetail) |
 | MeetingMgr | spr_DeleteMeetingByMeetingId | MeetingId | Same result row |
@@ -113,12 +114,12 @@ MeetingMemberDB.cs, AttendanceDB.cs, the catalog procedures named in the header.
 
 ## Create and update: the save
 
-The Controller or Admin picks a committee in the list "Committee" of the Meeting page (active committees only: CommitteeMgr.GetCommitteeList(1)).
+The Controller picks a committee in the list "Committee" of the Meeting page (active committees only: CommitteeMgr.GetCommitteeList(1)).
 The grid shows the meetings of that committee, ordered by Meeting No (spr_GetMeetingByCommitteeId).
 
 ```mermaid
 sequenceDiagram
-    participant C as Controller or Admin
+    participant C as Controller
     participant P as Meeting.aspx.cs
     participant B as MeetingMgr, MeetingDB
     participant S as spr_AddEditMeeting
@@ -153,9 +154,9 @@ sequenceDiagram
 
 | From | To | Data | Notes |
 |---|---|---|---|
-| Controller or Admin | Meeting.aspx | Committee, Add | btnAdd_Click reads the committee members with CommitteeMemberMgr.GetCommitteeMemberByCommitteeId(committee, 0) |
+| Controller | Meeting.aspx | Committee, Add | btnAdd_Click reads the committee members with CommitteeMemberMgr.GetCommitteeMemberByCommitteeId(committee, 0) |
 | Meeting.aspx | spr_GetNextMeetingNo | CommitteeId | The Meeting No is read when Add is pressed and shown read-only |
-| Controller or Admin | Meeting.aspx | Place, Venue, Meeting Date, Meeting Time, Agenda Submission Date | The two dates are chosen on a calendar (the boxes do not take typing); the committee box is disabled on an edit |
+| Controller | Meeting.aspx | Place, Venue, Meeting Date, Meeting Time, Agenda Submission Date | The two dates are chosen on a calendar (the boxes do not take typing); the committee box is disabled on an edit |
 | Meeting.aspx | spr_GetLastMeetingByCommitteeId, spr_GetMeetingByMeetingId | CommitteeId and MeetingId | For the previous-meeting rule and, on Update, the saved dates |
 | Meeting.aspx | spr_GetMeetingEditLockByMeetingId | MeetingId | On Edit and again on Update, to find out whether attendance is recorded |
 | Meeting.aspx | spr_AddEditMeeting | The meeting fields, CreatedBy and UpdatedBy = the session user | Through MeetingMgr.AddEditMeeting and MeetingDB |
@@ -211,7 +212,7 @@ This part is the mail after a successful save (since step IU1).
 
 ```mermaid
 sequenceDiagram
-    participant C as Controller or Admin
+    participant C as Controller
     participant P as Meeting.aspx.cs
     participant S as spr_AddEditMeeting
     participant F as fn_FunctionalUsers
@@ -240,11 +241,11 @@ sequenceDiagram
 
 | From | To | Data | Notes |
 |---|---|---|---|
-| Controller or Admin | Meeting.aspx | The meeting fields | Meeting is open to both roles in PageAccess.xml |
+| Controller | Meeting.aspx | The meeting fields | Meeting is open to the Controller only (since step RA2) |
 | Meeting.aspx | spr_AddEditMeeting | Meeting fields, acting user | Through MeetingMgr and MeetingDB |
 | spr_AddEditMeeting | Alert_Master, Alert_User_Map | The alert MC or MU and one unread row per recipient | Since step 53 the Admin role is not a recipient; since step 55 the users come from fn_FunctionalUsers |
 | Meeting.aspx | spr_GetMeetingCommitteeMailId | The acting user | After a successful save, through AlertMgr and AlertDB |
-| spr_GetMeetingCommitteeMailId | Meeting.aspx | The Bcc addresses, and the Reason | Reason 8: the acting user is missing, 0 or inactive; Reason 4: a role other than Admin and Controller; then no rows |
+| spr_GetMeetingCommitteeMailId | Meeting.aspx | The Bcc addresses, and the Reason | Reason 8: the acting user is missing, 0 or inactive; Reason 4: a role other than Controller (since step 67; Admin and Controller before); then no rows |
 | Meeting.aspx | Mail_Mgr | To: the address of the person who saved; Bcc: the list | The To is unchanged by step 55; the ML2c address checks are unchanged |
 
 A user without an address keeps the alert row and gets no mail. The mail is read again after the save; it is not taken from
@@ -257,7 +258,7 @@ encoded for HTML. The send, address and failure rules are in System-Manual/07-Ma
 
 ```mermaid
 sequenceDiagram
-    participant C as Controller or Admin
+    participant C as Controller
     participant P as Meeting.aspx.cs
     participant S as spr_DeleteMeetingByMeetingId
     participant T as Meeting, Alert_Master, Alert_User_Map
@@ -312,7 +313,7 @@ only: the procedures refuse anyway.
 
 ## Members and Chairman
 
-Meeting Member (Master/MeetingMember.aspx) tags invitees to a meeting. The Controller or Admin chooses the committee and the meeting (the
+Meeting Member (Master/MeetingMember.aspx) tags invitees to a meeting. The Controller chooses the committee and the meeting (the
 meeting list is spr_GetMeetingByCommitteeId), then Add.
 
 | Step | What happens | Message when it does not |
@@ -376,7 +377,7 @@ The notice sends nothing to the alert tables. The Notice page does not look at t
 
 ## Attendance, as far as the Meeting pages touch it
 
-Attendance.aspx (Controller and Admin) lists the committee members of the meeting (spr_GetCommitteeMemberByCommitteeId with the meeting) and
+Attendance.aspx (the Controller only, since step RA2) lists the committee members of the meeting (spr_GetCommitteeMemberByCommitteeId with the meeting) and
 the invitees (spr_GetMeetingMemberByMeetingId), marks the saved present members (spr_GetAttendanceByMeetingId, for committee members and meeting members) and offers the
 Chairman Name list. On Update the page checks, in this order:
 
@@ -444,7 +445,7 @@ A message that starts with "Error: " would be shown in red; every other refusal 
 | Attendance locks date and committee; agenda locks committee | Meeting.aspx.cs (message before the call) | spr_AddEditMeeting (Reasons 6, 10) |
 | Minutes finalized lock on invitees, Chairman, attendance | MeetingMember, Attendance (greyed controls) | spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman, spr_UpdateAttendance |
 | Workflow order for Chairman and attendance | Attendance.aspx.cs (read-only, message) | spr_UpdateMeetingChairman (Reason 17), spr_UpdateAttendance (Result 0) |
-| Who may open the pages | PageAccess.xml: admin and controller for Meeting, Meeting Member, Attendance; controller for Notice and Send Mail | See "Limits seen in the code", "No acting-user check" |
+| Who may open the pages | PageAccess.xml: controller for Meeting, Meeting Member, Attendance (since step RA2), Notice and Send Mail; RequireRole controller in the three Meeting pages | The six procedures check the acting user and the role since step 65; Controller only since step 67 |
 
 ## Tables read and written
 
@@ -472,10 +473,17 @@ These are facts of the code at 8a1f3b7, not requirements. The step 16, 23, 24, M
 - Previous-meeting rule: the page compares the Meeting Date with the latest other meeting of the committee by date, not with the meeting before this one. On an Update, a meeting that is not the latest of its committee is refused whatever date it keeps (Meeting.aspx.cs PageValidation; spr_GetLastMeetingByCommitteeId only reads).
 - Date conversion: PageValidation converts the Meeting Date and Agenda Submission Date texts before any other check, outside the error handling of the save. The page has no error handling around these conversions; the browser check is the guard on the page. The procedure also refuses a missing date (Reason 16, detail Missing).
 - Meeting date on an Update: spr_AddEditMeeting does not test whether the meeting date has passed on an Update; only the page does (see "Date rules").
-- No acting-user check: spr_AddEditMeeting, spr_DeleteMeetingByMeetingId, spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman and spr_UpdateAttendance take no acting user or take it only to record it (CreatedBy, UpdatedBy). The database refuses neither another role nor an inactive user; PageAccess.xml and the menu keep other roles away. See [System-Manual/08-Security.md](../../System-Manual/08-Security.md), "Procedures that rely on page access only" (the six procedures are not yet listed in its table).
+- No acting-user check (closed by step 65, SP3b2): spr_AddEditMeeting, spr_DeleteMeetingByMeetingId, spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman and spr_UpdateAttendance check the acting user and the role (Reasons 8 and 38); since step 67 (RA2) they allow the Controller only. See [System-Manual/08-Security.md](../../System-Manual/08-Security.md), "Step 65 (SP3b2)" and "Step 67 (RA2)".
 - Chairman and attendance: Attendance.aspx.cs saves the Chairman (spr_UpdateMeetingChairman) and then each attendance row (spr_UpdateAttendance) in separate calls, not in one transaction. A refusal part way leaves the rows already saved.
 - Notice recipients: the notice goes to the committee members of the meeting that spr_GetCommitteeMemberByMeetingId returns; the invitees tagged on Meeting Member are not in that list. For an empty list the page's alert reads "No Committee-Member or Meeting-Members Available".
 - Ids: the Meeting and Meeting Member pages convert ids with Convert.ToInt16 (Meeting.aspx.cs btnSave_Click and PageValidation; MeetingMember.aspx.cs), under the same missing error handling as the date conversion above.
+
+## Change record (RA2)
+
+- The three Meeting pages are for the Controller only: the scope, the actor of every diagram and table ("Controller", was
+  "Controller or Admin"), the Attendance paragraph, the rule "Who may open the pages".
+- spr_GetMeetingCommitteeMailId: Reason 4 for a role other than Controller.
+- "Limits seen in the code": the item "No acting-user check" is marked closed by step 65 and names step 67.
 
 ## Change record (WF2f)
 
@@ -504,4 +512,4 @@ BMMS/Master/Meeting.aspx.cs (all methods; GenerateMail, MailToActingUser, the me
 (spr_AddEditMeeting, the alert insert and the comment), Database/README.md (sections Step 16, 23, 24, 28, M1, D1, IU1 and UD1b),
 BMMS/Master/MeetingMember.aspx.cs, BMMS/Master/Attendance.aspx.cs, BMMS/Report/Notice.aspx.cs, BMMS/Report/SendMail.aspx.cs,
 BMMSBAL/MeetingMgr.cs, the catalog of BMMS_Test at step 57 (procedures named in the header), System-Manual/06-Configuration-and-Settings
-(the roles of the Meeting page: admin and controller), System-Manual/07-Mail.md, System-Manual/08-Security.md.
+(the roles of the Meeting page: admin and controller until step RA2), System-Manual/07-Mail.md, System-Manual/08-Security.md, Database/README.md (section Step RA2).

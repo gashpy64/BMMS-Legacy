@@ -20,7 +20,7 @@ change anything, and "Cannot" means your role has no access to it.
 | Agenda Entry | Can | You enter items and change the items you entered, until a Manager or the Controller decides on them. Only the Controller deletes items. |
 | Approve or reject agenda items (on the Dashboard) | Cannot | Only the Manager and the Controller decide. The panel of an alert is read-only for you. |
 | Agenda Finalize | Cannot | The Controller does this. |
-| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Cannot | The Controller and the Admin use these screens. |
+| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Cannot | Only the Controller uses these screens. |
 | Notice and Send Mail (Reports menu) | Cannot | The Controller uses these screens. |
 | Update Minutes, Finalize Minutes, Minutes Confirmation (Minutes menu) | Cannot | The Controller uses these screens. |
 | Followup | Cannot | The Controller changes followups. Executive reads them. |
@@ -486,7 +486,7 @@ Alerts you receive:
   by that Manager and waits for the Controller) and "Controller Approved" for an item the Controller entered. You get
   no mail at that time. When the Controller later approves or rejects the Manager's item, you get the alert
   "Controller Approved" or "Controller Rejected" and the mail of that decision, as for your own items.
-- When the Controller or the Admin creates or changes a meeting or a committee, you get an alert of the type
+- When the Controller creates or changes a meeting or a committee, you get an alert of the type
   "Creation" or "Updated". Its link reads "Meeting ([committee code]-[meeting no])" or "Committee ([code])". The
   person who saved gets no alert.
 - When the Controller saves the minutes of a meeting (Update Minutes, Save minutes), the alerts about the agenda items
@@ -509,7 +509,7 @@ blind copy; a person without a mail address gets the alert and no mail):
 - "Agenda ([no]) has been Updated": when someone else changes an item you have an alert about and a saved field
   changed.
 - "Meeting ([no]) has been Created" or "has been Updated", and "Committee ([code]) has been Created" or "has been
-  Updated": when the Controller or the Admin saves a meeting or a committee.
+  Updated": when the Controller saves a meeting or a committee.
 - "Your password has been reset to default password": when the Admin resets your password and your account is active.
 
 BMMS sends no mail for minutes, attendance or an action item that is overdue.

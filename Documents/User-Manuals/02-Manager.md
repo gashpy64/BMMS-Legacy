@@ -21,7 +21,7 @@ change anything, and "Cannot" means your role has no access to it.
 | Agenda Entry | Can | You enter items for your departments and change the items of your departments and the items you entered. Only the Controller deletes items. |
 | Approve or reject agenda items (on the Dashboard) | Can | The items of your departments that wait for a Manager, never your own. |
 | Agenda Finalize | Cannot | The Controller does this. |
-| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Cannot | The Controller and the Admin use these screens. |
+| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | Cannot | Only the Controller uses these screens. |
 | Notice and Send Mail (Reports menu) | Cannot | The Controller uses these screens. |
 | Update Minutes, Finalize Minutes, Minutes Confirmation (Minutes menu) | Cannot | The Controller uses these screens. |
 | Followup | Cannot | The Controller changes followups. Executive reads them. |
@@ -707,7 +707,7 @@ Alerts:
   "Agenda ([no]) has been rejected by Controller on agenda finalized".
 - When someone else changes an item that waits for a Manager and you have a live alert of it, the alert comes back
   unread. It does not come back when you save the change yourself, or when the saved item is the same as before.
-- When the Controller or the Admin creates or changes a meeting or a committee, you get an alert of the type
+- When the Controller creates or changes a meeting or a committee, you get an alert of the type
   "Creation" or "Updated". Its link reads "Meeting ([committee code]-[meeting no])" or "Committee ([code])". The person
   who saved gets no alert.
 - When the Controller saves the minutes of a meeting (Update Minutes, Save minutes), the alerts about the agenda items
@@ -752,7 +752,7 @@ person without a mail address gets the alert and no mail):
 - When someone else changes an item that waits for a Manager, you get "Agenda ([no]) has been Updated". When you
   edit an item that another Manager of your department entered, or that Manager edits yours, you get no "has been
   Updated" mail for it while it waits for the Controller.
-- When the Controller or the Admin saves a meeting or a committee: "Meeting ([no]) has been Created" or "has been
+- When the Controller saves a meeting or a committee: "Meeting ([no]) has been Created" or "has been
   Updated", and "Committee ([code]) has been Created" or "has been Updated".
 - When the Admin resets your password and your account is active: "Your password has been reset to default password".
 

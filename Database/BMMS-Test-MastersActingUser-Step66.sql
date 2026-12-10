@@ -34,6 +34,13 @@
    Afterwards: the tables as before, no ZZ66 row left, every identity
    counter put back.
 
+   With step 67 installed (ControllerMasters-Step67, step RA2) Member,
+   Committee and Committee Member are Controller only: their role line is
+   'controller', and the Admin and the system account are refused there
+   (Reason 38) instead of allowed. The "in use" check of the Committee
+   Member UnTag and the missing-row check act as the Controller (allowed
+   with and without step 67).
+
    Result: one grid, one row per check. Status should be PASS for every row.
 
    It has no USE line: select the database in SSMS first (the test copy). It
@@ -158,6 +165,10 @@ DECLARE @Label VARCHAR(40), @Actor NVARCHAR(20), @Exp VARCHAR(400), @Fails VARCH
 DECLARE @Cases TABLE (Ord INT, Grp CHAR(2), Name VARCHAR(100), Tmpl NVARCHAR(MAX), Prep NVARCHAR(MAX));
 DECLARE @Refused TABLE (Grp CHAR(2), Ord INT, Label VARCHAR(40), ActorId INT NULL, Reason INT);
 DECLARE @Allowed TABLE (Grp CHAR(2), Ord INT, Label VARCHAR(40), ActorId INT);
+-- Step 67 (ControllerMasters-Step67, step RA2): Member, Committee and Committee Member are Controller only; the Admin
+-- and the system account move from the allowed to the refused users of group AC (Reason 38)
+DECLARE @Step67 INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_AddEditMember')), '') LIKE '%ControllerMasters-Step67%' THEN 1 ELSE 0 END;
+DECLARE @AC VARCHAR(20) = CASE WHEN @Step67 = 1 THEN 'controller' ELSE 'admin,controller' END;
 
 IF (@Sys IS NULL OR @Desig IS NULL OR @rAdm IS NULL OR @rCtl IS NULL OR @rMgr IS NULL OR @rUsr IS NULL OR @rMgmt IS NULL
     OR @rExe IS NULL OR @CType IS NULL)
@@ -194,9 +205,9 @@ INSERT INTO @T SELECT 'Marker MastersActingUser-Step66 on the 14 procedures; eac
 -- The one role line per procedure and its roles (RA2 changes this line only)
 SET @Bad = NULL;
 SELECT @Bad = ISNULL(@Bad + ' ', '') + o.Name
-FROM (VALUES ('spr_AddEditMember', 'admin,controller'), ('spr_DeleteMemberByMemberId', 'admin,controller'),
-             ('spr_AddEditCommittee', 'admin,controller'), ('spr_DeleteCommitteeByCommitteeId', 'admin,controller'),
-             ('spr_AddEditCommitteeMember', 'admin,controller'), ('spr_DeleteCommitteeMemberByCommitteeMemberId', 'admin,controller'),
+FROM (VALUES ('spr_AddEditMember', @AC), ('spr_DeleteMemberByMemberId', @AC),
+             ('spr_AddEditCommittee', @AC), ('spr_DeleteCommitteeByCommitteeId', @AC),
+             ('spr_AddEditCommitteeMember', @AC), ('spr_DeleteCommitteeMemberByCommitteeMemberId', @AC),
              ('spr_AddEditDesignation', 'admin'), ('spr_DeleteDesignationByDesignationId', 'admin'),
              ('spr_AddEditSubjectType', 'admin'), ('spr_DeleteSubjectTypeBySubjectTypeId', 'admin'),
              ('spr_AddEditDecisionType', 'admin'), ('spr_DeleteDecisionTypeByDecisionTypeId', 'admin'),
@@ -205,7 +216,7 @@ CROSS APPLY (SELECT ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') AS
 WHERE d.Def NOT LIKE '%DECLARE @AllowedRoles VARCHAR(100) = ''' + o.Roles + ''';%'
    OR (LEN(d.Def) - LEN(REPLACE(d.Def, 'DECLARE @AllowedRoles', ''))) / LEN('DECLARE @AllowedRoles') <> 1
    OR (LEN(d.Def) - LEN(REPLACE(d.Def, 'fn_ActingUserRefusal(', ''))) / LEN('fn_ActingUserRefusal(') <> 1;
-INSERT INTO @T SELECT 'One role line per procedure (admin,controller on Member, Committee and Committee Member; admin on the other eight) and one fn_ActingUserRefusal call',
+INSERT INTO @T SELECT 'One role line per procedure (' + @AC + ' on Member, Committee and Committee Member' + CASE WHEN @Step67 = 1 THEN ', step 67' ELSE '' END + '; admin on the other eight) and one fn_ActingUserRefusal call',
        'none wrong', ISNULL('wrong: ' + @Bad, 'none wrong');
 
 -- THROW statements ("THROW;"; the comments "(no THROW)" do not count): 1 in spr_AddEditCommitteeMember (as before, step 21), none in the other 13
@@ -306,8 +317,12 @@ BEGIN TRY
         ('A ', 5, 'executive', @EX, 38), ('A ', 6, 'inactive admin', @ADOFF, 8), ('A ', 7, 'user id 0', 0, 8), ('A ', 8, 'NULL', NULL, 8),
         ('A ', 9, 'unknown id', @Unknown, 8);
     INSERT INTO @Allowed VALUES
-        ('AC', 1, 'controller', @CT), ('AC', 2, 'admin', @AD), ('AC', 3, 'system account', @Sys),
+        ('AC', 1, 'controller', @CT),
         ('A ', 1, 'admin', @AD), ('A ', 2, 'system account', @Sys);
+    IF (@Step67 = 1)
+        INSERT INTO @Refused VALUES ('AC', 9, 'admin', @AD, 38), ('AC', 10, 'system account', @Sys, 38);
+    ELSE
+        INSERT INTO @Allowed VALUES ('AC', 2, 'admin', @AD), ('AC', 3, 'system account', @Sys);
 
     ---------------------------------------------------------------------------
     -- 3. The calls, as the pages make them. {A} is the acting user, {N} a running number, {T} the target row
@@ -398,7 +413,7 @@ BEGIN TRY
             FETCH NEXT FROM RefCursor INTO @Label, @Id, @Exp;
         END
         CLOSE RefCursor; DEALLOCATE RefCursor;
-        INSERT INTO @T SELECT @Case + ': refused for every role the page does not allow (38) and an inactive, 0, NULL or unknown user (8); nothing written',
+        INSERT INTO @T SELECT @Case + ': refused for every role the page does not allow (38' + CASE WHEN @Grp = 'AC' AND @Step67 = 1 THEN ', the Admin and the system account included since step 67' ELSE '' END + ') and an inactive, 0, NULL or unknown user (8); nothing written',
                CAST(@n AS VARCHAR(4)) + ' refused, nothing written', ISNULL(@Fails, CAST(@n AS VARCHAR(4)) + ' refused, nothing written');
 
         -- Allowed: each role of the page and the system account; a delete gets its own row each time
@@ -423,7 +438,7 @@ BEGIN TRY
             FETCH NEXT FROM AllowCursor INTO @Label, @Id;
         END
         CLOSE AllowCursor; DEALLOCATE AllowCursor;
-        INSERT INTO @T SELECT @Case + ': allowed for ' + CASE WHEN @Grp = 'AC' THEN 'the Controller, the Admin and the system account' ELSE 'the Admin and the system account' END + ' (Result 1, written)',
+        INSERT INTO @T SELECT @Case + ': allowed for ' + CASE WHEN @Grp = 'AC' AND @Step67 = 1 THEN 'the Controller only (step 67)' WHEN @Grp = 'AC' THEN 'the Controller, the Admin and the system account' ELSE 'the Admin and the system account' END + ' (Result 1, written)',
                CAST(@n AS VARCHAR(4)) + ' allowed', ISNULL(@Fails, CAST(@n AS VARCHAR(4)) + ' allowed');
 
         FETCH NEXT FROM CaseCursor INTO @k, @Grp, @Case, @Tmpl, @Prep;
@@ -442,7 +457,7 @@ BEGIN TRY
     INSERT INTO @T SELECT 'Committee delete of a committee with members: refused, in use (Reason 21)', 'Result 0, Reason 21; unchanged', @Out;
 
     INSERT INTO Attendance (CommitteeId, MeetingId, MemberOf, MemberId, Attendance) VALUES (@C, NULL, 'C', @Mem, 'P');
-    SET @Sql = N'EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = ' + CAST(@CM AS NVARCHAR(12)) + N', @ActingUserId = ' + CAST(@AD AS NVARCHAR(12));
+    SET @Sql = N'EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = ' + CAST(@CM AS NVARCHAR(12)) + N', @ActingUserId = ' + CAST(@CT AS NVARCHAR(12));
     EXEC #ZZ66_Call @Sql, @Out OUTPUT;
     INSERT INTO @T SELECT 'Committee Member UnTag of a member with attendance for the committee: refused, in use (Reason 21)', 'Result 0, Reason 21; unchanged', @Out;
 
@@ -489,7 +504,7 @@ BEGIN TRY
 
     SET @Sql = N'EXEC spr_AddEditCommitteeMember @Code = ''Update'', @CommitteeMemberId = 0, @CommitteeId = ' + CAST(@C AS NVARCHAR(12)) + N', @MemberId = ' + CAST(@Mem AS NVARCHAR(12))
              + N', @MemberTypeId = ' + CAST(@CType AS NVARCHAR(12)) + N', @AppointmentDate = ''20010101'', @CessationDate = '''', @IsFeeApplicable = 0, @ApplicableFee = 0, @CreatedOn = ''20261210'', @CreatedBy = '
-             + CAST(@AD AS NVARCHAR(12)) + N', @UpdatedOn = ''20261210'', @UpdatedBy = ' + CAST(@AD AS NVARCHAR(12));
+             + CAST(@CT AS NVARCHAR(12)) + N', @UpdatedOn = ''20261210'', @UpdatedBy = ' + CAST(@CT AS NVARCHAR(12));
     EXEC #ZZ66_Call @Sql, @Out OUTPUT;
     INSERT INTO @T SELECT 'Committee Member Update of a row that does not exist: refused (Reason 4, as before)', 'Result 0, Reason 4; unchanged', @Out;
 

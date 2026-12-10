@@ -28,6 +28,9 @@
      * no user-id column covered by a key holds an unknown user
      * all 21 keys still exist and are trusted
      * a new user and a new committee can be added by user 1
+       (step 67: user 1, the system account, is refused the committee
+       (Reason 38); the seeded Controller, login controller, is active
+       and adds it: two checks more)
      * the new, unused user can be deleted; admin (who has history) cannot
      * with step 19 installed: the organisation settings are unchanged
      * with step 21 installed: the six member types are seeded with their
@@ -470,9 +473,32 @@ BEGIN TRY
          @Board = 0, @IncorporationDate = @Now, @MeetingStartNo = 1, @CommitteeColorCode = '#FFFFFF', @CessationDate = '',
          @StatusId = 1, @CreatedOn = @Now, @CreatedBy = 1, @UpdatedOn = @Now, @UpdatedBy = 1;
 
-    INSERT INTO @T
-    SELECT 'After reset: a new committee can be added by user 1', '1', CAST(COUNT(*) AS VARCHAR(12))
-    FROM Committee WHERE CommitteeCode = 'ZT9' AND CreatedBy = 1;
+    -- Step 67 (ControllerMasters-Step67, step RA2): Committee Master is Controller only. User 1 (the system account,
+    -- Admin role) is refused (Reason 38) and the seeded Controller (login controller, step 61) adds the committee.
+    IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_AddEditCommittee')), '') LIKE '%ControllerMasters-Step67%')
+    BEGIN
+        DECLARE @SeedCtl INT = (SELECT u.UserId FROM Users u JOIN Roles r ON r.RoleId = u.RoleId
+                                WHERE CAST(u.LoginName AS VARCHAR(50)) = 'controller' AND r.RoleCode = 'controller' AND u.AccountStatus = 1);
+        INSERT INTO @T
+        SELECT 'After reset: user 1 (the system account) is refused a new committee [step 67: Reason 38, nothing saved]', 'Result 0, Reason 38; 0',
+               ISNULL((SELECT TOP 1 'Result ' + CAST(Result AS VARCHAR(4)) + ', Reason ' + CAST(Reason AS VARCHAR(4)) FROM @R), 'no row') + '; '
+             + CAST((SELECT COUNT(*) FROM Committee WHERE CommitteeCode = 'ZT9') AS VARCHAR(12));
+        INSERT INTO @T SELECT 'After reset: the seeded Controller (login controller) exists and is active [steps 61, 67]', 'yes',
+               CASE WHEN @SeedCtl IS NULL THEN 'no' ELSE 'yes' END;
+
+        DELETE FROM @R;
+        INSERT INTO @R EXEC spr_AddEditCommittee @Code = 'Save', @CommitteeId = 0, @CommitteeCode = 'ZT9', @CommitteeName = 'ZZ reset test committee',
+             @Board = 0, @IncorporationDate = @Now, @MeetingStartNo = 1, @CommitteeColorCode = '#FFFFFF', @CessationDate = '',
+             @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @SeedCtl, @UpdatedOn = @Now, @UpdatedBy = @SeedCtl;
+
+        INSERT INTO @T
+        SELECT 'After reset: a new committee can be added by the seeded Controller [step 67]', '1', CAST(COUNT(*) AS VARCHAR(12))
+        FROM Committee WHERE CommitteeCode = 'ZT9' AND CreatedBy = @SeedCtl;
+    END
+    ELSE
+        INSERT INTO @T
+        SELECT 'After reset: a new committee can be added by user 1', '1', CAST(COUNT(*) AS VARCHAR(12))
+        FROM Committee WHERE CommitteeCode = 'ZT9' AND CreatedBy = 1;
 
     -- The committee alert was sent to the new user; that must not block the delete.
     DELETE FROM @R;

@@ -311,9 +311,14 @@ BEGIN TRY
     INSERT INTO @T SELECT 'Mail list: no blank address', '0',
            CAST((SELECT COUNT(*) FROM @Mail WHERE LTRIM(RTRIM(ISNULL(EmailId, ''))) = '') AS VARCHAR(12));
 
-    -- An Admin saves: the same rule, without the Admin
+    -- An Admin saves: the same rule, without the Admin. Step 67 (ControllerMasters-Step67, step RA2): Committee Master and
+    -- Meeting Master are Controller only; the Admin gets Reason 4 and no rows
     DELETE FROM @Mail; SET @Rsn = NULL;
     INSERT INTO @Mail EXEC spr_GetMeetingCommitteeMailId @ActingUserId = @Adm, @Reason = @Rsn OUTPUT;
+    IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetMeetingCommitteeMailId')), '') LIKE '%ControllerMasters-Step67%')
+        INSERT INTO @T SELECT 'Mail list for the Admin (Controller only since step 67): Reason 4, no rows', '4 0',
+               ISNULL(CAST(@Rsn AS VARCHAR(4)), '-') + ' ' + CAST((SELECT COUNT(*) FROM @Mail) AS VARCHAR(12));
+    ELSE
     INSERT INTO @T SELECT 'Mail list for the Admin: Reason 0; = fn_FunctionalUsers with an address (both directions); the Controller in it', '0; 0 0; 1',
            ISNULL(CAST(@Rsn AS VARCHAR(4)), '-') + '; '
          + CAST((SELECT COUNT(*) FROM @Mail ml WHERE NOT EXISTS (SELECT 1 FROM dbo.fn_FunctionalUsers() fu WHERE fu.EmailId = ml.EmailId AND fu.UserId <> @Adm)) AS VARCHAR(12)) + ' '

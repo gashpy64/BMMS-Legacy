@@ -81,7 +81,7 @@ DECLARE @SpecialInvitee INT = (SELECT MemberTypeId FROM Member_Type WHERE Member
 DECLARE @CommitteeType INT = (SELECT TOP 1 MemberTypeId FROM Member_Type WHERE MemberScope = 'C' AND StatusId = 1 ORDER BY MemberTypeId);
 DECLARE @CommitteeTypeName VARCHAR(50) = (SELECT MemberTypeName FROM Member_Type WHERE MemberTypeId = @CommitteeType);
 
-DECLARE @Adm INT, @Ctl INT, @Mgr INT, @AdmOff INT;
+DECLARE @Adm INT, @Ctl INT, @Mgr INT, @AdmOff INT, @TagActor INT;
 DECLARE @MOpen INT, @MF INT;
 DECLARE @TC INT, @TM INT, @TOff INT, @TMOff INT, @TCtl INT, @TDel INT;
 DECLARE @CM INT, @MM INT, @Missing INT;
@@ -111,6 +111,10 @@ BEGIN TRY
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn, CreatedBy, UpdatedOn, UpdatedBy)
     VALUES ('ZZ21 controller', @DepartmentId, @DesignationId, NULL, @CtrlRoleId, 'zz21ctl@example.invalid', 'zz21ctl', 'not-a-login', 1, @Now, @Sys, @Now, @Sys);
     SET @Ctl = SCOPE_IDENTITY();
+    -- Step 67 (ControllerMasters-Step67, step RA2): Committee Member and Meeting Member Tag are Controller only;
+    -- before it the ZZ21 Admin tags (the member type procedures stay with the Admin)
+    SET @TagActor = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_AddEditCommitteeMember')), '') LIKE '%ControllerMasters-Step67%'
+                         THEN @Ctl ELSE @Adm END;
     INSERT INTO Users (UserName, DepartmentId, DesignationId, ManagerId, RoleId, EmailId, LoginName, [Password], AccountStatus, CreatedOn, CreatedBy, UpdatedOn, UpdatedBy)
     VALUES ('ZZ21 manager', @DepartmentId, @DesignationId, NULL, @MgrRoleId, 'zz21mgr@example.invalid', 'zz21mgr', 'not-a-login', 1, @Now, @Sys, @Now, @Sys);
     SET @Mgr = SCOPE_IDENTITY();
@@ -416,17 +420,17 @@ BEGIN TRY
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditCommitteeMember @Code = 'Save', @CommitteeMemberId = 0, @CommitteeId = @CommitteeId,
         @MemberId = @Member2, @MemberTypeId = @InAttendance, @AppointmentDate = '2000-01-01', @CessationDate = '', @IsFeeApplicable = 0, @ApplicableFee = 0,
-        @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Committee member with a meeting type refused', 'Result 0, Reason 13, In Attendance', Txt FROM @R;
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditCommitteeMember @Code = 'Save', @CommitteeMemberId = 0, @CommitteeId = @CommitteeId,
         @MemberId = @Member2, @MemberTypeId = @TOff, @AppointmentDate = '2000-01-01', @CessationDate = '', @IsFeeApplicable = 0, @ApplicableFee = 0,
-        @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Committee member with an inactive committee type refused', 'Result 0, Reason 13, ZZ21 Former role', Txt FROM @R;
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditCommitteeMember @Code = 'Save', @CommitteeMemberId = 0, @CommitteeId = @CommitteeId,
         @MemberId = @Member2, @MemberTypeId = @Missing, @AppointmentDate = '2000-01-01', @CessationDate = '', @IsFeeApplicable = 0, @ApplicableFee = 0,
-        @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Committee member with a type that does not exist refused', 'Result 0, Reason 13, ' + CAST(@Missing AS VARCHAR(12)), Txt FROM @R;
     INSERT INTO @T SELECT 'No committee member row saved by the refusals', '0',
            CAST(COUNT(*) AS VARCHAR(4)) FROM Committee_Member WHERE CommitteeId = @CommitteeId AND MemberId = @Member2;
@@ -434,7 +438,7 @@ BEGIN TRY
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditCommitteeMember @Code = 'Save', @CommitteeMemberId = 0, @CommitteeId = @CommitteeId,
         @MemberId = @Member2, @MemberTypeId = @TC, @AppointmentDate = '2000-01-01', @CessationDate = '', @IsFeeApplicable = 0, @ApplicableFee = 0,
-        @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     SET @CM = (SELECT MAX(CommitteeMemberId) FROM Committee_Member WHERE CommitteeId = @CommitteeId AND MemberId = @Member2);
     INSERT INTO @T SELECT 'Committee member with an active committee type saved', 'Result 1, Reason 0 / 1',
            (SELECT Txt FROM @R) + ' / ' + CAST(COUNT(*) AS VARCHAR(4)) FROM Committee_Member WHERE CommitteeMemberId = @CM AND MemberTypeId = @TC;
@@ -452,29 +456,29 @@ BEGIN TRY
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditCommitteeMember @Code = 'Update', @CommitteeMemberId = @CM, @CommitteeId = @CommitteeId,
         @MemberId = @Member2, @MemberTypeId = @TC, @AppointmentDate = '2001-01-01', @CessationDate = '', @IsFeeApplicable = 0, @ApplicableFee = 0,
-        @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Committee member edit keeping its (now inactive) type', 'Result 1, Reason 0', Txt FROM @R;
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditCommitteeMember @Code = 'Update', @CommitteeMemberId = @CM, @CommitteeId = @CommitteeId,
         @MemberId = @Member2, @MemberTypeId = @TOff, @AppointmentDate = '2001-01-01', @CessationDate = '', @IsFeeApplicable = 0, @ApplicableFee = 0,
-        @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Committee member edit to another inactive type refused', 'Result 0, Reason 13, ZZ21 Former role', Txt FROM @R;
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditCommitteeMember @Code = 'Update', @CommitteeMemberId = @CM, @CommitteeId = @CommitteeId,
         @MemberId = @Member2, @MemberTypeId = @SpecialInvitee, @AppointmentDate = '2001-01-01', @CessationDate = '', @IsFeeApplicable = 0, @ApplicableFee = 0,
-        @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Committee member edit to a meeting type refused', 'Result 0, Reason 13, Special Invitee', Txt FROM @R;
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditCommitteeMember @Code = 'Update', @CommitteeMemberId = @CM, @CommitteeId = @CommitteeId,
         @MemberId = @Member2, @MemberTypeId = @CommitteeType, @AppointmentDate = '2001-01-01', @CessationDate = '', @IsFeeApplicable = 0, @ApplicableFee = 0,
-        @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Committee member edit to an active committee type', 'Result 1, Reason 0 / 1',
            (SELECT Txt FROM @R) + ' / ' + CAST(COUNT(*) AS VARCHAR(4)) FROM Committee_Member WHERE CommitteeMemberId = @CM AND MemberTypeId = @CommitteeType;
     UPDATE Committee_Member SET MemberTypeId = @TC WHERE CommitteeMemberId = @CM;
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditCommitteeMember @Code = 'Update', @CommitteeMemberId = -1, @CommitteeId = @CommitteeId,
         @MemberId = @Member2, @MemberTypeId = @CommitteeType, @AppointmentDate = '2001-01-01', @CessationDate = '', @IsFeeApplicable = 0, @ApplicableFee = 0,
-        @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Committee member edit of a row that does not exist', 'Result 0, Reason 4', Txt FROM @R;
 
     ---------------------------------------------------------------------------
@@ -482,42 +486,42 @@ BEGIN TRY
     ---------------------------------------------------------------------------
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeetingMember @Code = 'Save', @MeetingMemberId = 0, @MeetingId = @MOpen,
-        @MemberId = @Member1, @MemberTypeId = @CommitteeType, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @MemberId = @Member1, @MemberTypeId = @CommitteeType, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Meeting member with a committee type refused', 'Result 0, Reason 13, ' + @CommitteeTypeName, Txt FROM @R;
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeetingMember @Code = 'Save', @MeetingMemberId = 0, @MeetingId = @MOpen,
-        @MemberId = @Member1, @MemberTypeId = @TMOff, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @MemberId = @Member1, @MemberTypeId = @TMOff, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Meeting member with an inactive meeting type refused', 'Result 0, Reason 13, ZZ21 Former guest', Txt FROM @R;
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeetingMember @Code = 'Save', @MeetingMemberId = 0, @MeetingId = @MF,
-        @MemberId = @Member1, @MemberTypeId = @CommitteeType, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @MemberId = @Member1, @MemberTypeId = @CommitteeType, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Finalized minutes still refused first (step 15)', 'Result 0, Reason 1', Txt FROM @R;
     INSERT INTO @T SELECT 'No meeting member row saved by the refusals', '0',
            CAST(COUNT(*) AS VARCHAR(4)) FROM Meeting_Member WHERE MeetingId IN (@MOpen, @MF);
 
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeetingMember @Code = 'Save', @MeetingMemberId = 0, @MeetingId = @MOpen,
-        @MemberId = @Member1, @MemberTypeId = @TM, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @MemberId = @Member1, @MemberTypeId = @TM, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     SET @MM = (SELECT MAX(MeetingMemberId) FROM Meeting_Member WHERE MeetingId = @MOpen);
     INSERT INTO @T SELECT 'Meeting member with an active meeting type saved', 'Result 1, Reason 0 / 1',
            (SELECT Txt FROM @R) + ' / ' + CAST(COUNT(*) AS VARCHAR(4)) FROM Meeting_Member WHERE MeetingMemberId = @MM AND MemberTypeId = @TM;
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeetingMember @Code = 'Save', @MeetingMemberId = 0, @MeetingId = @MOpen,
-        @MemberId = @Member2, @MemberTypeId = @InAttendance, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @MemberId = @Member2, @MemberTypeId = @InAttendance, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Meeting member as In Attendance (type 3) saved', 'Result 1, Reason 0', Txt FROM @R;
 
     UPDATE Member_Type SET StatusId = 0 WHERE MemberTypeId = @TM;
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeetingMember @Code = 'Update', @MeetingMemberId = @MM, @MeetingId = @MOpen,
-        @MemberId = @Member1, @MemberTypeId = @TM, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @MemberId = @Member1, @MemberTypeId = @TM, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Meeting member edit keeping its (now inactive) type', 'Result 1, Reason 0', Txt FROM @R;
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeetingMember @Code = 'Update', @MeetingMemberId = @MM, @MeetingId = @MOpen,
-        @MemberId = @Member1, @MemberTypeId = @CommitteeType, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @MemberId = @Member1, @MemberTypeId = @CommitteeType, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Meeting member edit to a committee type refused', 'Result 0, Reason 13, ' + @CommitteeTypeName, Txt FROM @R;
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMeetingMember @Code = 'Update', @MeetingMemberId = @MM, @MeetingId = @MOpen,
-        @MemberId = @Member1, @MemberTypeId = @SpecialInvitee, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Adm, @UpdatedOn = @Now, @UpdatedBy = @Adm;
+        @MemberId = @Member1, @MemberTypeId = @SpecialInvitee, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @TagActor, @UpdatedOn = @Now, @UpdatedBy = @TagActor;
     INSERT INTO @T SELECT 'Meeting member edit to Special Invitee (type 6)', 'Result 1, Reason 0', Txt FROM @R;
     UPDATE Meeting_Member SET MemberTypeId = @TM WHERE MeetingMemberId = @MM;
     UPDATE Member_Type SET StatusId = 1 WHERE MemberTypeId = @TM;

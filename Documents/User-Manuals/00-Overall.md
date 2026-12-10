@@ -34,7 +34,7 @@ three reports, and Executive reads the Dashboard and the Followup page.
 | Agenda Entry | Yes | Yes | Yes | - | - | - |
 | Approve or reject agenda items (on the Dashboard) | - | Yes, the items of your departments that wait for a Manager, never your own | Yes, the items that wait for the Controller: items a Manager approved and items sent straight to the Controller | - | - | - |
 | Agenda Finalize | - | - | Yes | - | - | - |
-| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | - | - | Yes | Yes | - | - |
+| Member Master, Committee Master, Committee Member Tag / UnTag, Meeting Master, Meeting - Member Tag / UnTag, Attendance (Master menu) | - | - | Yes | - | - | - |
 | Notice and Send Mail (Reports menu) | - | - | Yes | - | - | - |
 | Update Minutes, Finalize Minutes, Minutes Confirmation (Minutes menu) | - | - | Yes | - | - | - |
 | Followup | - | - | Yes | - | - | Read |
@@ -402,7 +402,7 @@ The agenda stages, from the set-up of the meeting to Agenda Finalize:
 
 ```mermaid
 flowchart TB
-    sSetup(["Controller (or the Admin): Committee Master, Meeting Master, Meeting - Member Tag / UnTag"])
+    sSetup(["Controller: Committee Master, Meeting Master, Meeting - Member Tag / UnTag"])
     eEnter(["User, Manager or Controller: Agenda Entry, enter the agenda items"])
     mDecide(["Manager: Approve or Reject"])
     cDecide(["Controller: Approve or Reject"])
@@ -437,7 +437,7 @@ flowchart TB
     cFollow --> rRead
 ```
 
-1. Set up the committee and the meeting. The Controller (or the Admin) saves the committee on Committee Master and the
+1. Set up the committee and the meeting. The Controller saves the committee on Committee Master and the
    meeting on Meeting Master, and tags the members of the meeting on Meeting - Member Tag / UnTag (Master menu). The
    Dashboard shows the meeting as "Open for submission".
 
@@ -473,7 +473,7 @@ flowchart TB
    the notice to each member who has a mail address and says "Notice sent to [n] of [m] members."). The Reports menu also
    has "Send Mail": a screen to write a mail of your own to the members of a meeting or to other addresses. The notice
    changes no status.
-7. Hold the meeting and record who attended. The Controller (or the Admin) enters the attendance on Attendance
+7. Hold the meeting and record who attended. The Controller enters the attendance on Attendance
    (Master menu). BMMS wants the agenda finalized and the attendance recorded before the minutes can be finalized, and
    it tells you when one is missing. When the meeting date has passed and the minutes are not finalised, the Dashboard
    shows the meeting as "Minutes pending".

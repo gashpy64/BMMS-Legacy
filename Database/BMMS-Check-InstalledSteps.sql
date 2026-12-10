@@ -314,6 +314,13 @@
    one of the 14 (step 2, 6, 17, 18, 21, 30, 39, 53, 55 or 64) brings back its
    old text: step 66 reads Partly; run step 66 again (after step 65). After
    BMMS-Rollback-MastersActingUser-Step66.sql it reads Missing.
+   Step 67 (step RA2) replaces 13 procedures (the six functional masters:
+   Controller only), each keeping its earlier markers: 13 markers.
+   Re-running an earlier step that replaces one of the 13 (step 2, 6, 12,
+   15, 16, 17, 18, 21, 23, 24, 53, 55, 65, 66 or D1) brings back its old
+   text, with the Admin allowed again: step 67 reads Partly (Missing when
+   all 13 lost the marker); run step 67 again (after step 66). After
+   BMMS-Rollback-ControllerMasters-Step67.sql it reads Missing.
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -829,6 +836,15 @@ FROM (VALUES ('spr_AddEditMember'), ('spr_DeleteMemberByMemberId'), ('spr_AddEdi
              ('spr_AddEditDecisionType'), ('spr_DeleteDecisionTypeByDecisionTypeId'), ('spr_DeleteDepartmentByDeptId'),
              ('spr_UpdateSMTPMaster')) o(Name);
 
+-- 67. BMMS-Fix-ControllerMasters-Step67.sql, installed after step 66 (13 procedures replaced: Controller only)
+INSERT INTO @M
+SELECT 67, o.Name + ' (ControllerMasters-Step67)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') LIKE '%ControllerMasters-Step67%' THEN 1 ELSE 0 END
+FROM (VALUES ('spr_AddEditMeeting'), ('spr_DeleteMeetingByMeetingId'), ('spr_AddEditMeetingMember'),
+             ('spr_DeleteMeetingMemberByMeetingMemberId'), ('spr_UpdateMeetingChairman'), ('spr_UpdateAttendance'),
+             ('spr_AddEditMember'), ('spr_DeleteMemberByMemberId'), ('spr_AddEditCommittee'), ('spr_DeleteCommitteeByCommitteeId'),
+             ('spr_AddEditCommitteeMember'), ('spr_DeleteCommitteeMemberByCommitteeMemberId'),
+             ('spr_GetMeetingCommitteeMailId')) o(Name);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -896,6 +912,7 @@ INSERT INTO @Steps VALUES
 (64, 'BMMS-Fix-SmtpTls-Step64.sql', 'step 30 was re-run after step 64 (1 of 2: the column stays), or the rollback stopped half way: run step 64 again (after step 63)'),
 (65, 'BMMS-Fix-ActingUser-Step65.sql', 'an earlier step that holds one of its 16 replaced procedures (step D1 included) was re-run after step 65: run step 65 again (after step 64)'),
 (66, 'BMMS-Fix-MastersActingUser-Step66.sql', 'an earlier step that holds one of its 14 replaced procedures was re-run after step 66: run step 66 again (after step 65)'),
+(67, 'BMMS-Fix-ControllerMasters-Step67.sql', 'an earlier step that holds one of its 13 replaced procedures (step D1 included) was re-run after step 67: run step 67 again (after step 66)'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

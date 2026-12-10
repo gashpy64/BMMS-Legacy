@@ -20,7 +20,8 @@ namespace BMMS.Master
         {
             // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
             // otherwise), so the page does not rely on PageAccess.xml alone
-            BMMS.Security.PageAccessModule.RequireRole("admin", "controller");
+            // Step RA2 (owner 2026-12-10): Controller only; the Admin and the protected system account are refused
+            BMMS.Security.PageAccessModule.RequireRole("controller");
 
             Common.InitSetup(className);
 
@@ -324,6 +325,8 @@ namespace BMMS.Master
         #region btnSave_Click
         protected void btnSave_Click(object sender, EventArgs e)
         {
+            // Step RA2: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("controller");
             if (PageValidation())
             {
                 MeetingMemberMgr myMeetingMemberMgr = new MeetingMemberMgr();
@@ -428,6 +431,8 @@ namespace BMMS.Master
         #region grvMeetingMember_RowCommand
         protected void grvMeetingMember_RowCommand(object sender, GridViewCommandEventArgs e)
         {
+            // Step RA2: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("controller");
             try
             {
                 if (e.CommandName == "EditRec")

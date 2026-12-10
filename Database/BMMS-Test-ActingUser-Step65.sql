@@ -35,6 +35,11 @@
    (yesterday), 65T (today), 65F (tomorrow), 65N (no date), agenda items by
    their Short Text.
 
+   With step 67 installed (ControllerMasters-Step67, step RA2) Meeting
+   Master, Meeting Member and Attendance are Controller only: the four
+   checks where the Admin or the system account saved there expect Reason 38
+   for them, and the Controller then does the same action (same rows).
+
    Result: one grid, one row per check. Status should be PASS for every row.
 
    It has no USE line: select the database in SSMS first (the test copy). It
@@ -206,6 +211,9 @@ DECLARE @D INT, @AD INT, @CT INT, @CTOFF INT, @MG INT, @US INT, @US2 INT, @MM IN
 DECLARE @MP INT, @MT INT, @MF INT, @MN INT, @MFin INT, @MDP INT, @MDT INT, @MDF INT, @MDN INT, @MMRow INT, @Min INT;
 DECLARE @IUS INT, @IUS2 INT, @IMA INT, @ICA INT, @IMR INT, @IP INT, @IN INT, @IT INT;
 DECLARE @Def NVARCHAR(MAX), @Bad VARCHAR(400), @Throws VARCHAR(400);
+-- Step 67 (ControllerMasters-Step67, step RA2): Meeting Master, Meeting Member and Attendance are Controller only;
+-- the Admin and the system account are refused there (Reason 38), and the Controller does the same action instead
+DECLARE @Step67 INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_AddEditMeeting')), '') LIKE '%ControllerMasters-Step67%' THEN 1 ELSE 0 END;
 
 IF (@Sys IS NULL OR @Desig IS NULL OR @SubjectTypeId IS NULL OR @rAdm IS NULL OR @rCtl IS NULL OR @rMgr IS NULL OR @rUsr IS NULL
     OR @rMgmt IS NULL OR @MemberType IS NULL)
@@ -479,8 +487,14 @@ BEGIN TRY
            'Result 0, Reason 8; unchanged | Result 0, Reason 8; unchanged | Result 0, Reason 38; unchanged | Result 0, Reason 38; unchanged', @Txt;
     EXEC #ZZ65_Call @Sql = @Sql, @Actor = @AD, @Out = @Out OUTPUT; SET @Txt = @Out;
     EXEC #ZZ65_Call @Sql = @Sql, @Actor = @Sys, @Out = @Out OUTPUT; SET @Txt = @Txt + ' | ' + @Out;
-    INSERT INTO @T SELECT 'Meeting Master, new meeting 65S: the Admin; the system account (Admin role, as the page allows)',
-           'Result 1, Reason 0; changed | Result 1, Reason 0; changed', @Txt;
+    IF (@Step67 = 1)
+    BEGIN
+        EXEC #ZZ65_Call @Sql = @Sql, @Actor = @CT, @Out = @Out OUTPUT; SET @Txt = @Txt + ' | ' + @Out;
+    END
+    INSERT INTO @T SELECT CASE WHEN @Step67 = 1 THEN 'Meeting Master, new meeting 65S: the Admin; the system account (refused since step 67); then the Controller'
+                               ELSE 'Meeting Master, new meeting 65S: the Admin; the system account (Admin role, as the page allows)' END,
+           CASE WHEN @Step67 = 1 THEN 'Result 0, Reason 38; unchanged | Result 0, Reason 38; unchanged | Result 1, Reason 0; changed'
+                ELSE 'Result 1, Reason 0; changed | Result 1, Reason 0; changed' END, @Txt;
 
     SET @Sql = N'EXEC #ZZ65_Meeting ''Update'', ' + CAST(@MP AS NVARCHAR(12)) + N', ''65P'', ' + CAST(@C AS NVARCHAR(12)) + N', '''
              + CONVERT(NVARCHAR(10), @Yesterday, 120) + N''', ''' + CONVERT(NVARCHAR(10), @Yesterday, 120) + N''', ' + CAST(@CT AS NVARCHAR(12));
@@ -511,8 +525,14 @@ BEGIN TRY
     EXEC #ZZ65_Call @Sql = @Sql, @Actor = @CTOFF, @Out = @Out OUTPUT; SET @Txt = @Txt + ' | ' + @Out;
     EXEC #ZZ65_Call @Sql = @Sql, @Actor = @US, @Out = @Out OUTPUT; SET @Txt = @Txt + ' | ' + @Out;
     EXEC #ZZ65_Call @Sql = @Sql, @Actor = @AD, @Out = @Out OUTPUT; SET @Txt = @Txt + ' | ' + @Out;
-    INSERT INTO @T SELECT 'Meeting Master, Delete of 65DF (tomorrow): no user, inactive Controller, User; then the Admin',
-           'Result 0, Reason 8; unchanged | Result 0, Reason 8; unchanged | Result 0, Reason 38; unchanged | Result 1, Reason 0; changed', @Txt;
+    IF (@Step67 = 1)
+    BEGIN
+        EXEC #ZZ65_Call @Sql = @Sql, @Actor = @CT, @Out = @Out OUTPUT; SET @Txt = @Txt + ' | ' + @Out;
+    END
+    INSERT INTO @T SELECT CASE WHEN @Step67 = 1 THEN 'Meeting Master, Delete of 65DF (tomorrow): no user, inactive Controller, User; the Admin (refused since step 67); then the Controller'
+                               ELSE 'Meeting Master, Delete of 65DF (tomorrow): no user, inactive Controller, User; then the Admin' END,
+           'Result 0, Reason 8; unchanged | Result 0, Reason 8; unchanged | Result 0, Reason 38; unchanged | '
+           + CASE WHEN @Step67 = 1 THEN 'Result 0, Reason 38; unchanged | Result 1, Reason 0; changed' ELSE 'Result 1, Reason 0; changed' END, @Txt;
     SET @Sql = N'EXEC spr_DeleteMeetingByMeetingId @MeetingId = ' + CAST(@MDP AS NVARCHAR(12)) + N', @ActingUserId = ' + CAST(@CT AS NVARCHAR(12));
     EXEC #ZZ65_Call @Sql = @Sql, @Out = @Out OUTPUT; SET @Txt = @Out;
     SET @Sql = N'EXEC spr_DeleteMeetingByMeetingId @MeetingId = ' + CAST(@MDT AS NVARCHAR(12)) + N', @ActingUserId = ' + CAST(@CT AS NVARCHAR(12));
@@ -536,7 +556,14 @@ BEGIN TRY
              + N', @StatusId = 1, @CreatedOn = NULL, @CreatedBy = 0, @UpdatedOn = NULL, @UpdatedBy = ';
     EXEC #ZZ65_Call @Sql = @Sql, @Actor = @MG, @Out = @Out OUTPUT; SET @Txt = @Out;
     EXEC #ZZ65_Call @Sql = @Sql, @Actor = @AD, @Out = @Out OUTPUT; SET @Txt = @Txt + ' | ' + @Out;
-    INSERT INTO @T SELECT 'Meeting Member, edit the ZZ65 member of 65F: Manager; then the Admin', 'Result 0, Reason 38; unchanged | Result 1, Reason 0; changed', @Txt;
+    IF (@Step67 = 1)
+    BEGIN
+        EXEC #ZZ65_Call @Sql = @Sql, @Actor = @CT, @Out = @Out OUTPUT; SET @Txt = @Txt + ' | ' + @Out;
+    END
+    INSERT INTO @T SELECT CASE WHEN @Step67 = 1 THEN 'Meeting Member, edit the ZZ65 member of 65F: Manager; the Admin (refused since step 67); then the Controller'
+                               ELSE 'Meeting Member, edit the ZZ65 member of 65F: Manager; then the Admin' END,
+           'Result 0, Reason 38; unchanged | '
+           + CASE WHEN @Step67 = 1 THEN 'Result 0, Reason 38; unchanged | Result 1, Reason 0; changed' ELSE 'Result 1, Reason 0; changed' END, @Txt;
 
     SET @Sql = N'EXEC spr_DeleteMeetingMemberByMeetingMemberId @MeetingMemberId = ' + CAST(@MMRow AS NVARCHAR(12)) + N', @ActingUserId = ';
     EXEC #ZZ65_Call @Sql = @Sql, @Actor = 0, @Out = @Out OUTPUT; SET @Txt = @Out;
@@ -556,8 +583,14 @@ BEGIN TRY
     EXEC #ZZ65_Call @Sql = @Sql, @Actor = @MG, @Out = @Out OUTPUT; SET @Txt = @Out;
     UPDATE Meeting SET ChairmanNameId = @Mem WHERE MeetingId = @MT;
     EXEC #ZZ65_Call @Sql = @Sql, @Actor = @AD, @Out = @Out OUTPUT; SET @Txt = @Txt + ' | ' + @Out;
-    INSERT INTO @T SELECT 'Attendance, chairman of 65T: Manager (chairman not set, still not set); the Admin (same chairman, saved)',
-           'Result 0, Reason 38; unchanged | Result 1, Reason 0; unchanged', @Txt;
+    IF (@Step67 = 1)
+    BEGIN
+        EXEC #ZZ65_Call @Sql = @Sql, @Actor = @CT, @Out = @Out OUTPUT; SET @Txt = @Txt + ' | ' + @Out;
+    END
+    INSERT INTO @T SELECT CASE WHEN @Step67 = 1 THEN 'Attendance, chairman of 65T: Manager (chairman not set, still not set); the Admin (refused since step 67); the Controller (same chairman, saved)'
+                               ELSE 'Attendance, chairman of 65T: Manager (chairman not set, still not set); the Admin (same chairman, saved)' END,
+           'Result 0, Reason 38; unchanged | '
+           + CASE WHEN @Step67 = 1 THEN 'Result 0, Reason 38; unchanged | Result 1, Reason 0; unchanged' ELSE 'Result 1, Reason 0; unchanged' END, @Txt;
 
     SET @Sql = N'EXEC spr_UpdateAttendance @CommitteeId = ' + CAST(@C AS NVARCHAR(12)) + N', @MeetingId = ' + CAST(@MT AS NVARCHAR(12))
              + N', @MemberOf = ''M'', @MemberId = ' + CAST(@Mem AS NVARCHAR(12)) + N', @Attendance = ''P'', @UpdatedBy = ';

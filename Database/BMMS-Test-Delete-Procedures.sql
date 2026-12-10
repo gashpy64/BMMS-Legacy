@@ -46,7 +46,12 @@ BEGIN TRANSACTION;
 DECLARE @Step66 INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteCommitteeByCommitteeId')), '') LIKE '%MastersActingUser-Step66%' THEN 1 ELSE 0 END;
 DECLARE @Acting66 INT = (SELECT TOP 1 u.UserId FROM Users u JOIN Roles r ON r.RoleId = u.RoleId
                          WHERE r.RoleCode = 'admin' AND u.AccountStatus = 1 ORDER BY u.UserId);
-PRINT '  Step 66 installed: ' + CAST(@Step66 AS VARCHAR) + ' (1: the deletes get @ActingUserId = ' + ISNULL(CAST(@Acting66 AS VARCHAR), 'none') + ')';
+-- Step 67 (ControllerMasters-Step67, step RA2): the Committee and Committee Member deletes are Controller only
+DECLARE @Acting67 INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteCommitteeByCommitteeId')), '') LIKE '%ControllerMasters-Step67%'
+                             THEN (SELECT TOP 1 u.UserId FROM Users u JOIN Roles r ON r.RoleId = u.RoleId
+                                   WHERE r.RoleCode = 'controller' AND u.AccountStatus = 1 AND u.IsSystem = 0 ORDER BY u.UserId)
+                             ELSE @Acting66 END;
+PRINT '  Step 66 installed: ' + CAST(@Step66 AS VARCHAR) + ' (1: the deletes get @ActingUserId = ' + ISNULL(CAST(@Acting66 AS VARCHAR), 'none') + '; the Committee and Committee Member deletes ' + ISNULL(CAST(@Acting67 AS VARCHAR), 'none') + ', a Controller with step 67)';
 
 -------------------------------------------------------------------------------
 PRINT '=== 1. Committee ===';
@@ -62,7 +67,7 @@ IF @RefCommitteeId IS NOT NULL
 BEGIN
     PRINT '  Referenced CommitteeId = ' + CAST(@RefCommitteeId AS VARCHAR) + ' (expect Result = 0):';
     IF (@Step66 = 1)
-        EXEC spr_DeleteCommitteeByCommitteeId @CommitteeId = @RefCommitteeId, @ActingUserId = @Acting66;
+        EXEC spr_DeleteCommitteeByCommitteeId @CommitteeId = @RefCommitteeId, @ActingUserId = @Acting67;
     ELSE
         EXEC spr_DeleteCommitteeByCommitteeId @CommitteeId = @RefCommitteeId;
 END
@@ -72,7 +77,7 @@ IF @UnrefCommitteeId IS NOT NULL
 BEGIN
     PRINT '  Unreferenced CommitteeId = ' + CAST(@UnrefCommitteeId AS VARCHAR) + ' (expect Result = 1):';
     IF (@Step66 = 1)
-        EXEC spr_DeleteCommitteeByCommitteeId @CommitteeId = @UnrefCommitteeId, @ActingUserId = @Acting66;
+        EXEC spr_DeleteCommitteeByCommitteeId @CommitteeId = @UnrefCommitteeId, @ActingUserId = @Acting67;
     ELSE
         EXEC spr_DeleteCommitteeByCommitteeId @CommitteeId = @UnrefCommitteeId;
     PRINT '  Row count after (expect 0):';
@@ -97,7 +102,7 @@ IF @RefCommitteeMemberId IS NOT NULL
 BEGIN
     PRINT '  Referenced CommitteeMemberId = ' + CAST(@RefCommitteeMemberId AS VARCHAR) + ' (expect Result = 0):';
     IF (@Step66 = 1)
-        EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = @RefCommitteeMemberId, @ActingUserId = @Acting66;
+        EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = @RefCommitteeMemberId, @ActingUserId = @Acting67;
     ELSE
         EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = @RefCommitteeMemberId;
 END
@@ -107,7 +112,7 @@ IF @UnrefCommitteeMemberId IS NOT NULL
 BEGIN
     PRINT '  Unreferenced CommitteeMemberId = ' + CAST(@UnrefCommitteeMemberId AS VARCHAR) + ' (expect Result = 1):';
     IF (@Step66 = 1)
-        EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = @UnrefCommitteeMemberId, @ActingUserId = @Acting66;
+        EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = @UnrefCommitteeMemberId, @ActingUserId = @Acting67;
     ELSE
         EXEC spr_DeleteCommitteeMemberByCommitteeMemberId @CommitteeMemberId = @UnrefCommitteeMemberId;
     PRINT '  Row count after (expect 0):';

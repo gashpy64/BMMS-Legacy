@@ -55,7 +55,8 @@
 <!--A good location would be the end of the page (right above "</BODY>")-->
 <!--Top Drop Down Menu 1 HTML-->
 <ul id="ddsubmenu1" class="ddsubmenustyle">
-    <%-- Step RA1a: the code and user masters are for Admin only; the Controller keeps the committee and meeting masters --%>
+    <%-- Step RA1a: the code and user masters are for Admin only. Step RA2: the committee and meeting masters are for the
+         Controller only, so the Admin's Master menu has the six setup masters --%>
     <%if (Session["RoleCode"].ToString() == "admin")
       { %>
     <li><a href="../Master/Department.aspx">Department Master</a></li>
@@ -66,12 +67,16 @@
     <li><a href="../Master/User.aspx">User Master</a></li>
     <%
         } %>
+    <%if (Session["RoleCode"].ToString() == "controller")
+      { %>
     <li><a href="../Master/Member.aspx">Member Master</a></li>
     <li><a href="../Master/Committee.aspx">Committee Master</a></li>
     <li><a href="../Master/CommitteeMember.aspx">Committee Member Tag / UnTag</a></li>
     <li><a href="../Master/Meeting.aspx">Meeting Master</a></li>
     <li><a href="../Master/MeetingMember.aspx">Meeting - Member Tag / UnTag</a></li>
     <li><a href="../Master/Attendance.aspx">Attendance</a></li>
+    <%
+        } %>
 </ul>
 <!--Top Drop Down Menu 2 HTML-->
 <ul id="ddsubmenu2" class="ddsubmenustyle">

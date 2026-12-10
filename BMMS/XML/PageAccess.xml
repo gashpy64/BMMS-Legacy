@@ -45,13 +45,13 @@
     <page path="Master/BackupDatabase.aspx" roles="admin"/>
     <page path="Report/AuditTrail.aspx" roles="admin"/>
 
-    <!-- admin and controller: the committee and meeting masters -->
-    <page path="Master/Member.aspx" roles="admin,controller"/>
-    <page path="Master/Committee.aspx" roles="admin,controller"/>
-    <page path="Master/CommitteeMember.aspx" roles="admin,controller"/>
-    <page path="Master/Meeting.aspx" roles="admin,controller"/>
-    <page path="Master/MeetingMember.aspx" roles="admin,controller"/>
-    <page path="Master/Attendance.aspx" roles="admin,controller"/>
+    <!-- controller only since step RA2 (owner 2026-12-10): the committee and meeting masters -->
+    <page path="Master/Member.aspx" roles="controller"/>
+    <page path="Master/Committee.aspx" roles="controller"/>
+    <page path="Master/CommitteeMember.aspx" roles="controller"/>
+    <page path="Master/Meeting.aspx" roles="controller"/>
+    <page path="Master/MeetingMember.aspx" roles="controller"/>
+    <page path="Master/Attendance.aspx" roles="controller"/>
 
     <!-- Step GM1a: the Governance Matrix and the governance change log, read only (also checked in the page) -->
     <page path="Report/GovernanceMatrix.aspx" roles="admin,controller"/>
