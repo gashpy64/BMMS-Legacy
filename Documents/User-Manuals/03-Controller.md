@@ -1178,6 +1178,9 @@ Fields and buttons:
 
 - In the card "Meeting": "Committee Name" and "Meeting No", both drop-downs with a star (*). Meeting No lists the meetings of the
   committee you chose. When you choose a meeting, the two lists and the buttons appear.
+- "Meeting Date": the date of the meeting you chose, for example 17-Nov-2026, shown only (or "Not set" if the meeting
+  has no date). It is empty until you choose a meeting, and it clears when you choose another committee or "- Select -"
+  in Meeting No. It stays as it is after Update, whether the attendance was saved or not.
 - "Chairman Name" (*): a drop-down ("-Select-", then the committee members). It is empty until you choose a
   meeting. The chairman saved before is shown.
 - The cards "Committee Members" and "Meeting Members": two lists with the columns Select, Member Name, Designation Name and

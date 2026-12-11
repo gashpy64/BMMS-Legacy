@@ -37,6 +37,15 @@
                         </asp:DropDownList>
                     </div>
                 </div>
+                <%-- Step AT1: the date of the chosen meeting, shown only (set by the code, never read back).
+                     .wb-field-check makes the field as high as an input, so the text lines up with its caption --%>
+                <div class="wb-row">
+                    <div class="wb-label">
+                        Meeting Date</div>
+                    <div class="wb-field wb-field-check">
+                        <asp:Label ID="lblMeetingDate" runat="server"></asp:Label>
+                    </div>
+                </div>
                 <div class="wb-row">
                     <label class="wb-label" for="ctl00_ContentPlaceHolder1_ddlChairmanName">
                         Chairman Name <span class="wb-req">*</span></label>

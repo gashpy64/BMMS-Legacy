@@ -76,6 +76,7 @@ namespace BMMS.Master
                 MsgHide();
                 pnlAttendance.Visible = false;
                 ddlChairmanName.Items.Clear();
+                ClearMeetingDate();   // step AT1: Meeting No is back at "- Select -"
 
                 int _intCommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
                 DataTable dtMeeting = new DataTable();
@@ -108,10 +109,13 @@ namespace BMMS.Master
 
                 pnlAttendance.Visible = false;
                 ddlChairmanName.Items.Clear();
+                ClearMeetingDate();
 
                 if (MeetingId != 0 && CommitteeId != 0)
                 {
                     pnlAttendance.Visible = true;
+
+                    ShowMeetingDate(MeetingId);
 
                     DataTable dtCommitteeMember = CommitteeMemberMgr.GetCommitteeMemberByCommitteeId(CommitteeId, MeetingId);
 
@@ -190,6 +194,32 @@ namespace BMMS.Master
             {
 
             }
+        }
+        #endregion
+
+        #region ShowMeetingDate
+        // Step AT1: the saved date of the meeting (spr_GetMeetingByMeetingId), dd-MMM-yyyy as on Meeting Master; "Not set"
+        // when the meeting has no date. Shown only: no rule of the page reads it. Kept in the label's ViewState over
+        // Update, so it stays as shown after a save or a refusal.
+        private const string MeetingDateNotSet = "Not set";
+
+        private void ShowMeetingDate(int MeetingId)
+        {
+            DataTable dtMeetingRow = MeetingMgr.GetMeetingByMeetingId(MeetingId);
+            string text = dtMeetingRow.Rows.Count > 0 ? FormatDate(dtMeetingRow.Rows[0]["MeetingDate"]) : string.Empty;
+
+            lblMeetingDate.Text = HttpUtility.HtmlEncode(text == string.Empty ? MeetingDateNotSet : text);
+        }
+
+        private void ClearMeetingDate()
+        {
+            lblMeetingDate.Text = string.Empty;
+        }
+
+        // dd-MMM-yyyy, or empty when there is no date (the same as FormatDate of Meeting.aspx.cs)
+        private static string FormatDate(object value)
+        {
+            return value == null || value == DBNull.Value ? string.Empty : Convert.ToDateTime(value).ToString("dd-MMM-yyyy");
         }
         #endregion
 
