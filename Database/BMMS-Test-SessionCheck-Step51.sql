@@ -15,8 +15,10 @@
 
    Part 1 reads only: the marker, the one parameter, the columns of the
    result (no Password, no EmailId), no feature above compatibility level
-   100, and that every database user who can run spr_GetUserStatusByUserId
-   (step 14; the application login among them) can run the new procedure.
+   100, and that every database user who can run the sign-in read
+   spr_GetUserByLoginName (the application login among them; before step 70
+   the anchor was step 14's spr_GetUserStatusByUserId) can run the new
+   procedure.
 
    Part 2, inside ONE transaction that is rolled back (made-up data ZZ51:
    three departments, an Admin inserted directly, a Manager written through
@@ -159,8 +161,10 @@ SELECT 'No feature above compatibility level 100 in the text (THROW, TRY_CONVERT
              WHERE OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetUserAccessState')) LIKE w.Pattern) AS VARCHAR(4));
 GO
 
--- Every database user who can run step 14's spr_GetUserStatusByUserId (the application login among them) can run the new
--- procedure. Asked of the server as that user (EXECUTE AS USER), so a schema grant counts.
+-- Every database user who can run the sign-in read spr_GetUserByLoginName (the application login among them) can run the
+-- new procedure. Asked of the server as that user (EXECUTE AS USER), so a schema grant counts. AppRights-Step70 (step AR1):
+-- the anchor was step 14's spr_GetUserStatusByUserId, which step 70 denies to bmms_app (no page calls it); every session
+-- starts with spr_GetUserByLoginName, so a user that can sign in must also pass the session check.
 DECLARE @Name SYSNAME, @Can INT, @Users INT = 0, @Cannot INT = 0, @Names VARCHAR(500) = '';
 DECLARE UserCursor CURSOR LOCAL FAST_FORWARD FOR
     SELECT dp.name FROM sys.database_principals dp
@@ -171,7 +175,7 @@ WHILE (@@FETCH_STATUS = 0)
 BEGIN
     BEGIN TRY
         EXECUTE AS USER = @Name;
-        SET @Can = CASE WHEN HAS_PERMS_BY_NAME('dbo.spr_GetUserStatusByUserId', 'OBJECT', 'EXECUTE') = 1 THEN
+        SET @Can = CASE WHEN HAS_PERMS_BY_NAME('dbo.spr_GetUserByLoginName', 'OBJECT', 'EXECUTE') = 1 THEN
                         HAS_PERMS_BY_NAME('dbo.spr_GetUserAccessState', 'OBJECT', 'EXECUTE') ELSE -1 END;
         REVERT;
         IF (@Can >= 0) SET @Users = @Users + 1;
@@ -191,7 +195,7 @@ CLOSE UserCursor;
 DEALLOCATE UserCursor;
 
 INSERT INTO #T
-SELECT 'Every database user who can run spr_GetUserStatusByUserId can run spr_GetUserAccessState (users counted: '
+SELECT 'Every database user who can run spr_GetUserByLoginName (sign-in) can run spr_GetUserAccessState (users counted: '
        + CAST(@Users AS VARCHAR(4)) + ')', '0', CAST(@Cannot AS VARCHAR(4)) + @Names;
 GO
 

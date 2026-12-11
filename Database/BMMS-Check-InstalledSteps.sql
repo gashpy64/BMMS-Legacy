@@ -321,6 +321,13 @@
    text, with the Admin allowed again: step 67 reads Partly (Missing when
    all 13 lost the marker); run step 67 again (after step 66). After
    BMMS-Rollback-ControllerMasters-Step67.sql it reads Missing.
+   Step 70 (step AR1) changes no procedure: it is checked by the rights of
+   the application's database user bmms_app themselves (4 markers: the
+   database extended property BMMS-Step70; bmms_app not in db_datareader;
+   not in db_datawriter; EXECUTE on schema dbo and DENY EXECUTE on the 26
+   no-caller procedures). A role given back or a DENY removed by hand reads
+   Partly; a missing bmms_app user reads Missing. After
+   BMMS-Rollback-AppRights-Step70.sql it reads Missing.
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -859,6 +866,47 @@ FROM (VALUES ('spr_GenerateSubjectNoByMeetingId'), ('spr_UpdateAlertByMeetingId'
              ('spr_UpdateAlertByUserId'), ('spr_RemoveAlertForUser'), ('spr_SaveSendMail'), ('spr_GetAuditTrailMasterByUserId'),
              ('spr_GetAlertMailId'), ('spr_GetAgendaCreationMailId'), ('spr_GetAgendaUpdateMailId')) o(Name);
 
+-- 70. BMMS-Fix-AppRights-Step70.sql, installed after step 69 (no procedure changed: the rights of bmms_app are checked)
+DECLARE @App70 INT = DATABASE_PRINCIPAL_ID(N'bmms_app');
+-- The 7 SSMS diagram procedures count where they exist: a copy made by BACPAC (SSMS "Deploy Database to Microsoft Azure
+-- SQL Database") has none of them; the other 19 must all be there and denied.
+DECLARE @L70 TABLE (Name SYSNAME PRIMARY KEY);
+INSERT INTO @L70 VALUES ('GetCommitteeMemberByMeetingId'), ('sp_alterdiagram'), ('sp_creatediagram'), ('sp_dropdiagram'),
+    ('sp_helpdiagramdefinition'), ('sp_helpdiagrams'), ('sp_renamediagram'), ('sp_upgraddiagrams'),
+    ('spr_GetActionItemByActionItemIdUserId'), ('spr_GetActionItemByMeetingIdDeptId'), ('spr_GetActionItemByUserId'),
+    ('spr_GetAlertByUserId'), ('spr_GetFollowupReportForManagement'), ('spr_GetMgrControllerByDeptId'), ('spr_GetMinutesReport'),
+    ('spr_GetScheduleMeet'), ('spr_GetUserStatusByUserId'), ('spr_LockUserByUserId'), ('spr_RerouteWaitingAgendas'),
+    ('spr_UpdateActionItem'), ('spr_UpdateActionItemByUserId'), ('spr_UpdateAlertByAlertUserId'), ('spr_UpdateSubjectNoByAgendaId'),
+    ('spr_GetAgendaApprovedByMeetingId'), ('spr_GetAgendaBySubjectNo'), ('spr_GetMinutesByMeetingNoFromTo');
+DELETE FROM @L70 WHERE Name LIKE 'sp[_]%diagram%' AND OBJECT_ID('dbo.' + QUOTENAME(Name), 'P') IS NULL;
+DECLARE @Want70 INT = (SELECT COUNT(*) FROM @L70);
+DECLARE @Deny70 INT = (SELECT COUNT(*)
+                       FROM @L70 l
+                       JOIN sys.database_permissions p ON p.class = 1 AND p.major_id = OBJECT_ID('dbo.' + QUOTENAME(l.Name), 'P') AND p.minor_id = 0
+                       WHERE p.grantee_principal_id = @App70 AND p.permission_name = 'EXECUTE' AND p.state = 'D');
+-- Nothing else that reaches tables: no role but db_backupoperator, no grant but CONNECT, EXECUTE on schema dbo and EXECUTE on
+-- spr_GetDashboardApprovals (step 44), and no data right of public on the database, the schema dbo or an object in it
+DECLARE @Wider70 INT = CASE WHEN EXISTS (SELECT 1 FROM sys.database_role_members m JOIN sys.database_principals r ON r.principal_id = m.role_principal_id
+                                         WHERE m.member_principal_id = @App70 AND r.name <> N'db_backupoperator')
+                              OR EXISTS (SELECT 1 FROM sys.database_permissions p
+                                         WHERE p.grantee_principal_id = @App70 AND p.state IN ('G', 'W')
+                                           AND NOT (p.class = 0 AND p.permission_name = 'CONNECT')
+                                           AND NOT (p.class = 3 AND p.major_id = SCHEMA_ID('dbo') AND p.permission_name = 'EXECUTE')
+                                           AND NOT (p.class = 1 AND p.minor_id = 0 AND p.major_id = ISNULL(OBJECT_ID('dbo.spr_GetDashboardApprovals', 'P'), -1) AND p.permission_name = 'EXECUTE'))
+                              OR EXISTS (SELECT 1 FROM sys.database_permissions p WHERE p.grantee_principal_id = 0 AND p.state IN ('G', 'W')
+                                           AND p.permission_name IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'ALTER', 'CONTROL', 'TAKE OWNERSHIP', 'REFERENCES')
+                                           AND (p.class = 0 OR (p.class = 3 AND p.major_id = SCHEMA_ID('dbo'))
+                                                OR (p.class = 1 AND OBJECT_SCHEMA_NAME(p.major_id) = 'dbo' AND OBJECTPROPERTY(p.major_id, 'IsMSShipped') = 0)))
+                            THEN 1 ELSE 0 END;
+INSERT INTO @M VALUES
+(70, 'marker: database extended property BMMS-Step70 = AppRights-Step70',
+     CASE WHEN EXISTS (SELECT 1 FROM sys.extended_properties WHERE class = 0 AND name = N'BMMS-Step70' AND CAST(value AS NVARCHAR(100)) = N'AppRights-Step70') THEN 1 ELSE 0 END),
+(70, 'bmms_app exists and is not in db_datareader', CASE WHEN @App70 IS NOT NULL AND IS_ROLEMEMBER(N'db_datareader', N'bmms_app') = 0 THEN 1 ELSE 0 END),
+(70, 'bmms_app exists and is not in db_datawriter', CASE WHEN @App70 IS NOT NULL AND IS_ROLEMEMBER(N'db_datawriter', N'bmms_app') = 0 THEN 1 ELSE 0 END),
+(70, 'bmms_app: EXECUTE on schema dbo, DENY on the no-caller procedures (' + CAST(@Deny70 AS VARCHAR(4)) + ' of ' + CAST(@Want70 AS VARCHAR(4)) + ' DENY), nothing else that reaches tables',
+     CASE WHEN @Deny70 = @Want70 AND @Want70 >= 19 AND @Wider70 = 0 AND EXISTS (SELECT 1 FROM sys.database_permissions WHERE grantee_principal_id = @App70 AND class = 3
+                                        AND major_id = SCHEMA_ID('dbo') AND permission_name = 'EXECUTE' AND state IN ('G', 'W')) THEN 1 ELSE 0 END);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -929,6 +977,7 @@ INSERT INTO @Steps VALUES
 (67, 'BMMS-Fix-ControllerMasters-Step67.sql', 'an earlier step that holds one of its 13 replaced procedures (step D1 included) was re-run after step 67: run step 67 again (after step 66)'),
 (68, 'BMMS-Fix-MastersInUse-Step68.sql', 'no earlier script holds its 9 procedures: one was changed by hand, or the rollback stopped half way: run step 68 again (after step 67)'),
 (69, 'BMMS-Fix-ProcedureSweep-Step69.sql', 'step 43 or 53 (or an older script of the three mail procedures) was re-run after step 69 and put back an old text: run step 69 again (after step 68)'),
+(70, 'BMMS-Fix-AppRights-Step70.sql', 'a role or grant was given to bmms_app, a DENY was removed by hand, or the marker is missing: run step 70 again (after step 69); it names what to take away first'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

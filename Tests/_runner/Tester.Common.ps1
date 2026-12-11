@@ -26,6 +26,16 @@ New-Variable -Name QaBaseUrl      -Value 'http://localhost:18573'    -Option Con
 New-Variable -Name QaBaselineFile -Value 'BMMS_Quality_baseline.bak' -Option Constant
 # Step UN6b (owner, 2026-11-12): below this much available memory the preflight warns (the run still goes on)
 New-Variable -Name QaMemoryWarnMB -Value 1500                        -Option Constant
+# Step AR1 (database step 70): the 26 procedures no page calls. Once step 70 is installed (its marker, the database
+# extended property BMMS-Step70) bmms_app, and bmms_site with it, is denied EXECUTE on exactly these. The same list as
+# Database\BMMS-Fix-AppRights-Step70.sql; a step that changes one changes both.
+New-Variable -Name QaDeniedProcedures -Option Constant -Value @(
+    'GetCommitteeMemberByMeetingId', 'sp_alterdiagram', 'sp_creatediagram', 'sp_dropdiagram', 'sp_helpdiagramdefinition',
+    'sp_helpdiagrams', 'sp_renamediagram', 'sp_upgraddiagrams', 'spr_GetActionItemByActionItemIdUserId',
+    'spr_GetActionItemByMeetingIdDeptId', 'spr_GetActionItemByUserId', 'spr_GetAlertByUserId', 'spr_GetFollowupReportForManagement',
+    'spr_GetMgrControllerByDeptId', 'spr_GetMinutesReport', 'spr_GetScheduleMeet', 'spr_GetUserStatusByUserId', 'spr_LockUserByUserId',
+    'spr_RerouteWaitingAgendas', 'spr_UpdateActionItem', 'spr_UpdateActionItemByUserId', 'spr_UpdateAlertByAlertUserId',
+    'spr_UpdateSubjectNoByAgendaId', 'spr_GetAgendaApprovedByMeetingId', 'spr_GetAgendaBySubjectNo', 'spr_GetMinutesByMeetingNoFromTo')
 
 $QaRepo        = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $QaTests       = Join-Path $QaRepo 'Tests'
@@ -205,11 +215,16 @@ function Assert-QaDatabase([ValidateSet('Windows', 'Tester')][string]$As) {
 #     VIEW ANY DATABASE (what every login has through public), however it was given: directly, to
 #     public or through a role (fn_my_permissions); or has any permission granted to the login
 #     itself other than CONNECT SQL on the server (sys.server_permissions);
-#   - bmms_site only: is in BMMS_Quality anything but a member of exactly db_backupoperator,
-#     db_datareader and db_datawriter (the roles of the application login bmms_app).
+#   - bmms_site only (step AR1): holds in BMMS_Quality anything but the set of the application login
+#     bmms_app by the steps installed there. While the step 70 marker is missing (read as bmms_tester):
+#     exactly db_backupoperator, db_datareader and db_datawriter, CONNECT and EXECUTE on schema dbo.
+#     Once it is there: exactly db_backupoperator, CONNECT, EXECUTE on schema dbo and DENY EXECUTE on
+#     the 26 procedures of $QaDeniedProcedures. Read twice: as bmms_site itself (its roles, and in
+#     effect: no table right, none of the 26) and as bmms_tester (its rows in sys.database_permissions,
+#     exactly). Anything wider, or different, refuses.
 # Every answer line must be there with the expected value: a missing line refuses too.
 New-Variable -Name QaAllowedServerPermissions -Value @('CONNECT SQL', 'VIEW ANY DATABASE') -Option Constant
-function Assert-QaLoginReach([ValidateSet('Tester', 'Site')][string]$As) {
+function Assert-QaLoginReach([ValidateSet('Tester', 'Site')][string]$As, [bool]$Step70 = $false) {
     $login = $(if ($As -eq 'Site') { $QaSiteLogin } else { $QaTesterLogin })
     $q = "SET NOCOUNT ON; " +
          "SELECT 'self|' + SUSER_SNAME(); " +
@@ -220,7 +235,11 @@ function Assert-QaLoginReach([ValidateSet('Tester', 'Site')][string]$As) {
          "SELECT 'eff|' + permission_name FROM fn_my_permissions(NULL, 'SERVER'); " +
          "SELECT 'own|' + class_desc + ':' + permission_name + ':' + state_desc FROM sys.server_permissions WHERE grantee_principal_id = SUSER_ID(); " +
          "SELECT 'dbuser|' + USER_NAME(); " +
-         "SELECT 'dbrole|' + r.name FROM sys.database_role_members m JOIN sys.database_principals r ON r.principal_id = m.role_principal_id WHERE m.member_principal_id = DATABASE_PRINCIPAL_ID() ORDER BY r.name;"
+         "SELECT 'dbrole|' + r.name FROM sys.database_role_members m JOIN sys.database_principals r ON r.principal_id = m.role_principal_id WHERE m.member_principal_id = DATABASE_PRINCIPAL_ID() ORDER BY r.name; " +
+         # Step AR1: in effect, as the login itself: a table right (SELECT, INSERT on Users), EXECUTE on schema dbo, and how many of the 26 it may run
+         "SELECT 'tbl|' + CAST(ISNULL(HAS_PERMS_BY_NAME(N'dbo.Users', 'OBJECT', 'SELECT'), 0) + ISNULL(HAS_PERMS_BY_NAME(N'dbo.Users', 'OBJECT', 'INSERT'), 0) AS varchar(5)); " +
+         "SELECT 'sch|' + CAST(ISNULL(HAS_PERMS_BY_NAME(N'dbo', 'SCHEMA', 'EXECUTE'), 0) AS varchar(5)); " +
+         "SELECT 'run26|' + CAST(COUNT(*) AS varchar(5)) FROM (VALUES " + (($QaDeniedProcedures | ForEach-Object { "('$_')" }) -join ', ') + ") l(n) WHERE ISNULL(HAS_PERMS_BY_NAME(N'dbo.' + QUOTENAME(l.n), 'OBJECT', 'EXECUTE'), 0) = 1;"
     $r = Invoke-QaSqlcmd -As $As -NoHeader -Query $q -NoThrow
     if ($r.ExitCode -ne 0) { Stop-Qa "$login could not sign in to $QaDatabase or could not be checked. Nothing was done; run Setup-Quality.ps1 again or tell Claude." }
     function One([string]$key) { @($r.Lines | Where-Object { $_ -match "^$key\|" } | ForEach-Object { ($_ -split '\|', 2)[1].Trim() }) }
@@ -239,11 +258,63 @@ function Assert-QaLoginReach([ValidateSet('Tester', 'Site')][string]$As) {
     if ($ownExtra.Count -gt 0) { Stop-Qa "$login was given '$($ownExtra -join ', ')' on the server besides CONNECT SQL. It must have nothing else. Nothing was done; tell Claude." }
     if ($As -eq 'Site') {
         if ($dbuser.Count -ne 1 -or $dbuser[0] -cne $QaSiteLogin) { Stop-Qa "$login is not the plain user $QaSiteLogin in $QaDatabase. Nothing was done; tell Claude." }
-        if ($dbroles -cne 'db_backupoperator,db_datareader,db_datawriter') { Stop-Qa "$login has the roles '$dbroles' in $QaDatabase, not exactly db_backupoperator, db_datareader, db_datawriter. Nothing was done; tell Claude." }
+        # Step AR1: the set follows the step 70 marker (old set before it, the new set once it is there)
+        $wantRoles = $(if ($Step70) { 'db_backupoperator' } else { 'db_backupoperator,db_datareader,db_datawriter' })
+        $wantTbl = $(if ($Step70) { '0' } else { '2' }); $wantRun = $(if ($Step70) { '0' } else { "$($QaDeniedProcedures.Count)" })
+        $tbl = @(One 'tbl'); $sch = @(One 'sch'); $run = @(One 'run26')
+        if ($dbroles -cne $wantRoles) { Stop-Qa "$login has the roles '$dbroles' in $QaDatabase, not exactly $($wantRoles -replace ',', ', ') (step 70 $(if ($Step70) { 'installed' } else { 'not installed' })). Nothing was done; tell Claude." }
+        if ($tbl.Count -ne 1 -or $tbl[0] -cne $wantTbl) { Stop-Qa "$login has $(if ($tbl.Count) { $tbl[0] } else { 'an unknown number of' }) of SELECT and INSERT on dbo.Users in effect, not $wantTbl (step 70 $(if ($Step70) { 'installed' } else { 'not installed' })). Nothing was done; tell Claude." }
+        if ($sch.Count -ne 1 -or $sch[0] -cne '1') { Stop-Qa "$login has no EXECUTE on schema dbo in effect. Nothing was done; run Setup-Quality.ps1 again or tell Claude." }
+        if ($run.Count -ne 1 -or $run[0] -cne $wantRun) { Stop-Qa "$login may run $(if ($run.Count) { $run[0] } else { 'an unknown number' }) of the $($QaDeniedProcedures.Count) no-caller procedures, not $wantRun (step 70 $(if ($Step70) { 'installed' } else { 'not installed' })). Nothing was done; tell Claude." }
     }
     elseif ($dbuser.Count -ne 1 -or $dbuser[0] -cne 'dbo') { Stop-Qa "$login is not the owner of $QaDatabase. Nothing was done; run Setup-Quality.ps1 again or tell Claude." }
 }
-function Assert-QaLoginsReach { Assert-QaLoginReach -As Tester; Assert-QaLoginReach -As Site }
+# Step AR1: is the step 70 marker (database extended property BMMS-Step70 = AppRights-Step70) in BMMS_Quality?
+function Test-QaStep70Installed([ValidateSet('Windows', 'Tester')][string]$As) {
+    $r = Invoke-QaSqlcmd -As $As -NoHeader -Query "SET NOCOUNT ON; SELECT 'step70|' + CASE WHEN EXISTS (SELECT 1 FROM sys.extended_properties WHERE class = 0 AND name = N'BMMS-Step70' AND CAST(value AS nvarchar(100)) = N'AppRights-Step70') THEN 'yes' ELSE 'no' END;"
+    $a = @($r.Lines | Where-Object { $_ -match '^step70\|' } | ForEach-Object { ($_ -split '\|', 2)[1].Trim() })
+    if ($a.Count -ne 1 -or $a[0] -notin @('yes', 'no')) { Stop-Qa "The step 70 marker of $QaDatabase could not be read. Nothing was done; tell Claude." }
+    return ($a[0] -ceq 'yes')
+}
+
+# Step AR1: the database rights of bmms_site, read as bmms_tester (the owner), row by row. Exactly the set of the
+# application login by the steps installed: before step 70 the three roles, CONNECT and EXECUTE on schema dbo; once
+# step 70 is there db_backupoperator, CONNECT, EXECUTE on schema dbo and DENY EXECUTE on the 26. Anything else refuses.
+function Get-QaSiteRightsLines([ValidateSet('Windows', 'Tester')][string]$As, [string]$User) {
+    $q = "SET NOCOUNT ON; " +
+         "SELECT 'r|' + r.name FROM sys.database_role_members m JOIN sys.database_principals r ON r.principal_id = m.role_principal_id WHERE m.member_principal_id = DATABASE_PRINCIPAL_ID(N'$User') ORDER BY r.name; " +
+         "SELECT 'p|' + p.state_desc + ':' + p.permission_name + ':' + p.class_desc + ':' + CASE p.class WHEN 1 THEN ISNULL(OBJECT_SCHEMA_NAME(p.major_id) + '.' + OBJECT_NAME(p.major_id), '?') WHEN 3 THEN ISNULL(SCHEMA_NAME(p.major_id), '?') ELSE '' END + CASE WHEN p.minor_id <> 0 THEN ':column' ELSE '' END " +
+         "FROM sys.database_permissions p WHERE p.grantee_principal_id = DATABASE_PRINCIPAL_ID(N'$User');"
+    $r = Invoke-QaSqlcmd -As $As -NoHeader -Query $q
+    return [pscustomobject]@{
+        Roles = (@($r.Lines | Where-Object { $_ -match '^r\|' } | ForEach-Object { ($_ -split '\|', 2)[1].Trim() }) -join ',')
+        Perms = @($r.Lines | Where-Object { $_ -match '^p\|' } | ForEach-Object { ($_ -split '\|', 2)[1].Trim() } | Sort-Object)
+    }
+}
+function Get-QaExpectedSiteRights([bool]$Step70) {
+    $perms = @('GRANT:CONNECT:DATABASE:', 'GRANT:EXECUTE:SCHEMA:dbo')
+    if ($Step70) { $perms += @($QaDeniedProcedures | ForEach-Object { "DENY:EXECUTE:OBJECT_OR_COLUMN:dbo.$_" }) }
+    return [pscustomobject]@{
+        Roles = $(if ($Step70) { 'db_backupoperator' } else { 'db_backupoperator,db_datareader,db_datawriter' })
+        Perms = @($perms | Sort-Object)
+    }
+}
+function Assert-QaSiteRights([bool]$Step70) {
+    $have = Get-QaSiteRightsLines -As Tester -User $QaSiteLogin
+    $want = Get-QaExpectedSiteRights $Step70
+    $state = $(if ($Step70) { 'installed' } else { 'not installed' })
+    if ($have.Roles -cne $want.Roles) { Stop-Qa "$QaSiteLogin has the roles '$($have.Roles)' in $QaDatabase, not exactly $($want.Roles -replace ',', ', ') (step 70 $state). Nothing was done; tell Claude." }
+    $extra = @($have.Perms | Where-Object { $_ -cnotin $want.Perms }); $missing = @($want.Perms | Where-Object { $_ -cnotin $have.Perms })
+    if ($extra.Count -gt 0) { Stop-Qa "$QaSiteLogin holds '$($extra -join ', ')' in $QaDatabase besides the expected set (step 70 $state). Nothing was done; tell Claude." }
+    if ($missing.Count -gt 0) { Stop-Qa "$QaSiteLogin lacks '$($missing -join ', ')' in $QaDatabase (step 70 $state). Nothing was done; run Setup-Quality.ps1 again or tell Claude." }
+}
+
+function Assert-QaLoginsReach {
+    Assert-QaLoginReach -As Tester
+    $step70 = Test-QaStep70Installed -As Tester
+    Assert-QaLoginReach -As Site -Step70 $step70
+    Assert-QaSiteRights $step70
+}
 
 # The repository's Check script on BMMS_Quality: one object per step row.
 function Get-QaInstalledSteps([ValidateSet('Windows', 'Tester')][string]$As) {
@@ -261,11 +332,13 @@ function Get-QaInstalledSteps([ValidateSet('Windows', 'Tester')][string]$As) {
 
 # All rows of the Check script must read Installed. A step added to the repository after the
 # baseline was taken reads Missing here: the baseline is out of date.
-function Assert-QaStepsInstalled([ValidateSet('Windows', 'Tester')][string]$As, [string]$What) {
+# Step AR1: -AllowStep70Missing (Setup-Quality only) also accepts step 70 as a whole Missing, so the fixture can be
+# built on a copy without step 70 (the old rights); Run-Tests and Update-Baseline still want every row Installed.
+function Assert-QaStepsInstalled([ValidateSet('Windows', 'Tester')][string]$As, [string]$What, [switch]$AllowStep70Missing) {
     $s = Get-QaInstalledSteps -As $As
     if ($s.Database -cne $QaDatabase) { Stop-Qa "The Check script ran on '$($s.Database)', not on $QaDatabase." }
     if ($s.Rows.Count -eq 0) { Stop-Qa 'The Check script returned no step rows.' }
-    $bad = @($s.Rows | Where-Object { $_.Status -cne 'Installed' })
+    $bad = @($s.Rows | Where-Object { $_.Status -cne 'Installed' -and -not ($AllowStep70Missing -and $_.Step -eq 70 -and $_.Status -ceq 'Missing') })
     if ($bad.Count -gt 0) {
         $list = ($bad | ForEach-Object { "step $($_.Step) ($($_.Script)): $($_.Status)" }) -join '; '
         Stop-Qa "$What is out of date: $list. Bring it up to date with Tests\_runner\Update-Baseline.ps1 (see Tests\README.md)."

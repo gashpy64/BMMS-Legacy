@@ -258,13 +258,20 @@ pwsh -NoProfile -File Tests\_runner\Setup-Quality.ps1 -ConfirmDatabase BMMS_Qual
 ```
 
 It clears BMMS_Quality with the application's own Reset Database procedure, creates the SQL
-logins `bmms_tester` (owner of BMMS_Quality) and `bmms_site` (a user in BMMS_Quality with the
-roles db_datareader, db_datawriter and db_backupoperator and EXECUTE on the dbo schema, as
+logins `bmms_tester` (owner of BMMS_Quality) and `bmms_site` (a user in BMMS_Quality with what
 `bmms_app` has there), neither with a server role or access to any other database, builds the
 fixture, writes `Tests\local\credentials.json` and takes the baseline backup
 `BMMS_Quality_baseline.bak` in the SQL Server backup folder. BMMS_Quality must first have every
-step installed (a restore of BMMS_Test gives that), and `bmms_app` must be linked with its three
-roles.
+step installed (a restore of BMMS_Test gives that), and `bmms_app` must be linked. Step 70 (step
+AR1, the rights of `bmms_app`) may also be Missing as a whole; the rights follow its marker:
+
+- step 70 not installed: db_datareader, db_datawriter and db_backupoperator, EXECUTE on the dbo
+  schema;
+- step 70 installed: db_backupoperator, EXECUTE on the dbo schema and DENY EXECUTE on the 26
+  procedures no page calls.
+
+Anything wider on `bmms_site` (another role, another grant, a missing DENY) refuses the setup
+and every run, by the check before each run.
 
 **After a new database step** (step 42 and on):
 
