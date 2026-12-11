@@ -217,8 +217,8 @@ Fields and buttons:
 - The card "Users" shows the list. Add opens an empty form. The columns are S.No., User Name, Department Name,
   Designation Name, Email Id, Role Name, Login / User ID and Status. Each row has Edit, Deactivate (Activate for an
   inactive user) and Delete. Click a column heading to sort the list. An inactive user is shown greyed. For a Manager
-  with several departments, Department Name lists the home department first, marked "(primary)", then the others, for
-  example "Operations (primary), Finance".
+  with several departments, Department Name lists them one per line: the home department first, marked "(primary)",
+  then the others, for example "Operations (primary)" and under it "Finance".
 - A button that is greyed cannot be used for that person. Hold the pointer on it: it says "You cannot edit this user",
   "You cannot delete this user", "You cannot deactivate this user" or "You cannot activate this user". The protected
   system account is shown greyed, with "(System account)" after its Status, and its buttons say "Protected system
@@ -290,7 +290,7 @@ Messages and what to do:
   inactive, so it was not given back.
 - "Not activated: [department] is inactive. Reactivate it or change the user's department first.": the user stays
   inactive. Make the department active on Department Master, or choose another Department for the user.
-- "Record Deleted Successfully": the user was deleted.
+- "Record deleted successfully.": the user was deleted.
 - "You cannot delete, deactivate or change the role of your own account.": use another Admin account.
 - "This is the last active Admin. It cannot be deleted, deactivated or given another role." and "This is the last
   active Controller. It cannot be deleted, deactivated or given another role.": BMMS keeps one active Admin and one
@@ -359,8 +359,8 @@ Messages and what to do:
   department still have it."): the change was saved. The Manager's own waiting alerts of the department they left were
   closed (they stay in their All list as "No longer Manager of the department ([dd-MMM-yyyy])"); the other Managers of
   the department still have theirs and can decide the items. After a Deactivate the message starts "User deactivated." instead of "Saved.". When
-  department mappings were closed too, the message reads "Saved. Their department mappings were closed today:
-  [departments]." and then the same sentence.
+  department mappings were closed too, the message reads "Saved. The role changed, so these departments are no longer
+  mapped to the user from today: [departments]." and then the same sentence.
 
 ![User Master, the message after a Manager's department was removed, alerts closed](images/admin-user-master-department-removed.png)
 
@@ -598,13 +598,16 @@ Messages and what to do:
   The form stays open.
 - "Duplicate Department not allowed": another department has this name (capital letters make no difference). Choose
   another name.
-- "Record Deleted Successfully": the department was deleted.
+- "Record deleted successfully.": the department was deleted.
 - "This department cannot be deleted: it is mapped to [names]. Remove it from them in User Master first, or make it
   inactive.": a user was given the department after the list was shown. Remove it from them in User Master, or change
   the Status of the department to InActive.
 - "This department cannot be deleted: it is used in the department history of users. Make it inactive instead.": the department went
   into the history of a user after the list was shown. Change the Status of the department to InActive.
 - "You cannot delete this record, because it has references.": nothing was deleted; the department became in use after the list was shown, so BMMS still refused the delete. Make it inactive instead.
+- "The department could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
+  tell the administrator.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
+  your organisation's BMMS support; the details are recorded for them.
 - The messages of a save are in "Saving a department" below.
 
 Notes: the other screens offer only the active departments.
@@ -773,8 +776,11 @@ Messages and what to do:
 - "Designation Name is required field": type the Designation Name. The form stays open.
 - "Duplicate Designation not allowed": another designation has this name (capital letters make no difference). Choose
   another name.
-- "Record Deleted Successfully": the designation was deleted.
+- "Record deleted successfully.": the designation was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
+- "The designation could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
+  tell the administrator.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
+  your organisation's BMMS support; the details are recorded for them.
 
 Notes: Member Master and User Master offer only the active designations. To stop offering a designation, change its
 Status to InActive.
@@ -803,7 +809,8 @@ Fields and buttons:
   and Delete are greyed on its row. Hold the pointer on them to read "Reserved member type: it cannot be changed"
   (Edit) and "Reserved member type: it cannot be deleted" (Delete).
 - A type that is in use cannot be deleted or moved to the other page. Delete is greyed on its row; hold the pointer on
-  it to see how many committee and meeting member rows use the type. Make the type inactive instead.
+  it to see how many committee member and meeting member rows use the type, for example "In use on 2 committee member
+  rows: it cannot be deleted". Make the type inactive instead.
 - The card "Member type details" is the form. A star (*) marks a box you must fill in:
   - Member Type Code *: up to 50 characters.
   - Member Type Name *: up to 50 characters.
@@ -840,7 +847,7 @@ Messages and what to do:
 - "Only an Admin can change member types." and "Your session is no longer valid. Please log in again.": sign in again
   as an Admin.
 - "Record Not Saved": the member type was not saved. Try again.
-- "Record Deleted Successfully": the member type was deleted.
+- "Record deleted successfully.": the member type was deleted.
 
 ![Member Type Master, the list of the member types](images/admin-member-type-list.png)
 
@@ -886,8 +893,11 @@ Messages and what to do:
   The form stays open.
 - "Duplicate Subject Type not allowed": another subject type has this name (capital letters make no difference). Choose
   another name.
-- "Record Deleted Successfully": the subject type was deleted.
+- "Record deleted successfully.": the subject type was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
+- "The subject type could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
+  tell the administrator.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
+  your organisation's BMMS support; the details are recorded for them.
 
 ![Subject Type Master, the list of the subject types](images/admin-subject-type-list.png)
 
@@ -929,8 +939,11 @@ Messages and what to do:
 - "Decision Type Name is required field": type the Decision Type Name. The form stays open.
 - "Duplicate Decision Type not allowed": another decision type has this name (capital letters make no difference).
   Choose another name.
-- "Record Deleted Successfully": the decision type was deleted.
+- "Record deleted successfully.": the decision type was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
+- "The decision type could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
+  tell the administrator.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
+  your organisation's BMMS support; the details are recorded for them.
 
 Notes: Update Minutes offers only the active decision types. To stop offering a decision type, change its Status to
 InActive.

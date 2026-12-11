@@ -350,7 +350,15 @@ namespace BMMS.Master
 
                 if (CommitteeIncorporationDate > AppointmentDate)
                 {
-                    MsgDisplay("Appointment Date should be greater than Committee Incorporation Date");
+                    // Step SX1 (M2): the rule is unchanged (the same date is accepted); the text now says so and names
+                    // the date. A committee without an Incorporation Date (DateTime.MinValue) never reaches this
+                    // line, but its text has no empty date (owner A2)
+                    if (committeeBal.IncorporationDate == DateTime.MinValue)
+                        MsgDisplay("Appointment Date must be on or after the committee's Incorporation Date. Choose a later date.");
+                    else
+                        MsgDisplay("Appointment Date must be on or after the committee's Incorporation Date ("
+                                 + committeeBal.IncorporationDate.ToString("dd-MMM-yyyy")
+                                 + "). Choose that date or a later one.");
                     ScriptManager.GetCurrent(this).SetFocus(txtCommitteeName.ClientID);
                     return false;
                 }
@@ -404,6 +412,9 @@ namespace BMMS.Master
                     txtCessationDate.Text = dtCommitteeMember.Rows[0]["CessationDate"].ToString();
                     rdoIsFeeApplicable.Text = dtCommitteeMember.Rows[0]["IsFeeApplicable"].ToString();
                     txtApplicableFee.Text = dtCommitteeMember.Rows[0]["ApplicableFee"].ToString();
+                    // Step SX1 (M1): the box is open only when the fee applies, the rule of Add and of the Yes/No
+                    // choice; before, it kept the state of an earlier Add (greyed) through ViewState
+                    txtApplicableFee.Enabled = rdoIsFeeApplicable.SelectedValue == "1";
 
                     ScriptManager.GetCurrent(this).SetFocus(ddlMemberName.ClientID);
                     btnSave.Text = "Update";
@@ -422,15 +433,23 @@ namespace BMMS.Master
 
                         if (Result.Result == 1)
                         {
-                            DeleteMsg = "Record Deleted Successfully";
+                            DeleteMsg = Common.GetAppSetting("delete_msg");   // step SX1 (M10): one success text
                             DeleteKind = MessageKind.Success;
                         }
                         else
                             DeleteMsg = Result.RefusalMessage(true);
                     }
+                    // Step SX1 (M9): "in use" is Reason 21 above; only a foreign-key conflict (547) that the procedure's
+                    // check did not foresee is still "in use" here. Every error is logged; no exception text is shown.
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                    {
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        DeleteMsg = Common.GetAppSetting("delete_reference");
+                    }
                     catch (Exception ex)
                     {
-                        DeleteMsg = Common.GetAppSetting("delete_reference");
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        DeleteMsg = GridDelete.FailedMessage("committee member");
                     }
 
                     // Step SP3b3: reload the grid first, then show the message, as the Save does: the reload

@@ -499,7 +499,7 @@ namespace BMMS.Master
                         MeetingChangeResult result = MeetingMemberMgr.DeleteMeetingMemberByMeetingMemberId(MeetingMemberId, ActingUserId());   // step SP3b2
 
                         if (result.Result == 1)
-                            MsgDisplay("Record Deleted Successfully", MessageKind.Success);
+                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
                         else
                             MsgDisplay(result.RefusalMessage(true));   // step SP3b2: Reason 38 says "Nothing was deleted"
                     }

@@ -911,6 +911,14 @@ namespace BMMSBAL
             return "In use on " + list + ": it cannot be deleted";
         }
 
+        // Step SX1 (M9): the text after a Delete that failed with an error other than "in use" (the error itself is in
+        // the error log, never on the screen). noun: what the page deletes, for example "decision type".
+        public static string FailedMessage(string noun)
+        {
+            return "The " + noun + " could not be deleted because of an error. Nothing was deleted. "
+                 + "Try again; if it happens again, tell the administrator.";
+        }
+
         // Delete greyed out (not clickable), the reason as its tooltip; the CSS is .wb-link-btn[disabled]
         public static void Disable(Button btnDelete, string reason)
         {

@@ -875,8 +875,11 @@ Messages and what to do:
 - "Date of Birth should not be greater than current date": choose an earlier Date of Birth.
 - "Date of Join should not be greater than current date", "Date of Join should be greater than Date of Birth" and
   "Date of Relieving should be greater than Date of Join": choose another date. The form stays open.
-- "Record Deleted Successfully": the member was deleted.
+- "Record deleted successfully.": the member was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
+- "The member could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
+  tell the administrator.": nothing was deleted. Try again; if the message comes back, tell your Admin. The details are
+  recorded for your organisation's BMMS support.
 
 Notes: tag a member to a committee on Committee Member Tag / UnTag, and to a meeting on Meeting - Member Tag / UnTag.
 
@@ -947,6 +950,9 @@ Messages and what to do:
 - "Record deleted successfully.": the committee was deleted.
 - "This is a master record, so you cannot delete it.": this committee is a master record and cannot be deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
+- "The committee could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
+  tell the administrator.": nothing was deleted. Try again; if the message comes back, tell your Admin. The details are
+  recorded for your organisation's BMMS support.
 
 ![Committee Master, the list of the committees](images/controller-committee-master-list.png)
 
@@ -981,7 +987,7 @@ Fields and buttons:
   - Cessation Date: the same calendar picture. It is greyed when you add a row and open when you edit one.
   - Applicable Sitting Fees: Yes or No. It is No when you add a row.
   - Applicable Fee: the amount (digits and a point). Choosing Yes opens the box (it shows 0); choosing No greys the box
-    and sets it to 0.
+    and sets it to 0. When you edit a row, the box is open only if Applicable Sitting Fees is Yes.
 - The form has the buttons Save and Cancel. When you edit a row, the first button reads Update.
 
 Steps:
@@ -1003,15 +1009,20 @@ Messages and what to do:
   member on Member Master first.
 - "Member name is required field", "Member type is required field" and "Appointment date is required field": fill in
   the box that the message names. The form stays open.
-- "Appointment Date should be greater than Committee Incorporation Date": the Appointment Date is before the
-  Incorporation Date of the committee. Choose a later date.
+- "Appointment Date must be on or after the committee's Incorporation Date ([date]). Choose that date or a later
+  one.": the Appointment Date is before the Incorporation Date of the committee, shown in the message. Choose that date
+  or a later one. When the committee has no Incorporation Date, the message reads "Appointment Date must be on or after
+  the committee's Incorporation Date. Choose a later date."
 - "Successfully Saved": the row was saved. The list is shown again.
 - "The member type [member type] cannot be used here: it is inactive or belongs to the other tagging page. Reload the
   page and choose another type.": choose another Member Type.
 - "The meeting or member no longer exists. Reload the page.": reload the page.
 - "Record Not Saved": the row was not saved. Try again.
-- "Record Deleted Successfully": the row was deleted.
+- "Record deleted successfully.": the row was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
+- "The committee member could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
+  tell the administrator.": nothing was deleted. Try again; if the message comes back, tell your Admin. The details are
+  recorded for your organisation's BMMS support.
 
 Notes: a meeting can be added for a committee only after members are tagged to it.
 
@@ -1035,8 +1046,9 @@ Fields and buttons:
 - The card "Meeting details" is the form. A star (*) marks a box you must fill in:
   - Committee Name: the committee you chose; you cannot change it.
   - Meeting No: BMMS fills it in; you cannot change it.
-  - Place *.
-  - Venue *: a box for several lines.
+  - Place *: at most 50 characters; the box takes no more.
+  - Venue *: a box for several lines, at most 250 characters; the box takes no more. Each line break counts as 2
+    characters.
   - Meeting Date *: press the small calendar picture and choose the date (dd-MMM-yyyy).
   - Meeting Time *: hours and minutes, written 00:00, followed by "Hrs.".
   - Agenda Submission Date *: the same calendar picture.
@@ -1085,6 +1097,10 @@ Messages and what to do:
   UnTag first.
 - "Place is required field", "Venue is required field", "Meeting Date is required field", "Meeting Time is required
   field" and "Agenda Submission Date is required field": fill in the box that the message names. The form stays open.
+- "Place can have at most 50 characters; it has [n]. Shorten it and save again." and "Venue can have at most 250
+  characters; it has [n]. Shorten it and save again.": the box is too long, for example a meeting saved before this
+  limit. Shorten the text in the box the message names and press Save or Update again. When the Venue has line breaks,
+  the message adds "(each line break counts as 2)" after the number.
 - "The meeting date should be greater than the previous meeting date for the same committee": choose a later Meeting
   Date.
 - "The Meeting Date cannot be before today.": choose today or a later date. When you edit a meeting, only a date you
@@ -1094,7 +1110,7 @@ Messages and what to do:
 - "Attendance is recorded for this meeting, so its date and committee cannot be changed. Venue, time and the other
   details can still be changed.": BMMS shows it when you open such a meeting with Edit.
 - "The meeting date has passed, so this meeting can no longer be edited or deleted.": the meeting is closed for change.
-- "Record Deleted Successfully": the meeting was deleted.
+- "Record deleted successfully.": the meeting was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
 - "The meeting could not be deleted. The error is in the error log.": nothing was deleted. The details are kept in the
   error log, which your organisation's BMMS support can read.
@@ -1159,7 +1175,7 @@ Messages and what to do:
   page and choose another type.": choose another Member Type.
 - "The meeting or member no longer exists. Reload the page.": reload the page.
 - "Record Not Saved": the row was not saved. Try again.
-- "Record Deleted Successfully": the row was deleted.
+- "Record deleted successfully.": the row was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
 
 ![Meeting Member Tagging, a committee and a meeting chosen](images/controller-meeting-member-tag-list.png)
@@ -1529,10 +1545,10 @@ Who sees it: only you, the Controller. Open it from the Reports menu, item Commi
 
 Fields and buttons:
 
-- The card "Filter" has the drop-downs "Committee" ("- All -" first, then the active committees) and "Status" ("- All -"
-  first, then the statuses), and the button Submit.
-- The list stands in a second card, headed "Committees", under the card "Filter". It shows the active committees when
-  the page opens. The columns are S.No., Committee Code, Committee Name, Incorporation Date, Cessation Date and Status
+- The card "Filter" has the drop-downs "Committee" ("- All -" first, then every committee, active or not) and "Status"
+  ("- All -" first, then the statuses), and the button Submit.
+- The list stands in a second card, headed "Committees", under the card "Filter". It shows every committee, active or
+  not, when the page opens; choose a Status to see only the active or only the inactive ones. The columns are S.No., Committee Code, Committee Name, Incorporation Date, Cessation Date and Status
   Name. Click a column heading to sort the list. When nothing fits, the list
   says "No such records found".
 

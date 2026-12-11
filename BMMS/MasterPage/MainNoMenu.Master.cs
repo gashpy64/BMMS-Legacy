@@ -22,6 +22,8 @@ namespace BMMS.MasterPage
             AssetVersion.Register(Page, ContentPlaceHolder1);
             // Step SP2: and on the script that shows the message bar of a failed UpdatePanel postback
             AssetVersion.StampScript(ScriptManager1, "~/JScript/AsyncPostBackError.js");
+            // Step SX1 (owner A1): Validation.js changed in SX1, so it gets the same ?v=<stamp> (the SP2 rule)
+            AssetVersion.StampScript(ScriptManager1, "~/JScript/Validation.js");
 
             if (!IsPostBack)
             {

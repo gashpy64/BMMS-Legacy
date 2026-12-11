@@ -49,6 +49,10 @@ namespace BMMS.Master
         private void InitCtrlAttributes()
         {
             btnSave.Attributes.Add("onclick", "return MeetingValidation()");
+            // Step SX1 (M22): the browser stops at the limit (a multi-line TextBox does not write MaxLength, so the
+            // attribute is set here); PageValidation checks again on the server
+            txtPlace.MaxLength = PlaceMaxLength;
+            txtVenue.Attributes["maxlength"] = VenueMaxLength.ToString();
             ddlCommittee.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + txtPlace.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
             txtPlace.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + txtVenue.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
             txtMeetingDate.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + txtMeetingTime.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
@@ -223,7 +227,7 @@ namespace BMMS.Master
                             MeetingChangeResult result = MeetingMgr.DeleteMeetingByMeetingId(MeetingId, Common.SessionUserId());   // step SP3b2
 
                             if (result.Result == 1)
-                                MsgDisplay("Record Deleted Successfully", MessageKind.Success);
+                                MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
                             else
                                 MsgDisplay(result.RefusalMessage(true));   // step SP3b2: Reason 38 says "Nothing was deleted"
                         }
@@ -405,8 +409,36 @@ namespace BMMS.Master
         #endregion
 
         #region PageValidation
+        // Step SX1 (M22): the longest Place and Venue the procedure keeps whole
+        private const int PlaceMaxLength = 50;
+        private const int VenueMaxLength = 250;
+
+        // Step SX1 (M22): false, with a message naming the box and its limit, when its trimmed text is too long.
+        // lineBreaksCountTwo: a multi-line box, whose line breaks are posted and stored as two characters (CR LF), while
+        // the browser's maxlength counts one; the message says so (owner F1), only when the text has a line break
+        private bool LengthAllowed(TextBox box, string label, int maxLength, bool lineBreaksCountTwo = false)
+        {
+            string text = box.Text.Trim();
+            int length = text.Length;
+            if (length <= maxLength)
+                return true;
+
+            bool hasLineBreak = text.IndexOf('\n') >= 0 || text.IndexOf('\r') >= 0;
+            MsgDisplay(label + " can have at most " + maxLength + " characters; it has " + length
+                     + (lineBreaksCountTwo && hasLineBreak ? " (each line break counts as 2)" : string.Empty)
+                     + ". Shorten it and save again.");
+            ScriptManager.GetCurrent(this).SetFocus(box.ClientID);
+            return false;
+        }
+
         private bool PageValidation()
         {
+            // Step SX1 (M22): the lengths of spr_AddEditMeeting's parameters (@Place VARCHAR(50), @Venue VARCHAR(250)),
+            // which cut a longer text off without a word. The boxes have maxlength too; this is the check that counts
+            // (a line break of the Venue box is two characters here). The trimmed text is what is saved.
+            if (!LengthAllowed(txtPlace, "Place", PlaceMaxLength) || !LengthAllowed(txtVenue, "Venue", VenueMaxLength, true))
+                return false;
+
             int CommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
             DateTime MeetingDate = Convert.ToDateTime(txtMeetingDate.Text.Trim());
             DateTime AgendaSubmissionDate = Convert.ToDateTime(txtAgendaSubmissionDate.Text.Trim());

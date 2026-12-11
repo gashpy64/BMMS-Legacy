@@ -38,7 +38,8 @@ namespace BMMS.Report
         public void LoadCommittee()
         {
             DataTable dtCommittee = new DataTable();
-            dtCommittee = CommitteeMgr.GetCommitteeList(1);
+            // Step SX1 (M4): every committee (spr_GetCommittee @StatusId -1), so an inactive one can be chosen
+            dtCommittee = CommitteeMgr.GetCommitteeList(-1);
 
             Common.LoadDDLwithAll(ddlCommittee, dtCommittee, "CommitteeName", "CommitteeId", true);
         }
@@ -65,6 +66,22 @@ namespace BMMS.Report
         }
         #endregion
 
+        #region FilterCondition
+        // Step SX1 (owner F2): one condition of the DataView filter: "1=1" for "All", "<column> = <n>" for a whole
+        // number (written by int.ToString, culture-invariant), "1=0" otherwise
+        private static string FilterCondition(string column, string value)
+        {
+            if (value == "All")
+                return "1=1";
+
+            int number;
+            if (int.TryParse(value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out number))
+                return column + " = " + number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+            return "1=0";
+        }
+        #endregion
+
         #region BindCommittee
         private void BindCommittee()
         {
@@ -76,20 +93,15 @@ namespace BMMS.Report
                 string strStatus = ddlStatus.SelectedValue.ToString();
                 string strWhereCond = string.Empty;
 
-                dtCommittee = CommitteeMgr.GetCommitteeList(1);
+                // Step SX1 (M4): every committee, then the Committee and Status filter below; with the active ones
+                // only, the Status InActive could list nothing
+                dtCommittee = CommitteeMgr.GetCommitteeList(-1);
 
 
-                if (strCommittee == "All" && strStatus == "All")
-                    strWhereCond = "1=1";
-
-                if (strCommittee == "All" && strStatus != "All")
-                    strWhereCond = "StatusId = " + strStatus;
-
-                if (strCommittee != "All" && strStatus == "All")
-                    strWhereCond = "CommitteeId = " + strCommittee;
-
-                if (strCommittee != "All" && strStatus != "All")
-                    strWhereCond = "CommitteeId = " + strCommittee + " and " + " StatusId = " + strStatus;
+                // Step SX1 (owner F2): the filter is built from whole numbers only, never from the posted text. "All"
+                // adds no condition; a value that is neither "All" nor a whole number lists no rows (1=0), so a
+                // tampered post never shows more than a real choice would.
+                strWhereCond = FilterCondition("CommitteeId", strCommittee) + " AND " + FilterCondition("StatusId", strStatus);
 
                 DataView dv = new DataView(dtCommittee);
                 dv.RowFilter = strWhereCond;

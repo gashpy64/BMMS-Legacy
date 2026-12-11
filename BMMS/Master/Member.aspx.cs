@@ -392,14 +392,21 @@ namespace BMMS.Master
                         MeetingChangeResult Result = MemberMgr.DeleteMemberByMemberId(MemberId, Common.SessionUserId());
 
                         if (Result.Result == 1)
-                            MsgDisplay("Record Deleted Successfully", MessageKind.Success);
+                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
                         else
                             MsgDisplay(Result.RefusalMessage(true));
                     }
+                    // Step SX1 (M9): "in use" is the refusal above; only a foreign-key conflict (547) that the procedure's
+                    // check did not foresee is still "in use" here. Every error is logged; no exception text is shown.
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                    {
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(Common.GetAppSetting("delete_reference"));
+                    }
                     catch (Exception ex)
                     {
-                        string _ErrMsg = Common.GetAppSetting("delete_reference");
-                        MsgDisplay(_ErrMsg);
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(GridDelete.FailedMessage("member"));
                     }
                     LoadMember();
                 }

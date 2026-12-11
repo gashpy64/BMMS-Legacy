@@ -163,7 +163,10 @@ namespace BMMS.Master
             return ViewState["EditedUserInactive"] != null && (bool)ViewState["EditedUserInactive"];
         }
 
-        // Grid column DepartmentText: the department, or for a user with several "HRD (primary), Credit, Admin"
+        // Grid column DepartmentText: the department, or for a user with several one per line, the home department
+        // first: "HRD (primary)", "Credit", "Admin". Step SX1 (M17): a line break between the departments; .wb-dept-list
+        // (white-space: pre) breaks only there, so no line breaks inside; the no-break space before "(primary)" keeps
+        // it with its name in any other style too. Before, "HRD (primary), Credit, Admin" could break after "HRD".
         private void AddDepartmentText(DataTable dtUser)
         {
             if (!dtUser.Columns.Contains("DepartmentText"))
@@ -196,7 +199,7 @@ namespace BMMS.Master
                 string home = homes.ContainsKey(userId) ? homes[userId] : Convert.ToString(row["DepartmentName"]);
 
                 row["DepartmentText"] = others.ContainsKey(userId)
-                    ? home + " (primary), " + string.Join(", ", others[userId].ToArray())
+                    ? home + "\u00A0(primary)\n" + string.Join("\n", others[userId].ToArray())
                     : Convert.ToString(row["DepartmentName"]);
             }
         }
@@ -492,7 +495,10 @@ namespace BMMS.Master
                     string released = result.ReleasedMessage();   // step UD1b, already encoded
 
                     if (result.Result == 1 && closed.Length > 0)
-                        sMsg = "Saved. Their department mappings were closed today: " + HttpUtility.HtmlEncode(closed) + "."
+                        // Step SX1 (M16): the cause and "departments" named, so a department called Admin is not read
+                        // as the role; still starts with "Saved." (KI UD1a: recognised as saved)
+                        sMsg = "Saved. The role changed, so these departments are no longer mapped to the user from today: "
+                             + HttpUtility.HtmlEncode(closed) + "."
                              + (released.Length > 0 ? " " + released : "");
                     else if (result.Result == 1 && released.Length > 0)
                         sMsg = "Saved. " + released;
@@ -665,7 +671,7 @@ namespace BMMS.Master
                     UserChangeResult result = UserMgr.DeleteUserByUserId(UserId, ActingUserId());
 
                     if (result.Result == 1)
-                        MsgDisplay("Record Deleted Successfully", MessageKind.Success);
+                        MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
                     else
                         MsgDisplay(result.RefusalMessage("delete this user", className));
 

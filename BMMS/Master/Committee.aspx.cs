@@ -457,9 +457,17 @@ namespace BMMS.Master
                                 MsgDisplay(Result.RefusalMessage(true));
                         }
                     }
+                    // Step SX1 (M9): "in use" is Reason 21 above; only a foreign-key conflict (547) that the procedure's
+                    // check did not foresee is still "in use" here. Every error is logged; no exception text is shown.
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                    {
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(Common.GetAppSetting("delete_reference"));
+                    }
                     catch (Exception ex)
                     {
-                        MsgDisplay(Common.GetAppSetting("delete_reference"));
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(GridDelete.FailedMessage("committee"));
                     }
 
                     LoadCommittee();

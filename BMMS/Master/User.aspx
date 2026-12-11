@@ -45,7 +45,7 @@
                                         CommandArgument="DepartmentName"></asp:LinkButton>
                                 </HeaderTemplate>
                                 <ItemTemplate>
-                                    <%-- Step UD1a: a Manager's departments, "HRD (primary), Credit"; wraps inside the column --%>
+                                    <%-- Step UD1a: a Manager's departments; step SX1 (M17): one per line, "HRD (primary)" first --%>
                                     <asp:Label ID="lblDepartmentName" runat="server" SkinID="lblskingen" CssClass="wb-dept-list" Text='<%# HttpUtility.HtmlEncode(Eval("DepartmentText")) %>'></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>

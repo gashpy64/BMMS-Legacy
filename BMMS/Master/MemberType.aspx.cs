@@ -130,9 +130,10 @@ namespace BMMS.Master
                     }
                     else if (Convert.ToInt32(drv["CanDelete"]) != 1)
                     {
-                        btnDelete.Enabled = false;
-                        btnDelete.ToolTip = "In use on " + drv["CommitteeUseCount"].ToString() + " committee and "
-                                          + drv["MeetingUseCount"].ToString() + " meeting member rows: it cannot be deleted";
+                        // Step SX1 (M12): the tooltip of the other masters (GridDelete.Reason): only the counts above
+                        // 0, "row" for 1 and "rows" otherwise
+                        GridDelete.Disable(btnDelete, GridDelete.Reason(drv,
+                            "CommitteeUseCount", "committee member", "MeetingUseCount", "meeting member"));
                     }
 
                     if (Convert.ToInt32(drv["StatusId"]) != 1)
@@ -319,7 +320,7 @@ namespace BMMS.Master
                     MeetingChangeResult Result = MemberTypeMgr.DeleteMemberTypeByMemberTypeId(MemberTypeId, ActingUserId());
 
                     if (Result.Result == 1)
-                        MsgDisplay("Record Deleted Successfully", MessageKind.Success);
+                        MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
                     else
                         MsgDisplay(MemberTypeMgr.RefusalMessage(Result, true));
 

@@ -140,8 +140,7 @@ function MeetingValidation() {
     if (errMsg.length <= 0)    
         errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtAgendaSubmissionDate', "ctl00_ContentPlaceHolder1_spanErrLogin", "Agenda Submission Date is required field"));
 
-    if (errMsg.length <= 0)    
-        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtColor', "ctl00_ContentPlaceHolder1_spanErrLogin", "Meeting Color Code is required field"));
+    // Step SX1 (M6): no check of the Meeting Color Code box; it is hidden (wb-hidden) and not saved
 
                       
      return throwErr(errMsg,"ctl00_ContentPlaceHolder1_divErrLogin");
