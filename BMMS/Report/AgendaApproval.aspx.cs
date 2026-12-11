@@ -1,5 +1,7 @@
 using System;
 using System.Data;
+using System.Globalization;
+using System.Linq;
 using System.Configuration;
 using System.Collections;
 using System.Web;
@@ -36,26 +38,36 @@ namespace BMMS.Report
         #region CreatePDF
         // The agenda notes as PDF bytes; null when there is no agenda. Built in memory: nothing is written
         // to ~/Files/PDF (step 26; it used to overwrite AgendaDetails.pdf behind a link to AgendaApproval.pdf)
-        // Step AP1: only the items the Controller has approved (AgendaStatusCode ACA); the grid keeps every item
+        // Step AP2: every agenda item of the meeting, whatever its status, in Agenda No order (the grid keeps the
+        // order of the procedure); each page shows the item's status and the meeting date, time and venue as they
+        // stand in the Print details boxes
         private byte[] CreatePDF()
         {
             byte[] pdf = null;
 
-            DataTable dtAll = GetAgendaDetails();
-            DataTable dtAgenda = dtAll.Clone();
-
-            foreach (DataRow row in dtAll.Rows)
+            // Step AP2: the meeting time is printed as HH:MM; any other value refuses the PDF and builds nothing
+            string meetingTime;
+            if (!TryNormaliseTime(txtMeetingTime.Text, out meetingTime))
             {
-                if (row["AgendaStatusCode"].ToString() == "ACA")
-                    dtAgenda.ImportRow(row);
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "msg",
+                    "alert('Meeting Time must be HH:MM, for example 10:00. No PDF was made.');", true);
+                ScriptManager.GetCurrent(this).SetFocus(txtMeetingTime.ClientID);
+                return null;
             }
+            txtMeetingTime.Text = meetingTime;
+
+            DataTable dtAgenda = GetAgendaDetails();
+
+            // Plain text from the Print details boxes, as they stand now (CreateCell prints plain text: no encoding)
+            string meetingDate = txtMeetingDate.Text.Trim();
+            string meetingVenue = txtMeetingVenue.Text.Trim();
 
             if (dtAgenda.Rows.Count <= 0)
             {
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "msg", "alert('No approved agenda items for this meeting');", true);
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "msg", "alert('This meeting has no agenda items.');", true);
                 ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
             }
-            else if (HasIndicText(dtAgenda))
+            else if (HasIndicText(dtAgenda, meetingDate, meetingTime, meetingVenue))
             {
                 // Tamil or Hindi text: no PDF (step U1b)
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "msg",
@@ -63,6 +75,8 @@ namespace BMMS.Report
             }
             else
             {
+                dtAgenda = SortByAgendaNo(dtAgenda);
+
                 Document pdfDocument = new Document();
                 MemoryStream pdfStream = new MemoryStream();
 
@@ -100,20 +114,32 @@ namespace BMMS.Report
                         string CommitteeName = "Note to the " + dtAgenda.Rows[j]["CommitteeName"].ToString();
                         table.AddCell(PDFUtilities.CreateCell(CommitteeName, 0, 0, 1));
 
-                        string AgendaNo = "Agenda No : " + dtAgenda.Rows[j]["AgendaNo"].ToString().Split('-').GetValue(2).ToString();
+                        string AgendaNo = "Agenda No : " + AgendaSerial(dtAgenda.Rows[j]["AgendaNo"].ToString());
                         table.AddCell(PDFUtilities.CreateCell(AgendaNo, 0, 0, 1));
 
-                        string SubjectType = " "; // "(" + dtAgenda.Rows[j]["SubjectTypeName"].ToString() + ")";
-                        table.AddCell(PDFUtilities.CreateCell(SubjectType, 0, 0, 1));
+                        string EmptyString = "";
+
+                        // Step AP2: an empty box leaves its cell blank, with no label
+                        table.AddCell(PDFUtilities.CreateCell(meetingDate == string.Empty ? EmptyString : "Meeting Date : " + meetingDate, 0, 0, 1));
+
+                        // Subject No is given at the Controller's approval; an item without one has no label
+                        string subjectNo = dtAgenda.Rows[j]["SubjectNo"].ToString().Trim();
+                        table.AddCell(PDFUtilities.CreateCell(subjectNo == string.Empty ? EmptyString : "Subject No : " + subjectNo, 0, 0, 1));
+
+                        table.AddCell(PDFUtilities.CreateCell(meetingTime == string.Empty ? EmptyString : "Meeting Time : " + meetingTime + " Hrs.", 0, 0, 1));
 
                         string MeetingNo = "Meeting No : " + dtAgenda.Rows[j]["MeetingNo"].ToString();
                         table.AddCell(PDFUtilities.CreateCell(MeetingNo, 0, 0, 1));
 
-                        string EmptyString = "";
-                        table.AddCell(PDFUtilities.CreateCell(EmptyString, 0, 0, 1));
+                        table.AddCell(PDFUtilities.CreateCell(meetingVenue == string.Empty ? EmptyString : "Meeting Venue : " + meetingVenue, 0, 0, 1));
 
                         string DepartmentName = "Department : " + dtAgenda.Rows[j]["DepartmentName"].ToString();
                         table.AddCell(PDFUtilities.CreateCell(DepartmentName, 0, 0, 1));
+
+                        table.AddCell(PDFUtilities.CreateCell(EmptyString, 0, 0, 1));
+
+                        string Status = "Status : " + dtAgenda.Rows[j]["AgendaStatusName"].ToString();
+                        table.AddCell(PDFUtilities.CreateCell(Status, 0, 0, 1));
 
                         table.AddCell(PDFUtilities.CreateCell(EmptyString, 0, 0, 2));
 
@@ -188,14 +214,87 @@ namespace BMMS.Report
         }
         #endregion
 
+        #region TryNormaliseTime
+        // Step AP2: the meeting time as HH:MM with a two-digit hour (00:00 to 23:59). Empty stays empty (no label in
+        // the PDF). Without a colon, 3 or 4 digits are read as H MM or HH MM (930 -> 09:30, 1000 -> 10:00); with a
+        // colon, only H:MM or HH:MM. False for any other value.
+        private static bool TryNormaliseTime(string value, out string time)
+        {
+            time = string.Empty;
+            string text = (value ?? string.Empty).Trim();
+
+            if (text == string.Empty)
+                return true;
+
+            string hourText, minuteText;
+            int colon = text.IndexOf(':');
+
+            if (colon < 0)
+            {
+                if (text.Length < 3 || text.Length > 4)
+                    return false;
+                hourText = text.Substring(0, text.Length - 2);
+                minuteText = text.Substring(text.Length - 2);
+            }
+            else
+            {
+                hourText = text.Substring(0, colon);
+                minuteText = text.Substring(colon + 1);
+                if (hourText.Length < 1 || hourText.Length > 2 || minuteText.Length != 2)
+                    return false;
+            }
+
+            int hour, minute;
+            if (!int.TryParse(hourText, NumberStyles.None, CultureInfo.InvariantCulture, out hour)
+                || !int.TryParse(minuteText, NumberStyles.None, CultureInfo.InvariantCulture, out minute)
+                || hour > 23 || minute > 59)
+                return false;
+
+            time = hour.ToString("00", CultureInfo.InvariantCulture) + ":" + minute.ToString("00", CultureInfo.InvariantCulture);
+            return true;
+        }
+        #endregion
+
+        #region SortByAgendaNo
+        // Step AP2: the PDF's order, by the number after the last "-" of the Agenda No; the Agenda No itself
+        // (ordinal) breaks a tie; an Agenda No without that number comes last
+        private static DataTable SortByAgendaNo(DataTable dtAgenda)
+        {
+            if (dtAgenda.Rows.Count <= 0)
+                return dtAgenda;
+
+            return dtAgenda.AsEnumerable()
+                .OrderBy(row => AgendaSerialNumber(row["AgendaNo"].ToString()))
+                .ThenBy(row => row["AgendaNo"].ToString(), StringComparer.Ordinal)
+                .CopyToDataTable();
+        }
+        #endregion
+
+        #region AgendaSerial
+        // The part of the Agenda No after its last "-" (the whole value when it has none), as printed in the PDF
+        private static string AgendaSerial(string agendaNo)
+        {
+            return agendaNo.Substring(agendaNo.LastIndexOf('-') + 1).Trim();
+        }
+
+        // That part as a number; long.MaxValue when it is not a number, so that item sorts last
+        private static long AgendaSerialNumber(string agendaNo)
+        {
+            long number;
+            return long.TryParse(AgendaSerial(agendaNo), NumberStyles.None, CultureInfo.InvariantCulture, out number) ? number : long.MaxValue;
+        }
+        #endregion
+
         #region HasIndicText
         // True when the agenda notes would print Tamil or Hindi text (step U1b): the heading of each item, its
-        // short text, typed agenda text and proposed resolution, and the organisation details. An uploaded
-        // agenda text file is a PDF; its bytes are not text and are not checked.
-        private bool HasIndicText(DataTable dtAgenda)
+        // short text, typed agenda text and proposed resolution, the organisation details and (step AP2) the
+        // meeting date, time and venue of the Print details boxes. An uploaded agenda text file is a PDF; its
+        // bytes are not text and are not checked.
+        private bool HasIndicText(DataTable dtAgenda, string meetingDate, string meetingTime, string meetingVenue)
         {
             if (PdfFonts.OrganisationHasIndicText()
-                || PdfFonts.HasIndicText(dtAgenda, "CommitteeName", "AgendaNo", "MeetingNo", "DepartmentName", "ShortText", "ProposedResolution"))
+                || PdfFonts.HasIndicText(meetingDate, meetingTime, meetingVenue)
+                || PdfFonts.HasIndicText(dtAgenda, "CommitteeName", "AgendaNo", "MeetingNo", "DepartmentName", "AgendaStatusName", "ShortText", "ProposedResolution"))
                 return true;
 
             foreach (DataRow row in dtAgenda.Rows)
@@ -220,6 +319,11 @@ namespace BMMS.Report
                 Session["ReportPdfName"] = "AgendaApproval";
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "r", "javascript:popup(1000,600,'ViewReport.aspx?pdf=1','Agenda Approval');", true);
                 pnlAgendaDetailsDownload.Visible = true;
+            }
+            else
+            {
+                // Step AP2: a refusal (Meeting Time, no item, Tamil or Hindi text) never keeps the line of an earlier PDF
+                pnlAgendaDetailsDownload.Visible = false;
             }
         }
         #endregion
@@ -285,11 +389,20 @@ namespace BMMS.Report
                 ViewState["dtMeeting"] = dtMeeting;
 
                 txtMeetingVenue.Text = dtMeeting.Rows[0]["Venue"].ToString();
-                txtMeetingDate.Text = Convert.ToDateTime(dtMeeting.Rows[0]["MeetingDate"].ToString()).ToString("dd-MMM-yyyy");
+                txtMeetingDate.Text = FormatDate(dtMeeting.Rows[0]["MeetingDate"]);   // a meeting with no date opens (step AP2)
                 txtMeetingTime.Text = dtMeeting.Rows[0]["MeetingTime"].ToString();
 
                 rdoViewFormat_SelectedIndexChanged(this, e);
             }
+        }
+        #endregion
+
+        #region FormatDate
+        // dd-MMM-yyyy, or empty when there is no date (the same as FormatDate of Attendance.aspx.cs)
+        private static string FormatDate(object value)
+        {
+            return value == null || value == DBNull.Value || value.ToString().Trim() == string.Empty
+                ? string.Empty : Convert.ToDateTime(value).ToString("dd-MMM-yyyy");
         }
         #endregion
 

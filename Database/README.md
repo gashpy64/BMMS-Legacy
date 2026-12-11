@@ -1752,6 +1752,8 @@ Part 4 of the M4 script removes the A93 items, meetings and committee; the uploa
 
 ## Step AP1: Print option on Reports, Agenda Approval (code only, no database script)
 
+PDF contents replaced by step AP2 (every item of the meeting; see the AP2 section below).
+
 Before: the page (Controller only, heading "Agenda Approval / Reject Report") showed only the list. The Print option was commented out in AgendaApproval.aspx since the baseline, so the Create PDF button was never shown. Its PDF would have printed every item of the meeting whatever its status (spr_GetAgendaByMeetingId is `SELECT * FROM View_Agenda WHERE MeetingId = @MeetingId ORDER BY AgendaStatusCode, SubjectNo`), and it read an uploaded agenda text (always a PDF file) as plain text.
 
 - AgendaApproval.aspx: the Print option is back; View stays the default. Print shows the meeting venue, date and time and the Create PDF button once a committee and a meeting are chosen (the existing handlers).
@@ -1777,6 +1779,43 @@ Items, part two (after test 4): the Controller adds "AP1 entry" (Entry, some ric
 9. Other roles: the Manager and the User have no Agenda Approval entry under Reports; opening `Report/AgendaApproval.aspx` directly gives the access-denied page (PageAccess.xml).
 
 Part 4 of the M4 script removes the A93 items, meetings and committee; the uploaded files stay in Files/AgendaAttach and Files/AgendaText.
+
+Since step AP2 three of these checks read differently: test 2, the PDF has every item of the meeting in Agenda No order (see AP2); test 4, the message is "This meeting has no agenda items." and shows only for a meeting with no item at all; test 5, the Tamil word in "AP1 waiting" now also stops the PDF.
+
+## Step AP2: Agenda Approval PDF prints every item of the meeting (code only, no database script)
+
+Owner decisions 2026-12-11 (D1 to D5, O1, C2 to C5) and the time fix of the same day.
+
+Before: Create PDF printed only the items the Controller had approved (ACA), filtered in the page; the heading had no meeting date, time, venue, Subject No or status; the Print details boxes (venue, date, time) were shown but not used; the Agenda No was printed as the third part of AgendaNo split on "-", so a shorter value failed the whole PDF; a meeting without a date reached the error page when chosen; the Meeting Time box had no mask.
+
+- BMMS/Report/AgendaApproval.aspx.cs, CreatePDF: every item of the meeting (AC, AMA, AMR, ACA, ACR), one per page, in Agenda No order (the number after the last "-", the Agenda No itself compared ordinal as tie-break, a value without that number last; LINQ on the rows, not DataView.Sort). The View list keeps the rows and order of spr_GetAgendaByMeetingId (unchanged, no database change).
+- Heading (same table, 60/40, PDFUtilities.CreateCell, no new style): "Note to the <committee>" | "Agenda No : nnn"; "Meeting Date : <box>" | "Subject No : n" (blank without a Subject No); "Meeting Time : <box> Hrs." | "Meeting No : ..."; "Meeting Venue : <box>" | "Department : ..."; blank | "Status : <AgendaStatusName>"; a blank row. The three boxes are read as they stand at Create PDF, trimmed; an empty box leaves its cell blank without a label. They are plain text in an iText Phrase (no HtmlEncode, never AddHTMLText). The Agenda No is the part after the last "-" (O1). The commented Subject Type cell is gone.
+- Meeting Time: AgendaApproval.aspx has Meeting Master's MaskedEditExtender (Mask 99:99, MaskType Time, AcceptAMPM false) and the cc1 Register line. At Create PDF, before every other check, TryNormaliseTime: empty stays empty; without a colon 3 or 4 digits are read as H MM or HH MM (930 gives 09:30, 1000 gives 10:00); with a colon H:MM or HH:MM; every accepted time is written as HH:MM with a two-digit hour (hour 00 to 23, minute 00 to 59), into the box and the PDF. Any other value: the alert "Meeting Time must be HH:MM, for example 10:00. No PDF was made.", focus on the box, nothing built.
+- Tamil/Hindi check: adds AgendaStatusName and the three box values; it now covers every printed item.
+- No item: the alert "This meeting has no agenda items." (was "No approved agenda items for this meeting"), focus on Meeting No.
+- btnCreatePDF_Click: when Create PDF is refused (Meeting Time, no item, Tamil or Hindi text) the line "The agenda details opened in a new window ..." of an earlier Create PDF is hidden (the ux-reviewer Low of the time fix, fixed in the step).
+- ddlMeeting_SelectedIndexChanged: a meeting with no MeetingDate leaves the date box empty (FormatDate, as Attendance.aspx.cs); before, Convert.ToDateTime on an empty value reached the error page (C3).
+- Unchanged: the rest of each page (Short Text, agenda text Entry through HtmlCleaner.Clean, Upload through SafeFileName.IsPlainName and PDFUtilities.AddAgendaText with the same refused-name log line, Proposed Resolution), RequireRole controller, PageAccess.xml, the procedures, Agenda Summary, Agenda Details and Notice.
+
+Build checks (2026-12-11): the working tree built into the scratchpad with MSBuild (Build, Debug, OutDir and IntermediateOutputPath in the scratchpad; 0 errors, no warning in a changed file; bin and obj untouched: 26 files, no difference), after the step and again after the time fix; the site precompiled with aspnet_compiler from a scratch copy (exit 0) both times. TryNormaliseTime called by reflection from the built BMMS.dll: 22 of 22 (1000, 930, 9:30, 10:00, " 23:59 ", 0000, empty, blanks and null accepted as expected; 25:00, abc, 10:5, 93:0, 2400, 1060, 12345, 99, +930, 10:60, __:__, 1:2:3 and "10 :00" refused). No SQL script, so no SQL parse and no Test script. Read-only on BMMS_Test (.\SQLEXPRESS): Meeting.MeetingDate may be NULL but no meeting has none; one meeting has no item; the 23 stored meeting times are all HH:MM; View_Agenda has AgendaNo, AgendaStatusCode, AgendaStatusName and SubjectNo.
+
+Reviewers (2026-12-11): security, ux and ui Pass, no finding, on the step; ux and ui on the time fix: ui Pass, no finding; ux Pass with notes, two Lows: the line of an earlier PDF left beside a refusal (fixed in the step, ux re-review on the changed lines) and stored times not in HH:MM (none on BMMS_Test: all 23 are HH:MM). No High or Medium. Tester: PASSED 505 of 505 (2026-12-11_161341, access-matrix) and again after the time fix (2026-12-11_163648, 505 of 505).
+
+Browser checks on `BMMS_Test` (the AP1 items of meeting 00905 of committee A93, plus one AMR item: the Manager rejects a User's item; error log open; Chrome, then Edge):
+
+1. Create PDF with the boxes as loaded: one page per item, the pages of t1.pdf after "AP1 upload"; Agenda No order; Subject No only on the two ACA pages; Status on each page as in the list; date, time with "Hrs." and venue on every page; no error-log line.
+2. Venue "Hall A & B": printed exactly. Choose the meeting again: the box shows the stored venue.
+3. "<b>" in the venue box: the SP2 request-validation message, no PDF, one Global "Request validation POST" log line.
+4. Time box emptied: no Meeting Time label; date and venue printed.
+5. A meeting without a date (inline, `BMMS_Test` only; note the date first): `UPDATE Meeting SET MeetingDate = NULL WHERE MeetingId = <MeetingId>` (1 row). Choose the meeting: the page opens with an empty date box; the PDF has no Meeting Date label. Then put the date back: `UPDATE Meeting SET MeetingDate = '<date noted before>' WHERE MeetingId = <MeetingId>` (1 row).
+6. A meeting with no item: "This meeting has no agenda items.", no pop-up.
+7. A Tamil word in the Short Text of "AP1 waiting": the Tamil/Hindi message, no PDF (remove it). A Tamil word in the venue box: the same.
+8. Bad stored file name and missing file (AP1 tests 6 and 7): as in AP1; put the names back.
+9. View list as before; switching View and Print hides the pop-up line.
+10. Manager and User: no menu entry; the address gives Access denied.
+11. Meeting time: 1000 typed shows 10:00 (the mask) and prints 10:00; 0930 prints 09:30; 10:00 prints 10:00; 25:00 and abc give "Meeting Time must be HH:MM, for example 10:00. No PDF was made." and no pop-up; empty prints no label; a partly typed time (for example 10 and the rest left blank) gives the same message; with the mask bypassed (pasted), 930 prints 09:30; after a refusal the line "The agenda details opened in a new window ..." of an earlier PDF is hidden. Passed 2026-12-11.
+
+Results: owner tests 1 to 11 passed 2026-12-11 (BMMS_Test, Chrome and Edge; the SubjectNo = 0 query gave 0 rows).
 
 ## Step A2a: new rich-text editor on Agenda Entry and Update Minutes (code only, no database script)
 
@@ -5026,7 +5065,7 @@ Documentation stage (2026-12-11): System Manual 02, 03, 04, 08, 09 and 10, this 
 - Step WF2d3a2b2 doc-writer (baseline, Low; closed by step SF2: Submit checks first and shows "Select committee name." or "Select meeting no." in the page's message box, as Attendance Details): Sitting Fees Applicable, Submit before a committee is chosen runs Convert.ToInt16 on an empty meeting value with no handler (BMMS/Report/SittingFeesApplicable.aspx.cs:125-126), so it reaches the error page.
 - Step WF2d3a2b2 doc-writer (baseline, Low): Sitting Fees reads the Member list at page open and at Individual with the dates then shown, not when the dates change (BMMS/Report/SittingFees.aspx.cs:201-207). (The pop-up "Please select Designation Name." cannot appear through the screen, the button being hidden while "- Select -" is chosen, :146; the manual does not list it.)
 - Step WF2d3a2b2 doc-writer (baseline, Low): Committee Master (Reports menu) reads active committees only (BMMS/Report/CommitteeMaster.aspx.cs:75), so the Status choice InActive can list nothing.
-- Step WF2d3a2b2 doc-writer (baseline, Low): on Notice and Agenda Approval the boxes Meeting Venue, Meeting Date and Meeting Time look editable but are not used for the output (BMMS/Report/Notice.aspx.cs:153-160, 346-348; AgendaApproval.aspx.cs:283-285).
+- Step WF2d3a2b2 doc-writer (baseline, Low; Agenda Approval closed by step AP2: the PDF prints the three boxes; Notice stays open): on Notice and Agenda Approval the boxes Meeting Venue, Meeting Date and Meeting Time look editable but are not used for the output (BMMS/Report/Notice.aspx.cs:153-160, 346-348; AgendaApproval.aspx.cs:283-285).
 - Step WF2d3a2b2 doc-writer (baseline, Low): on Agenda Entry the Controller's Subject No box opens on Edit only when it already has a value and the item is not Controller Approved (BMMS/Master/Agenda.aspx.cs:509-514); described as the code does. Not checked: an item of an inactive department may not show its department in the Controller's drop-down on Edit (Agenda.aspx.cs:432).
 - Step WF2d3a2b2 doc-writer (documents, Low): change-history words left in 03-Controller (lines 33, 47, 53, 250, 398, 484, 498, 537, 686: "as before", "now") and 04-Admin ("no longer even writes"), pre-existing text outside this step.
 - Step WF2d3a2b2 ux-reviewer (Low; replaced by the SF2 manual item 1 at the top of this list): 03-Controller Agenda Entry lists the sortable headings without "MeetingNo" (Agenda.aspx lnk3); that heading does not sort (the WF2d3a2 item on Agenda.aspx:99), so the list is right as a statement; reword to make it clearly complete.
@@ -5432,6 +5471,8 @@ Documentation stage (2026-12-11): System Manual 02, 03, 04, 08, 09 and 10, this 
 - Dashboard (step A3): when the server refuses a too-long text (browser check switched off), the page comes back and shows the message under the editor; the message at the top of the page is not seen because the alert panel is long. Nothing is saved and no mail goes out (tested on Approve).
 - Fixed in step A4: seven pages carried only the FreeTextBox Register line and no FreeTextBox editor (Master/Agenda.aspx, Master/MinutesUpdate.aspx, Master/AgendaFinalization.aspx, Master/Attendance.aspx, Master/MinutesConfirmation.aspx, Master/MinutesFinalization.aspx and Report/AttendanceDetails.aspx); the lines, the FreeTextBox reference and licenses.licx in BMMS.csproj and bin/FreeTextBox.dll are removed.
 - Agenda Entry and Update Minutes layout (step A2b): the action bar sticks to the bottom of the window because bmms-forms.css turns off the sideways scrolling of the content area while one of these pages is shown (`:has()`, Chrome and Edge 105 and later); in an older browser the bar stays at the end of the form. The Comments card is hidden the same way when no comment editor shows.
+- Agenda numbering (step AP2, C4; not fixed): spr_AddEditAgenda, spr_AddEditAgendaByController, spr_AddEditAgendaByManager and spr_GetNextAgendaNo build the next Agenda No from the last one with branches for 1 to 9 and 10 to 99 only; the 100th item of a meeting matches no branch and gets the last number again (read on BMMS_Test 2026-12-11). Fix with the parked step N3.
+- Step AP2 (Low, owner 2026-12-11): on Notice the Meeting Time box has no mask (Agenda Approval and Meeting Master have Mask 99:99), and Meeting Master stores the time without a check on the server; the 23 stored times on BMMS_Test are all HH:MM.
 - Agenda Entry (step A2b): the Agenda No of a new item is shown as "Assigned on Save", but the "Agenda Created" mail and the attachment file names still use the number predicted when the form opened, which can differ from the stored one (step N3, parked).
 - Update Minutes (step A2b): Cancel is shown only once the grid is open (it was beside Update Minutes before); it reloads the page as before.
 - Update Minutes, Followup, Minutes Finalisation and Report/Followup call `MinutesFinalizeValidation()`, which no script defines (baseline): the browser logs a script error and the post goes on.
@@ -5440,10 +5481,10 @@ Documentation stage (2026-12-11): System Manual 02, 03, 04, 08, 09 and 10, this 
 - Reports, Agenda Approval (step AP1 left it): CreatePDF rethrows with `throw ex`, which loses the original stack, and `pdfDocument.Close()` in `finally` can raise its own error and hide the first one.
 - WordUtilities.ReadWordDocument is no longer called (step AP1); it does not close the file if reading fails (no `using`).
 - Reports, Agenda Approval: no rule on the meeting date or on finalisation; the PDF can be made for any meeting.
-- Reports, Agenda Approval: the meeting venue, date and time boxes shown with Create PDF can be edited but are not used in the PDF.
+- Reports, Agenda Approval (closed by step AP2: the PDF prints the three boxes as they stand): the meeting venue, date and time boxes shown with Create PDF can be edited but are not used in the PDF.
 - Reports, Agenda Approval: SetMargins is called after the document is opened, so the first page has other margins than the rest.
 - PDFUtilities.AddHTMLText drops without a sign any HTML element iTextSharp cannot place.
-- Reports, Agenda Approval: the Agenda No is printed as the third part of AgendaNo split on - (step N3, parked); an Agenda No with fewer parts makes the whole PDF fail.
+- Reports, Agenda Approval (closed by step AP2: the part after the last "-" is printed): the Agenda No is printed as the third part of AgendaNo split on - (step N3, parked); an Agenda No with fewer parts makes the whole PDF fail.
 - Reports, Agenda Approval: the Tamil/Hindi message says "choose View on this page", but View shows only the list, without the agenda text.
 - Reports, Agenda Approval: the Company Secretary signature lines are commented out.
 - Reports, Agenda Approval: ViewState["dtAgenda"] carries all the rich text of the meeting, so the page is heavy.

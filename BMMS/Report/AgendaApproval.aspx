@@ -1,5 +1,6 @@
 <%@ Page Language="C#" MasterPageFile="~/MasterPage/Main.Master" AutoEventWireup="true"
     Codebehind="AgendaApproval.aspx.cs" Inherits="BMMS.Report.AgendaApproval" Title="Agenda Approval" %>
+<%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="cc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:UpdatePanel ID="UpdatePanel1" runat="server">
@@ -75,6 +76,10 @@
                                     <div class="wb-field">
                                         <asp:TextBox ID="txtMeetingTime" CssClass="txtTimeFormat" runat="server"></asp:TextBox>
                                         <span class="wb-unit">Hrs.</span>
+                                        <%-- Step AP2: the time is printed in the PDF; the same mask as Meeting Master --%>
+                                        <cc1:MaskedEditExtender ID="MaskedEditExtender1" runat="server" TargetControlID="txtMeetingTime"
+                                            Mask="99:99" MaskType="Time" AcceptAMPM="false">
+                                        </cc1:MaskedEditExtender>
                                     </div>
                                 </div>
                                 <div class="wb-actions">

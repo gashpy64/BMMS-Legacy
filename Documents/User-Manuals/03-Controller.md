@@ -1707,8 +1707,8 @@ Messages and what to do:
 
 ### Agenda Approval
 
-Purpose: to read the agenda items of a meeting with their status, and to print the agenda notes of the items you approved
-as a PDF.
+Purpose: to read the agenda items of a meeting with their status, and to print the agenda notes of every item of the
+meeting as a PDF.
 
 Who sees it: only you, the Controller. Open it from the Reports menu, item Agenda Approval. The breadcrumb reads "Reports
 / Agenda Approval".
@@ -1723,23 +1723,32 @@ Fields and buttons:
   Agenda Status and Agenda Short Text. Click a column heading to sort the list. When nothing fits, the list says
   "No such records found".
 - With Print, the card "Print details" opens. It shows Meeting Venue, Meeting Date and Meeting Time (followed by "Hrs."),
-  filled in from the meeting, and the button Create PDF. The agenda notes do not print these three boxes. After Create
-  PDF, a line under the button reads "The agenda details opened in a new window; allow pop-ups if it did not."
+  filled in from the meeting, and the button Create PDF. The agenda notes print these three boxes as they stand when you
+  press Create PDF, so you can change them for the print; choosing the meeting again fills them in from the meeting. A box
+  you leave empty is left out of the notes. Meeting Date and Meeting Venue are printed as they are typed. Meeting Time
+  takes hours and minutes from 00:00 to 23:59: type 1000 and the box shows 10:00. The notes print the time as hours and
+  minutes with two digits each (for example 09:30). After a PDF was made, a line under the button reads "The agenda
+  details opened in a new window; allow pop-ups if it did not." The line is not shown when no PDF was made.
 
 Steps:
 
 1. Choose the Committee and the Meeting No.
 2. To read the items, keep the View Format View. To print, choose Print and press Create PDF.
-3. The PDF opens in a new window. It has one page for each item whose Agenda Status is "Controller Approved". A page is
-   headed "Note to the [committee name]" and gives the Agenda No, the Meeting No, the Department, the Short Text, the
-   Agenda Text (an agenda text uploaded as a PDF is added page by page) and the "Proposed Resolution :".
+3. The PDF opens in a new window. It has one page for each item of the meeting, whatever its Agenda Status, in Agenda No
+   order. A page is headed "Note to the [committee name]" and gives the Agenda No, the Subject No (only for an item that
+   has one), the Meeting Date, the Meeting Time, the Meeting Venue, the Meeting No, the Department and the Status (the
+   same words as the Agenda Status column). Then come the Short Text, the Agenda Text (an agenda text uploaded as a PDF
+   is added page by page) and the "Proposed Resolution :".
 
 Messages and what to do:
 
-- The pop-up "No approved agenda items for this meeting": no item of the meeting is "Controller Approved" yet, so no PDF
-  was made.
-- "Tamil or Hindi text cannot be printed correctly in a PDF; choose View on this page.": the notes hold Tamil or Hindi
-  text, so no PDF is made. Choose View.
+- The pop-up "This meeting has no agenda items.": the meeting has no item yet, so no PDF was made. Choose another
+  meeting.
+- The pop-up "Meeting Time must be HH:MM, for example 10:00. No PDF was made.": the time in Meeting Time is not a time of
+  day from 00:00 to 23:59 in hours and minutes. Correct it, or empty the box, and press Create PDF again.
+- "Tamil or Hindi text cannot be printed correctly in a PDF; choose View on this page.": the notes or the three Print
+  details boxes hold Tamil or Hindi text, so no PDF is made. If the text is in a box, remove it there. If it is in an
+  item, correct the item on Agenda Entry. Or choose View.
 
 ![Agenda Approval, the View list of a meeting with the Agenda Status column](images/controller-report-agenda-approval.png)
 
