@@ -95,8 +95,7 @@
                             <asp:TemplateField>
                                 <ItemTemplate>
                                     <asp:Button ID="btnDelete" CssClass="wb-link-btn wb-link-delete" Text="Delete" ToolTip="Delete"
-                                        CommandArgument='<%#Eval("MemberId")%>' runat="server" CommandName="DeleteRec"
-                                        OnClientClick="return confirm('Delete this member? This cannot be undone.');" />
+                                        CommandArgument='<%#Eval("MemberId")%>' runat="server" CommandName="DeleteRec" />
                                 </ItemTemplate>
                                 <ItemStyle CssClass="wb-col-action" />
                             </asp:TemplateField>

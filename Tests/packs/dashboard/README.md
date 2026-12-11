@@ -68,7 +68,7 @@ the run):
    the due date and the word "Overdue" on QA1-00005-001 only; a date on QA1-00005-002; nothing on QA1-00006-001.
 6. Alerts card actions (step UN6c1; last, they change data, and BMMS_Quality is restored before every run): as
    qa_user2, opening an alert lowers the header count by one without a page reload; "Remove from my list" takes
-   the row out of this list (also under All); with the row id of qa_mgmt's alert put into the page, Remove is
+   the row out of this list (also under All) and shows "Removed from your list." (step SX2; was no message); with the row id of qa_mgmt's alert put into the page, Remove is
    refused with "This item no longer exists." (step PS1; was "This alert is not in your list.") and both lists keep their rows.
 7. The link chosen stays chosen (step UN6c1, from the owner's test; `filterKept`: qa_manager with three unread
    action items, qa_manager2 with three unread alerts): with Unread chosen in the Action Items card, opening an item leaves

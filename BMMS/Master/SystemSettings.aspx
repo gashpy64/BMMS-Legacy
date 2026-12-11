@@ -1,5 +1,5 @@
 <%@ Page Language="C#" MasterPageFile="~/MasterPage/Main.Master" AutoEventWireup="true"
-    Codebehind="SystemSettings.aspx.cs" Inherits="BMMS.Master.SystemSettings" Title="System Settings" %>
+    Codebehind="SystemSettings.aspx.cs" Inherits="BMMS.Master.SystemSettings" Title="System Settings" MaintainScrollPositionOnPostBack="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="wb-page">
@@ -29,6 +29,10 @@
                 <p class="wb-help">
                     Applies until the minutes are finalized. Default: on.
                     <asp:Literal ID="litLastChanged" runat="server"></asp:Literal></p>
+                <%-- Step SX2 (LR1-2): the message of this card, next to its buttons --%>
+                <div id="divMsgAgenda" runat="server" class="divErrorHide" role="status">
+                    <span id="spanMsgAgenda" runat="server" class="lblError"></span>
+                </div>
                 <div class="wb-actions">
                     <asp:Button ID="btnSave" runat="server" CssClass="wb-btn" Text="Save" OnClick="btnSave_Click" />
                     <asp:Button ID="btnCancel" runat="server" CssClass="wb-btn wb-btn-secondary" Text="Cancel"
@@ -56,6 +60,10 @@
                     Used when a new agenda item's department has no active Manager. A change is
                     written to the audit trail.
                     <asp:Literal ID="litDeptRuleLastChanged" runat="server"></asp:Literal></p>
+                <%-- Step SX2 (LR1-2): the message of this card, next to its buttons --%>
+                <div id="divMsgDeptRule" runat="server" class="divErrorHide" role="status">
+                    <span id="spanMsgDeptRule" runat="server" class="lblError"></span>
+                </div>
                 <div class="wb-actions">
                     <asp:Button ID="btnSaveDeptRule" runat="server" CssClass="wb-btn" Text="Save" OnClick="btnSaveDeptRule_Click" />
                 </div>
@@ -67,8 +75,8 @@
                 Log files</div>
             <div class="wb-card-body">
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtLogRetentionDays">
-                        Keep log files for</label>
+                    <asp:Label runat="server" AssociatedControlID="txtLogRetentionDays" CssClass="wb-label">
+                        Keep log files for</asp:Label>
                     <div class="wb-field wb-field-short">
                         <asp:TextBox ID="txtLogRetentionDays" runat="server" MaxLength="4"></asp:TextBox>
                         <span class="wb-unit">days</span>
@@ -78,6 +86,10 @@
                     The error log and the page access log on the server. Each day BMMS deletes the files
                     older than this. 30 to 730 days; recommended: 90.
                     <asp:Literal ID="litLogRetentionLastChanged" runat="server"></asp:Literal></p>
+                <%-- Step SX2 (LR1-2): the message of this card, next to its buttons --%>
+                <div id="divMsgLogRetention" runat="server" class="divErrorHide" role="status">
+                    <span id="spanMsgLogRetention" runat="server" class="lblError"></span>
+                </div>
                 <div class="wb-actions">
                     <asp:Button ID="btnSaveLogRetention" runat="server" CssClass="wb-btn" Text="Save" OnClick="btnSaveLogRetention_Click" />
                 </div>
@@ -91,95 +103,95 @@
                     An empty field is left out of the printed output. Letters, digits and the usual punctuation
                     (Windows-1252 characters) only.</p>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtOrganisationName">
-                        Organisation name</label>
+                    <asp:Label runat="server" AssociatedControlID="txtOrganisationName" CssClass="wb-label">
+                        Organisation name</asp:Label>
                     <div class="wb-field">
                         <asp:TextBox ID="txtOrganisationName" runat="server" MaxLength="150"></asp:TextBox>
                         <span class="wb-help">Legal name, e.g. Example Company Limited</span>
                     </div>
                 </div>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtOrganisationShortName">
-                        Short name</label>
+                    <asp:Label runat="server" AssociatedControlID="txtOrganisationShortName" CssClass="wb-label">
+                        Short name</asp:Label>
                     <div class="wb-field">
                         <asp:TextBox ID="txtOrganisationShortName" runat="server" MaxLength="100"></asp:TextBox>
                         <span class="wb-help">Mail headers; empty: the organisation name</span>
                     </div>
                 </div>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtOrganisationTerm">
-                        Organisation term</label>
+                    <asp:Label runat="server" AssociatedControlID="txtOrganisationTerm" CssClass="wb-label">
+                        Organisation term</asp:Label>
                     <div class="wb-field wb-field-short">
                         <asp:TextBox ID="txtOrganisationTerm" runat="server" MaxLength="30"></asp:TextBox>
                         <span class="wb-help">As in "the Company's Board"; letters only; empty: Company</span>
                     </div>
                 </div>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtCertificateSignOff">
-                        Certificate sign-off</label>
+                    <asp:Label runat="server" AssociatedControlID="txtCertificateSignOff" CssClass="wb-label">
+                        Certificate sign-off</asp:Label>
                     <div class="wb-field">
                         <asp:TextBox ID="txtCertificateSignOff" runat="server" MaxLength="150"></asp:TextBox>
                         <span class="wb-help">The text after "For", e.g. Example Company Ltd.,; empty: the organisation name</span>
                     </div>
                 </div>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtRegisteredOfficeLabel">
-                        Office label</label>
+                    <asp:Label runat="server" AssociatedControlID="txtRegisteredOfficeLabel" CssClass="wb-label">
+                        Office label</asp:Label>
                     <div class="wb-field">
                         <asp:TextBox ID="txtRegisteredOfficeLabel" runat="server" MaxLength="60"></asp:TextBox>
                         <span class="wb-help">e.g. Regd. &amp; Admin. Office</span>
                     </div>
                 </div>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtRegisteredOfficeLine1">
-                        Office address line 1</label>
+                    <asp:Label runat="server" AssociatedControlID="txtRegisteredOfficeLine1" CssClass="wb-label">
+                        Office address line 1</asp:Label>
                     <div class="wb-field">
                         <asp:TextBox ID="txtRegisteredOfficeLine1" runat="server" MaxLength="100"></asp:TextBox>
                         <span class="wb-help">Street, e.g. 12 Sample Road</span>
                     </div>
                 </div>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtRegisteredOfficeLine2">
-                        Office address line 2</label>
+                    <asp:Label runat="server" AssociatedControlID="txtRegisteredOfficeLine2" CssClass="wb-label">
+                        Office address line 2</asp:Label>
                     <div class="wb-field">
                         <asp:TextBox ID="txtRegisteredOfficeLine2" runat="server" MaxLength="100"></asp:TextBox>
                         <span class="wb-help">Locality</span>
                     </div>
                 </div>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtRegisteredOfficeCity">
-                        City</label>
+                    <asp:Label runat="server" AssociatedControlID="txtRegisteredOfficeCity" CssClass="wb-label">
+                        City</asp:Label>
                     <div class="wb-field">
                         <asp:TextBox ID="txtRegisteredOfficeCity" runat="server" MaxLength="60"></asp:TextBox>
                         <span class="wb-help">Also the place line of the agenda summary</span>
                     </div>
                 </div>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtRegisteredOfficePinCode">
-                        PIN code</label>
+                    <asp:Label runat="server" AssociatedControlID="txtRegisteredOfficePinCode" CssClass="wb-label">
+                        PIN code</asp:Label>
                     <div class="wb-field wb-field-short">
                         <asp:TextBox ID="txtRegisteredOfficePinCode" runat="server" MaxLength="12"></asp:TextBox>
                         <span class="wb-help">Digits, spaces and hyphens</span>
                     </div>
                 </div>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtOrganisationPhone">
-                        Phone</label>
+                    <asp:Label runat="server" AssociatedControlID="txtOrganisationPhone" CssClass="wb-label">
+                        Phone</asp:Label>
                     <div class="wb-field">
                         <asp:TextBox ID="txtOrganisationPhone" runat="server" MaxLength="60"></asp:TextBox>
                         <span class="wb-help">Certificate footer; digits, spaces and + - ( ) / ,</span>
                     </div>
                 </div>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtOrganisationFax">
-                        Fax</label>
+                    <asp:Label runat="server" AssociatedControlID="txtOrganisationFax" CssClass="wb-label">
+                        Fax</asp:Label>
                     <div class="wb-field">
                         <asp:TextBox ID="txtOrganisationFax" runat="server" MaxLength="60"></asp:TextBox>
                     </div>
                 </div>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtOrganisationEmail">
-                        E-mail</label>
+                    <asp:Label runat="server" AssociatedControlID="txtOrganisationEmail" CssClass="wb-label">
+                        E-mail</asp:Label>
                     <div class="wb-field">
                         <asp:TextBox ID="txtOrganisationEmail" runat="server" MaxLength="100"></asp:TextBox>
                         <span class="wb-help">Certificate footer; one address</span>
@@ -187,6 +199,10 @@
                 </div>
                 <p class="wb-help">
                     <asp:Literal ID="litOrgLastChanged" runat="server"></asp:Literal></p>
+                <%-- Step SX2 (LR1-2): the message of this card, next to its buttons --%>
+                <div id="divMsgOrganisation" runat="server" class="divErrorHide" role="status">
+                    <span id="spanMsgOrganisation" runat="server" class="lblError"></span>
+                </div>
                 <div class="wb-actions">
                     <asp:Button ID="btnSaveOrganisation" runat="server" CssClass="wb-btn" Text="Save organisation details"
                         OnClick="btnSaveOrganisation_Click" />
@@ -206,14 +222,18 @@
                     </div>
                 </div>
                 <div class="wb-row">
-                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_fuLogo">
-                        New logo</label>
+                    <asp:Label runat="server" AssociatedControlID="fuLogo" CssClass="wb-label">
+                        New logo</asp:Label>
                     <div class="wb-field">
                         <asp:FileUpload ID="fuLogo" runat="server" accept=".png,.jpg,.jpeg,.gif" />
                     </div>
                 </div>
                 <p class="wb-help">
                     PNG, JPEG or GIF, at most 500 KB and 1000 x 300 pixels. It is stored as a PNG.</p>
+                <%-- Step SX2 (LR1-2): the message of this card, next to its buttons --%>
+                <div id="divMsgLogo" runat="server" class="divErrorHide" role="status">
+                    <span id="spanMsgLogo" runat="server" class="lblError"></span>
+                </div>
                 <div class="wb-actions">
                     <asp:Button ID="btnUploadLogo" runat="server" CssClass="wb-btn" Text="Upload logo" OnClick="btnUploadLogo_Click" />
                     <asp:Button ID="btnRemoveLogo" runat="server" CssClass="wb-btn wb-btn-secondary" Text="Remove logo"

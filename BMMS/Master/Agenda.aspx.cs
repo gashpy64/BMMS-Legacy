@@ -1172,9 +1172,12 @@ namespace BMMS.Master
             DataTable dtRoute = AgendaMgr.GetAgendaCreationMailId(int.Parse(Session["UserId"].ToString()), DepartmentId);
 
             // Step PS1 (BMMS-Fix-ProcedureSweep-Step69.sql): no row when the session user is no longer an active user of
-            // Agenda Entry's roles (Reason 8 or 38 in the procedure): nothing is saved, the Reason 8 text is shown
+            // Agenda Entry's roles (Reason 8 or 38 in the procedure): nothing is saved.
+            // Step SX2 (U16): the user is read again now (not the read the access module made at the start of this
+            // request): an active user whose role is no longer one of Agenda Entry's gets the Reason 38 text; anything
+            // else (missing, inactive, the read failed) the Reason 8 text, as before
             if (dtRoute.Rows.Count == 0)
-                return new MeetingChangeResult { Result = 0, Reason = MeetingChangeReason.ActingUserInvalid }.RefusalMessage();
+                return new MeetingChangeResult { Result = 0, Reason = RouteRefusalReason() }.RefusalMessage();
 
             string route = dtRoute.Rows[0]["Route"].ToString();
 
@@ -1188,6 +1191,35 @@ namespace BMMS.Master
                 return MeetingChangeReason.DepartmentHasNoManagerMessage(dtRoute.Rows[0]["DepartmentName"].ToString());
 
             return "Success";
+        }
+
+        // Step SX2 (U16): Reason 38 (RoleNotAllowed) when the session user is active and the role is not one of Agenda
+        // Entry's (the roles of RequireRole above and of @AllowedRoles in spr_GetAgendaCreationMailId); otherwise
+        // Reason 8 (ActingUserInvalid). A failed read is written to the error log and gives Reason 8.
+        private int RouteRefusalReason()
+        {
+            try
+            {
+                int userId = Common.SessionUserId();
+                DataTable dtUser = userId > 0 ? UserMgr.GetUserDataTableByUserId(userId) : null;
+                if (dtUser != null && dtUser.Rows.Count > 0
+                    && dtUser.Columns.Contains("RoleCode") && dtUser.Columns.Contains("AccountStatus")
+                    && Convert.ToString(dtUser.Rows[0]["AccountStatus"]) == "1")
+                {
+                    string role = Convert.ToString(dtUser.Rows[0]["RoleCode"]).Trim().ToLowerInvariant();
+                    if (role != "controller" && role != "manager" && role != "user")
+                        return MeetingChangeReason.RoleNotAllowed;
+                }
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Utilities.WriteErrorLog(className, "RouteRefusalReason", ex.ToString());
+            }
+            return MeetingChangeReason.ActingUserInvalid;
         }
         #endregion
 

@@ -190,6 +190,8 @@ namespace BMMS.Master
                     // Step MD1: a committee member with attendance for the committee shows Delete greyed out with the reason
                     // (spr_GetCommitteeMemberForUnTag, step 68); visual only, the delete procedure still refuses (Reason 21)
                     DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.CommitteeMemberRemoveText(drv));
                     if (GridDelete.InUse(drv))
                         GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
                             GridDelete.Reason(drv, "AttendanceUseCount", "attendance"));
@@ -279,6 +281,7 @@ namespace BMMS.Master
                 CommitteeMemberMgr myCommitteeMemberMgr = new CommitteeMemberMgr();
                 CommitteeMemberBAL myCommitteeMember = new CommitteeMemberBAL();
                 string sMsg = string.Empty;
+                bool keepOpen = false;   // step SX2 (M13)
 
                 try
                 {
@@ -312,7 +315,10 @@ namespace BMMS.Master
                     if (result.Result == 1)
                         sMsg = "Successfully Saved";
                     else
+                    {
                         sMsg = result.RefusalMessage(false);   // step SP3b3: also Reason 8 or 38 (the session user)
+                        keepOpen = result.Reason != MeetingChangeReason.NotFound;
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -322,6 +328,14 @@ namespace BMMS.Master
                 {
                     myCommitteeMemberMgr = null;
                     myCommitteeMember = null;
+                }
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
+                if (keepOpen)
+                {
+                    MsgDisplay(sMsg, MessageKind.Warning);
+                    return;
                 }
 
                 ltrlMemberDetails.Text = string.Empty;

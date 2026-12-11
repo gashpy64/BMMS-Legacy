@@ -132,6 +132,8 @@ namespace BMMS.Master
                     // (spr_GetMeetingListForMaster, step 68, in the order of the delete procedure); visual only,
                     // spr_DeleteMeetingByMeetingId still refuses (Reason 20 or 21)
                     DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.MeetingDeleteText(drv));
                     if (GridDelete.InUse(drv))
                     {
                         Button btnDelete = (Button)e.Row.FindControl("btnDelete");
@@ -322,6 +324,7 @@ namespace BMMS.Master
             {
                 MeetingBAL myMeeting = new MeetingBAL();
                 string sMsg = string.Empty;
+                bool keepOpen = false;   // step SX2 (M13)
 
                 try
                 {
@@ -356,10 +359,12 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update" && !IsSavedMeetingOpenForChange(myMeeting.MeetingId))
                     {
                         sMsg = MeetingClosedMessage;
+                        keepOpen = true;   // step SX2 (M13)
                     }
                     else if (btnSave.Text == "Update" && dateChanged && MeetingMgr.HasAttendance(myMeeting.MeetingId))
                     {
                         sMsg = MeetingChangeReason.AttendanceLocksMeetingMessage;
+                        keepOpen = true;   // step SX2 (M13)
                     }
                     else
                     {
@@ -370,6 +375,7 @@ namespace BMMS.Master
                         if (result.Result != 1)
                         {
                             sMsg = result.RefusalMessage();
+                            keepOpen = result.Reason != MeetingChangeReason.NotFound;
                         }
                         else
                         {
@@ -400,6 +406,11 @@ namespace BMMS.Master
 
                 MsgDisplay(sMsg, (sMsg == "Successfully Saved" || sMsg == NoRecipientsMessage) ? MessageKind.Success
                     : sMsg.StartsWith("Error: ") ? MessageKind.Error : MessageKind.Warning);
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
+                if (keepOpen)
+                    return;
 
                 pnlViewMeeting.Visible = true;
                 pnlEditMeeting.Visible = false;

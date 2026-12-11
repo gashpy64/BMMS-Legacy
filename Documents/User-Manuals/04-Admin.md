@@ -258,11 +258,11 @@ Steps:
    are the reporting person for [n] active user(s); those users keep them as manager, and new agenda items from those
    who are not Managers or Controllers will be refused until they get an active manager." Press OK. To make the user
    active again, press Activate: BMMS asks "Activate [login]? They will be able to log in again."
-4. To delete a user, press Delete on the row and answer OK to "Delete this user? This cannot be undone.". A user
+4. To delete a user, press Delete on the row and answer OK to "Delete the user [name] ([login])? This cannot be undone.". A user
    with history cannot be deleted: deactivate the user instead.
 5. Cancel closes the form without saving.
 
-After Save, Update, Deactivate, Activate or Delete the list is shown again with the message above it.
+After a successful Save or Update, and after Deactivate, Activate or Delete, the list is shown again with the message above it. When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel.
 
 Messages and what to do:
 
@@ -371,7 +371,8 @@ Messages and what to do:
 Purpose: the settings that apply to the whole of BMMS. The screen has five cards, one under the other: "Agenda",
 "Department without an active Manager", "Log files", "Organisation details (printed on notices, minutes, reports and
 certificates)" and "Organisation logo (printed at the top of PDFs and reports)". Each card has its own buttons: saving
-one card does not save the others.
+one card does not save the others. The message of a card is shown inside that card, just above its buttons, and the
+screen stays where it was. Click the name of a box to put the cursor in it.
 
 Who sees it: only you, the Admin.
 
@@ -446,8 +447,11 @@ Steps: type a whole number of days from 30 to 730 and press Save, or press Enter
 Messages and what to do:
 
 - "Saved: log files older than [number] days are deleted from now on.": the value was saved.
-- "Not saved: enter a whole number of days from 30 to 730.": nothing was saved. Type digits only, for example 90 (not
-  "90 days"), and press Save again.
+- "Not saved: "[what you typed]" is not a whole number of days from 30 to 730. Enter a number from 30 to 730.": nothing
+  was saved. The message repeats what you typed (a long entry is cut short and ends with "..."). Type digits only, for
+  example 90 (not "90 days"), and press Save again.
+- "Not saved: enter the number of days to keep the log files, from 30 to 730.": the box was empty; nothing was saved.
+  Type a number from 30 to 730 and press Save again.
 - "Not saved: only an Admin can change system settings.": nothing was saved.
 - "Your session is no longer valid. Please log in again.": sign in again.
 
@@ -537,7 +541,7 @@ When sign-in to the user's account is paused after 5 failed tries in a row, the 
 Steps:
 
 1. Choose the user in the "User" drop-down.
-2. Press "Reset Password" and answer "OK" to "Are you sure to reset password?".
+2. Press "Reset Password" and answer "OK" to "Reset the password of [name] ([login]) to the default password?".
 
 Messages and what to do:
 
@@ -546,8 +550,14 @@ Messages and what to do:
 - "The password was reset to the default password. No mail was sent because the user is inactive. The user chooses a new
   password at the next sign-in, once the user is active.": the user is inactive. The password was reset, in green, and
   no mail was sent.
-- "The password was reset to the default password, but the mail could not be sent. The error is in the error log. The
-  user chooses a new password at the next sign-in.": the password was reset, but the mail did not go out.
+- "The password was reset to the default password, but the mail could not be sent. Check SMTP Configuration, or tell the
+  user that the password was reset. The user chooses a new password at the next sign-in.": the password was reset, but
+  the mail did not go out. Check the mail settings on SMTP Configuration, or tell the user yourself that the password was
+  reset and what the default password is.
+- "The password was not reset: this user has no valid e-mail address, so the new password could not be mailed. Nothing
+  was changed. Correct the address in User Master and reset again.": the user is active but has no valid mail address.
+  The password was not reset, and the user can still sign in with the old password. Correct the address in User Master,
+  then reset the password again.
 - "The password was not reset. Please try again.": nothing was changed; try again.
 
 The mail goes to the address stored for the user. You cannot change it on this screen. Tell the user the default
@@ -582,12 +592,12 @@ Steps:
 
 1. To add a department, press Add, fill in the boxes and press Save.
 2. To change a department, press Edit on its row, change the boxes and press Update.
-3. To delete a department, press Delete on its row and answer OK to "Delete this department? This cannot be undone.".
+3. To delete a department, press Delete on its row and answer OK to "Delete the department [name]? This cannot be undone.".
    Delete is greyed on the row of a department that is in use. Hold the pointer on it to see why, for example
    "In use on 3 agenda item rows and 1 user row: it cannot be deleted". Make such a department inactive instead.
 4. Cancel closes the form without saving.
 
-After Save, Update or Delete the list is shown again with the message above it.
+After a successful Save or Update, and after Delete, the list is shown again with the message above it. When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel.
 
 Messages and what to do:
 
@@ -763,7 +773,7 @@ Steps:
 
 1. To add a designation, press Add, type the Designation Name and press Save.
 2. To change a designation, press Edit on its row, change the boxes and press Update.
-3. To delete a designation, press Delete on its row and answer OK to "Delete this designation? This cannot be undone.".
+3. To delete a designation, press Delete on its row and answer OK to "Delete the designation [name]? This cannot be undone.".
    Delete is greyed on the row of a designation that is in use. Hold the pointer on it to see why, for example
    "In use on 2 user rows and 1 member row: it cannot be deleted".
 4. Cancel closes the form without saving.
@@ -772,6 +782,7 @@ Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Successfully Saved": the designation was saved. The list is shown again.
+- When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 - "Record Not Saved": the designation was not saved. Try again.
 - "Designation Name is required field": type the Designation Name. The form stays open.
 - "Duplicate Designation not allowed": another designation has this name (capital letters make no difference). Choose
@@ -824,12 +835,13 @@ Steps:
 
 1. To add a member type, press Add, fill in the boxes and press Save.
 2. To change a member type, press Edit on its row, change the boxes and press Update.
-3. To delete a member type, press Delete on its row and answer OK to "Delete this member type? This cannot be undone.".
+3. To delete a member type, press Delete on its row and answer OK to "Delete the member type [name]? This cannot be undone.".
 4. Cancel closes the form without saving.
 
 Messages and what to do:
 
 - "Successfully Saved": the member type was saved. The list is shown again.
+- When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel.
 - "Member Type Code is required field", "Member Type Name is required field" and "Used On is required field": fill in
   the box that the message names. The form stays open.
 - "Display Order must be a number from 0 to 9999.": type a whole number in that range.
@@ -843,7 +855,7 @@ Messages and what to do:
   is. The form stays open.
 - "This member type is in use ([n] member rows), so it cannot be deleted. You can make it inactive instead.": change its
   Status to InActive.
-- "This member type no longer exists. Reload the page.": reload the page.
+- "This member type no longer exists. Reload the page.": the list is shown again; reload the page.
 - "Only an Admin can change member types." and "Your session is no longer valid. Please log in again.": sign in again
   as an Admin.
 - "Record Not Saved": the member type was not saved. Try again.
@@ -877,7 +889,7 @@ Steps:
 
 1. To add a subject type, press Add, fill in the boxes and press Save.
 2. To change a subject type, press Edit on its row, change the boxes and press Update.
-3. To delete a subject type, press Delete on its row and answer OK to "Delete this subject type? This cannot be undone.".
+3. To delete a subject type, press Delete on its row and answer OK to "Delete the subject type [name]? This cannot be undone.".
    Delete is greyed on the row of a subject type that is in use. Hold the pointer on it to see why, for example
    "In use on 4 agenda item rows: it cannot be deleted".
 4. Cancel closes the form without saving.
@@ -886,6 +898,7 @@ Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Successfully Saved": the subject type was saved. The list is shown again.
+- When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 - "Record Not Saved": the subject type was not saved. Try again.
 - "Display Order must be a number from 0 to 999.": type a whole number from 0 to 999 in Display Order No. The form
   stays open.
@@ -926,7 +939,7 @@ Steps:
 
 1. To add a decision type, press Add, type the Decision Type Name and press Save.
 2. To change a decision type, press Edit on its row, change the boxes and press Update.
-3. To delete a decision type, press Delete on its row and answer OK to "Delete this decision type? This cannot be undone.".
+3. To delete a decision type, press Delete on its row and answer OK to "Delete the decision type [name]? This cannot be undone.".
    Delete is greyed on the row of a decision type that is in use. Hold the pointer on it to see why, for example
    "In use on 1 minutes row: it cannot be deleted".
 4. Cancel closes the form without saving.
@@ -935,6 +948,7 @@ Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Successfully Saved": the decision type was saved. The list is shown again.
+- When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 - "Record Not Saved": the decision type was not saved. Try again.
 - "Decision Type Name is required field": type the Decision Type Name. The form stays open.
 - "Duplicate Decision Type not allowed": another decision type has this name (capital letters make no difference).
@@ -971,21 +985,29 @@ Steps:
 
 1. Press "Backup Database".
 2. Answer OK to "Do you want to back up the database now? This can take a few minutes.".
-3. Wait for the message "The database was backed up to the file ...", which names the new file. The new backup is one
-   more row in the list. Its file name starts with "SqlBakup-", followed by the date and the time of the backup.
+3. While the backup runs, the button is greyed and reads "Backing up...". Wait for the message "The database was backed
+   up to the file ...", which names the new file. The new backup is one more row in the list. Its file name starts with
+   "SqlBackup-", followed by the date and the time of the backup. Backups made before this version start with
+   "SqlBakup-"; they stay in the list as they are.
 
 Messages and what to do:
 
 - "The database was backed up to the file ...": the backup was made; the message names the file.
-- "The database could not be backed up. The error is in the error log. Try again; if it fails again, ask your BMMS
-  support to check the backup folder of the database server.": no backup was made and no row was added to the list.
-  You stay on the same screen. Try once more; if it fails again, tell your organisation's BMMS support.
+- "The database could not be backed up. Try again; if it happens again, tell BMMS support.": no backup was made and no
+  row was added to the list. You stay on the same screen. Try once more; if it fails again, tell your organisation's BMMS
+  support.
+- "A backup is already running. Nothing new was started. Wait until it has finished; its file then shows in the list
+  below.": another Admin, or you in another window, started a backup that has not finished. Wait, then reload the
+  screen to see its file.
+- "A backup was made after this page was opened (the file [name]). Nothing new was started. If you still need another
+  backup, press Backup Database again.": someone made a backup since you opened the screen, so BMMS did not start a
+  second one; the list now shows it. Press Backup Database again only if you still need a new backup.
 - "The backup file [name] was written, but it was not recorded because your session or role changed. Sign in again.":
   the backup file was made, but the list has no row for it, because your session ended or your role was changed while
   the backup ran. Sign in again. The file is in the backup folder under the name shown; you do not need to back up again.
-- "The backup file [name] was written, but it was not recorded; the details are in the error log.": the backup file was
-  made, but the list has no row for it. Tell your organisation's BMMS support, who can read the error log. The file is in
-  the backup folder under the name shown.
+- "The backup file [name] was written, but it could not be recorded in the list; the file stays in the backup folder.
+  Try again later; if it happens again, tell BMMS support.": the backup file was made, but the list has no row for it.
+  The file is in the backup folder under the name shown. If it happens again, tell your organisation's BMMS support.
 - The note "Note : Backup is not available on this database. Ask your database administrator or hosting provider
   about backups." and the button greyed: this database cannot be backed up from BMMS (for example a database in the
   cloud). Ask your database administrator or the hosting provider how the backups are made.
@@ -1064,8 +1086,10 @@ Fields and buttons:
 - "User": "- All -", then every user, also the inactive users and the protected system account, written "Name
   (login)" (with " (inactive)" after an inactive user).
 - The button Submit.
-- The list under the boxes. It grows with the screen: scroll the page to see all the rows. The columns are S.No., Audit Table, Key Field, Key Value, Field Name, Update By and Update
-  On. Update By shows "Name (login)", or "(unknown user)" for a user that no longer exists. Update On shows the date
+- The list under the boxes. It grows with the screen: scroll the page to see all the rows. The columns are S.No., Audit Table, Key Field, Key Value, Field Name, Change Type, Old Value,
+  New Value, Update By and Update On. Change Type reads "Added" for a new record and "Changed" for a changed value. Old
+  Value and New Value show the values in full; a long value wraps onto more lines. The value of a password-like field is
+  shown as "(hidden)". When the list is wider than its box on the screen, scroll the list sideways. Update By shows "Name (login)", or "(unknown user)" for a user that no longer exists. Update On shows the date
   and the time, for example 30-11-2026 12:14:22 PM. Click a column heading to sort the list.
   When nothing was recorded for your choice, the list says "No such records found".
 
@@ -1165,7 +1189,7 @@ A user with history cannot be deleted: deactivate the user instead. See "User Ma
 ### Reset a password
 
 1. Open "Reset Password" in the Admin menu. Choose the user in the "User" drop-down.
-2. Press "Reset Password" and answer OK to "Are you sure to reset password?".
+2. Press "Reset Password" and answer OK to "Reset the password of [name] ([login]) to the default password?".
 3. BMMS says "The password was reset to the default password. A mail was sent to the user. The user chooses a new password at the next sign-in." The password is now the default password, a sign-in pause of the user has ended, and the user is sent a mail.
 
 See "Reset Password" under "Screens" for the other messages.
@@ -1182,7 +1206,8 @@ When you change the Department, the Reporting Person is set to "- Select -" and 
 
 1. Open the screen in the Master menu: Department Master, Designation Master, Member Type, Subject Type or Decision Type.
 2. To add one, press Add, fill in the boxes and press Save. To change one, press Edit on its row, change the boxes and press Update.
-3. The list is shown again with the message above it.
+3. The list is shown again with the message above it. When BMMS refuses the save, the form stays open: correct what the
+   message names and save again.
 
 A department, designation, member type, subject type or decision type that is in use cannot be deleted: Delete is greyed on its row (hold the pointer on it to see why). Change its Status to InActive instead. See "Department Master", "Designation Master", "Member Type", "Subject Type" and "Decision Type" under "Screens".
 
@@ -1214,7 +1239,7 @@ BMMS starts with mail settings that send no real mail (the standard setting). Un
 
 1. Open "Backup Database" in the Admin menu. Press "Backup Database".
 2. Answer OK to "Do you want to back up the database now? This can take a few minutes.".
-3. The message "The database was backed up to the file ..." names the new file, and the list has one more row. The file name starts with "SqlBakup-", followed by the date and the time of the backup.
+3. The message "The database was backed up to the file ..." names the new file, and the list has one more row. The file name starts with "SqlBackup-", followed by the date and the time of the backup.
 
 If the message says that the database could not be backed up, no backup was made. See "Backup Database" under "Screens".
 
@@ -1259,8 +1284,8 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
   Configuration, every mail fails. The screens then say that the item was saved but the mail could not be sent, and that
   the error is in the error log. For example, Agenda Entry says "The agenda item was saved, but the mail could not be
   sent. The error is in the error log." The item itself stays saved. Reset Password says "The password was reset to the
-  default password, but the mail could not be sent. The error is in the error log. The user chooses a new password at
-  the next sign-in."
+  default password, but the mail could not be sent. Check SMTP Configuration, or tell the user that the password was
+  reset. The user chooses a new password at the next sign-in."
 
 ## Common problems
 
@@ -1274,11 +1299,13 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
 | A user cannot sign in: "The user ID or password is not correct. After 5 failed tries in a row, sign-in is paused for 15 minutes." | The user typed a wrong User ID or password, or sign-in to the account is paused after 5 failed tries in a row. Reset Password shows the line "Sign-in : Paused ..." while it lasts. | The user waits 15 minutes, or you reset the password on Reset Password: that ends the pause, and the user chooses a new password at the next sign-in. |
 | "This user cannot be deleted: these users have them as reporting person, or were created or last updated by them: [names]." or "This user cannot be deleted because they have history: [history]." or "You cannot delete this record, because it has references." | The user is still named for other users, or has history, or is in use. | Deactivate the user instead. See "Deactivate or activate a user" under "Tasks by goal". |
 | "This department cannot be deleted: it is mapped to [names]. Remove it from them in User Master first, or make it inactive." or "This department cannot be deleted: it is used in the department history of users. Make it inactive instead." | A user was given the department, or it went into the department history of users, after the list was shown. While users have the department or it is in their history, Delete is greyed on its row (hold the pointer on it to see why). | Remove the department from those users in User Master, or change the Status of the department to InActive. |
-| "The password was reset to the default password, but the mail could not be sent. The error is in the error log. The user chooses a new password at the next sign-in." | The password was reset, but the mail did not go out. | Tell your organisation's BMMS support; the details are kept in the error log, which they can read. Tell the user the default password (see "Reset Password" under "Screens"). |
+| "The password was reset to the default password, but the mail could not be sent. Check SMTP Configuration, or tell the user that the password was reset. The user chooses a new password at the next sign-in." | The password was reset, but the mail did not go out. | Check the mail settings on SMTP Configuration. Tell the user the default password (see "Reset Password" under "Screens"). If mails keep failing, tell your organisation's BMMS support. |
+| "The password was not reset: this user has no valid e-mail address, so the new password could not be mailed. Nothing was changed. Correct the address in User Master and reset again." | The user is active but has no valid mail address. Nothing was changed. | Correct the address in User Master, then reset the password again. |
 | "User Name and Password go together: fill both, or leave both empty for a mail server without login" (SMTP Configuration) | Only one of the two boxes is filled in. | Fill in both boxes, or empty both. |
 | "Invalid E-Mail Id" (SMTP Configuration) | From Mail Id must be one plain address. A name with an address in angle brackets, or several addresses, are refused. | Type one plain address in From Mail Id. |
 | A screen says that the item was saved but the mail could not be sent, and that the error is in the error log (for example "The agenda item was saved, but the mail could not be sent. The error is in the error log.") | BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings on SMTP Configuration, every mail fails. The item itself stays saved. | Enter the real mail settings. See "Enter the mail settings" under "Tasks by goal". |
 | Backup Database: "The database could not be backed up." | No backup was made and no row was added to the list. | Try once more. If it fails again, tell your organisation's BMMS support: they check the backup folder of the database server. |
+| Backup Database: "A backup is already running." or "A backup was made after this page was opened" | A backup was already running, or was made since you opened the screen. Nothing new was started. | Wait for the running backup and reload the screen. Press Backup Database again only if you still need another backup. |
 | Backup Database: "Backup is not available on this database." and the button greyed | This database cannot be backed up from BMMS (for example a database in the cloud). | Ask your database administrator or the hosting provider how the backups are made. |
 | "Nothing was saved. The text contains characters that are not allowed, such as < or &#. Remove them and save again." | A box holds characters that BMMS does not allow, such as a "<" followed by a letter, or "&#". | Remove them and save again. On a short "Not saved" page, press "Go back" first. |
 | "Nothing was saved: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role." (on a delete: "Nothing was deleted: your role does not allow this change. ...") | On Designation Master, Subject Type, Decision Type, SMTP Configuration, or a delete on Department Master: your role was changed while you were signed in, or your account no longer has the Admin role. Nothing was changed. | Sign in again. If the message comes back, ask another Admin or your organisation's BMMS support to check your role. |

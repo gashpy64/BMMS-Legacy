@@ -316,6 +316,8 @@ namespace BMMS.Master
                 {
                     // Visual only: the procedures refuse these anyway
                     DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.DeleteText("user", GridDelete.UserRowName(drv)));
 
                     if (Convert.ToInt32(drv["CanEdit"]) != 1)
                     {
@@ -527,6 +529,11 @@ namespace BMMS.Master
 
                 MsgDisplay(sMsg, saved ? MessageKind.Success
                                : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. (This save has no "no longer exists" reason of its own: every refusal keeps it open.)
+                if (!saved)
+                    return;
 
                 pnlViewUser.Visible = true;
                 pnlEditUser.Visible = false;

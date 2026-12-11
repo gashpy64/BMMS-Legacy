@@ -46,7 +46,7 @@
                         </div>
                         <asp:Panel ID="pnlResetPassword" runat="server" CssClass="wb-actions">
                             <asp:Button ID="btnResetPassword" runat="server" Text="Reset Password" CssClass="wb-btn"
-                                OnClick="btnResetPassword_Click" OnClientClick="return confirm('Are you sure to reset password?');" />
+                                OnClick="btnResetPassword_Click" OnClientClick="return confirm('Reset this user\'s password to the default password?');" />
                         </asp:Panel>
                     </div>
                 </div>

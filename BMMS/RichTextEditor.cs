@@ -195,6 +195,11 @@ namespace BMMS.Controls
             if (!Width.IsEmpty)
                 writer.AddStyleAttribute(HtmlTextWriterStyle.Width, Width.ToString(CultureInfo.InvariantCulture));
 
+            // Step SX2 (D2): the ToolTip as title, only when a page sets one (before, this override dropped it; no
+            // page set one, so nothing else changes). AddAttribute encodes the value.
+            if (!string.IsNullOrEmpty(ToolTip))
+                writer.AddAttribute(HtmlTextWriterAttribute.Title, ToolTip);
+
             if (IsEditable)
             {
                 writer.AddAttribute("data-rte", "1");

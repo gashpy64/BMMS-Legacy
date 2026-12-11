@@ -442,7 +442,7 @@ See "Dashboard" and "Agenda Entry" under "Screens", and "Alerts and mails you re
 2. Click the link of an alert. The Agenda Alert panel (or the panel "Meeting Alert" or "Committee Alert") opens, and the alert is marked read.
 3. Press Close to leave the alert on your list, or press "Remove from my list" to take it off your list.
 
-"Remove from my list" removes the alert from your list only; if the item is changed later, the alert comes back, unread. See "What to do" under "Alerts and mails you receive".
+"Remove from my list" removes the alert from your list only, and BMMS says "Removed from your list."; if the item is changed later, the alert comes back, unread. See "What to do" under "Alerts and mails you receive".
 
 ### Update the action text of an action item
 

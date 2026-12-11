@@ -503,7 +503,8 @@ async function alertActionChecks(t, data) {
   // Remove from my list: the row leaves this list; it was read already, so the count stays
   await postBack(page, () => page.locator(removeButton).click());
   card = await readAlertsCard(page);
-  rec('Remove from my list: one row less, no message, header as before, no page reload', { rows: a.unread - 1, message: '', header: 'Alerts (' + (a.unread - 1) + ')', noReload: true },
+  // Step SX2 (D1, owner 2026-12-12): the short message "Removed from your list." (was no message)
+  rec('Remove from my list: one row less, the message "Removed from your list.", header as before, no page reload', { rows: a.unread - 1, message: 'Removed from your list.', header: 'Alerts (' + (a.unread - 1) + ')', noReload: true },
     { rows: card.rows.length, message: await pageMessage(page), header: await headerText(page), noReload: await hasMark(page) });
   await chooseAlertMode(page, 'All');
   card = await readAlertsCard(page);

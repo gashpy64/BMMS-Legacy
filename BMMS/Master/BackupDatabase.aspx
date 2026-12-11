@@ -23,8 +23,11 @@
                 <asp:Literal ID="ltrlNote" runat="server"></asp:Literal></p>
             <div class="wb-card-body">
                 <div class="wb-actions wb-actions-flush">
-                    <asp:Button ID="btnBackupDatabase" runat="server" Text="Backup Database" CssClass="wb-btn"
-                        OnClick="btnBackupDatabase_Click" OnClientClick="return confirm('Do you want to back up the database now? This can take a few minutes.');" />
+                    <%-- Step SX2 (U9): after the confirm the button greys and reads "Backing up..." until the page comes back
+                         (the server renders it enabled again with its own text); UseSubmitBehavior="false" posts the click
+                         through __doPostBack, so the disabled button still reaches the server. The confirm text is unchanged. --%>
+                    <asp:Button ID="btnBackupDatabase" runat="server" Text="Backup Database" CssClass="wb-btn" UseSubmitBehavior="false"
+                        OnClick="btnBackupDatabase_Click" OnClientClick="if (!confirm('Do you want to back up the database now? This can take a few minutes.')) return false; this.disabled = true; this.value = 'Backing up...';" />
                 </div>
             </div>
         </div>

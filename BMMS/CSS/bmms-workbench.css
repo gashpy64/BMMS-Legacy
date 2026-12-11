@@ -538,6 +538,16 @@ body.wb td.wb-user-cell
 	overflow-wrap: anywhere;
 	word-wrap: break-word;
 }
+/* Step SX2 (R12): a long text shown in full in a grid cell (Audit Trail, Old Value and New Value): its line breaks
+   kept, wrapped at spaces, a long word broken only when it does not fit (break-word, not anywhere: the column keeps
+   its minimum width instead of shrinking to one letter). Used only on the Audit Trail page. */
+body.wb .wb-cell-text
+{
+	min-width: 14em;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+	word-wrap: break-word;
+}
 /* Step UN4: who wrote an agenda comment and when, after its caption (Agenda Entry: ": Venkat, 11-Oct-2026 16:49");
    muted and not bold. A long name without a space breaks inside the word instead of widening the column */
 body.wb .bmms-comment-by
@@ -573,6 +583,16 @@ body.wb .bmms-comment-by-line
 .wb-page input[readonly],
 .wb-page input[disabled],
 .wb-page select[disabled]
+{
+	background: var(--bmms-disabled-bg);
+	border-color: var(--bmms-disabled-border);
+	color: var(--bmms-disabled-text);
+}
+/* Step SX2 (D2): a box the page locks on purpose (class wb-locked, set only by the Dashboard's Agenda Alert panel
+   for the Controller's boxes when he may not approve): the read-only look of the inputs above, also for a
+   multi-line box and a rich text box. Other read-only text areas and rich text boxes are not changed. */
+.wb-page textarea.wb-locked[readonly],
+.wb-page .rte-readonly.wb-locked .rte-box
 {
 	background: var(--bmms-disabled-bg);
 	border-color: var(--bmms-disabled-border);

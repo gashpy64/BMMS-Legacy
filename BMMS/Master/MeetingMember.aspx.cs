@@ -213,6 +213,9 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.MeetingMemberRemoveText((DataRowView)e.Row.DataItem));
+
                     // Visual only: the procedures refuse these anyway
                     if (MeetingLocked())
                     {
@@ -346,6 +349,7 @@ namespace BMMS.Master
                 MeetingMemberMgr myMeetingMemberMgr = new MeetingMemberMgr();
                 MeetingMemberBAL myMeetingMember = new MeetingMemberBAL();
                 string sMsg = string.Empty;
+                bool keepOpen = false;   // step SX2 (M13)
 
                 try
                 {
@@ -370,7 +374,10 @@ namespace BMMS.Master
                     if (result.Result == 1)
                         sMsg = "Successfully Saved";
                     else
+                    {
                         sMsg = result.RefusalMessage();
+                        keepOpen = result.Reason != MeetingChangeReason.NotFound;
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -380,6 +387,14 @@ namespace BMMS.Master
                 {
                     myMeetingMemberMgr = null;
                     myMeetingMember = null;
+                }
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
+                if (keepOpen)
+                {
+                    MsgDisplay(sMsg, MessageKind.Warning);
+                    return;
                 }
 
                 ltrlMemberDetails.Text = string.Empty;

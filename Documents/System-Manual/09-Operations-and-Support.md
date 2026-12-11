@@ -3,11 +3,11 @@
 - Title: Operations and Support
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: AR1 (database step 70: Common support cases (the Reset Database row); "Backups outside BMMS and restore" (relink and the Check script after a restore); "Reset Database" (owner decision D2); "First install" (the rights of the application's database user)); SP3b1 (Logs: the DENIED-FILE line, its reasons and the 260-character cut of a logged path; Daily operation: the page access log row; Common support cases: the two rows for "Please sign in again to open this file." (a user's session; every user, the Web.config lines missing)); SP3a (Logs: the action words of the page access log (WOULD-DENY gone, POLICY-NOT-LOADED and the DENIED reason "policy not loaded" when PageAccess.xml cannot be read); Daily operation: the POLICY-NOT-LOADED row; Common support cases: the row for "Access denied" on every page); SP2 (Backup and restore: the backup in the SQL Server backup folder or BackupFolder, the new note, the Azure note, the failure text, the test of the failure message; Daily operation: the backup and disk rows); SP1 (First install: the forced change of the default passwords, the sign-in pause, unlock by Reset Password or spr_sys_UnlockUser, the protected admin kept paused; Reset Database: the other sessions end); UI3b (Backup and restore: the Backup Database page and "When the backup fails" rewritten for the on-page messages; the Backup Database row of Common support cases); RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); RD1 (Reset Database: the new part "First install", the page text on the default users, the To confirm point on the first install closed); LR1 (Daily operation: the log clean-up and the regular checks; Backup and restore: "Backups outside BMMS and restore" with the regular backups; Logs: the monthly page access log, "Retention" rewritten; the two To confirm points on backups and retention closed); SY1 (the chapter written: Daily operation, Backup and restore, Logs, Common support cases, Reset Database, Support contact); the rest user-ud1a
-- Commit: 4cad2bd
-- Last updated by: AR1, based on 4cad2bd (the parts named under Applies to); SP3b1, based on 9c05a7a (the parts named under Applies to); SP3a, based on 7a0999a (the parts named under Applies to); SP2, based on a18336e (the parts named under Applies to); SP1, based on 86bdaf8 (Reset Database, one bullet; First install, item 3 and the part "The sign-in pause"); UI3b, based on f8c38e5 (the parts named under Applies to); RN1, based on 59d93af (the role name and code); RD1, based on 4b97448 (the parts named under Applies to); LR1, based on 32a068b (the parts named under Applies to); SY1, based on cc84676 (the whole chapter); WF2a, based on 021e946 (the skeleton)
+- Applies to: SX2 (code only: the Backup Database steps (one backup at a time, the prefix SqlBackup-), the failure texts, the not-recorded case corrected, the timeout note; the Member upload row of Common support cases); AR1 (database step 70: Common support cases (the Reset Database row); "Backups outside BMMS and restore" (relink and the Check script after a restore); "Reset Database" (owner decision D2); "First install" (the rights of the application's database user)); SP3b1 (Logs: the DENIED-FILE line, its reasons and the 260-character cut of a logged path; Daily operation: the page access log row; Common support cases: the two rows for "Please sign in again to open this file." (a user's session; every user, the Web.config lines missing)); SP3a (Logs: the action words of the page access log (WOULD-DENY gone, POLICY-NOT-LOADED and the DENIED reason "policy not loaded" when PageAccess.xml cannot be read); Daily operation: the POLICY-NOT-LOADED row; Common support cases: the row for "Access denied" on every page); SP2 (Backup and restore: the backup in the SQL Server backup folder or BackupFolder, the new note, the Azure note, the failure text, the test of the failure message; Daily operation: the backup and disk rows); SP1 (First install: the forced change of the default passwords, the sign-in pause, unlock by Reset Password or spr_sys_UnlockUser, the protected admin kept paused; Reset Database: the other sessions end); UI3b (Backup and restore: the Backup Database page and "When the backup fails" rewritten for the on-page messages; the Backup Database row of Common support cases); RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); RD1 (Reset Database: the new part "First install", the page text on the default users, the To confirm point on the first install closed); LR1 (Daily operation: the log clean-up and the regular checks; Backup and restore: "Backups outside BMMS and restore" with the regular backups; Logs: the monthly page access log, "Retention" rewritten; the two To confirm points on backups and retention closed); SY1 (the chapter written: Daily operation, Backup and restore, Logs, Common support cases, Reset Database, Support contact); the rest user-ud1a
+- Commit: 06dc583
+- Last updated by: SX2, based on 06dc583 (the parts named under Applies to); AR1, based on 4cad2bd (the parts named under Applies to); SP3b1, based on 9c05a7a (the parts named under Applies to); SP3a, based on 7a0999a (the parts named under Applies to); SP2, based on a18336e (the parts named under Applies to); SP1, based on 86bdaf8 (Reset Database, one bullet; First install, item 3 and the part "The sign-in pause"); UI3b, based on f8c38e5 (the parts named under Applies to); RN1, based on 59d93af (the role name and code); RD1, based on 4b97448 (the parts named under Applies to); LR1, based on 32a068b (the parts named under Applies to); SY1, based on cc84676 (the whole chapter); WF2a, based on 021e946 (the skeleton)
 - Status: Draft
-- Verified against: for AR1: Database/BMMS-Fix-AppRights-Step70.sql and BMMS-Test-ResetAsApp-Step70.sql (headers), Database/README.md (section Step AR1, Known items: Step AR1 D2 and GM1a gate B) and the owner's tests of 2026-12-11 on BMMS_Test; for SP3a: git diff against 7a0999a of BMMS/PageAccessModule.cs (the Log calls of the fail-closed branches, GetPolicy, PolicyNotLoadedReason), the SP3a build report (proofs 3 and A2) and the tester run Tests/_results/2026-12-09_172852 as given; for SP2: git diff against a18336e of BMMS/Master/BackupDatabase.aspx.cs, BMMSBAL/Sql_Backup_Mgr.cs and BMMS/Web.config; Database/README.md (section Step SP2, proofs P3 and P4);
+- Verified against: for SX2: git diff against 06dc583 of BMMS/Master/BackupDatabase.aspx(.cs) and BMMS/Master/Member.aspx.cs; BMMSBAL/Sql_Backup_Mgr.cs (read); Database/README.md (Known items of step SX2); for AR1: Database/BMMS-Fix-AppRights-Step70.sql and BMMS-Test-ResetAsApp-Step70.sql (headers), Database/README.md (section Step AR1, Known items: Step AR1 D2 and GM1a gate B) and the owner's tests of 2026-12-11 on BMMS_Test; for SP3a: git diff against 7a0999a of BMMS/PageAccessModule.cs (the Log calls of the fail-closed branches, GetPolicy, PolicyNotLoadedReason), the SP3a build report (proofs 3 and A2) and the tester run Tests/_results/2026-12-09_172852 as given; for SP2: git diff against a18336e of BMMS/Master/BackupDatabase.aspx.cs, BMMSBAL/Sql_Backup_Mgr.cs and BMMS/Web.config; Database/README.md (section Step SP2, proofs P3 and P4);
   for SP1: Database/BMMS-Fix-SignIn-Step63.sql (headers of spr_RecordSignInFailure, spr_sys_UnlockUser, spr_ResetPasswordByUserId, spr_sys_ResetDatabase), BMMS/Default.aspx.cs, BMMS/PageAccessModule.cs, Database/README.md (section Step SP1, addition E and its Known item); for UI3b: git diff of BMMS/Master/BackupDatabase.aspx and .aspx.cs (f8c38e5 against the working tree), Database/README.md section Step UI3b, the forced-failure proof on BMMS_Quality and the owner's forced-failure test on BMMS_Test (2026-12-04: one "BackupDatabase" entry with error 3201, no new row); for RD1: Database/BMMS-Fix-DefaultLogins-Step61.sql (header: the rules and the seed), BMMS/Master/ResetDatabase.aspx (the card "What a reset does"), Database/README.md (section Step RD1 and Known items: the reset as bmms_app, the default passwords), the owner's approval of the first-install text (2026-12-03) and the owner's addition on the members (2026-12-04), the owner's tests of 2026-12-04 on a throw-away copy; for LR1: BMMSBAL/LogRetention.cs (Load, Set, AfterErrorLogLine, AfterPageAccessLogLine, PageAccessLogFileName, Clean), BMMSBAL/Utilities.cs (WriteErrorLog), BMMS/PageAccessModule.cs (Log), BMMS/Global.asax.cs (Application_Start), BMMS/Master/SystemSettings.aspx and .aspx.cs (the card "Log files"), Database/BMMS-Fix-LogRetention-Step60.sql, the owner decisions of the LR1 plan approval (2026-12-03: one setting for both logs, the value 90 when the row is missing or not valid, no deletion until a successful read, the old PageAccessLog.txt left in place and removed by hand, the pause until the next site start or settings save; the client's Admin owns the regular backups, daily at a fixed time) and the owner's tests of 2026-12-03 on BMMS_Test (the dummy files deleted and kept, the database made unreadable); for SY1: BMMS/Global.asax.cs (Application_Start, Application_Error, WriteSafeAnswer), BMMS/Master/BackupDatabase.aspx and BackupDatabase.aspx.cs, BMMSBAL/Sql_Backup_Mgr.cs, BMMSBAL/Utilities.cs (LogUnhandledError, DescribeForLog, WriteErrorLog), BMMS/PageAccessModule.cs (Log, LogUser, Clean and the six action words), BMMS/Master/ResetDatabase.aspx.cs (Page_Init, Page_Load, btnResetDatabase_Click), BMMSBAL/Mail_Mgr.cs (AddMailAddresses: the skipped-address entry), BMMS/Report/SendMail.aspx.cs (the Temp clean-up), BMMS/Web.config (hiddenSegments), a search of the .cs, .sql and .ps1 files for a timer or a scheduled job (none in the application); Database/README.md (section "Step 29: Reset Database made safe" and the Known items of steps WF2g, AZ1, GM1a gate B and UN6c1); the "Common problems" tables of User-Manuals/01-User.md, 02-Manager.md, 03-Controller.md and 04-Admin.md; System-Manual 02, 03, 04, 05, 07 and 08 (the sections this chapter points to); the owner's answer in the SY1 plan approval (2026-12-03: the pointer to 03 for a restore on a new server)
 - To confirm: the support contact address (given by the owner; a mail address is refused by Check-Documents)
 
@@ -46,17 +46,24 @@ Regular checks for the support person:
 Backup Database is on the Admin menu and only an Admin can open it or press its button (the page
 checks the role on load and again on the click). What the button does:
 
-1. The browser asks "Do you want to back up the database now? This can take a few minutes.".
-2. The page builds the file name `SqlBakup-yyyy-MM-dd-HH-mm-ss.bak` (the prefix is spelt this way
-   in the code). It checks again that the database can be backed up from here (below).
-3. BMMSBAL/Sql_Backup_Mgr.cs runs
+1. The browser asks "Do you want to back up the database now? This can take a few minutes."; after OK
+   the button is greyed and reads "Backing up...".
+2. Since step SX2 one backup runs at a time: while another backup runs the press is refused ("A backup is
+   already running. ..."), and a press from a page shown before a later backup is refused ("A backup was
+   made after this page was opened (the file [name]). ..."). A refused press writes no file and no row.
+   The lock is held in the memory of the web application: it does not cover a web farm or web garden, nor
+   a backup still running while the application pool recycles.
+3. The page builds the file name `SqlBackup-yyyy-MM-dd-HH-mm-ss.bak` (since step SX2; before it the prefix
+   was `SqlBakup-`, and older files and rows keep that name). It checks again that the database can be
+   backed up from here (below).
+4. BMMSBAL/Sql_Backup_Mgr.cs runs
    `BACKUP DATABASE [<current database>] TO DISK = <path> WITH INIT, CHECKSUM, NAME = N'BMMS Archive'`
    on the application's own connection, with a timeout of 600 seconds. Since step SP2 the path is the
    file name alone, so SQL Server writes it to its default backup folder, or, when the Web.config
    appSetting `BackupFolder` names a folder, that folder and the file name. SQL Server itself writes the
    file, so the SQL Server service account must be able to write to that folder, and the path is a
    path on the SQL Server machine. Nothing is written under the site.
-4. When the backup has returned, one row is written to Audit_Trail_SqlBackup (file name, user, time,
+5. When the backup has returned, one row is written to Audit_Trail_SqlBackup (file name, user, time,
    IP address, server URL) and the list on the page is refreshed.
 
 On success the page shows "The database was backed up to the file [name]." (the file name only) and
@@ -64,7 +71,7 @@ the new row in the list. The note above the button reads "Note : Backup files ar
 folder of the database server, not on this web server. Your database administrator can copy them from
 there." (no path). To find the default folder, look at the server's properties in SQL Server Management
 Studio (Database Settings, Backup) or read the file in msdb (`msdb.dbo.backupmediafamily`, the latest
-row with the name `SqlBakup-...`).
+row with the name `SqlBackup-...`, or `SqlBakup-...` for a backup made before step SX2).
 
 A backup holds all the data of BMMS; keep the backup folder and any copies where only authorised
 people can read them. Choose a `BackupFolder` outside the site folder: a folder under the site is not
@@ -85,8 +92,8 @@ the SQL Server service account cannot write, or the 600-second timeout). The rol
 check (`RequireRole`) comes first, outside the `try`, so a refused user still gets "Access denied".
 
 - What the user sees: the same page (HTTP 200, not the error page) with the message "The database could
-  not be backed up. The error is in the error log. Try again; if it fails again, ask your BMMS support to
-  check the backup folder of the database server.". No new row in the list.
+  not be backed up. Try again; if it happens again, tell BMMS support." (since step SX2; before it the text
+  named the error log). No new row in the list.
 - Where it is logged: one entry in the error log of the day (`<site>\Log\yyyy_MM_dd_ErrorLog.txt`) with
   Class Name "BackupDatabase", Method Name "btnBackupDatabase_Click", and in Description the exception
   text (the SQL Server message, for example error 3201 "Cannot open backup device ... Operating system
@@ -98,9 +105,17 @@ To find the cause, read the Description of that entry: a message about access to
 (error 3201 with operating system error 5) points to the permissions of the SQL Server service account
 on the backup folder (the default folder or `BackupFolder`); a timeout points to the size of the database or a busy server.
 
-If the backup file is written but the audit row then cannot be written, the error still goes to
-`Application_Error` (the short "Error" page; Class "Global", Method "Application_Error POST"): the file
-is in the folder and the list has no row for it (Known item of step UI3b).
+If the backup file is written but the audit row then cannot be written, the page says so on the same page
+(since step PS1 the audit call has its own `try`): a refusal shows "The backup file [name] was written, but
+it was not recorded because your session or role changed. Sign in again."; a database error is written to
+the error log (Class "BackupDatabase", Method "btnBackupDatabase_Click") and shows "The backup file [name] was
+written, but it could not be recorded in the list; the file stays in the backup folder. Try again later; if
+it happens again, tell BMMS support." The file is in the folder and the list has no row for it.
+
+A backup that ends on the 600-second timeout shows the failure message, but SQL Server may still leave a
+partial or complete file in the backup folder, with no row in the list. Treat such a file as unverified: keep it
+only when `RESTORE VERIFYONLY FROM DISK = N'<the file>' WITH CHECKSUM` succeeds on the database server, and
+delete it otherwise (Known item of step SX2).
 
 To test the message without touching the real BMMS, point `BackupFolder` of a test site copy to a test
 folder on the SQL Server machine and deny the SQL Server service account write access on it (for example
@@ -240,6 +255,7 @@ details are in the error log. This table is the support side of the same cases.
 | The short "Error" page ("This action could not be completed because of an error on the server ...") or the Error page with Exit | Error log: the entry at that time, with the page and the user id | Read the Description. A database error names the procedure; a missing procedure after a deploy means a database step is not installed (run BMMS-Check-InstalledSteps.sql; 03-Deployment-and-Installation) |
 | A message bar "This action could not be completed ... Reload the page ..." or "The server did not answer in time ..." | Error log: an "AsyncPostBack" entry | An error or a timeout in an UpdatePanel postback; read the Description as above |
 | Backup Database: "The database could not be backed up." | Error log: Class "BackupDatabase", Method "btnBackupDatabase_Click" | The backup failed; see "When the backup fails" above |
+| Member Master: "Nothing was saved: the chosen file could not be stored on the server. ..." | Error log: Class "Member", Method "StageUpload" | The web site's account could not write to `<site>\Files\MemberPhoto` or `<site>\Files\MemberResume`; check the folder and its permissions. A `*.upload-*.tmp` file left in those folders (Method "DiscardUpload" in the error log) holds no data a row points to; delete it only when it is older than a few minutes, so that no member save is still using it (step SX2) |
 | Reset Database: "The reset did not run; nothing was changed. The error is in the error log." | Error log: Class "ResetDatabase", Method "btnResetDatabase_Click" | Nothing was changed (one transaction). A permission error at DBCC CHECKIDENT (error 2557; since step 70 it names Audit_Trail_Master) means the application login may not reset identity counters. This is expected (owner decision D2 of AR1; Known item GM1a gate B): do not grant db_ddladmin, db_owner or a table right to the application login. See "Reset Database" |
 | The generic "BMMS - Error" page on every page right after an update | The site's `bin` folder; the error log | The build was not deployed with the update (the DLLs are not in `bin`); deploy the matching build (Known item AZ1, ux) |
 | Every page shows the error page and SESSION-CHECK-ERROR lines appear | Page access log; error log | The site cannot read the database: check the connection settings and that the database is online (02-Development-Environment, "Connection settings (placeholders only)" and "After a database is restored") |

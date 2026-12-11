@@ -116,6 +116,8 @@ namespace BMMS.Master
                 {
                     // Visual only: the procedures refuse these anyway (BMMS-Fix-MemberTypes-Step21.sql)
                     DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.DeleteText("member type", GridDelete.Text(drv, "MemberTypeName")));
                     Button btnEdit = (Button)e.Row.FindControl("btnEdit");
                     Button btnDelete = (Button)e.Row.FindControl("btnDelete");
 
@@ -231,8 +233,10 @@ namespace BMMS.Master
                 {
                     MsgDisplay(MemberTypeMgr.RefusalMessage(result, false));
 
-                    // A value the user can correct: keep the form open
-                    if ((result.Reason == 3 && result.ReasonDetail != "NotFound") || result.Reason == 5)
+                    // Step SX2 (M13; was: only a value the user can correct, Reasons 3 and 5): every refusal keeps the
+                    // form open with the values typed, except a member type that no longer exists (Reason 3 "NotFound",
+                    // this procedure's not-found), which closes it and reloads the list
+                    if (!(result.Reason == 3 && result.ReasonDetail == "NotFound"))
                         return;
 
                     LoadMemberType();

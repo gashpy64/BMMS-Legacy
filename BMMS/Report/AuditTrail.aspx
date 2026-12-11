@@ -108,6 +108,22 @@
                                         <asp:Label ID="lblField_Name" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("Field_Name")) %>'></asp:Label>
                                     </ItemTemplate>
                                 </asp:TemplateField>
+                                <%-- Step SX2 (R12): the change type as a word, and the old and new values in full, wrapped and
+                                     HTML-encoded (AuditTypeText, AuditValueText in the code; a secret-looking field shows "(hidden)").
+                                     The value divs are written on one line: they keep line breaks (pre-wrap). --%>
+                                <asp:TemplateField SortExpression="Audit_Type">
+                                    <HeaderTemplate>
+                                        <asp:LinkButton runat="server" Text="Change Type" CommandName="Sort"
+                                            CommandArgument="Audit_Type"></asp:LinkButton>
+                                    </HeaderTemplate>
+                                    <ItemTemplate><%# AuditTypeText(Eval("Audit_Type")) %></ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Old Value">
+                                    <ItemTemplate><div class="wb-cell-text"><%# AuditValueText(Eval("Field_Name"), Eval("Old_Value")) %></div></ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="New Value">
+                                    <ItemTemplate><div class="wb-cell-text"><%# AuditValueText(Eval("Field_Name"), Eval("New_Value")) %></div></ItemTemplate>
+                                </asp:TemplateField>
                                 <%-- "Name (login)" by Update_By, "(unknown user)" for a user that no longer exists (step UN3) --%>
                                 <asp:TemplateField SortExpression="UserDisplayName">
                                     <HeaderTemplate>

@@ -69,8 +69,7 @@
                             <asp:TemplateField>
                                 <ItemTemplate>
                                     <asp:Button ID="btnDelete" CssClass="wb-link-btn wb-link-delete" Text="Delete" ToolTip="Delete"
-                                        CommandArgument='<%#Eval("DesignationId")%>' runat="server" CommandName="DeleteRec"
-                                        OnClientClick="return confirm('Delete this designation? This cannot be undone.');" />
+                                        CommandArgument='<%#Eval("DesignationId")%>' runat="server" CommandName="DeleteRec" />
                                 </ItemTemplate>
                                 <ItemStyle CssClass="wb-col-action" />
                             </asp:TemplateField>

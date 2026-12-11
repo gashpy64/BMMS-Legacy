@@ -16,6 +16,15 @@ namespace BMMS.Master
     {
         private string className = "BackupDatabase";
 
+        // Step SX2 (U9): one backup at a time in this application. BackupGate is taken with Monitor.TryEnter (no wait)
+        // and released in finally; a press while it is held is refused. BackupSequence counts the backups made; the
+        // page keeps the value it was shown with (ViewState, set in OnPreRender), so a press from a page shown before
+        // the last backup (a second tab of the same session, whose request waited for the first) is refused too.
+        // Both live in this application only: not across a web farm or web garden, nor over a pool recycle.
+        private static readonly object BackupGate = new object();
+        private static volatile int BackupSequence;
+        private static volatile string LastBackupFile = string.Empty;
+
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -68,8 +77,36 @@ namespace BMMS.Master
 
             MsgHide();
 
-            // The prefix "SqlBakup-" is kept as it is (step UI3b, owner decision D2; Known item)
-            string Backup_File_Name = "SqlBakup-" + System.DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss")  + ".bak";
+            // Step SX2 (U9): refused, with nothing written (no file, no audit row), while another backup runs, or when
+            // a backup was made after this page was shown
+            int shownSequence = ViewState["BackupSequence"] is int ? (int)ViewState["BackupSequence"] : -1;
+            if (!System.Threading.Monitor.TryEnter(BackupGate))
+            {
+                MsgDisplay(BackupRunningMessage);
+                return;
+            }
+            try
+            {
+                if (shownSequence != BackupSequence)
+                {
+                    BindSqlBackup();
+                    MsgDisplay(string.Format(BackupMadeSinceMessage, HttpUtility.HtmlEncode(LastBackupFile)));
+                    return;
+                }
+                RunBackup();
+            }
+            finally
+            {
+                System.Threading.Monitor.Exit(BackupGate);
+            }
+        }
+
+        // The backup itself, inside BackupGate (step SX2: was the body of btnBackupDatabase_Click)
+        private void RunBackup()
+        {
+            // Step SX2 (U8, owner 2026-12-11): the prefix "SqlBackup-" (was "SqlBakup-"); older files and their audit
+            // rows keep their names
+            string Backup_File_Name = "SqlBackup-" + System.DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss")  + ".bak";
 
             // Step UI3b (D1): a failed backup (folder access, the 600-second timeout) is written to the error log and
             // shown on the page, instead of the general error page. Only the backup itself is inside the try; no
@@ -86,6 +123,10 @@ namespace BMMS.Master
                 }
 
                 Sql_Backup_Mgr.BackupDatabase(Backup_File_Name);
+
+                // Step SX2 (U9): a backup was made: pages shown before now are stale (a failed backup changes nothing)
+                LastBackupFile = Backup_File_Name;
+                BackupSequence++;
             }
             catch (System.Threading.ThreadAbortException)
             {
@@ -130,15 +171,31 @@ namespace BMMS.Master
         }
         #endregion
 
+        #region OnPreRender
+        // Step SX2 (U9): the page remembers how many backups had been made when it was shown
+        protected override void OnPreRender(EventArgs e)
+        {
+            base.OnPreRender(e);
+            ViewState["BackupSequence"] = BackupSequence;
+        }
+        #endregion
+
         #region Messages
+        // Step SX2 (U9): a press refused (nothing started, no file, no audit row)
+        private const string BackupRunningMessage = "A backup is already running. Nothing new was started. "
+            + "Wait until it has finished; its file then shows in the list below.";
+        private const string BackupMadeSinceMessage = "A backup was made after this page was opened (the file {0}). "
+            + "Nothing new was started. If you still need another backup, press Backup Database again.";
         // Step UI3b (owner decision D1): the file name only, not the folder
         private const string BackupSavedMessage = "The database was backed up to the file {0}.";
         // Step PS1 (owner wording, gate B): the file was written, the audit row not ({0}: the HtmlEncoded file name only,
         // never the path, SP2 rule). Refused by the procedure, then a database error.
         private const string BackupNotRecordedMessage = "The backup file {0} was written, but it was not recorded because your session or role changed. Sign in again.";
-        private const string BackupNotRecordedErrorMessage = "The backup file {0} was written, but it was not recorded; the details are in the error log.";
-        private const string BackupFailedMessage = "The database could not be backed up. The error is in the error log. "
-            + "Try again; if it fails again, ask your BMMS support to check the backup folder of the database server.";
+        // Step SX2 (owner gate B, SX1 lesson): no "error log" in the Admin's text; the error is still written there
+        private const string BackupNotRecordedErrorMessage = "The backup file {0} was written, but it could not be recorded in the list; the file stays in the backup folder. "
+            + "Try again later; if it happens again, tell BMMS support.";
+        private const string BackupFailedMessage = "The database could not be backed up. "
+            + "Try again; if it happens again, tell BMMS support.";
 
         // Step SP2 (owner's wording, Q5): no folder path (D6)
         private const string BackupNote = "<b>Note :</b> Backup files are saved in the backup folder of the database server, "

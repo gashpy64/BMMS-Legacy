@@ -108,6 +108,8 @@ namespace BMMS.Master
                     // Step MD1: a subject type in use shows Delete greyed out with the reason (spr_GetSubjectType, step 68);
                     // visual only, spr_DeleteSubjectTypeBySubjectTypeId still refuses (Reason 21)
                     DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.DeleteText("subject type", GridDelete.Text(drv, "SubjectTypeName")));
                     if (GridDelete.InUse(drv))
                         GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
                             GridDelete.Reason(drv, "AgendaUseCount", "agenda item"));
@@ -167,6 +169,7 @@ namespace BMMS.Master
                 SubjectTypeMgr mySubjectTypeMgr = new SubjectTypeMgr();
                 SubjectTypeBAL mySubjectType = new SubjectTypeBAL();
                 string sMsg = string.Empty;
+                bool keepOpen = false;   // step SX2 (M13)
 
                 try
                 {
@@ -194,7 +197,10 @@ namespace BMMS.Master
                     if (result.Result == 1)
                         sMsg = "Successfully Saved";
                     else
+                    {
                         sMsg = result.RefusalMessage(false);
+                        keepOpen = result.Reason != MeetingChangeReason.NotFound;
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -207,6 +213,11 @@ namespace BMMS.Master
                 }
 
                 MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
+                if (keepOpen)
+                    return;
 
                 pnlViewSubjectType.Visible = true;
                 pnlEditSubjectType.Visible = false;

@@ -53,6 +53,7 @@ namespace BMMS.DashBoard
         private const string AlertsInactiveMessage = "The alerts are not available: your account is not active. Sign in again.";
         private const string AlertNotInListMessage = "This item no longer exists.";   // step PS1 (was "This alert is not in your list.")
         private const string AlertNotRemovedMessage = "The alert could not be removed from your list. Try again.";
+        private const string AlertRemovedMessage = "Removed from your list.";   // step SX2 (D1)
 
         // R recent (the default), U unread, A all
         private string AlertMode
@@ -276,12 +277,19 @@ namespace BMMS.DashBoard
             Label lblAgendaId = (Label)row.FindControl("lblApprovalAgendaId");
             Label lblAlertId = (Label)row.FindControl("lblApprovalAlertId");
 
+            // Step SX2 (D3): one message, written once at the end (the refusal of the alert read before the
+            // not-found text), instead of the not-found text overwritten by the refusal in the same box
+            bool found = false;
             int AgendaId;
             if (int.TryParse(lblAgendaId.Text.Trim(), out AgendaId) && BindAgendaDetails(AgendaId))
+            {
                 pnlAgenda.Visible = true;
+                found = true;
+            }
             else
-                ShowItemGone();
+                ShowItemGone(false);
 
+            string refusal = null;
             int AlertId;
             if (int.TryParse(lblAlertId.Text.Trim(), out AlertId) && AlertId > 0)
             {
@@ -291,13 +299,18 @@ namespace BMMS.DashBoard
                     // wait for him without an alert row of his own: nothing is shown. Reason 8 or 38: the refusal text.
                     MeetingChangeResult readResult = AlertMgr.UpdateAlertByUserId(Common.SessionUserId(), AlertId);
                     if (readResult.Result != 1 && readResult.Reason != MeetingChangeReason.NotFound)
-                        MsgDisplay(readResult.RefusalMessage(), MessageKind.Warning);
+                        refusal = readResult.RefusalMessage();
                 }
                 finally
                 {
                     LoadAlertGRV();
                 }
             }
+
+            if (refusal != null)
+                MsgDisplay(refusal, MessageKind.Warning);
+            else if (!found)
+                MsgDisplay(ItemGoneMessage, MessageKind.Warning);
 
             LoadApprovals();
         }
@@ -565,12 +578,11 @@ namespace BMMS.DashBoard
                 }
             }
 
-            if (!found)
-                MsgDisplay("This item no longer exists.", MessageKind.Warning);
-
             // The procedure marks the row of this alert that belongs to the session's user id, no other. Step PS1:
-            // no row of the session user (Reason 4) shows nothing, as from the approvals panel ("This item no longer
-            // exists." comes above only when the item is not found); Reason 8 or 38: the refusal text
+            // no row of the session user (Reason 4) shows nothing, as from the approvals panel; Reason 8 or 38: the
+            // refusal text. Step SX2 (D3): one message, written once below: the refusal first, else "This item no
+            // longer exists." when the item is not found (before, the not-found text was overwritten in the same box)
+            string refusal = null;
             int AlertId;
             if (int.TryParse(lblAlert.Text.Trim(), out AlertId))
             {
@@ -578,7 +590,7 @@ namespace BMMS.DashBoard
                 {
                     MeetingChangeResult readResult = AlertMgr.UpdateAlertByUserId(Common.SessionUserId(), AlertId);
                     if (readResult.Result != 1 && readResult.Reason != MeetingChangeReason.NotFound)
-                        MsgDisplay(readResult.RefusalMessage(), MessageKind.Warning);
+                        refusal = readResult.RefusalMessage();
                 }
                 finally
                 {
@@ -589,6 +601,10 @@ namespace BMMS.DashBoard
                 }
             }
 
+            if (refusal != null)
+                MsgDisplay(refusal, MessageKind.Warning);
+            else if (!found)
+                MsgDisplay(ItemGoneMessage, MessageKind.Warning);
         }
 
         #endregion
@@ -939,6 +955,10 @@ namespace BMMS.DashBoard
             // As My approvals and Waiting for me: only while the agenda is open (a finalised agenda is read-only below too)
             mayApprove = mayApprove && stateAgendaOpen;
 
+            // Step SX2 (D2): the panel is reused from item to item (ToolTip and CssClass are kept in ViewState):
+            // no lock marks until the end of this method decides
+            SetControllerLock(null);
+
             if (dtAgenda.Rows.Count <= 0)
             {
                 txtShortText.ReadOnly = true;
@@ -1050,6 +1070,20 @@ namespace BMMS.DashBoard
                 string commentRole = Convert.ToString(Session["RoleCode"]);
                 ftxtManagerComments.ReadOnly = !(canDecide && commentRole == "manager");
                 ftxtControllerComments.ReadOnly = !(canDecide && commentRole == "controller");
+            }
+
+            // Step SX2 (D2): the Controller's boxes (Short Text, Proposed Resolution, Controller's comment) are
+            // editable only while Approve / Reject can save them (canDecide: spr_GetAgendaApprovalState CanApprove
+            // and AgendaOpen, the meeting date open, not the system account). Otherwise read-only, greyed, with
+            // the reason as tooltip. The server rule is unchanged: Approve and Reject check again.
+            if (Convert.ToString(Session["RoleCode"]) == "controller" && !canDecide && !Common.IsSystemAccountSession())
+            {
+                txtShortText.ReadOnly = true;
+                ftxtProposedResolution.ReadOnly = true;
+                SetControllerLock(!stateRead ? ControllerLockUnknownReason
+                                : !stateAgendaOpen ? ControllerLockFinalizedReason
+                                : !stateDateOpen ? ControllerLockDatePassedReason
+                                : ControllerLockNotWaitingReason);
             }
 
             return true;
@@ -1562,6 +1596,8 @@ namespace BMMS.DashBoard
                     else
                         MsgDisplay(removeResult.RefusalMessage(), MessageKind.Warning);
                 }
+                else
+                    MsgDisplay(AlertRemovedMessage, MessageKind.Success);   // step SX2 (D1): no confirm, a short message
             }
             catch (Exception ex)
             {
@@ -1619,9 +1655,39 @@ namespace BMMS.DashBoard
         }
         #endregion
 
+        #region SetControllerLock
+        // Step SX2 (D2): the reasons shown as tooltip on the Controller's read-only boxes of the Agenda Alert panel
+        private const string ControllerLockNotWaitingReason = "This item is not waiting for your approval, so it cannot be changed here.";
+        private const string ControllerLockFinalizedReason = "The agenda is finalized: this item can no longer be changed here.";
+        private const string ControllerLockDatePassedReason = "The meeting date has passed: this item can no longer be changed here.";
+        private const string ControllerLockUnknownReason = "Whether you can approve this item could not be read, so it cannot be changed here. Reload the page.";
+
+        // reason null: no tooltip and no lock class (the look of every other read-only box, as before)
+        private void SetControllerLock(string reason)
+        {
+            string tip = reason ?? string.Empty;
+            string css = reason == null ? string.Empty : "wb-locked";
+
+            txtShortText.ToolTip = tip;
+            txtShortText.CssClass = css;
+            ftxtProposedResolution.ToolTip = tip;
+            ftxtProposedResolution.CssClass = css;
+            ftxtControllerComments.ToolTip = tip;
+            ftxtControllerComments.CssClass = css;
+        }
+        #endregion
+
         #region ShowItemGone
         // Step F2: the item behind a link or button is gone or its id is unusable: close the panels, show the F1 warning
+        private const string ItemGoneMessage = "This item no longer exists.";
+
         private void ShowItemGone()
+        {
+            ShowItemGone(true);
+        }
+
+        // Step SX2 (D3): withMessage false closes the panels only; the caller writes the one message itself
+        private void ShowItemGone(bool withMessage)
         {
             pnlAgenda.Visible = false;
             pnlActionItemDetails.Visible = false;
@@ -1630,7 +1696,8 @@ namespace BMMS.DashBoard
             pnlMeeting.Visible = false;
             pnlCommittee.Visible = false;
 
-            MsgDisplay("This item no longer exists.", MessageKind.Warning);
+            if (withMessage)
+                MsgDisplay(ItemGoneMessage, MessageKind.Warning);
         }
         #endregion
 

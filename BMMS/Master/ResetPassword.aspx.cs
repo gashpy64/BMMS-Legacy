@@ -21,8 +21,13 @@ namespace BMMS.Master
         // Step IU1: the reset of an inactive user (no mail); the mail failure text of step M1
         private const string InactiveNoMailMessage = "The password was reset to the default password. No mail was sent because the user is inactive."
             + " The user chooses a new password at the next sign-in, once the user is active.";
-        private const string MailNotSentMessage = "The password was reset to the default password, but the mail could not be sent. The error is in the error log."
-            + NextSignInSentence;
+        // Step SX2 (Q4, owner 2026-12-12): without "The error is in the error log." (the error is still written there)
+        private const string MailNotSentMessage = "The password was reset to the default password, but the mail could not be sent. "
+            + "Check SMTP Configuration, or tell the user that the password was reset." + NextSignInSentence;
+        // Step SX2 (U4, owner's text 2026-12-12): checked before the reset; nothing changes
+        private const string NoValidAddressMessage = "The password was not reset: this user has no valid e-mail address, so the new "
+            + "password could not be mailed. Nothing was changed. Correct the address in User Master and reset again.";
+        private const string NotResetMessage = "The password was not reset. Please try again.";
         // Step SF3: the success text (was "New passward was sent through mail.")
         private const string MailSentMessage = "The password was reset to the default password. A mail was sent to the user." + NextSignInSentence;
         // Step SP1
@@ -104,7 +109,28 @@ namespace BMMS.Master
                 dtUser = UserMgr.GetUserDataTableByUserId(UserId);
 
                 ltrlUserDetails.Text = Common.LoadUserDetails(dtUser) + SignInPausedLine(dtUser);
+
+                // Step SX2 (U3): the confirm names the user, "Name (login)", encoded for the script
+                btnResetPassword.OnClientClick = "return confirm('" + HttpUtility.JavaScriptStringEncode(ResetConfirmText(dtUser)) + "');";
             }
+        }
+        #endregion
+
+        #region ResetConfirmText
+        // Step SX2 (U3): "Reset the password of [Name] ([login]) to the default password?"; the text of the markup
+        // when the user's row cannot be read
+        private static string ResetConfirmText(DataTable dtUser)
+        {
+            string name = string.Empty, login = string.Empty;
+            if (dtUser != null && dtUser.Rows.Count > 0)
+            {
+                if (dtUser.Columns.Contains("UserName")) name = Convert.ToString(dtUser.Rows[0]["UserName"]).Trim();
+                if (dtUser.Columns.Contains("LoginName")) login = Convert.ToString(dtUser.Rows[0]["LoginName"]).Trim();
+            }
+            if (name.Length == 0 && login.Length == 0)
+                return "Reset this user's password to the default password?";
+            string who = name.Length == 0 ? login : login.Length == 0 ? name : name + " (" + login + ")";
+            return "Reset the password of " + who + " to the default password?";
         }
         #endregion
 
@@ -161,50 +187,65 @@ namespace BMMS.Master
             // Acting user: the server-side session only (step SP1: Common.SessionUserId, 0 when missing)
             int UpdatedBy = Common.SessionUserId();
 
-            // Check the rule, reset, and only then send the mail
+            // Check the rule, then (step SX2, U4) the address, then reset, and only then send the mail
             UserChangeResult check = UserMgr.CheckUserChange(UpdatedBy, UserId, "ResetPassword", 0);
+
+            // Step IU1 (BMMS-Fix-InactiveUsers-Step55.sql): the address and the status of the chosen user come from
+            // the database, under the rule of the reset itself; nothing the page holds is used for the mail.
+            // Step SX2 (U4, owner 2026-12-12): read BEFORE the reset (the procedure only reads). An active user without
+            // a valid address is refused and nothing changes; an inactive user gets no mail, so the address is not
+            // needed (as before).
+            int mailReason = 0;
+            string ToMailId = null;
+            bool isActive = false;
 
             if (check.Result != 1)
             {
                 errMsg = check.RefusalMessage("reset this user's password", className);
             }
+            else if (!UserMgr.GetResetPasswordMail(UpdatedBy, UserId, out mailReason, out ToMailId, out isActive))
+            {
+                Utilities.WriteErrorLog(className, "btnResetPassword_Click", "spr_GetResetPasswordMail refused before the reset: Reason " + mailReason);
+                errMsg = NotResetMessage;
+            }
+            else if (isActive && !IsValidMailAddress(ToMailId))
+            {
+                errMsg = NoValidAddressMessage;
+            }
             else if (UserMgr.ResetPasswordByUserId(UserId, Common.HashPassword(NewPassword), UpdatedBy) != 1)
             {
-                errMsg = "The password was not reset. Please try again.";
+                errMsg = NotResetMessage;
+            }
+            else if (!isActive)
+            {
+                // An inactive user receives no mail (BMMS-Fix-UserStatus-Stage2b.sql)
+                errMsg = InactiveNoMailMessage;
             }
             else
             {
-                // Step IU1 (BMMS-Fix-InactiveUsers-Step55.sql): the address and the status of the chosen user come from
-                // the database, under the rule of the reset itself; nothing the page holds is used for the mail
-                int mailReason;
-                string ToMailId;
-                bool isActive;
+                // Step ML2c: ToRequired: the mail is for this user; without a valid To address it fails (no Bcc-only mail)
+                result = Mail_Mgr.SendWebEmail(ToMailId, Subject, BodyText, null, null, true);
 
-                if (!UserMgr.GetResetPasswordMail(UpdatedBy, UserId, out mailReason, out ToMailId, out isActive))
-                {
-                    Utilities.WriteErrorLog(className, "btnResetPassword_Click", "spr_GetResetPasswordMail refused after the reset: Reason " + mailReason);
-                    errMsg = MailNotSentMessage;
-                }
-                else if (!isActive)
-                {
-                    // An inactive user receives no mail (BMMS-Fix-UserStatus-Stage2b.sql)
-                    errMsg = InactiveNoMailMessage;
-                }
+                if (result == "Success")
+                    errMsg = MailSentMessage;
                 else
-                {
-                    // Step ML2c: ToRequired: the mail is for this user; without a valid To address it fails (no Bcc-only mail)
-                    result = Mail_Mgr.SendWebEmail(ToMailId, Subject, BodyText, null, null, true);
-
-                    if (result == "Success")
-                        errMsg = MailSentMessage;
-                    else
-                        errMsg = MailNotSentMessage;   // step M1
-                }
+                    errMsg = MailNotSentMessage;   // step M1; the reset has happened (step SX2: text without the error log)
             }
 
             MsgDisplay(errMsg, (errMsg == MailSentMessage || errMsg == InactiveNoMailMessage) ? MessageKind.Success
-                    : errMsg == "The password was not reset. Please try again." ? MessageKind.Error : MessageKind.Warning);
+                    : errMsg == NotResetMessage ? MessageKind.Error : MessageKind.Warning);
             pnlResetPassword.Visible = false;
+        }
+        #endregion
+
+        #region IsValidMailAddress
+        // Step SX2 (U4): at least one address and every address valid by the rule the mail uses (Mail_Mgr)
+        private static bool IsValidMailAddress(string mailId)
+        {
+            if (string.IsNullOrWhiteSpace(mailId))
+                return false;
+            int validCount;
+            return Mail_Mgr.FindInvalidMailAddress(mailId, out validCount) == null && validCount > 0;
         }
         #endregion
 

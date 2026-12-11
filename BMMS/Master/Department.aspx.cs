@@ -108,6 +108,8 @@ namespace BMMS.Master
                     // Step MD1: a department in use shows Delete greyed out with the reason (spr_GetDepartment, step 68);
                     // visual only, spr_DeleteDepartmentByDeptId still refuses (Reason 5 or 25)
                     DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.DeleteText("department", GridDelete.Text(drv, "DepartmentName")));
                     if (GridDelete.InUse(drv))
                         GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
                             GridDelete.Reason(drv, "AgendaUseCount", "agenda item", "UserUseCount", "user", "MappingUseCount", "department mapping"));
@@ -219,6 +221,11 @@ namespace BMMS.Master
                 }
 
                 MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. (This save has no "no longer exists" reason of its own: every refusal keeps it open.)
+                if (sMsg != "Successfully Saved")
+                    return;
 
                 pnlViewDept.Visible = true;
                 pnlEditDept.Visible = false;

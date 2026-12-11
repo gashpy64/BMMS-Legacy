@@ -152,6 +152,10 @@ agenda is finalized." The message is inside the panel, just above the buttons Cl
 an item is not listed in My approvals and is not counted in Waiting for me, but it still counts in In progress until the
 agenda is finalized.
 
+For the Controller, whenever Approve and Reject are not shown, the boxes Short Text, Proposed Resolution and
+Controller's comment are greyed and cannot be changed in the panel; resting the pointer on a box shows why, for
+example "The meeting date has passed: this item can no longer be changed here."
+
 If BMMS cannot check whether you may approve an item, it opens the item read-only and says "Whether you may approve
 this item could not be checked, so it is shown read-only. Close it and open it again." If it cannot check before you
 press Approve or Reject, it says "The item could not be checked, so nothing was changed. Try again."
@@ -193,7 +197,7 @@ or a rejection, the day of the decision; for an item that was edited, the day it
 "No alerts." when there is nothing to list.
 
 When you open an alert, its panel has the button "Remove from my list". It removes the alert from your list
-only; other people keep theirs. If the item is edited later, the alert comes back, unread. If the page
+only, and BMMS says "Removed from your list."; other people keep theirs. If the item is edited later, the alert comes back, unread. If the page
 cannot find the alert in your list it says "This item no longer exists."
 
 Handled alerts (Managers): when one Manager of a department approves or rejects an item, the alerts of the other

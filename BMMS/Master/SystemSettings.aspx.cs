@@ -3,6 +3,7 @@ using System.Data;
 using System.Globalization;
 using System.Web;
 using System.Web.UI;
+using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using BMMSBAL;
 
@@ -90,6 +91,7 @@ namespace BMMS.Master
         {
             // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
             BMMS.Security.PageAccessModule.RequireRole("admin");
+            UseCardMessage(divMsgDeptRule, spanMsgDeptRule);   // step SX2 (LR1-2)
 
             try
             {
@@ -148,6 +150,7 @@ namespace BMMS.Master
         {
             // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
             BMMS.Security.PageAccessModule.RequireRole("admin");
+            UseCardMessage(divMsgLogRetention, spanMsgLogRetention);   // step SX2 (LR1-2)
 
             try
             {
@@ -158,7 +161,7 @@ namespace BMMS.Master
                 if (!int.TryParse(txtLogRetentionDays.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out days)
                     || !LogRetention.IsValid(days))
                 {
-                    MsgDisplay("Not saved: enter a whole number of days from " + LogRetention.MinDays + " to " + LogRetention.MaxDays + ".");
+                    MsgDisplay(RetentionNotValidMessage(txtLogRetentionDays.Text.Trim()));   // step SX2 (LR1-3)
                     return;
                 }
 
@@ -176,7 +179,7 @@ namespace BMMS.Master
                 else if (result.Reason == MeetingChangeReason.NotFound)
                     MsgDisplay("Not saved: only an Admin can change system settings.");
                 else
-                    MsgDisplay("Not saved: enter a whole number of days from " + LogRetention.MinDays + " to " + LogRetention.MaxDays + ".");
+                    MsgDisplay(RetentionNotValidMessage(txtLogRetentionDays.Text.Trim()));   // step SX2 (LR1-3; ux-reviewer Low)
             }
             catch (Exception ex)
             {
@@ -262,6 +265,7 @@ namespace BMMS.Master
         {
             // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
             BMMS.Security.PageAccessModule.RequireRole("admin");
+            UseCardMessage(divMsgAgenda, spanMsgAgenda);   // step SX2 (LR1-2)
 
             try
             {
@@ -293,6 +297,7 @@ namespace BMMS.Master
         {
             // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
             BMMS.Security.PageAccessModule.RequireRole("admin");
+            UseCardMessage(divMsgOrganisation, spanMsgOrganisation);   // step SX2 (LR1-2)
 
             try
             {
@@ -331,6 +336,7 @@ namespace BMMS.Master
         {
             // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
             BMMS.Security.PageAccessModule.RequireRole("admin");
+            UseCardMessage(divMsgLogo, spanMsgLogo);   // step SX2 (LR1-2)
 
             try
             {
@@ -361,6 +367,7 @@ namespace BMMS.Master
         {
             // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
             BMMS.Security.PageAccessModule.RequireRole("admin");
+            UseCardMessage(divMsgLogo, spanMsgLogo);   // step SX2 (LR1-2)
 
             try
             {
@@ -386,11 +393,35 @@ namespace BMMS.Master
         }
         #endregion
 
+        #region RetentionNotValidMessage
+        // Step SX2 (LR1-3): the value typed (at most 20 characters shown, HTML-encoded) and the range
+        private static string RetentionNotValidMessage(string typed)
+        {
+            string range = LogRetention.MinDays + " to " + LogRetention.MaxDays;
+            if (typed.Length == 0)
+                return "Not saved: enter the number of days to keep the log files, from " + range + ".";
+            string shown = typed.Length > 20 ? typed.Substring(0, 20) + "..." : typed;
+            return "Not saved: \"" + HttpUtility.HtmlEncode(shown) + "\" is not a whole number of days from " + range
+                 + ". Enter a number from " + range + ".";
+        }
+        #endregion
+
         #region MsgDisplay
+        // Step SX2 (LR1-2): a save shows its message in its own card (UseCardMessage); the bar above the cards keeps
+        // the page's own messages. Only one card has a message after a postback.
+        private HtmlGenericControl msgDiv, msgSpan;
+
+        private void UseCardMessage(HtmlGenericControl div, HtmlGenericControl span)
+        {
+            MsgHide();
+            msgDiv = div;
+            msgSpan = span;
+        }
+
         private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
-            spanErrLogin.InnerHtml = errMsg;
+            (msgDiv ?? divErrLogin).Attributes.Add("class", Common.MessageCss(kind));
+            (msgSpan ?? spanErrLogin).InnerHtml = errMsg;
         }
         #endregion
 
@@ -398,6 +429,8 @@ namespace BMMS.Master
         private void MsgHide()
         {
             divErrLogin.Attributes.Add("class", "divErrorHide");
+            foreach (HtmlGenericControl div in new HtmlGenericControl[] { divMsgAgenda, divMsgDeptRule, divMsgLogRetention, divMsgOrganisation, divMsgLogo })
+                div.Attributes.Add("class", "divErrorHide");
         }
         #endregion
     }

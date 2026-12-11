@@ -303,6 +303,11 @@ Messages and what to do:
   In progress until the agenda is finalized.
 - You open an item that is still with the Manager (for example from an alert): you can read it, but Approve and
   Reject are not shown. BMMS shows them only for items that the Manager has approved and that wait for you.
+- Whenever Approve and Reject are not shown, the boxes Short Text, Proposed Resolution and Controller's comment are greyed
+  and cannot be changed. Rest the pointer on a box to read why: "This item is not waiting for your approval, so it
+  cannot be changed here.", "The agenda is finalized: this item can no longer be changed here.", "The meeting date
+  has passed: this item can no longer be changed here." or "Whether you can approve this item could not be read, so
+  it cannot be changed here. Reload the page."
 - "Whether you may approve this item could not be checked, so it is shown read-only. Close it and open it again.":
   press Close and open the item again.
 - "The item could not be checked, so nothing was changed. Try again.": you pressed Approve or Reject and nothing was
@@ -335,7 +340,8 @@ rejected an item, its alert leaves the list of every Controller, yours too. The 
 nothing to list. The header shows "Alerts (n)",
 the alerts you have not read; it changes after you press Approve, Reject or "Remove from my list", open an
 alert or click one of the three links. If BMMS cannot read the number, the header shows "Alerts" without a
-number. "Remove from my list" in an alert's panel removes the alert from your list only; if the item is
+number. "Remove from my list" in an alert's panel removes the alert from your list only (BMMS says "Removed from
+your list."); if the item is
 edited later, the alert comes back, unread. If the alerts cannot be loaded the card says "The alerts could
 not be loaded. Reload the page to try again." (or "The server is busy and the alerts could not be loaded.
 Wait a moment, then reload the page.", or "The alerts are not available: your account is not active. Sign
@@ -855,18 +861,27 @@ Steps:
 
 1. To add a member, press Add, fill in the boxes and press Save.
 2. To change a member, press Edit on its row, change the boxes and press Update. If you choose no new file under Photo
-   Path or Resume Path, the file saved before stays.
-3. To delete a member, press Delete on its row and answer OK to "Delete this member? This cannot be undone.".
+   Path or Resume Path, the file saved before stays. A file you choose replaces the saved one only when BMMS saves the
+   member; when the save is refused, the files saved before stay as they were.
+3. To delete a member, press Delete on its row and answer OK to "Delete the member [name]? This cannot be undone.".
    Delete is greyed on the row of a member that is in use. Hold the pointer on it to see why, for example
    "In use on 2 committee member rows and 1 meeting chairman row: it cannot be deleted".
 4. Cancel closes the form without saving.
 
-After Save, Update or Delete the list is shown again with the message above it.
+After a successful Save or Update, and after Delete, the list is shown again with the message above it. When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 
 Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
 - "Successfully Saved": the member was saved.
+- "The member was saved, but the photo could not be stored. Edit the member, choose the file again and save." (or "the
+  resume", or "the photo and the resume"): the member was saved, but the file named was not. Press Edit on the member,
+  choose the file again and press Update.
+- "Nothing was saved: the chosen file could not be stored on the server. Choose the file again and save; if it happens
+  again, tell the administrator.": nothing was saved and the form stays open. Choose the file again and save; if the
+  message comes back, tell your Admin.
+- When a refused save message ends with "Choose the file again before you save.", you had chosen a photo or a resume:
+  the box is empty again after the refusal. Correct what the message names, choose the file again and save.
 - "Record Not Saved": the member was not saved. Try again.
 - "Member name is required field", "Sex is required field", "Designation name is required field", "Date of birth is
   required field", "Date of join is required field" and "Email id is required field": fill in the box that the message
@@ -917,12 +932,12 @@ Steps:
 
 1. To add a committee, press Add, fill in the boxes and press Save.
 2. To change a committee, press Edit on its row, change the boxes and press Update.
-3. To delete a committee, press Delete on its row and answer OK to "Delete this committee? This cannot be undone.".
+3. To delete a committee, press Delete on its row and answer OK to "Delete the committee [name]? This cannot be undone.".
    Delete is greyed on the row of a committee that is in use. Hold the pointer on it to see why, for example
    "In use on 3 meeting rows and 5 committee member rows: it cannot be deleted".
 4. Cancel closes the form without saving.
 
-After Save, Update or Delete the list is shown again with the message above it.
+After a successful Save or Update, and after Delete, the list is shown again with the message above it. When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 
 When a committee is saved, BMMS sends a mail "Committee ([Committee Code]) has been Created" for a new committee and
 "Committee ([Committee Code]) has been Updated" for a change. The mail lists the Committee Code, Committee Name, Is
@@ -996,7 +1011,7 @@ Steps:
 2. To add a member, press Add, choose the Member Name and the Member Type, choose the Appointment Date, set the sitting
    fee if one applies, and press Save.
 3. To change a row, press Edit on it, change the boxes and press Update.
-4. To take a member off the committee, press Delete on the row and answer OK to "Remove this member from the committee?".
+4. To take a member off the committee, press Delete on the row and answer OK to "Remove [member] from the committee [committee]?".
    Delete is greyed on the row of a member whose attendance is recorded for this committee. Hold the pointer on it to
    see why, for example "In use on 1 attendance row: it cannot be deleted".
 5. Cancel closes the form without saving.
@@ -1014,6 +1029,7 @@ Messages and what to do:
   or a later one. When the committee has no Incorporation Date, the message reads "Appointment Date must be on or after
   the committee's Incorporation Date. Choose a later date."
 - "Successfully Saved": the row was saved. The list is shown again.
+- When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 - "The member type [member type] cannot be used here: it is inactive or belongs to the other tagging page. Reload the
   page and choose another type.": choose another Member Type.
 - "The meeting or member no longer exists. Reload the page.": reload the page.
@@ -1059,13 +1075,13 @@ Steps:
 1. Choose the committee in "Committee Name".
 2. To add a meeting, press Add, fill in the boxes and press Save.
 3. To change a meeting, press Edit on its row, change the boxes and press Update.
-4. To delete a meeting, press Delete on its row and answer OK to "Delete this meeting? This cannot be undone.".
+4. To delete a meeting, press Delete on its row and answer OK to "Delete meeting [meeting no] of [committee]? This cannot be undone.".
    Delete is greyed on the row of a meeting that cannot be deleted. Hold the pointer on it to see why:
    "Past meeting: it cannot be deleted", or the rows that use it, for example "In use on 4 meeting member rows
    and 2 agenda item rows: it cannot be deleted".
 5. Cancel closes the form without saving.
 
-After Save, Update or Delete the list is shown again with the message above it.
+After a successful Save or Update, and after Delete, the list is shown again with the message above it. When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 
 A meeting is open for change for the whole of its Meeting Date and closed from the next day. While it is open you can
 Edit and Delete it. After that Delete is greyed on its row ("Past meeting: it cannot be deleted"), and Edit is refused
@@ -1151,7 +1167,7 @@ Steps:
 1. Choose the committee in "Committee Name", then the meeting in "Meeting No". The members of the meeting are listed.
 2. To add a member, press Add, choose the Member Name and the Member Type, and press Save.
 3. To change a row, press Edit on it, change the boxes and press Update.
-4. To delete a row, press Delete on it and answer OK to "Remove this member from the meeting?". Delete is greyed on
+4. To delete a row, press Delete on it and answer OK to "Remove [member] from meeting [meeting no]?". Delete is greyed on
    the row of a member whose attendance is recorded. Hold the pointer on it to see why, for example
    "In use on 1 attendance row: it cannot be deleted". When the minutes of the meeting are finalized, Delete is greyed on
    every row and the pointer shows the minutes message instead; that comes first.
@@ -1167,6 +1183,7 @@ Messages and what to do:
 - "Member Name is required field" and "Member Type is required field": fill in the box that the message names. The form
   stays open.
 - "Successfully Saved": the row was saved. The list is shown again.
+- When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 - "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.": BMMS shows
   it when you choose such a meeting. Add is greyed, and Edit and Delete are greyed on every row. Nothing can be changed.
 - "This member's attendance is recorded for the meeting, so they cannot be removed.": the attendance of this member was

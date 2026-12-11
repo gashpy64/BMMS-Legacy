@@ -927,5 +927,63 @@ namespace BMMSBAL
             btnDelete.Enabled = false;
             btnDelete.ToolTip = reason;
         }
+
+        // Step SX2 (M11): the text of one column of the row, trimmed ("" when the column is missing or empty)
+        public static string Text(DataRowView row, string column)
+        {
+            if (row == null || !row.DataView.Table.Columns.Contains(column) || row[column] == DBNull.Value)
+                return string.Empty;
+            return Convert.ToString(row[column]).Trim();
+        }
+
+        // Step SX2 (M11): "Delete the [noun] [name]? This cannot be undone."; without a name the text of step UI3c,
+        // "Delete this [noun]? This cannot be undone."
+        public static string DeleteText(string noun, string name)
+        {
+            return string.IsNullOrEmpty(name)
+                ? "Delete this " + noun + "? This cannot be undone."
+                : "Delete the " + noun + " " + name + "? This cannot be undone.";
+        }
+
+        // Step SX2 (M11): "Name (login)" of a User Master row; the login alone when the name is empty
+        public static string UserRowName(DataRowView row)
+        {
+            string name = Text(row, "UserName"), login = Text(row, "LoginName");
+            if (name.Length == 0) return login;
+            return login.Length == 0 ? name : name + " (" + login + ")";
+        }
+
+        // Step SX2 (M11): "Delete meeting [Meeting No] of [Committee]? This cannot be undone."
+        public static string MeetingDeleteText(DataRowView row)
+        {
+            string no = Text(row, "MeetingNo"), committee = Text(row, "CommitteeName");
+            if (no.Length == 0) return DeleteText("meeting", null);
+            return "Delete meeting " + no + (committee.Length > 0 ? " of " + committee : string.Empty) + "? This cannot be undone.";
+        }
+
+        // Step SX2 (M11): "Remove [member] from the committee [Committee]?" (Committee Member Tag / UnTag)
+        public static string CommitteeMemberRemoveText(DataRowView row)
+        {
+            string member = Text(row, "MemberName"), committee = Text(row, "CommitteeName");
+            if (member.Length == 0) return "Remove this member from the committee?";
+            return "Remove " + member + " from the committee" + (committee.Length > 0 ? " " + committee : string.Empty) + "?";
+        }
+
+        // Step SX2 (M11): "Remove [member] from meeting [Meeting No]?" (Meeting - Member Tag / UnTag)
+        public static string MeetingMemberRemoveText(DataRowView row)
+        {
+            string member = Text(row, "MemberName"), no = Text(row, "MeetingNo");
+            if (member.Length == 0) return "Remove this member from the meeting?";
+            return "Remove " + member + (no.Length > 0 ? " from meeting " + no : " from the meeting") + "?";
+        }
+
+        // Step SX2 (M11): the confirm of the row's Delete, built on the server from the row's own values and encoded
+        // for a JavaScript string (an apostrophe, a quote or "<" in a name cannot end the string or the attribute)
+        public static void SetConfirm(Button btnDelete, string text)
+        {
+            if (btnDelete == null)
+                return;
+            btnDelete.OnClientClick = "return confirm('" + HttpUtility.JavaScriptStringEncode(text) + "');";
+        }
     }
 }

@@ -90,6 +90,7 @@ namespace BMMS.Report
                 // Step PS1 (BMMS-Fix-ProcedureSweep-Step69.sql): no rows unless the session user is an active Admin
                 dtAuditTrail = AuditTrail_Mgr.GetAuditTrailMasterByUserId(UserId, From_Date, To_Date, Common.SessionUserId());
                 UserMgr.AddUserDisplayColumn(dtAuditTrail, "Update_By");
+                MaskSecretValues(dtAuditTrail);   // step SX2 (R12, owner gate B): before the table goes into ViewState
 
                 ViewState["dtAuditTrail"] = dtAuditTrail;
 
@@ -103,6 +104,63 @@ namespace BMMS.Report
             {
 
             }
+        }
+        #endregion
+
+        #region Audit row texts
+        // Step SX2 (R12): the change type as a word. The codes Audit_Trail_Master holds on BMMS_Test (2026-12-12) are
+        // IN (an item added) and UP (a value changed); any other code is shown as it is, encoded.
+        protected static string AuditTypeText(object auditType)
+        {
+            string code = Convert.ToString(auditType).Trim();
+            switch (code.ToUpperInvariant())
+            {
+                case "IN": return "Added";
+                case "UP": return "Changed";
+                default: return HttpUtility.HtmlEncode(code);
+            }
+        }
+
+        // Step SX2 (R12): an old or new value in full, HTML-encoded (the div around it wraps it and keeps its line
+        // breaks). No procedure of BMMS writes a secret into Audit_Trail_Master; a row whose field name looks like
+        // one (an older row of another version, a later procedure) is shown as "(hidden)", whatever the value.
+        protected static string AuditValueText(object fieldName, object value)
+        {
+            if (IsSecretField(Convert.ToString(fieldName)))
+                return HiddenValueText;
+            return HttpUtility.HtmlEncode(Convert.ToString(value));
+        }
+
+        // Step SX2 (R12, owner gate B): the old and new value of a secret-looking field are replaced in the table itself,
+        // before it is kept in ViewState, so they never leave the server (AuditValueText masks again when drawing)
+        private static void MaskSecretValues(DataTable dt)
+        {
+            if (dt == null || !dt.Columns.Contains("Field_Name"))
+                return;
+            foreach (DataRow row in dt.Rows)
+            {
+                if (!IsSecretField(Convert.ToString(row["Field_Name"])))
+                    continue;
+                foreach (string column in new[] { "Old_Value", "New_Value" })
+                {
+                    if (!dt.Columns.Contains(column))
+                        continue;
+                    dt.Columns[column].ReadOnly = false;   // never skip the mask (security-reviewer gate-B Low)
+                    row[column] = dt.Columns[column].DataType == typeof(string) ? (object)HiddenValueText : DBNull.Value;
+                }
+            }
+        }
+
+        private const string HiddenValueText = "(hidden)";
+        private static readonly string[] SecretWords = { "password", "pwd", "hash", "token", "secret" };
+
+        private static bool IsSecretField(string fieldName)
+        {
+            string name = (fieldName ?? string.Empty).ToLowerInvariant();
+            foreach (string word in SecretWords)
+                if (name.Contains(word))
+                    return true;
+            return false;
         }
         #endregion
 

@@ -181,5 +181,55 @@ namespace BMMS.Master {
         /// btnRemoveLogo control.
         /// </summary>
         protected global::System.Web.UI.WebControls.Button btnRemoveLogo;
+
+        /// <summary>
+        /// divMsgAgenda control (step SX2).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divMsgAgenda;
+
+        /// <summary>
+        /// spanMsgAgenda control (step SX2).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl spanMsgAgenda;
+
+        /// <summary>
+        /// divMsgDeptRule control (step SX2).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divMsgDeptRule;
+
+        /// <summary>
+        /// spanMsgDeptRule control (step SX2).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl spanMsgDeptRule;
+
+        /// <summary>
+        /// divMsgLogRetention control (step SX2).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divMsgLogRetention;
+
+        /// <summary>
+        /// spanMsgLogRetention control (step SX2).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl spanMsgLogRetention;
+
+        /// <summary>
+        /// divMsgOrganisation control (step SX2).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divMsgOrganisation;
+
+        /// <summary>
+        /// spanMsgOrganisation control (step SX2).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl spanMsgOrganisation;
+
+        /// <summary>
+        /// divMsgLogo control (step SX2).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divMsgLogo;
+
+        /// <summary>
+        /// spanMsgLogo control (step SX2).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl spanMsgLogo;
     }
 }
