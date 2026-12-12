@@ -21,7 +21,7 @@ checks qa_manager4 and his departments (D004 home, D003).
 ## Checks (`expected.json`)
 
 1. Agenda Entry as qa_manager4: the Department filter is shown and enabled with "All my departments", "Credit (home)",
-   "HRD", the first chosen; the card note "Items of your departments and the items you entered."; meeting QA1 00001
+   "HRD", the first chosen; the card note "Items of your departments and the items you entered for Meeting No 00001 of QA Test Committee." (step SX3: the note names the meeting); meeting QA1 00001
    lists the six items for All (Agenda No | Department | Entered by), only QA1-00001-006 for HRD, the five Credit items
    for Credit (home). The rows are compared as sets (both lists sorted; owner 2026-11-24): the page orders them by
    status, which is not part of UD1c. Agenda Entry and User Master post back in full: the pack waits for the new page

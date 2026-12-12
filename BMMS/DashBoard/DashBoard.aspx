@@ -185,7 +185,7 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Subject No" Visible="true">
                                         <ItemTemplate>
-                                            <asp:Label ID="lblSubjectNo" runat="server" Text='<%# HttpUtility.HtmlEncode(Eval("SubjectNo")) %>'></asp:Label>
+                                            <asp:Label ID="lblSubjectNo" runat="server" Text='<%# HttpUtility.HtmlEncode(BMMSBAL.AgendaMgr.SubjectNoText(Eval("SubjectNo"))) %>'></asp:Label>
                                         </ItemTemplate>
                                         <ItemStyle VerticalAlign="Middle" HorizontalAlign="Center" />
                                     </asp:TemplateField>

@@ -202,6 +202,19 @@ namespace BMMSBAL
         /// agenda items is confirmed; the whole Submit saved nothing. Agenda numbers HTML-encoded.</summary>
         public static string ConfirmedFollowupDecisionMessage(System.Collections.Generic.List<string> agendaNos)
         {
+            return "Nothing was saved: " + ConfirmedFollowupDecisionSentence(agendaNos);
+        }
+
+        /// <summary>Step SX3 (A18): the same sentence without "Nothing was saved: ", starting with a capital, for a message
+        /// that says "Nothing was saved." once above several problems (Update Minutes). Agenda numbers HTML-encoded.</summary>
+        public static string ConfirmedFollowupDecisionProblem(System.Collections.Generic.List<string> agendaNos)
+        {
+            string sentence = ConfirmedFollowupDecisionSentence(agendaNos);
+            return char.ToUpperInvariant(sentence[0]) + sentence.Substring(1);
+        }
+
+        private static string ConfirmedFollowupDecisionSentence(System.Collections.Generic.List<string> agendaNos)
+        {
             string list = string.Empty;
             int count = 0;
             if (agendaNos != null)
@@ -216,10 +229,10 @@ namespace BMMSBAL
             }
 
             if (count > 1)
-                return "Nothing was saved: the followups of agenda " + list + " are confirmed. Reopen them on the Followup page first, then change the decision.";
+                return "the followups of agenda " + list + " are confirmed. Reopen them on the Followup page first, then change the decision.";
             if (count == 1)
-                return "Nothing was saved: the followup of agenda " + list + " is confirmed. Reopen it on the Followup page first, then change the decision.";
-            return "Nothing was saved: the followup of this agenda item is confirmed. Reopen it on the Followup page first, then change the decision.";
+                return "the followup of agenda " + list + " is confirmed. Reopen it on the Followup page first, then change the decision.";
+            return "the followup of this agenda item is confirmed. Reopen it on the Followup page first, then change the decision.";
         }
 
         /// <summary>Step FU3: the tooltip of the disabled Decision drop-down of a minute whose followup is confirmed.</summary>
@@ -538,8 +551,9 @@ namespace BMMSBAL
         // spr_GetMeetingByCommitteeId (View_Meeting gives AgendaStatus and MinutesStatus), in the same order. The
         // values are the ones of the pages' own checks: spr_CheckAgendaFinalizeByMeetingId (AgendaStatus 'Open'),
         // spr_CheckMinutesFinalizeByMeetingId ('F') and spr_CheckMinutesConfirmByMeetingId ('C'). Compared trimmed
-        // and ignoring case, as SQL Server compares them. AgendaStatus NULL is not offered (the page's check refuses
-        // it, Q2); MinutesStatus NULL counts as neither finalized nor confirmed. The procedures still decide.
+        // and ignoring case, as SQL Server compares them. MinutesStatus NULL counts as neither finalized nor confirmed.
+        // Step SX3 (A8, owner decision): AgendaStatus NULL is offered too, as Open, the way spr_AgendaFinalizeByMeetingId
+        // reads it (ISNULL(AgendaStatus, 'Open'), step 65); before SX3 it was not offered (AF1 Q2). The procedures still decide.
         public static DataTable GetMeetingsToActOn(int CommitteeId, MeetingAction Action)
         {
             DataTable all = MeetingDB.GetMeetingByCommitteeId(CommitteeId);
@@ -552,7 +566,7 @@ namespace BMMSBAL
                 bool keep;
 
                 if (Action == MeetingAction.AgendaFinalize)
-                    keep = agenda == "OPEN";
+                    keep = IsAgendaOpen(row);
                 else if (Action == MeetingAction.MinutesFinalize)
                     keep = minutes != "F" && minutes != "C";
                 else
@@ -562,6 +576,16 @@ namespace BMMSBAL
                     kept.ImportRow(row);
             }
             return kept;
+        }
+
+        // Step SX3 (A8): the agenda of the meeting row (View_Meeting) can be finalized: AgendaStatus 'Open' (trimmed,
+        // case ignored) or NULL, as spr_AgendaFinalizeByMeetingId reads it. A blank value is not NULL and stays refused.
+        public static bool IsAgendaOpen(DataRow MeetingRow)
+        {
+            if (MeetingRow == null || !MeetingRow.Table.Columns.Contains("AgendaStatus"))
+                return false;
+            object value = MeetingRow["AgendaStatus"];
+            return value == DBNull.Value || StatusValue(MeetingRow, "AgendaStatus") == "OPEN";
         }
 
         // The column's value trimmed and in upper case; "" for NULL

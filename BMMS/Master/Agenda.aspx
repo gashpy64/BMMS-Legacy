@@ -29,6 +29,11 @@
             <div id="divErrLogin" runat="server" class="divErrorHide">
                 <span id="spanErrLogin" runat="server" class="lblError"></span>
             </div>
+            <%-- Step SX3 (A2, A5): a note about the user (no active department, departments not read), set when the page
+                 opens and kept while the committee, the meeting or the department filter changes --%>
+            <div id="divPageNote" runat="server" class="divErrorHide">
+                <span id="spanPageNote" runat="server" class="lblError"></span>
+            </div>
         </div>
 
         <%-- List screen: choose the committee and meeting, Add, and the items of the meeting --%>
@@ -71,16 +76,8 @@
                      Manager's department and the items the Manager entered (spr_GetAgendaByMeetingIdDeptId,
                      BMMS-Fix-ManagerDepartment-Step33.sql). The Controller sees every item and no line.
                      Step UD1c: a Manager's departments (BMMS-Fix-ManagerScope-Step54.sql). --%>
-                <%if (Session["RoleCode"].ToString() == "user")
-                  { %>
-                <p class="bmms-card-note">
-                    Items you entered.</p>
-                <%}
-                  else if (Session["RoleCode"].ToString() == "manager")
-                  { %>
-                <p class="bmms-card-note">
-                    Items of your departments and the items you entered.</p>
-                <%} %>
+                <%-- Step SX3 (A3): the note follows the Department filter, the committee and the meeting (SetCardNote) --%>
+                <p id="pCardNote" runat="server" class="bmms-card-note" visible="false"></p>
                 <div class="wb-table-scroll">
                     <asp:GridView ID="grvAgenda" runat="server" SkinID="grvSkinNoPaging" AutoGenerateColumns="false"
                         CssClass="wb-table wb-table-wide" AllowSorting="true" DataKeyNames="AgendaId"
@@ -120,7 +117,7 @@
                                         Style="color: White" CommandArgument="SubjectNo"></asp:LinkButton>
                                 </HeaderTemplate>
                                 <ItemTemplate>
-                                    <asp:Label ID="lblSubjectNo" SkinID="lblSkinGen" Text='<%#Eval("SubjectNo")%>' runat="server" />
+                                    <asp:Label ID="lblSubjectNo" SkinID="lblSkinGen" Text='<%# HttpUtility.HtmlEncode(BMMSBAL.AgendaMgr.SubjectNoText(Eval("SubjectNo"))) %>' runat="server" />
                                 </ItemTemplate>
                                 <ItemStyle CssClass="wb-col-action" />
                             </asp:TemplateField>

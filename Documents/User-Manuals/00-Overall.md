@@ -471,6 +471,8 @@ flowchart TB
    rejection mail(s) could not be sent. The error is in the error log." The agenda is finalized all the same. An item
    that could not be rejected was left as it was, with no mail. For a mail that could not be sent, the item is rejected
    and only the mail is missing: tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read.
+   If the items waiting for a decision changed after the Controller chose the meeting, BMMS rejects nothing, does not
+   finalize the agenda and says so; the Controller checks the list and presses Finalize again.
 6. Send the notice. This is a separate stage: it does not wait for the agenda and can be done any time after the meeting
    is set up. The Controller opens the Reports menu, item Notice, chooses the Committee
    and the Meeting No, and presses "Create PDF" (the notice letters open in a new window) or "Send Mail" (BMMS mails

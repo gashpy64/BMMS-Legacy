@@ -45,6 +45,13 @@ namespace BMMS.Master
         // Step C2: a new item of a User or Manager takes the department from the user master, read at Save
         private const string DepartmentMismatchMessage = "The department does not match your department. Nothing was saved.";
 
+        // Step SX3 (A5): early help for a Manager without an active department; Save still refuses (Reason 30)
+        private const string NoActiveDepartmentNote = "You have no active department, so you cannot add agenda items. Ask the Admin to set your department in User Master.";
+
+        // Step SX3 (A2): the message on screen is about the committee or meeting chosen before (an Add or Edit refusal),
+        // so a new choice clears it; every other message (Save, Update, Delete results) stays
+        private const string ChoiceMessageKey = "MsgChoiceBound";
+
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -59,7 +66,7 @@ namespace BMMS.Master
                 MsgHide();
                 InitCtrlAttributes();
                 LoadDDLlist();
-                LoadListDepartments();
+                LoadListDepartments();   // step SX3: also the note about the user (A2, A5)
                 LoadSubjectType();
                 LoadCommittee();
             }
@@ -116,8 +123,19 @@ namespace BMMS.Master
             DataTable dtMine = ManagerDepartments(out reason);
             if (reason != 0)
             {
-                MsgDisplay(DepartmentsRefusedMessage(reason));
+                // Step SX3 (A2): a note of its own, kept while the committee or the meeting changes (Add stays disabled)
+                ShowPageNote(DepartmentsRefusedMessage(reason));
                 btnAdd.Enabled = false;
+            }
+            else
+            {
+                // Step SX3 (A5): no active department: said when the page opens; Add stays, Save refuses as before
+                bool anyActive = false;
+                foreach (DataRow row in dtMine.Rows)
+                    if (Convert.ToBoolean(row["IsActive"]))
+                        anyActive = true;
+                if (!anyActive)
+                    ShowPageNote(NoActiveDepartmentNote);
             }
 
             ddlListDepartment.Items.Clear();
@@ -141,7 +159,7 @@ namespace BMMS.Master
         {
             try
             {
-                MsgHide();
+                ClearChoiceMessage();   // step SX3 (A2)
                 LoadAgenda();
                 BindGridView();
             }
@@ -194,7 +212,7 @@ namespace BMMS.Master
         {
             try
             {
-                MsgHide();
+                ClearChoiceMessage();   // step SX3 (A2)
                 int CommitteeId = int.Parse(ddlCommittee.SelectedValue.ToString());
                 DataTable dtNextMeeting = new DataTable();
 
@@ -229,7 +247,7 @@ namespace BMMS.Master
         {
             try
             {
-                MsgHide();
+                ClearChoiceMessage();   // step SX3 (A2)
 
                 LoadAgenda();
 
@@ -364,7 +382,7 @@ namespace BMMS.Master
 
                 if (agendaLock.Result != 1)
                 {
-                    MsgDisplay(agendaLock.RefusalMessage());
+                    MsgDisplayChoice(agendaLock.RefusalMessage());   // step SX3 (A2): about this meeting
                     ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                 }
                 else
@@ -383,13 +401,13 @@ namespace BMMS.Master
                         if (accessMsg != "Success")
                         {
                             // Step C2: not an item of this user's list; the form is not opened
-                            MsgDisplay(accessMsg);
+                            MsgDisplayChoice(accessMsg);
                             ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
                         }
                         else if (dtAgendaEdit.Rows.Count > 0 && !MeetingMgr.IsMeetingOpenForChange(dtAgendaEdit.Rows[0]["MeetingDate"], Common.BusinessToday()))
                         {
                             // Every role; Update checks again (step M5)
-                            MsgDisplay(ItemMeetingDatePassedMessage);
+                            MsgDisplayChoice(ItemMeetingDatePassedMessage);
                             ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
                         }
                         else if ((Session["RoleCode"].ToString() == "user" || Session["RoleCode"].ToString() == "manager") &&
@@ -398,12 +416,12 @@ namespace BMMS.Master
                         {
                             if (dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString() == "Rejected")
                             {
-                                MsgDisplay("This Agenda was " + HttpUtility.HtmlEncode(dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString()) + " by Manager");
+                                MsgDisplayChoice("This Agenda was " + HttpUtility.HtmlEncode(dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString()) + " by Manager");
                                 ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                             }
                             else
                             {
-                                MsgDisplay("This Agenda was " + HttpUtility.HtmlEncode(dtAgendaEdit.Rows[0]["ControllerApprovedStatus"].ToString()) + " by Controller");
+                                MsgDisplayChoice("This Agenda was " + HttpUtility.HtmlEncode(dtAgendaEdit.Rows[0]["ControllerApprovedStatus"].ToString()) + " by Controller");
                                 ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                             }
                         }
@@ -411,7 +429,7 @@ namespace BMMS.Master
                                 (dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString() == "Approved" ||
                                 dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString() == "Rejected"))
                         {
-                            MsgDisplay("This Agenda was " + HttpUtility.HtmlEncode(dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString()) + " by Manager");
+                            MsgDisplayChoice("This Agenda was " + HttpUtility.HtmlEncode(dtAgendaEdit.Rows[0]["MgrApprovedStatus"].ToString()) + " by Manager");
                             ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                         }
                         else
@@ -420,7 +438,7 @@ namespace BMMS.Master
                             pnlEditAgenda.Visible = true;
 
                             txtAgendaNo.Text = dtAgendaEdit.Rows[0]["AgendaNo"].ToString();
-                            txtSubjectNo.Text = dtAgendaEdit.Rows[0]["SubjectNo"].ToString();
+                            txtSubjectNo.Text = AgendaMgr.SubjectNoText(dtAgendaEdit.Rows[0]["SubjectNo"]);   // step SX3 (A1): an old 0 shows blank
                             hdnAgendaId.Value = dtAgendaEdit.Rows[0]["AgendaId"].ToString();
                             txtCommittee.Text = dtAgendaEdit.Rows[0]["CommitteeName"].ToString();
                             hdnCommitteeId.Value = dtAgendaEdit.Rows[0]["CommitteeId"].ToString();
@@ -509,10 +527,12 @@ namespace BMMS.Master
                                 pnlManagerComments.Visible = true;
                                 pnlControllerComments.Visible = true;
                                 
-                                // Step N5: the number of a Controller-approved item cannot be changed
+                                // Step N5: the number of a Controller-approved item cannot be changed.
+                                // Step SX3 (A1, Gate B): editable or not is decided by the STORED value, as before SX3
+                                // (an old 0 shows blank but stays editable); the box only shows it blank
                                 if (dtAgendaEdit.Rows[0]["ControllerApprovedStatus"].ToString() == "Approved")
                                     txtSubjectNo.ReadOnly = true;
-                                else if (txtSubjectNo.Text.Trim() != string.Empty)
+                                else if (Convert.ToString(dtAgendaEdit.Rows[0]["SubjectNo"]).Trim() != string.Empty)
                                     txtSubjectNo.ReadOnly = false;
                                 else
                                     txtSubjectNo.ReadOnly = true;
@@ -612,12 +632,12 @@ namespace BMMS.Master
             MsgHide();
             if (ddlCommittee.Text == "0")
             {
-                MsgDisplay("Please Select Committee Name");
+                MsgDisplayChoice("Please Select Committee Name");   // step SX3 (A2): Add refusals are about the choice
                 ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
             }
             else if (ddlMeeting.Items.Count <= 0)
             {
-                MsgDisplay("No new meeting available for this Committee");
+                MsgDisplayChoice("No new meeting available for this Committee");
                 ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
             }
             else
@@ -633,13 +653,13 @@ namespace BMMS.Master
 
                 if (agendaLock.Result != 1)
                 {
-                    MsgDisplay(agendaLock.RefusalMessage());
+                    MsgDisplayChoice(agendaLock.RefusalMessage());
                     ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                 }
                 else if (!MeetingMgr.IsMeetingOpenForChange(dtMeeting.Rows[0]["MeetingDate"], Common.BusinessToday()))
                 {
                     // The Agenda Submission Date blocks nothing; Save checks the meeting date again (step M4)
-                    MsgDisplay(MeetingDatePassedMessage);
+                    MsgDisplayChoice(MeetingDatePassedMessage);
                     ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
                 }
                 else
@@ -682,7 +702,7 @@ namespace BMMS.Master
                         if (departmentReason != 0)
                         {
                             // Step UD1c review: nothing to offer; the form is not opened
-                            MsgDisplay(DepartmentsRefusedMessage(departmentReason));
+                            MsgDisplayChoice(DepartmentsRefusedMessage(departmentReason));
                             pnlViewAgenda.Visible = true;
                             pnlEditAgenda.Visible = false;
                             return;
@@ -774,6 +794,8 @@ namespace BMMS.Master
                 bool mailFailed = false;
                 string submissionNotice = string.Empty;
                 bool sentToControllerNote = false;   // step UD1b: the user's new item went to the Controller (no active Manager)
+                bool mailToControllers = false;      // step SX3 (A24): the new item's mail was meant for the Controllers
+                bool noControllerMail = false;       // step SX3 (A24): ... and none of them has a valid address
 
                 try
                 {
@@ -959,11 +981,12 @@ namespace BMMS.Master
                             sMsg = result.Reason == MeetingChangeReason.MeetingDatePassed
                                  ? (btnSave.Text == "Save" ? MeetingDatePassedMessage : ItemMeetingDatePassedMessage)
                                  : result.RefusalMessage();
-                        else if (btnSave.Text == "Save" && GenerateMail(myAgenda.DepartmentId, sentToControllerNote) != "Success")
+                        else if (btnSave.Text == "Save" && GenerateMail(myAgenda.DepartmentId, sentToControllerNote, out mailToControllers) != "Success")
                         {
                             mailFailed = true;
                             sMsg = MailNotSentMessage + submissionNotice
-                                 + (sentToControllerNote ? " " + MeetingChangeReason.SentToControllerNoManagerNote : "");   // step UD1b
+                                 + (sentToControllerNote ? " " + MeetingChangeReason.SentToControllerNoManagerNote : "")   // step UD1b
+                                 + NoControllerMailNote(mailToControllers);   // step SX3 (A24)
                         }
                         else if (btnSave.Text == "Update" && GenerateUpdateMail(myAgenda.AgendaId, ActingUserId, result.ChangedFields) != "Success")
                         {
@@ -972,9 +995,15 @@ namespace BMMS.Master
                             sMsg = UpdateMailNotSentMessage;
                         }
                         else
+                        {
                             // Step UD1b: "Successfully Saved" alone keeps its old form; followed by a sentence it ends with a full stop
-                            sMsg = (submissionNotice == string.Empty && !sentToControllerNote ? "Successfully Saved" : "Successfully Saved." + submissionNotice)
-                                 + (sentToControllerNote ? " " + MeetingChangeReason.SentToControllerNoManagerNote : "");   // step UD1b
+                            string controllerNote = btnSave.Text == "Save" ? NoControllerMailNote(mailToControllers) : string.Empty;   // step SX3 (A24)
+                            sMsg = (submissionNotice == string.Empty && !sentToControllerNote && controllerNote == string.Empty
+                                    ? "Successfully Saved" : "Successfully Saved." + submissionNotice)
+                                 + (sentToControllerNote ? " " + MeetingChangeReason.SentToControllerNoManagerNote : "")   // step UD1b
+                                 + controllerNote;
+                            noControllerMail = controllerNote != string.Empty;   // the warning look: saved, but no Controller got the mail
+                        }
                     }
                     else
                     {
@@ -992,7 +1021,7 @@ namespace BMMS.Master
                     myAgenda = null;
                 }
 
-                MsgDisplay(sMsg, saved && !mailFailed ? MessageKind.Success : sMsg.StartsWith("Error: ") ? MessageKind.Error : MessageKind.Warning);
+                MsgDisplay(sMsg, saved && !mailFailed && !noControllerMail ? MessageKind.Success : sMsg.StartsWith("Error: ") ? MessageKind.Error : MessageKind.Warning);
 
                 pnlViewAgenda.Visible = true;
                 pnlEditAgenda.Visible = false;
@@ -1227,8 +1256,11 @@ namespace BMMS.Master
         // Step UD1b: DepartmentId is the new item's department (the route and the Bcc of BMMS-Fix-DepartmentApprovers-Step53.sql);
         // SentToControllerNote is true when the save said the user's item went to the Controller because the department had no
         // active Manager (BMMS-Fix-DepartmentApprovers-Step53.sql, ReasonDetail "SentToController"); the mail body says so too.
-        private string GenerateMail(int DepartmentId, bool SentToControllerNote)
+        // Step SX3 (A24): ToControllers is true when the mail is meant for the Controllers: a User's item on route C (straight
+        // to the Controllers) and every Manager's new item (step UD1d).
+        private string GenerateMail(int DepartmentId, bool SentToControllerNote, out bool ToControllers)
         {
+            ToControllers = false;
             try
             {
                 string ToMailId = string.Empty;
@@ -1272,6 +1304,7 @@ namespace BMMS.Master
                 if (roleCode != "controller" && roleCode != "manager")
                 {
                     DataTable dtRoute = AgendaMgr.GetAgendaCreationMailId(int.Parse(Session["UserId"].ToString()), DepartmentId);
+                    ToControllers = dtRoute.Rows.Count > 0 && dtRoute.Rows[0]["Route"].ToString() == "C";   // step SX3 (A24)
 
                     Bcc = string.Empty;
                     for (int i = 0; i <= dtRoute.Rows.Count - 1; i++)
@@ -1289,10 +1322,11 @@ namespace BMMS.Master
                     System.Collections.Generic.List<string> controllerMailIds = AgendaMgr.GetManagerItemCreationMailId(int.Parse(Session["UserId"].ToString()), out reason);
                     if (reason != 0)
                     {
-                        // The item is saved; the page says the mail was not sent
+                        // The item is saved; the page says the mail was not sent (no "no Controller" note: the read was refused)
                         Utilities.WriteErrorLog(className, "GenerateMail", "spr_GetManagerItemCreationMailId refused, Reason " + reason);
                         return "Error";
                     }
+                    ToControllers = true;   // step SX3 (A24, Gate B): only once the read of the Controllers succeeded
                     Bcc = AgendaMail.AddressListOnce(ToMailId, Bcc, controllerMailIds);
                 }
 
@@ -1431,7 +1465,7 @@ namespace BMMS.Master
                 case "Department":
                     return "Department - Updated";
                 case "SubjectNo":
-                    string subjectNo = Item["SubjectNo"].ToString().Trim();
+                    string subjectNo = AgendaMgr.SubjectNoText(Item["SubjectNo"]);   // step SX3 (A1): an old 0 reads as no number
                     return subjectNo == string.Empty ? "Subject No - Removed" : "Subject No - " + subjectNo;
                 default:
                     return Code + " - Updated";
@@ -1529,6 +1563,15 @@ namespace BMMS.Master
         {
             divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
+            ViewState[ChoiceMessageKey] = false;
+        }
+
+        // Step SX3 (A2): a message about the committee or meeting chosen now (an Add or Edit refusal); the next change
+        // of the committee, the meeting or the department filter clears it
+        private void MsgDisplayChoice(string errMsg)
+        {
+            MsgDisplay(errMsg);
+            ViewState[ChoiceMessageKey] = true;
         }
         #endregion
 
@@ -1536,6 +1579,69 @@ namespace BMMS.Master
         private void MsgHide()
         {
             divErrLogin.Attributes.Add("class", "divErrorHide");
+            ViewState[ChoiceMessageKey] = false;
+        }
+
+        // Step SX3 (A2): on a change of the committee, the meeting or the department filter only a message about the
+        // earlier choice is cleared; a Save, Update or Delete result stays (it says what happened and is still true)
+        private void ClearChoiceMessage()
+        {
+            if (Convert.ToBoolean(ViewState[ChoiceMessageKey] ?? false))
+                MsgHide();
+        }
+        #endregion
+
+        #region Page note (step SX3, A2 and A5)
+        // A note about the user, shown when the page opens and kept on every postback (the control keeps it in ViewState)
+        private void ShowPageNote(string note)
+        {
+            divPageNote.Attributes.Add("class", Common.MessageCss(MessageKind.Warning));
+            spanPageNote.InnerText = note;
+        }
+        #endregion
+
+        #region NoControllerMailNote (step SX3, A24)
+        // " No Controller has a valid e-mail address, so no Controller was sent the mail." when the mail was meant for the
+        // Controllers and none of the active Controllers has a valid address; otherwise empty. The item is saved either way.
+        private static string NoControllerMailNote(bool MailToControllers)
+        {
+            return MailToControllers && !AgendaMail.AnyControllerHasValidMail() ? " " + AgendaMail.NoControllerMailNote : string.Empty;
+        }
+        #endregion
+
+        #region SetCardNote (step SX3, A3)
+        // The note of the list card, set on every request before the page is drawn: what the list holds for the role and
+        // the Department filter, and for which meeting. The Controller has no note (step C2). Plain text (InnerText encodes).
+        protected void Page_PreRender(object sender, EventArgs e)
+        {
+            SetCardNote();
+        }
+
+        private void SetCardNote()
+        {
+            string role = Convert.ToString(Session["RoleCode"]);
+            string text;
+            if (role == "user")
+                text = "Items you entered";
+            else if (role == "manager")
+            {
+                int departmentId = ListDepartmentId();
+                string departmentName = departmentId > 0 ? DepartmentNameOf(ManagerDepartments(), departmentId) : string.Empty;
+                text = departmentId > 0 && departmentName != string.Empty
+                     ? "Items of " + departmentName
+                     : "Items of your departments and the items you entered";
+            }
+            else
+            {
+                pCardNote.Visible = false;
+                return;
+            }
+
+            if (ddlCommittee.SelectedItem != null && ddlCommittee.SelectedValue != "0" && ddlMeeting.SelectedItem != null)
+                text += " for Meeting No " + ddlMeeting.SelectedItem.Text + " of " + ddlCommittee.SelectedItem.Text;
+
+            pCardNote.InnerText = text + ".";
+            pCardNote.Visible = true;
         }
         #endregion
 

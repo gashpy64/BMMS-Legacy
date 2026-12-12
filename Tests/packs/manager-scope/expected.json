@@ -4,7 +4,7 @@
   "admin": "admin",
   "committee": "QA Test Committee",
   "meeting": "00001",
-  "cardNote": "Items of your departments and the items you entered.",
+  "cardNote": "Items of your departments and the items you entered for Meeting No 00001 of QA Test Committee.",
   "filterOptions": ["All my departments", "Credit (home)", "HRD"],
   "listAll": ["QA1-00001-001 | Credit | QA User", "QA1-00001-002 | Credit | QA User", "QA1-00001-003 | Credit | QA User",
               "QA1-00001-004 | Credit | QA User", "QA1-00001-005 | Credit | QA User", "QA1-00001-006 | HRD | QA User Two"],

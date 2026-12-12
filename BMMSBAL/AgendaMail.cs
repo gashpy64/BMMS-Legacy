@@ -50,7 +50,9 @@ namespace BMMSBAL
         public static string DetailRows(string AgendaNo, string SubjectNo, string CommitteeName, string MeetingNo,
             object MeetingDate, string Department, string SubjectType, string ShortText)
         {
-            bool hasSubjectNo = Trimmed(SubjectNo) != string.Empty;
+            // Step SX3 (A1): an old 0 counts as no number, as blank does
+            SubjectNo = AgendaMgr.SubjectNoText(SubjectNo);
+            bool hasSubjectNo = SubjectNo != string.Empty;
 
             string BodyText = string.Empty;
 
@@ -99,6 +101,44 @@ namespace BMMSBAL
             return DetailRows(Item["AgendaNo"].ToString(), Item["SubjectNo"].ToString(), Item["CommitteeName"].ToString(),
                 Item["MeetingNo"].ToString(), Item["MeetingDate"], Item["DepartmentName"].ToString(),
                 Item["SubjectTypeName"].ToString(), Item["ShortText"].ToString());
+        }
+        #endregion
+
+        #region Controllers without a valid address (step SX3, A24)
+        /// <summary>Step SX3 (A24): added to a saved message when an agenda mail meant for the Controllers could reach none.</summary>
+        public const string NoControllerMailNote = "No Controller has a valid e-mail address, so no Controller was sent the mail.";
+
+        /// <summary>
+        /// Step SX3 (A24): true when at least one active Controller (spr_GetActiveUserList: active, not the system account)
+        /// has an e-mail address that the mail sending accepts (System.Net.Mail.MailAddress, by the rule of Mail_Mgr: the
+        /// field may hold several addresses separated by comma or semicolon). Reads only; sends nothing.
+        /// </summary>
+        public static bool AnyControllerHasValidMail()
+        {
+            DataTable users = UserMgr.GetActiveUserList();
+            if (users == null || !users.Columns.Contains("RoleCode") || !users.Columns.Contains("EmailId"))
+                return false;
+
+            foreach (DataRow user in users.Rows)
+            {
+                if (!string.Equals(Convert.ToString(user["RoleCode"]).Trim(), "controller", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                foreach (string part in Convert.ToString(user["EmailId"]).Split(new char[] { ',', ';' }))
+                {
+                    if (part.Trim() == string.Empty)
+                        continue;
+                    try
+                    {
+                        new System.Net.Mail.MailAddress(part.Trim());
+                        return true;
+                    }
+                    catch (FormatException)
+                    {
+                        // not valid: the next one
+                    }
+                }
+            }
+            return false;
         }
         #endregion
 

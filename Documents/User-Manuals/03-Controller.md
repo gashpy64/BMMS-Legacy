@@ -604,8 +604,9 @@ Fields and buttons:
 - The box "Meeting" has Committee Name and Meeting No (both required) and the buttons Finalize (the main button) and
   Cancel. Cancel takes you to the Dashboard.
 - Meeting No lists only the meetings of the committee whose agenda is still open. A meeting whose agenda is finalized is
-  not listed. If the committee has no such meeting, Meeting No shows only "- Select -" and BMMS says "This committee has
-  no meeting with its agenda still to finalize."
+  not listed. A meeting that has no agenda status recorded counts as open, so it is listed and can be finalized. If the
+  committee has no such meeting, Meeting No shows only "- Select -" and BMMS says "This committee has no meeting with
+  its agenda still to finalize."
 - When you have chosen a Committee Name and a Meeting No, and the meeting has items that are not yet approved (items
   that still wait for the Manager or for you), a second box headed "Pending Agenda Details" appears under the first.
   These are the items BMMS will reject when you finalize. It is a list you can only read, with the columns S.No., Agenda
@@ -630,7 +631,10 @@ Steps:
 
 The question after Finalize. When you have chosen a committee and a meeting, it tells you what is going to happen. The
 numbers are counted when you choose the meeting; BMMS decides again when you press OK. The numbers can be out of date:
-another window, or a Manager, may change an item after you chose the meeting. The message after OK is what counts.
+another window, or a Manager, may change an item after you chose the meeting. When you press OK, BMMS reads the items
+waiting for a decision and the approved items again. If they changed since you chose the meeting, nothing is rejected
+and the agenda is not finalized: the list and the question are shown again (see the messages below). The message after
+OK is what counts.
 
 - When Committee Name or Meeting No is still "- Select -": "Do you want to Finalize this Meeting Agenda?" (BMMS then
   tells you to choose, see the messages below).
@@ -664,6 +668,13 @@ Messages and what to do:
   - " [n] item(s) could not be rejected.": BMMS left that item as it was and sent no mail for it.
   - " [n] rejection mail(s) could not be sent. The error is in the error log.": those items are rejected; only the mail
     was not sent. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read.
+- "The items waiting for a decision changed since you chose the meeting. Nothing was rejected and the agenda was not
+  finalized. Check the list, then press Finalize again.": an item was approved, rejected or added after you chose the
+  meeting. Nothing was changed. Pending Agenda Details now shows the items as they are; read it and press Finalize again.
+- "[n] items were rejected and the rejections are saved. The agenda was not finalized." (for one item: "1 item was
+  rejected and the rejection is saved. The agenda was not finalized."), followed by the reason, in the warning colour:
+  BMMS rejected those items, each with its mail, and then could not finalize the agenda (for example another window
+  finalized it first). The rejections stay saved. Reload the page and check the meeting. The notes above can follow.
 - "Please Select Committee Name": you pressed Finalize without a committee; choose one.
 - "Please Select Meeting No": you pressed Finalize without a meeting; choose one.
 - "Agenda already finalized": the agenda of this meeting is not open any more (for example another Controller finalized it
@@ -721,9 +732,18 @@ Messages and what to do:
   then change the decision and press Save minutes again.
 - "Nothing was saved: the followups of agenda [no], [no] are confirmed. Reopen them on the Followup page first, then
   change the decision.": the same, for several items.
-- Any other message that stops Save minutes (for example a due date before the meeting date) is followed by "Nothing
-  was saved." Even the rows before the one that was refused were not saved. What you typed stays on the screen:
-  correct it and press Save minutes again.
+- "Nothing was saved." followed by one line for each row with a problem: before it saves, BMMS checks every row and
+  names all the problems at once. A line can be "Agenda [no]: the due date is not a valid date (dd-MMM-yyyy).",
+  "Agenda [no]: the due date cannot be before the meeting date ([date])." or "The followup of agenda [no] is confirmed.
+  Reopen it on the Followup page first, then change the decision." Nothing in the list was saved. Correct the rows
+  named and press Save minutes again.
+- Any other message that stops Save minutes is followed by "Nothing was saved." Even the rows before the one that was
+  refused were not saved.
+- After a message that stops Save minutes, BMMS reads the list again. What you typed stays on a row that can still be
+  changed and that nobody else changed since you opened the list. Any other row shows what is saved, and the message
+  adds "Reset to the saved state, because someone else changed them or they are now locked: agenda [no], [no]. Your
+  changes on these rows were not kept." (for one row: "... changed it or it is now locked: agenda [no]. Your changes on
+  this row were not kept."). Type those changes again if they are still needed, and press Save minutes again.
 - "The minutes were saved, but the meeting's alerts were not cleared because your session or role changed. Sign in
   again and submit the minutes again to clear them.": the minutes are saved, but the alerts of the meeting's items
   still show on the Dashboards. Your session ended or your role was changed while you worked. Sign in again, open the
@@ -1270,7 +1290,8 @@ Fields and buttons, in the list screen:
   MeetingNo, Agenda No, Subject No, Department Name, Subject Type Name, Entered by, Short Text and Agenda Status, and at
   the end of each row the pencil icon (Edit) and the Delete icon. Click the heading of Agenda No, Subject No, Department
   Name, Subject Type Name, Entered by, Short Text or Agenda Status to sort the list by that column. The words in Agenda
-  Status are explained in the Overall manual. When nothing is listed the card says "No such records found".
+  Status are explained in the Overall manual. An item without a subject number shows Subject No empty. When nothing is
+  listed the card says "No such records found".
 
 Fields and buttons, in the form (after Add, or after Edit):
 
@@ -1279,7 +1300,8 @@ Fields and buttons, in the form (after Add, or after Edit):
 - Subject No: you can type the subject number of a new item. When you open an item with Edit, the box is open only when
   the item already has a subject number and its Agenda Status is not "Controller Approved". In every other case the box
   is greyed and BMMS keeps the number saved. When you leave an open box empty and press Update, BMMS keeps the number
-  saved.
+  saved. An older item saved with the subject number 0 shows the box empty; the box is open as for any item with a
+  number, and a number you type is saved.
 - Department *: the drop-down of the departments, "- Select -" first, then every active department. When you open an
   item with Edit, the department of the item is chosen.
 - Subject Type: choose it from the drop-down, "- Select -" first. It is required.
@@ -1387,6 +1409,8 @@ Notes:
 
 - The Department box of the list, which a Manager has, is not on your page: you always see every department.
 - The item is saved before its mail goes out. If the mail fails, the item stays saved.
+- A message about your earlier choice (for example after Add or Edit) goes away when you choose another committee or
+  meeting. The message after Save, Update or Delete stays.
 - After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept. After Save, Update or Delete the list is read again; Cancel shows the list as it was.
 - You get no alert for an item you enter yourself.
 
@@ -2043,6 +2067,9 @@ exists."
 |---|---|---|
 | "Agenda Finalized." followed by " [n] item(s) could not be rejected." | The agenda is finalized, but BMMS left that item as it was and sent no mail for it. | The agenda is finalized all the same. See "Agenda Finalize" under "Screens". |
 | "Agenda Finalized." followed by " [n] rejection mail(s) could not be sent. The error is in the error log." | Those items are rejected. Only the mail was not sent. | Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
+| "The items waiting for a decision changed since you chose the meeting. Nothing was rejected and the agenda was not finalized. Check the list, then press Finalize again." | An item was approved, rejected or added after you chose the meeting. Nothing was changed. | Read Pending Agenda Details again and press Finalize again. See "Agenda Finalize" under "Screens". |
+| "[n] items were rejected and the rejections are saved. The agenda was not finalized." followed by the reason | The rejections were saved, each with its mail, and then the agenda could not be finalized, for example because another window finalized it first. | Reload the page and check the meeting. See "Agenda Finalize" under "Screens". |
+| "Nothing was saved." followed by one line per row ("Agenda [no]: the due date ..." or "The followup of agenda [no] is confirmed. ...") | Update Minutes found problems in those rows before it saved. Nothing in the list was saved. | Correct the rows named and press Save minutes again. See "Update Minutes" under "Screens". |
 | "Nothing was saved: the followup of agenda [no] is confirmed. Reopen it on the Followup page first, then change the decision." (for several items: "the followups of agenda [no], [no] are confirmed. Reopen them ...") | You changed the decision of an item whose followup was confirmed, for example because another Controller confirmed it after you opened the list. Nothing in the list was saved. | Reopen the followup on the Followup page, then change the decision and press Save minutes again. See "Update Minutes" under "Screens". |
 | "The meeting date should be greater than the previous meeting date for the same committee" | The Meeting Date you chose is not later than the date of the previous meeting of the committee. | Choose a later Meeting Date on Meeting Master. |
 | "Attendance cannot be marked for a meeting that has not yet taken place." | The meeting date is still to come. | Come back on the day of the meeting. |

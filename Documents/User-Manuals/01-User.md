@@ -260,11 +260,12 @@ Fields and buttons, in the list screen:
 - Meeting No: it fills when you choose a committee. When you choose a meeting, the list under it shows your items of
   that meeting.
 - Add: starts a new item.
-- The card "Agenda items in this meeting" says "Items you entered." The columns are S.No., MeetingNo, Agenda No,
+- The card "Agenda items in this meeting" says "Items you entered for Meeting No [no] of [committee].", for the meeting
+  shown in Meeting No (before you choose a committee: "Items you entered."). The columns are S.No., MeetingNo, Agenda No,
   Subject No, Department Name, Subject Type Name, Entered by, Short Text and Agenda Status, and at the end of each row
   the pencil icon (Edit). Click the heading of Agenda No, Subject No, Department Name, Subject Type Name, Entered by,
-  Short Text or Agenda Status to sort the list by that column. When you have no item in the meeting the card says
-  "No such records found".
+  Short Text or Agenda Status to sort the list by that column. An item without a subject number shows Subject No empty.
+  When you have no item in the meeting the card says "No such records found".
 - You have no Delete button: only the Controller deletes items.
 
 Fields and buttons, in the form (after Add, or after Edit):
@@ -360,7 +361,8 @@ are green):
 | "Successfully Saved" | The item is saved. |
 | "Successfully Saved. This item was added after the Agenda Submission Date ([date])." | The item is saved. The Agenda Submission Date of the meeting had passed when you saved it. |
 | "Successfully Saved. Sent to the Controller: the department had no active Manager." | The item is saved and went straight to the Controller, because its department had no active Manager. |
-| "The agenda item was saved, but the mail could not be sent. The error is in the error log." | The item is saved and is in the list. Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. The sentences about the Agenda Submission Date and about the Controller can follow this message. |
+| "No Controller has a valid e-mail address, so no Controller was sent the mail." (after the message of a new item that goes straight to the Controllers) | The item is saved. None of the active Controllers has an e-mail address BMMS can use, so no Controller got the mail. Ask your Admin to set a valid e-mail address for the Controllers in User Master. |
+| "The agenda item was saved, but the mail could not be sent. The error is in the error log." | The item is saved and is in the list. Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. The sentences about the Agenda Submission Date and about the Controller, and "No Controller has a valid e-mail address, so no Controller was sent the mail.", can follow this message. |
 | "The agenda item was updated, but the mail could not be sent. The error is in the error log." | Your change is saved. Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
 
 Notes:
@@ -368,6 +370,8 @@ Notes:
 - If you save a new item after the Agenda Submission Date of the meeting, BMMS saves it and adds the sentence about the
   date to the message. You cannot add an item after the meeting date.
 - The item is saved before its mail goes out. If the mail fails, the item stays saved.
+- A message about your earlier choice (for example after Add or Edit) goes away when you choose another committee or
+  meeting. The message after Save or Update stays.
 - After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept. The list is read again. Cancel shows the list as it was.
 - You get no alert for an item you enter yourself. The mails of your items are described in "Alerts and mails you
   receive".
@@ -533,6 +537,7 @@ changed later, the alert comes back, unread. If the item no longer exists, BMMS 
 | "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted." | The Controller has finalised the agenda. Nothing was changed. | Ask the Controller if an item is still needed. |
 | "Your manager ([name]) is inactive, so this agenda item cannot be sent for approval. Ask the administrator to assign you an active manager." | The person you report to is not active. Nothing was saved. | Ask your Admin to give you an active Reporting Person. |
 | "No Controller is active, so this agenda item cannot be sent for approval. Ask the administrator to activate a Controller." | Your item would go straight to the Controllers, and none is active. Nothing was saved. | Ask your Admin to activate a Controller. |
+| "No Controller has a valid e-mail address, so no Controller was sent the mail." after the save message | Your item is saved and went straight to the Controllers, but none of them has an e-mail address BMMS can use. Only the mail did not go out. | Ask your Admin to set a valid e-mail address for the Controllers in User Master. |
 | "Not saved: the department [department name] has no active Manager. Ask the Admin to nominate a Manager for the department." | Your item was not saved, because its department has no active Manager and BMMS is set to refuse such items. Nothing was sent. | Ask the Admin to nominate a Manager for the department, then enter the item again. |
 | "The agenda item was saved, but the mail could not be sent. The error is in the error log." (or "The agenda item was updated, but ...") | The item is saved and is in the list. Only the mail did not go out. | Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
 | "Nothing was saved: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role." | On Agenda Entry: your role was changed while you were signed in, or your account no longer has the User role. Nothing was changed. | Sign in again. If the message comes back, ask your Admin to check your role. |

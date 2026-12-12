@@ -335,7 +335,9 @@ Steps:
 
 3. To choose the Reporting Person of a person, set the Department first. The Reporting Person list then holds the active
    Controllers and the active Managers of that department, never the person themselves; "- Select -" is always allowed. When
-   you change the Department, the Reporting Person is set to "- Select -" and you choose again. A Reporting Person who is
+   you change the Department, the Reporting Person is set to "- Select -" and you choose again; when one was chosen, the
+   line "Reporting Person cleared: choose one from the new department." shows under the field until your next action on
+   the page. A Reporting Person who is
    saved already but is no longer one of the list (for example a Manager who left the department) is shown with
    " (not allowed now)" after the name; the Reporting Person drop-down can be changed for every role then. You cannot save
    while that person is chosen. This is checked when you create a person and on every save, also when you did not change
@@ -1200,7 +1202,7 @@ See "Reset Password" under "Screens" for the other messages.
 2. Set the Department first. The Reporting Person list then holds the active Controllers and the active Managers of that department, never the person themselves; "- Select -" is always allowed.
 3. Choose the Reporting Person and press Save (or Update).
 
-When you change the Department, the Reporting Person is set to "- Select -" and you choose again. See "Managers and their departments" under "User Master".
+When you change the Department, the Reporting Person is set to "- Select -" and you choose again; when one was chosen, BMMS says "Reporting Person cleared: choose one from the new department." under the field until your next action on the page. See "Managers and their departments" under "User Master".
 
 ### Add or change a department, designation, member type, subject type or decision type
 

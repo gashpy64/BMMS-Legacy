@@ -21,6 +21,9 @@ namespace BMMS.DashBoard
         private const string ApprovedMailNotSentMessage = "The item was approved, but the mail could not be sent. The error is in the error log.";
         private const string RejectedMailNotSentMessage = "The item was rejected, but the mail could not be sent. The error is in the error log.";
 
+        // Step SX3 (A24): a Manager's approval saved and mailed, but no Controller has a valid address (the note follows)
+        private const string ApprovedNoControllerMailMessage = "The item was approved.";
+
         // After the meeting date an agenda item can no longer be approved or rejected, for every role (step M6a)
         private const string MeetingDatePassedMessage = "The meeting date has passed, so this item can no longer be approved or rejected. It will be rejected when the agenda is finalized.";
 
@@ -684,7 +687,7 @@ namespace BMMS.DashBoard
 
             txtAgendaNumber.Text = dtActionItem.Rows[0]["AgendaNo"].ToString();
             hdnActionItemId.Value = dtActionItem.Rows[0]["ActionItemId"].ToString();
-            txtSubjectNumber.Text = dtActionItem.Rows[0]["SubjectNo"].ToString();
+            txtSubjectNumber.Text = AgendaMgr.SubjectNoText(dtActionItem.Rows[0]["SubjectNo"]);   // step SX3 (A1): an old 0 shows blank
             txtActionDepartment.Text = dtActionItem.Rows[0]["DepartmentName"].ToString();
             txtDecisionType.Text = dtActionItem.Rows[0]["DecisionTypeName"].ToString();
             //txtDueDate.Text = Convert.ToDateTime(dtActionItem.Rows[0]["DueDate"].ToString()).ToString("dd-MMM-yyyy"); ;
@@ -888,7 +891,7 @@ namespace BMMS.DashBoard
                 return false;
 
             txtAgendaNo.Text = dtAgendaEdit.Rows[0]["AgendaNo"].ToString();
-            txtSubjectNo.Text = dtAgendaEdit.Rows[0]["SubjectNo"].ToString();
+            txtSubjectNo.Text = AgendaMgr.SubjectNoText(dtAgendaEdit.Rows[0]["SubjectNo"]);   // step SX3 (A1): an old 0 shows blank
             hdnAgendaId.Value = dtAgendaEdit.Rows[0]["AgendaId"].ToString();
             txtAgendaCommittee.Text = dtAgendaEdit.Rows[0]["CommitteeName"].ToString();
             hdnAgendaCommittee.Value = dtAgendaEdit.Rows[0]["CommitteeId"].ToString();
@@ -1199,9 +1202,16 @@ namespace BMMS.DashBoard
                 if (agendaBal.ControllerApprovedStatus == "Approved")
                     mailResult = GenerateMail("approved by Controller", "ACA", RoleCode, itemBefore);
 
+                // Step SX3 (A24): a Manager's approval sends the item to the Controllers (AMA): when none of the active
+                // Controllers has a valid e-mail address the page says so; the approval is saved either way
+                string controllerNote = agendaBal.MgrApprovedStatus == "Approved" && !AgendaMail.AnyControllerHasValidMail()
+                    ? AgendaMail.NoControllerMailNote : string.Empty;
+
                 // Nothing is shown on success, as before; the mail error itself is in the error log
                 if (mailResult != "Success")
-                    MsgDisplay(ApprovedMailNotSentMessage, MessageKind.Warning);
+                    MsgDisplay(ApprovedMailNotSentMessage + (controllerNote == string.Empty ? "" : " " + controllerNote), MessageKind.Warning);
+                else if (controllerNote != string.Empty)
+                    MsgDisplay(ApprovedNoControllerMailMessage + " " + controllerNote, MessageKind.Warning);
 
                 ClearAgendaEditors();   // step A3: saved, the panel closes
                 MeetingSummary1.Reload();   // step UN6b: the meeting counts follow the approval

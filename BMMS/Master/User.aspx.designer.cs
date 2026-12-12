@@ -148,6 +148,15 @@ namespace BMMS.Master {
         protected global::System.Web.UI.WebControls.DropDownList ddlManager;
         
         /// <summary>
+        /// spanManagerCleared control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl spanManagerCleared;
+        
+        /// <summary>
         /// txtEmailId control.
         /// </summary>
         /// <remarks>

@@ -66,7 +66,7 @@
                                 </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Subject No">
                                     <ItemTemplate>
-                                        <%# HttpUtility.HtmlEncode(Eval("SubjectNo")) %>
+                                        <%# HttpUtility.HtmlEncode(BMMSBAL.AgendaMgr.SubjectNoText(Eval("SubjectNo"))) %>
                                     </ItemTemplate>
                                     <ItemStyle CssClass="wb-col-action" />
                                 </asp:TemplateField>

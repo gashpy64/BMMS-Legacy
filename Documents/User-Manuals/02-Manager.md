@@ -236,6 +236,11 @@ Messages and what to do:
   press Close and open the item again.
 - "The item could not be checked, so nothing was changed. Try again.": you pressed Approve or Reject and nothing was
   saved; press the button again.
+- "The item was approved. No Controller has a valid e-mail address, so no Controller was sent the mail." (the second
+  sentence can also follow "The item was approved, but the mail could not be sent. The error is in the error log."),
+  in the warning colour: the item is approved and now waits for the Controller, but none of the active Controllers
+  has an e-mail address BMMS can use, so no Controller got the mail. Ask the Admin to set a valid e-mail address for
+  the Controllers in User Master.
 - "Nothing is waiting for your approval.": nothing was sent to you for approval for your choice of committee and
   department.
 - "The approvals could not be loaded. Reload the page to try again." or "The server is busy and the approvals could
@@ -372,7 +377,10 @@ Fields and buttons in the strip above the list:
   marked "(home)" and a department that is no longer active is marked "(inactive)".
 - Add: starts a new item.
 
-The card above the list says "Items of your departments and the items you entered." The list shows the items of the
+The card above the list says "Items of your departments and the items you entered." When you choose one department in
+Department it says "Items of [department]." instead. When a committee is chosen, the note names the meeting shown in
+Meeting No, for example "Items of your departments and the items you entered for Meeting No [no] of [committee]." The
+list shows the items of the
 department you chose (with "All my departments", the items of all your departments) and the items you entered
 yourself, with the columns Entered by and Department Name. When you choose one department, the list shows the items of that
 department only; items you entered in your other departments are not listed until you choose "All my departments".
@@ -383,7 +391,8 @@ meeting" has the columns S.No., MeetingNo, Agenda No, Subject No, Department Nam
 Text and Agenda Status, and at the end of each row the pencil icon (Edit). Click the heading of Agenda No, Subject No,
 Department Name, Subject Type Name, Entered by, Short Text or Agenda Status to sort the list by that column. Entered by
 is the name of the person who entered the item; Department Name is the department of the item. When nothing is
-listed the card says "No such records found". You have no Delete button: only the Controller deletes items.
+listed the card says "No such records found". An item without a subject number shows Subject No empty. You have no
+Delete button: only the Controller deletes items.
 
 Fields and buttons, in the form (after Add, or after Edit):
 
@@ -441,7 +450,13 @@ Messages and what to do:
 - "Not saved: you are not a Manager of that department.": the department of the new item (or of the item you update) is
   not one of your active departments. Nothing was saved. Choose another department, or ask the Admin.
 - "Your departments could not be read: you may no longer be a Manager. Reload the page.": your departments cannot be
-  read, so Add is disabled. Reload the page; if it stays, ask the Admin.
+  read, so Add is disabled. The line stays on the page while you choose a committee or a meeting. Reload the page; if
+  it stays, ask the Admin.
+- "You have no active department, so you cannot add agenda items. Ask the Admin to set your department in User
+  Master.": shown in a line of its own when the page opens, because none of your departments is active. You cannot
+  save a new item. Ask the Admin to set your department in User Master.
+- A message about your earlier choice (for example after Add or Edit) goes away when you choose another committee,
+  meeting or department. The message after Save or Update stays.
 - "Your session is no longer valid. Please log in again.": sign in again.
 - "Please Select Committee Name": you pressed Add before you chose a committee. Choose the committee, then the meeting.
 - "No new meeting available for this Committee": the committee has no meeting you can add an item to. Choose another
@@ -470,6 +485,10 @@ Messages and what to do:
 - "Record Not Saved": nothing was saved. Try again, and tell your Admin if it comes back.
 - "Successfully Saved": the item is saved (green). The mails of your items are described in "Alerts and mails you
   receive".
+- "No Controller has a valid e-mail address, so no Controller was sent the mail.": this sentence follows the message
+  after you save a new item (also after "The agenda item was saved, but the mail could not be sent. ..."), in the
+  warning colour. The item is saved. None of the active Controllers has an e-mail address BMMS can use, so no
+  Controller got the mail. Ask the Admin to set a valid e-mail address for the Controllers in User Master.
 - "Successfully Saved. This item was added after the Agenda Submission Date ([date]).": the item is saved. The Agenda
   Submission Date of the meeting had passed when you saved it.
 - "The agenda item was saved, but the mail could not be sent. The error is in the error log.": the item is saved and is in

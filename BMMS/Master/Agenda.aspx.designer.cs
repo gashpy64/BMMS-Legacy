@@ -38,6 +38,33 @@ namespace BMMS.Master {
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl spanErrLogin;
         
         /// <summary>
+        /// divPageNote control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divPageNote;
+        
+        /// <summary>
+        /// spanPageNote control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl spanPageNote;
+        
+        /// <summary>
+        /// pCardNote control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pCardNote;
+        
+        /// <summary>
         /// pnlViewAgenda control.
         /// </summary>
         /// <remarks>

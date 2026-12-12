@@ -403,8 +403,10 @@ namespace BMMS.Master
                     ddlStatus.Visible = CanSave && !confirmed;
                     ddlStatus.SelectedValue = "0";
                     // A name per row for a screen reader (ASP.NET encodes the attribute value)
+                    // Step SX3 (A1): no subject number (NULL, blank or an old 0) leaves that part out
+                    string subjectNo = AgendaMgr.SubjectNoText(data["SubjectNo"]);
                     ddlStatus.Attributes["aria-label"] = "Status of agenda no. " + Convert.ToString(data["AgendaNo"])
-                        + ", subject no. " + Convert.ToString(data["SubjectNo"]);
+                        + (subjectNo == string.Empty ? "" : ", subject no. " + subjectNo);
                     btnReopen.Visible = CanSave && confirmed;
 
                     // Step UN6d: a role that can only read sees "View" for the action text. Step FU1: a confirmed row too,
@@ -502,8 +504,9 @@ namespace BMMS.Master
                 if (e.CommandName == "Reopen" && CanSave)
                 {
                     ViewState["ReopenActionItemId"] = ActionItemId.ToString(CultureInfo.InvariantCulture);
+                    string reopenSubjectNo = AgendaMgr.SubjectNoText(dtActionItem.Rows[0]["SubjectNo"]);   // step SX3 (A1)
                     pReopenItem.InnerText = "Agenda No. " + Convert.ToString(dtActionItem.Rows[0]["AgendaNo"])
-                        + ", Subject No. " + Convert.ToString(dtActionItem.Rows[0]["SubjectNo"])
+                        + (reopenSubjectNo == string.Empty ? "" : ", Subject No. " + reopenSubjectNo)
                         + ", meeting " + Convert.ToString(dtActionItem.Rows[0]["MeetingNo"]);
                     txtReopenReason.Text = string.Empty;
                     HideReopenPanelMessage();

@@ -24,6 +24,9 @@ namespace BMMS.Master
 
             Common.InitSetup(className);
 
+            // Step SX3 (A4): the Reporting Person names the "cleared" note only on the request that shows it
+            ddlManager.Attributes.Remove("aria-describedby");
+
             if (!IsPostBack)
             {
                 MsgHide();
@@ -764,9 +767,16 @@ namespace BMMS.Master
         {
             int DepartmentId = int.Parse(ddlDepartment.SelectedValue.ToString());
 
+            // Step SX3 (A4): a Reporting Person chosen before the change is cleared (UD1c); the field says so
+            bool hadManager = ddlManager.SelectedItem != null && ddlManager.SelectedValue != "0" && ddlManager.SelectedValue != string.Empty;
+
             LoadMgrController(DepartmentId);
             // Step UD1c: a new department clears the Reporting Person; one of the new department's list is chosen again
             ddlManager.SelectedIndex = 0;
+
+            spanManagerCleared.Visible = hadManager;
+            if (hadManager)
+                ddlManager.Attributes["aria-describedby"] = spanManagerCleared.ClientID;
 
             // Step UD1a: the previous home department stays ticked (it is still managed until it is unticked)
             string previousHome = ViewState["HomeDepartment"] as string;

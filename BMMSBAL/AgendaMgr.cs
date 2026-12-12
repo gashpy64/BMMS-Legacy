@@ -239,6 +239,24 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region SubjectNoText (step SX3, A1)
+        /// <summary>
+        /// Step SX3 (A1): the Subject No as the pages and the agenda mails show it. An item without a number (NULL, blank,
+        /// or the 0 that older data holds) shows blank, never 0; any other value is shown trimmed. Plain text: the caller
+        /// encodes it. The stored value is not changed.
+        /// </summary>
+        public static string SubjectNoText(object value)
+        {
+            if (value == null || value == DBNull.Value)
+                return string.Empty;
+            string text = Convert.ToString(value).Trim();
+            int number;
+            if (int.TryParse(text, out number) && number == 0)
+                return string.Empty;
+            return text;
+        }
+        #endregion
+
         #region Comment captions (step UN4)
         /// <summary>Caption of the Manager's comment (Agenda Entry, Dashboard).</summary>
         public const string ManagerCommentLabel = "Manager's comment";

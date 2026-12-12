@@ -140,6 +140,9 @@ namespace BMMS.Master
             }
             int toReject = dtToReject == null ? 0 : dtToReject.Rows.Count;
 
+            // Step SX3 (A6): the approved count the confirm names, compared again at Finalize (ListChanged)
+            ViewState[ConfirmApprovedKey] = approved;
+
             string text = "Finalize the agenda of " + ddlCommittee.SelectedItem.Text + ", Meeting No " + ddlMeeting.SelectedItem.Text + "?";
 
             if (dtAll.Rows.Count == 0)
@@ -158,6 +161,45 @@ namespace BMMS.Master
             }
 
             btnFinalize.OnClientClick = ConfirmScript(text);
+        }
+
+        // Step SX3 (A6)
+        private const string ConfirmApprovedKey = "ConfirmApproved";
+        private const string ListChangedMessage = "The items waiting for a decision changed since you chose the meeting. Nothing was rejected and the agenda was not finalized. Check the list, then press Finalize again.";
+
+        // Step SX3 (A6): true when the items the confirm counted changed since the meeting was chosen: the list to be
+        // rejected (read again now, spr_CheckAgendaApprovedByMeetingId, compared by AgendaId) or the number of approved
+        // items (AllItems, read now). The procedures still decide; a short gap remains until spr_AgendaFinalizeByMeetingId.
+        private bool ListChanged(DataTable AllItems, DataTable PendingNow)
+        {
+            DataTable pendingShown = ViewState["dtAgenda"] as DataTable;
+            System.Collections.Generic.List<string> shown = AgendaIds(pendingShown);
+            System.Collections.Generic.List<string> now = AgendaIds(PendingNow);
+            if (shown.Count != now.Count)
+                return true;
+            for (int i = 0; i < shown.Count; i++)
+                if (shown[i] != now[i])
+                    return true;
+
+            int approvedNow = 0;
+            foreach (DataRow row in AllItems.Rows)
+            {
+                if (row["ControllerApprovedStatus"] != DBNull.Value
+                    && string.Equals(row["ControllerApprovedStatus"].ToString().Trim(), "Approved", StringComparison.OrdinalIgnoreCase))
+                    approvedNow += 1;
+            }
+            object approvedShown = ViewState[ConfirmApprovedKey];
+            return approvedShown == null || (int)approvedShown != approvedNow;
+        }
+
+        private static System.Collections.Generic.List<string> AgendaIds(DataTable Items)
+        {
+            System.Collections.Generic.List<string> ids = new System.Collections.Generic.List<string>();
+            if (Items != null)
+                foreach (DataRow row in Items.Rows)
+                    ids.Add(row["AgendaId"].ToString().Trim());
+            ids.Sort(StringComparer.Ordinal);
+            return ids;
         }
 
         // The text of the markup's confirm (OnClientClick of btnFinalize)
@@ -274,6 +316,19 @@ namespace BMMS.Master
                     DataTable dtAgenda = new DataTable();
                     dtAgenda = AgendaMgr.CheckAgendaByMeetingId(MeetingId);
 
+                    // Step SX3 (A6): the list to be rejected is read again now, not taken from when the meeting was
+                    // chosen; if it (or the approved count of the confirm) changed, nothing is rejected or finalized and
+                    // the list and the confirm are shown again
+                    DataTable dtPendingNow = AgendaMgr.CheckAgendaApprovedByMeetingId(MeetingId);
+                    if (ListChanged(dtAgenda, dtPendingNow))
+                    {
+                        LoadAgenda();
+                        BindGridView();
+                        SetFinalizeConfirm();
+                        MsgDisplay(ListChangedMessage);
+                        return;
+                    }
+
                     if (dtAgenda.Rows.Count <= 0)
                     {
                         // A meeting without agenda items can still be finalized, so its attendance can be entered
@@ -288,8 +343,8 @@ namespace BMMS.Master
                     }
                     else
                     {
-                        dtAgenda = new DataTable();
-                        dtAgenda = (DataTable)ViewState["dtAgenda"];
+                        // Step SX3 (A6): the list read again above (the same items as shown)
+                        dtAgenda = dtPendingNow;
 
                         // Each rejection is saved before its mail goes out (step M3); refused rejections and
                         // mails that could not be sent are counted for the message
@@ -315,6 +370,14 @@ namespace BMMS.Master
 
                         sMsg = result.Result == 1 ? "Agenda Finalized" : result.RefusalMessage();
 
+                        // Step SX3 (A7): the rejections are saved one by one before the finalize; a refused finalize
+                        // leaves them saved (all-or-nothing is step SX7), so the message says so
+                        int rejected = dtAgenda.Rows.Count - notRejected;
+                        if (result.Result != 1 && rejected > 0)
+                            sMsg = (rejected == 1 ? "1 item was rejected and the rejection is saved."
+                                                  : rejected + " items were rejected and the rejections are saved.")
+                                 + " The agenda was not finalized. " + sMsg;
+
                         string rejectNotes = string.Empty;
                         if (notRejected > 0)
                             rejectNotes += " " + notRejected + " item(s) could not be rejected.";
@@ -322,7 +385,7 @@ namespace BMMS.Master
                             rejectNotes += " " + mailsFailed + " rejection mail(s) could not be sent. The error is in the error log.";
 
                         if (rejectNotes != string.Empty)
-                            MsgDisplay((result.Result == 1 ? "Agenda Finalized." : sMsg) + rejectNotes, MessageKind.Warning);
+                            MsgDisplay((result.Result == 1 ? "Agenda Finalized." : sMsg) + rejectNotes, MessageKind.Warning);   // the notes' texts unchanged (SX3)
                         else
                             MsgDisplay(sMsg, (sMsg == "Agenda Finalized" || sMsg == "Agenda Finalized (no agenda items).") ? MessageKind.Success : MessageKind.Warning);
 
@@ -444,10 +507,11 @@ namespace BMMS.Master
             {
                 int MeetingId = int.Parse(ddlMeeting.SelectedValue.ToString());
 
-                DataTable dtMeeting = new DataTable();
-                dtMeeting = AgendaMgr.CheckAgendaFinalizeByMeetingId(MeetingId);
+                // Step SX3 (A8, owner decision): the meeting's agenda is Open or NULL, as spr_AgendaFinalizeByMeetingId
+                // reads it (before SX3: spr_CheckAgendaFinalizeByMeetingId, 'Open' only, refused NULL)
+                DataTable dtMeeting = MeetingMgr.GetMeetingByMeetingId(MeetingId);
 
-                if (dtMeeting.Rows.Count <= 0)
+                if (dtMeeting.Rows.Count <= 0 || !MeetingMgr.IsAgendaOpen(dtMeeting.Rows[0]))
                 {
                     MsgDisplay("Agenda already finalized");
                     ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);

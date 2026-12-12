@@ -168,7 +168,7 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Subject No.">
                                         <ItemTemplate>
-                                            <asp:Label ID="lblSubjectNo" runat="server" Text='<%#Eval("SubjectNo") %>'></asp:Label>
+                                            <asp:Label ID="lblSubjectNo" runat="server" Text='<%# HttpUtility.HtmlEncode(BMMSBAL.AgendaMgr.SubjectNoText(Eval("SubjectNo"))) %>'></asp:Label>
                                         </ItemTemplate>
                                         <ItemStyle CssClass="wb-col-action" />
                                     </asp:TemplateField>

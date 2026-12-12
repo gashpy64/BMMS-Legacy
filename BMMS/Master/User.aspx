@@ -185,6 +185,10 @@
                         <div class="wb-field">
                             <asp:DropDownList ID="ddlManager" runat="server">
                             </asp:DropDownList>
+                            <%-- Step SX3 (A4): shown on the request that cleared the Reporting Person after a new department
+                                 (the clearing is the UD1c rule); not kept in ViewState, so the next request hides it --%>
+                            <span id="spanManagerCleared" runat="server" class="wb-hint" role="status" visible="false"
+                                enableviewstate="false">Reporting Person cleared: choose one from the new department.</span>
                         </div>
                     </div>
                     <div class="wb-row">
