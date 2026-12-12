@@ -15,10 +15,16 @@ namespace BMMS.Master
     public partial class Attendance : System.Web.UI.Page
     {
         private string className = "Attendance";
+        private const string MeetingNotHeldMsg = "Attendance cannot be marked for a meeting that has not yet taken place.";
 
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone
+            // Step RA2 (owner 2026-12-10): Controller only; the Admin and the protected system account are refused
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -70,8 +76,12 @@ namespace BMMS.Master
                 MsgHide();
                 pnlAttendance.Visible = false;
                 ddlChairmanName.Items.Clear();
+                ClearMeetingDate();   // step AT1: Meeting No is back at "- Select -"
 
-                int _intCommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
+                // Step SX5 (C1): a committee value that is not a whole number is read as no committee chosen (0)
+                int _intCommitteeId;
+                if (!Common.TryParseId(ddlCommittee.SelectedValue, out _intCommitteeId))
+                    _intCommitteeId = 0;
                 DataTable dtMeeting = new DataTable();
                 dtMeeting = MeetingMgr.GetMeetingByCommitteeId(_intCommitteeId);
 
@@ -102,10 +112,13 @@ namespace BMMS.Master
 
                 pnlAttendance.Visible = false;
                 ddlChairmanName.Items.Clear();
+                ClearMeetingDate();
 
                 if (MeetingId != 0 && CommitteeId != 0)
                 {
                     pnlAttendance.Visible = true;
+
+                    ShowMeetingDate(MeetingId);
 
                     DataTable dtCommitteeMember = CommitteeMemberMgr.GetCommitteeMemberByCommitteeId(CommitteeId, MeetingId);
 
@@ -164,6 +177,16 @@ namespace BMMS.Master
                                         chkAttend.Checked = true;
                                 }
                     }
+
+                    // Read only once the minutes are finalized (BMMS-Fix-MeetingLocks.sql), and, for a meeting created
+                    // after step 23, until its agenda is finalized (BMMS-Fix-WorkflowOrder-Step23.sql)
+                    bool finalized = MeetingMgr.IsMinutesFinalized(MeetingId);
+                    bool agendaOpen = !finalized && MeetingMgr.GetMeetingWorkflowState(MeetingId).AttendanceBlocked;
+                    SetAttendanceLocked(finalized || agendaOpen);
+                    if (finalized)
+                        MsgDisplay(MeetingChangeReason.MinutesFinalizedMessage);
+                    else if (agendaOpen)
+                        MsgDisplay(MeetingChangeReason.AgendaNotFinalizedMessage);
                 }
             }
             catch (Exception ex)
@@ -174,6 +197,32 @@ namespace BMMS.Master
             {
 
             }
+        }
+        #endregion
+
+        #region ShowMeetingDate
+        // Step AT1: the saved date of the meeting (spr_GetMeetingByMeetingId), dd-MMM-yyyy as on Meeting Master; "Not set"
+        // when the meeting has no date. Shown only: no rule of the page reads it. Kept in the label's ViewState over
+        // Update, so it stays as shown after a save or a refusal.
+        private const string MeetingDateNotSet = "Not set";
+
+        private void ShowMeetingDate(int MeetingId)
+        {
+            DataTable dtMeetingRow = MeetingMgr.GetMeetingByMeetingId(MeetingId);
+            string text = dtMeetingRow.Rows.Count > 0 ? FormatDate(dtMeetingRow.Rows[0]["MeetingDate"]) : string.Empty;
+
+            lblMeetingDate.Text = HttpUtility.HtmlEncode(text == string.Empty ? MeetingDateNotSet : text);
+        }
+
+        private void ClearMeetingDate()
+        {
+            lblMeetingDate.Text = string.Empty;
+        }
+
+        // dd-MMM-yyyy, or empty when there is no date (the same as FormatDate of Meeting.aspx.cs)
+        private static string FormatDate(object value)
+        {
+            return value == null || value == DBNull.Value ? string.Empty : Convert.ToDateTime(value).ToString("dd-MMM-yyyy");
         }
         #endregion
 
@@ -201,9 +250,37 @@ namespace BMMS.Master
         }
         #endregion
 
+        #region SetAttendanceLocked
+        // Greys the chairman, the check boxes and Update; the procedures refuse anyway
+        private void SetAttendanceLocked(bool locked)
+        {
+            btnUpdate.Enabled = !locked;
+            ddlChairmanName.Enabled = !locked;
+
+            foreach (GridView grv in new GridView[] { grvCommitteeMember, grvMeetingMember })
+            {
+                if (grv.HeaderRow != null)
+                {
+                    CheckBox cbSelectAll = (CheckBox)grv.HeaderRow.FindControl("cbSelectAll");
+                    if (cbSelectAll != null)
+                        cbSelectAll.Enabled = !locked;
+                }
+
+                foreach (GridViewRow gr in grv.Rows)
+                {
+                    CheckBox chkAttend = (CheckBox)gr.FindControl("cbMember");
+                    if (chkAttend != null)
+                        chkAttend.Enabled = !locked;
+                }
+            }
+        }
+        #endregion
+
         #region btnUpdate_Click
         protected void btnUpdate_Click(object sender, EventArgs e)
         {
+            // Step RA2: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("controller");
             MsgHide();
             if (PageValidation())
             {
@@ -214,15 +291,49 @@ namespace BMMS.Master
                     int CommitteeId = int.Parse(ddlCommittee.SelectedValue.ToString());
                     int ChairmanNameId = int.Parse(ddlChairmanName.SelectedValue.ToString());
 
-                    MeetingMgr.UpdateMeetingChairman(MeetingId, CommitteeId, ChairmanNameId);
+                    // Not once the minutes are finalized (BMMS-Fix-MeetingLocks.sql)
+                    if (MeetingMgr.IsMinutesFinalized(MeetingId))
+                    {
+                        MsgDisplay(MeetingChangeReason.MinutesFinalizedMessage);
+                        return;
+                    }
 
-                    UpdateCommitteeMember();
+                    // Attendance only for a meeting dated today or earlier (database server date)
+                    if (!AttendanceMgr.IsMeetingHeld(MeetingId))
+                    {
+                        MsgDisplay(MeetingNotHeldMsg);
+                        return;
+                    }
 
-                    UpdateMeetingMember();
+                    // The procedure checks again under a lock; if it refuses, no attendance is saved
+                    MeetingChangeResult chairman = MeetingMgr.UpdateMeetingChairman(MeetingId, CommitteeId, ChairmanNameId, Common.SessionUserId());   // step SP3b2
+                    if (chairman.Result != 1)
+                    {
+                        MsgDisplay(chairman.RefusalMessage());
+                        return;
+                    }
 
-                    sMsg = "Attendance Successfully Updated";
+                    bool committeeSaved = UpdateCommitteeMember();
 
-                    MsgDisplay(sMsg);
+                    bool meetingSaved = UpdateMeetingMember();
+
+                    if (committeeSaved && meetingSaved)
+                        sMsg = "Attendance Successfully Updated";
+                    else if (actingUserRefusal != null)
+                        // Step SP3b2: the procedure refused the acting user (Reason 8 or 38); the chairman is normally refused first
+                        sMsg = actingUserRefusal.RefusalMessage();
+                    else if (MeetingMgr.IsMinutesFinalized(MeetingId))
+                        sMsg = MeetingChangeReason.MinutesFinalizedMessage;
+                    else if (MeetingMgr.GetMeetingWorkflowState(MeetingId).AttendanceBlocked)
+                        // BMMS-Fix-WorkflowOrder-Step23.sql (the chairman is normally refused first, Reason 17)
+                        sMsg = MeetingChangeReason.AgendaNotFinalizedMessage;
+                    else if (MeetingMgr.IsMeetingHeld(MeetingId))
+                        // a committee member not on the committee on the meeting date (BMMS-Fix-MeetingLocks-Step16.sql)
+                        sMsg = "Some members are not on the committee on the meeting date, so their attendance was not saved. Reload the meeting to see the current list.";
+                    else
+                        sMsg = MeetingNotHeldMsg;
+
+                    MsgDisplay(sMsg, sMsg == "Attendance Successfully Updated" ? MessageKind.Success : MessageKind.Warning);
                 }
                 catch (Exception ex)
                 {
@@ -233,8 +344,9 @@ namespace BMMS.Master
         #endregion
 
         #region UpdateCommitteeMember
-        public void UpdateCommitteeMember()
+        public bool UpdateCommitteeMember()
         {
+            bool allSaved = true;
             int MeetingId = int.Parse(ddlMeeting.SelectedValue.ToString());
             int CommitteeId = int.Parse(ddlCommittee.SelectedValue.ToString());
 
@@ -259,18 +371,39 @@ namespace BMMS.Master
                     {
                         myAttendance.Attendance = "A";
                     }
-                    myAttendance.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myAttendance.UpdatedBy = Common.SessionUserId();   // step SP3b2: the acting user
 
-                    AttendanceMgr.UpdateAttendance(myAttendance);
+                    if (!SaveAttendanceRow(myAttendance))
+                        allSaved = false;
 
                 }
             }
+
+            return allSaved;
+        }
+        #endregion
+
+        #region SaveAttendanceRow
+        // Step SP3b2: one row through spr_UpdateAttendance; a refusal of the acting user (Reason 8 or 38) is kept for the
+        // message. False when the row was not saved.
+        private MeetingChangeResult actingUserRefusal;
+
+        private bool SaveAttendanceRow(AttendanceBAL myAttendance)
+        {
+            MeetingChangeResult result = AttendanceMgr.UpdateAttendance(myAttendance);
+
+            if (result.Result != 1 && actingUserRefusal == null
+                && (result.Reason == MeetingChangeReason.ActingUserInvalid || result.Reason == MeetingChangeReason.RoleNotAllowed))
+                actingUserRefusal = result;
+
+            return result.Result == 1;
         }
         #endregion
 
         #region UpdateMeetingMember
-        public void UpdateMeetingMember()
+        public bool UpdateMeetingMember()
         {
+            bool allSaved = true;
             int MeetingId = int.Parse(ddlMeeting.SelectedValue.ToString());
             int CommitteeId = int.Parse(ddlCommittee.SelectedValue.ToString());
 
@@ -295,12 +428,15 @@ namespace BMMS.Master
                     {
                         myAttendance.Attendance = "A";
                     }
-                    myAttendance.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myAttendance.UpdatedBy = Common.SessionUserId();   // step SP3b2: the acting user
 
-                    AttendanceMgr.UpdateAttendance(myAttendance);
+                    if (!SaveAttendanceRow(myAttendance))
+                        allSaved = false;
 
                 }
             }
+
+            return allSaved;
         }
         #endregion
 
@@ -329,9 +465,9 @@ namespace BMMS.Master
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

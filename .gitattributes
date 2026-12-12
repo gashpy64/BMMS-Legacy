@@ -1,0 +1,3 @@
+# Step GA1: Markdown is always checked out with LF line endings, whatever core.autocrlf says
+# (Documents/_build/Check-Documents.ps1 refuses a CR in Documents/*.md).
+*.md text eol=lf

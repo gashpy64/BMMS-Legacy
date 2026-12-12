@@ -18,6 +18,9 @@ namespace BMMS.Master
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step RA1a: Admin only (role read from the database; ends the request otherwise)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -102,6 +105,15 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step MD1: a subject type in use shows Delete greyed out with the reason (spr_GetSubjectType, step 68);
+                    // visual only, spr_DeleteSubjectTypeBySubjectTypeId still refuses (Reason 21)
+                    DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.DeleteText("subject type", GridDelete.Text(drv, "SubjectTypeName")));
+                    if (GridDelete.InUse(drv))
+                        GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
+                            GridDelete.Reason(drv, "AgendaUseCount", "agenda item"));
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
 
@@ -154,9 +166,18 @@ namespace BMMS.Master
         {
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and status read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnSubjectTypeId.Value, out int postedId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 SubjectTypeMgr mySubjectTypeMgr = new SubjectTypeMgr();
                 SubjectTypeBAL mySubjectType = new SubjectTypeBAL();
                 string sMsg = string.Empty;
+                bool keepOpen = false;   // step SX2 (M13)
 
                 try
                 {
@@ -165,29 +186,34 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         mySubjectType.Code = "Update";
 
-                    mySubjectType.SubjectTypeId = Convert.ToInt16(hdnSubjectTypeId.Value);
+                    mySubjectType.SubjectTypeId = postedId;
                     mySubjectType.SubjectTypeCode = txtSubjectTypeCode.Text.Trim();
                     mySubjectType.SubjectTypeName = txtSubjectTypeName.Text.Trim();
-                    if (txtOrderNo.Text.Trim() == string.Empty)
-                        mySubjectType.OrderNo = 0;
-                    else
-                        mySubjectType.OrderNo = Convert.ToInt16(txtOrderNo.Text.Trim());
-                    mySubjectType.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    // Step SF3: PageValidation has refused an empty or wrong Display Order; no 0 for an empty box
+                    int orderNo;
+                    Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
+                    mySubjectType.OrderNo = orderNo;
+                    mySubjectType.StatusId = postedStatusId;
                     mySubjectType.CreatedOn = System.DateTime.Now;
-                    mySubjectType.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    mySubjectType.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     mySubjectType.UpdatedOn = System.DateTime.Now;
-                    mySubjectType.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    mySubjectType.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
-                    int result = mySubjectTypeMgr.AddEditSubjectType(mySubjectType);
+                    // Step SP3b3: the procedure checks the session user (Reason 8 or 38: nothing saved, its own message)
+                    MeetingChangeResult result = mySubjectTypeMgr.AddEditSubjectType(mySubjectType);
 
-                    if (result == 1)
+                    if (result.Result == 1)
                         sMsg = "Successfully Saved";
                     else
-                        sMsg = "Record Not Saved";
+                    {
+                        sMsg = result.RefusalMessage(false);
+                        keepOpen = result.Reason != MeetingChangeReason.NotFound;
+                    }
                 }
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -195,7 +221,12 @@ namespace BMMS.Master
                     mySubjectType = null;
                 }
 
-                MsgDisplay(sMsg);
+                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
+                if (keepOpen)
+                    return;
 
                 pnlViewSubjectType.Visible = true;
                 pnlEditSubjectType.Visible = false;
@@ -207,6 +238,15 @@ namespace BMMS.Master
         #region PageValidation
         private bool PageValidation()
         {
+            // Step SF3: the Display Order rule on the server too (the browser checks only that the box is filled)
+            int orderNo;
+            string orderRefusal = Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
+            if (orderRefusal != null)
+            {
+                MsgDisplay(orderRefusal);
+                ScriptManager.GetCurrent(this).SetFocus(txtOrderNo.ClientID);
+                return false;
+            }
 
             DataTable dtSubjectType = (DataTable)ViewState["dtSubjectType"];
 
@@ -215,9 +255,9 @@ namespace BMMS.Master
             dtSubjectType.CaseSensitive = false;
 
             if (btnSave.Text == "Save")
-                dv.RowFilter = " SubjectTypeName = '" + txtSubjectTypeName.Text.Trim().ToLower() + "'";
+                dv.RowFilter = " SubjectTypeName = '" + txtSubjectTypeName.Text.Trim().ToLower().Replace("'", "''") + "'";
             if (btnSave.Text == "Update")
-                dv.RowFilter = " SubjectTypeName = '" + txtSubjectTypeName.Text.Trim().ToLower() + "' and SubjectTypeId <> " + hdnSubjectTypeId.Value;
+                dv.RowFilter = " SubjectTypeName = '" + txtSubjectTypeName.Text.Trim().ToLower().Replace("'", "''") + "' and SubjectTypeId <> " + hdnSubjectTypeId.Value;
 
 
             DataTable dtFilter = dv.ToTable("dtSubjectType");
@@ -275,14 +315,25 @@ namespace BMMS.Master
                     
                     try
                     {
-                        SubjectTypeMgr.DeleteSubjectTypeBySubjectTypeId(SubjectTypeId);
+                        // Step SP3b3: the procedure checks the session user (Reason 8 or 38), then the references (21)
+                        MeetingChangeResult Result = SubjectTypeMgr.DeleteSubjectTypeBySubjectTypeId(SubjectTypeId, Common.SessionUserId());
 
-                        MsgDisplay("Record Deleted Successfully");
+                        if (Result.Result == 1)
+                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
+                        else
+                            MsgDisplay(Result.RefusalMessage(true));
+                    }
+                    // Step SX1 (M9): "in use" is the refusal above; only a foreign-key conflict (547) that the procedure's
+                    // check did not foresee is still "in use" here. Every error is logged; no exception text is shown.
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                    {
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(Common.GetAppSetting("delete_reference"));
                     }
                     catch (Exception ex)
                     {
-                        string _ErrMsg = Common.GetAppSetting("delete_reference");
-                        MsgDisplay(_ErrMsg);
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(GridDelete.FailedMessage("subject type"));
                     }
                     LoadSubjectType();
                 }
@@ -305,9 +356,9 @@ namespace BMMS.Master
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

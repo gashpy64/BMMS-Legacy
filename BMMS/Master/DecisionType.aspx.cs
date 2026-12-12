@@ -18,6 +18,9 @@ namespace BMMS.Master
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step RA1a: Admin only (role read from the database; ends the request otherwise)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -101,17 +104,17 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step MD1: a decision type in use shows Delete greyed out with the reason (spr_GetDecisionType, step 68);
+                    // visual only, spr_DeleteDecisionTypeByDecisionTypeId still refuses (Reason 21)
+                    DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.DeleteText("decision type", GridDelete.Text(drv, "DecisionTypeName")));
+                    if (GridDelete.InUse(drv))
+                        GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
+                            GridDelete.Reason(drv, "MinutesUseCount", "minutes"));
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
-
-                    if (Session["RoleCode"].ToString() != "admin")
-                    {
-                        Button btnEdit = (Button)e.Row.FindControl("btnEdit");
-                        btnEdit.Enabled = false;
-
-                        Button btnDelete = (Button)e.Row.FindControl("btnDelete");
-                        btnDelete.Enabled = false;
-                    }
                 }
             }
             catch (Exception ex)
@@ -157,9 +160,18 @@ namespace BMMS.Master
         {
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and status read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnDecisionTypeId.Value, out int postedId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 DecisionTypeMgr myDecisionTypeMgr = new DecisionTypeMgr();
                 DecisionTypeBAL myDecisionType = new DecisionTypeBAL();
                 string sMsg = string.Empty;
+                bool keepOpen = false;   // step SX2 (M13)
 
                 try
                 {
@@ -168,25 +180,30 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myDecisionType.Code = "Update";
 
-                    myDecisionType.DecisionTypeId = Convert.ToInt16(hdnDecisionTypeId.Value);
+                    myDecisionType.DecisionTypeId = postedId;
                     myDecisionType.DecisionTypeCode = txtDecisionTypeCode.Text.Trim();
                     myDecisionType.DecisionTypeName = txtDecisionTypeName.Text.Trim();
-                    myDecisionType.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    myDecisionType.StatusId = postedStatusId;
                     myDecisionType.CreatedOn = System.DateTime.Now;
-                    myDecisionType.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    myDecisionType.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myDecisionType.UpdatedOn = System.DateTime.Now;
-                    myDecisionType.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myDecisionType.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
-                    int result = myDecisionTypeMgr.AddEditDecisionType(myDecisionType);
+                    // Step SP3b3: the procedure checks the session user (Reason 8 or 38: nothing saved, its own message)
+                    MeetingChangeResult result = myDecisionTypeMgr.AddEditDecisionType(myDecisionType);
 
-                    if (result == 1)
+                    if (result.Result == 1)
                         sMsg = "Successfully Saved";
                     else
-                        sMsg = "Record Not Saved";
+                    {
+                        sMsg = result.RefusalMessage(false);
+                        keepOpen = result.Reason != MeetingChangeReason.NotFound;
+                    }
                 }
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -194,7 +211,12 @@ namespace BMMS.Master
                     myDecisionType = null;
                 }
 
-                MsgDisplay(sMsg);
+                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
+                if (keepOpen)
+                    return;
 
                 pnlViewDecisionType.Visible = true;
                 pnlEditDecisionType.Visible = false;
@@ -214,9 +236,9 @@ namespace BMMS.Master
             dtDecisionType.CaseSensitive = false;
 
             if (btnSave.Text == "Save")
-                dv.RowFilter = " DecisionTypeName = '" + txtDecisionTypeName.Text.Trim().ToLower() + "'";
+                dv.RowFilter = " DecisionTypeName = '" + txtDecisionTypeName.Text.Trim().ToLower().Replace("'", "''") + "'";
             if (btnSave.Text == "Update")
-                dv.RowFilter = " DecisionTypeName = '" + txtDecisionTypeName.Text.Trim().ToLower() + "' and DecisionTypeId <> " + hdnDecisionTypeId.Value;
+                dv.RowFilter = " DecisionTypeName = '" + txtDecisionTypeName.Text.Trim().ToLower().Replace("'", "''") + "' and DecisionTypeId <> " + hdnDecisionTypeId.Value;
 
 
             DataTable dtFilter = dv.ToTable("dtDecisionType");
@@ -273,14 +295,25 @@ namespace BMMS.Master
 
                     try
                     {
-                        DecisionTypeMgr.DeleteDecisionTypeByDecisionTypeId(DecisionTypeId);
+                        // Step SP3b3: the procedure checks the session user (Reason 8 or 38), then the references (21)
+                        MeetingChangeResult Result = DecisionTypeMgr.DeleteDecisionTypeByDecisionTypeId(DecisionTypeId, Common.SessionUserId());
 
-                        MsgDisplay("Record Deleted Successfully");
+                        if (Result.Result == 1)
+                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
+                        else
+                            MsgDisplay(Result.RefusalMessage(true));
+                    }
+                    // Step SX1 (M9): "in use" is the refusal above; only a foreign-key conflict (547) that the procedure's
+                    // check did not foresee is still "in use" here. Every error is logged; no exception text is shown.
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                    {
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(Common.GetAppSetting("delete_reference"));
                     }
                     catch (Exception ex)
                     {
-                        string _ErrMsg = Common.GetAppSetting("delete_reference");
-                        MsgDisplay(_ErrMsg);
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(GridDelete.FailedMessage("decision type"));
                     }
 
                     LoadDecisionType();
@@ -303,9 +336,9 @@ namespace BMMS.Master
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

@@ -33,9 +33,11 @@ namespace BMMS
         #region InitCtrlAttributes
         private void InitCtrlAttributes()
         {
-            txtOldPassword.Attributes.Add("MaxLength", Common.GetAppSetting("PasswordMaxLength"));
-            txtNewPassword.Attributes.Add("MaxLength", Common.GetAppSetting("PasswordMaxLength"));
-            txtConfirmPassword.Attributes.Add("MaxLength", Common.GetAppSetting("PasswordMaxLength"));
+            // Step SP1: the longest password the rule allows (old passwords are shorter)
+            string maxLength = Common.PasswordMaxLength().ToString();
+            txtOldPassword.Attributes.Add("MaxLength", maxLength);
+            txtNewPassword.Attributes.Add("MaxLength", maxLength);
+            txtConfirmPassword.Attributes.Add("MaxLength", maxLength);
 
             btnChangePwd.Attributes.Add("onclick", "return ChangePasswordValidation()");
 
@@ -50,59 +52,65 @@ namespace BMMS
         #endregion
 
         #region btnChangePwd_Click
+        // Step SP1: the change at the first sign-in (and after Reset Password). The rule of the server (Common.CheckNewPassword:
+        // at least 8 characters, the complexity rule, the confirmation, not the default password, not the current one);
+        // the old password is asked again; the result of the save is used (a refused save says so). After the change the
+        // session ends and the sign-in page asks for the new password (the user's other sessions end too: the new stamp).
+        private const string NotChangedMessage = "Your password was not changed. Please try again.";
+        private const string OldPasswordMessage = "Please enter the correct old password.";
+
         protected void btnChangePwd_Click(object sender, EventArgs e)
         {
             MsgHide();
 
-            if (PageValidation())
+            int userId = Common.SessionUserId();
+            if (userId <= 0)
             {
-                int UserId = Convert.ToInt16(Session["UserId"].ToString());
-                string Password = Common.EncryptVal(txtNewPassword.Text.Trim());
-                int UpdatedBy = Convert.ToInt16(Session["UserId"].ToString());
-
-                UserMgr.ResetPasswordByUserId(UserId, Password, UpdatedBy);
-
-                string sMsg = "Your password changed successfully";
-                //MsgDisplay(sMsg);
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "msg", "alert('" +sMsg.ToString() + "'); window.location.href = 'Default.aspx';", true);
-
+                Response.Redirect("~/Default.aspx", false);
+                Context.ApplicationInstance.CompleteRequest();
+                return;
             }
-        }
-        #endregion
 
-        #region PageValidation
-        private bool PageValidation()
-        {
-
-            int UserId = Convert.ToInt16(Session["UserId"].ToString());
-
-            DataTable dtUser = UserMgr.GetUserDataTableByUserId(UserId);
-
-            string Password = Common.DecryptVal(dtUser.Rows[0]["Password"].ToString());
-
-            if (Password != txtOldPassword.Text.Trim())
+            DataTable dtUser = UserMgr.GetUserDataTableByUserId(userId);
+            if (dtUser == null || dtUser.Rows.Count == 0 || !dtUser.Columns.Contains("Password"))
             {
-                MsgDisplay("Plese enter correct old password.");
+                MsgDisplay(NotChangedMessage);
+                return;
+            }
+            string stored = Convert.ToString(dtUser.Rows[0]["Password"]);
+
+            // Step SP1 (owner 2026-12-08): a wrong old password counts toward the pause after 5 failed tries, and the
+            // change is refused while sign-in is paused, with the same text (Common.OldPasswordAccepted)
+            if (!Common.OldPasswordAccepted(dtUser.Rows[0], txtOldPassword.Text.Trim()))
+            {
+                MsgDisplay(OldPasswordMessage);
                 ScriptManager.GetCurrent(this).SetFocus(txtOldPassword.ClientID);
-                return false;
+                return;
             }
 
-            int PasswordMinLength = Convert.ToInt16(Common.GetAppSetting("PasswordMinLength"));
-            if (txtNewPassword.Text.Trim().Length <= PasswordMinLength)
+            string refusal = Common.CheckNewPassword(txtNewPassword.Text, txtConfirmPassword.Text, stored);
+            if (refusal != null)
             {
-                MsgDisplay("Password length minimum of " + PasswordMinLength.ToString() + " characters in length");
+                MsgDisplay(HttpUtility.HtmlEncode(refusal));
                 ScriptManager.GetCurrent(this).SetFocus(txtNewPassword.ClientID);
-                return false;
+                return;
             }
 
-            return true;
+            if (UserMgr.ResetPasswordByUserId(userId, Common.HashPassword(txtNewPassword.Text), userId) != 1)
+            {
+                MsgDisplay(NotChangedMessage);
+                return;
+            }
+
+            // Step SP1: the session ends; the user signs in with the new password, which sets the session up in full
+            BMMS.Security.PageAccessModule.EndSessionAfterPasswordChange();
         }
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

@@ -118,7 +118,8 @@ namespace BMMSBAL
         #endregion
 
         #region AddEditDecisionType
-        public int AddEditDecisionType(DecisionTypeBAL DecisionTypeBAL)
+        // Step SP3b3 (database step 66): Result 1 when saved; Reason 8 or 38 when the session user is refused
+        public MeetingChangeResult AddEditDecisionType(DecisionTypeBAL DecisionTypeBAL)
         {
             DecisionTypeDAL DecisionTypeDAL = new DecisionTypeDAL();
             DecisionTypeDAL.Code = DecisionTypeBAL.Code;
@@ -131,14 +132,15 @@ namespace BMMSBAL
             DecisionTypeDAL.UpdatedOn = DecisionTypeBAL.UpdatedOn;
             DecisionTypeDAL.UpdatedBy = DecisionTypeBAL.UpdatedBy;
 
-            return DecisionTypeDB.AddEditDecisionType(DecisionTypeDAL);
+            return MeetingChangeResult.FromTable(DecisionTypeDB.AddEditDecisionType(DecisionTypeDAL), "spr_AddEditDecisionType", "BMMS-Fix-MastersActingUser-Step66.sql");
         }
         #endregion
 
         #region DeleteDecisionTypeByDecisionTypeId
-        public static int DeleteDecisionTypeByDecisionTypeId(int DecisionTypeId)
+        // Step SP3b3 (database step 66): ActingUserId is the session user; Reason 8 or 38 refused, 21 in use
+        public static MeetingChangeResult DeleteDecisionTypeByDecisionTypeId(int DecisionTypeId, int ActingUserId)
         {
-            return DecisionTypeDB.DeleteDecisionTypeByDecisionTypeId(DecisionTypeId);
+            return MeetingChangeResult.FromTable(DecisionTypeDB.DeleteDecisionTypeByDecisionTypeId(DecisionTypeId, ActingUserId), "spr_DeleteDecisionTypeByDecisionTypeId", "BMMS-Fix-MastersActingUser-Step66.sql");
         }
         #endregion
         

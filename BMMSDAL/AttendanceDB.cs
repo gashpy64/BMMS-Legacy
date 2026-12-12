@@ -100,7 +100,10 @@ namespace BMMSDAL
     public class AttendanceDB
     {
         #region UpdateAttendance
-        public static int UpdateAttendance(AttendanceDAL AttendanceDAL)
+        // Step SP3b2: the whole row (Result, Reason, ReasonDetail; BMMS-Fix-ActingUser-Step65.sql). Reason 8 or 38: the
+        // acting user (@UpdatedBy, the session user) is not an active Controller (step 67); Reason 0 with Result 0: the
+        // earlier refusals (meeting not yet held, minutes finalized, agenda not finalized, not on the committee)
+        public static DataTable UpdateAttendance(AttendanceDAL AttendanceDAL)
         {
             SqlParameter[] parameter = new SqlParameter[6];
             parameter[0] = new SqlParameter("@CommitteeId", AttendanceDAL.CommitteeId);
@@ -110,7 +113,27 @@ namespace BMMSDAL
             parameter[4] = new SqlParameter("@Attendance", AttendanceDAL.Attendance);
             parameter[5] = new SqlParameter("@UpdatedBy", AttendanceDAL.UpdatedBy);
 
-            return CommonDB.ExecuteProcedure("spr_UpdateAttendance", parameter);
+            DataTable dtResult = new DataTable();
+            dtResult = CommonDB.GetDataTable("spr_UpdateAttendance", parameter);
+
+            // Result = 0: the meeting has not yet taken place (BMMS-Fix-Attendance-FutureMeeting.sql)
+            if (dtResult.Rows.Count == 0)
+                throw new InvalidOperationException("spr_UpdateAttendance returned no Result. Run Database/BMMS-Fix-Attendance-FutureMeeting.sql.");
+
+            return dtResult;
+        }
+        #endregion
+
+        #region IsMeetingHeld
+        public static bool IsMeetingHeld(int MeetingId)
+        {
+            SqlParameter[] parameter = new SqlParameter[1];
+            parameter[0] = new SqlParameter("@MeetingId", MeetingId);
+
+            DataTable dtResult = new DataTable();
+            dtResult = CommonDB.GetDataTable("spr_CheckMeetingHeldByMeetingId", parameter);
+
+            return Convert.ToInt32(dtResult.Rows[0]["Result"].ToString()) == 1;
         }
         #endregion
 

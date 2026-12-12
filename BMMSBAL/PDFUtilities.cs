@@ -18,9 +18,10 @@ namespace BMMSBAL
     {
 
         #region CreateCell
+        // In Noto Serif 12 (PdfFonts, step U1b)
         public static PdfPCell CreateCell(string TextValue, float BorderWidth, int AlignText, int ColSpan)
         {
-            PdfPCell cell = new PdfPCell(new Phrase(TextValue));
+            PdfPCell cell = new PdfPCell(PdfFonts.Phrase(TextValue, PdfFonts.Get(12, Font.NORMAL)));
             cell.Colspan = ColSpan;
 
             cell.BorderWidth = BorderWidth;
@@ -33,7 +34,7 @@ namespace BMMSBAL
         #region CreateDesignCell
         public static PdfPCell CreateDesignCell(string TextValue, float BorderWidth, int AlignText, int ColSpan, Font fnt)
         {
-            PdfPCell cell = new PdfPCell(new Phrase(TextValue, fnt));
+            PdfPCell cell = new PdfPCell(PdfFonts.Phrase(TextValue, fnt));
             cell.Colspan = ColSpan;
 
             cell.BorderWidth = BorderWidth;
@@ -44,9 +45,10 @@ namespace BMMSBAL
         #endregion
 
         #region AddHTMLText
+        // The HTML in Noto Serif, whatever font it names (PdfFonts, step U1b)
         public static void AddHTMLText(Document Pdf_Document, string HTML_Text)
         {
-            ArrayList lt = HTMLWorker.ParseToList(new StringReader(HTML_Text), null);
+            ArrayList lt = HTMLWorker.ParseToList(new StringReader(PdfFonts.PrintableHtml(HTML_Text)), null, PdfFonts.HtmlWorkerProps());
 
             for (int l = 0; l < lt.Count; ++l)
             {
@@ -63,24 +65,35 @@ namespace BMMSBAL
         }
         #endregion
 
-        #region PrintCompanyLogo
-        public static iTextSharp.text.Image PrintCompanyLogo()
+        #region AddCompanyLogo
+        // The organisation logo uploaded on System Settings; without one, the organisation name in
+        // its place; with neither, nothing (OrganisationDetails, BMMS-Fix-OrganisationSettings-Step19.sql)
+        public static void AddCompanyLogo(Document Pdf_Document)
         {
-            string imageFilePath = HttpContext.Current.Server.MapPath("~/Images") + "\\logo.jpg";
-            iTextSharp.text.Image logo = iTextSharp.text.Image.GetInstance(imageFilePath);
+            if (OrganisationDetails.HasLogo)
+            {
+                iTextSharp.text.Image logo = iTextSharp.text.Image.GetInstance(OrganisationDetails.LogoFilePath);
 
-            logo.ScaleToFit(500f, 260f);
+                logo.ScaleToFit(500f, 260f);
 
-            //Give space before image
-            logo.SpacingBefore = 30f;
+                //Give space before image
+                logo.SpacingBefore = 30f;
 
-            //Give some space after the image
-            logo.SpacingAfter = 1f;
-            logo.Alignment = Element.ALIGN_CENTER;
+                //Give some space after the image
+                logo.SpacingAfter = 1f;
+                logo.Alignment = Element.ALIGN_CENTER;
 
-            return logo;
+                Pdf_Document.Add(logo);
+            }
+            else if (OrganisationDetails.Current.Name != string.Empty)
+            {
+                Paragraph name = PdfFonts.Paragraph(OrganisationDetails.Current.NameUpper, PdfFonts.Get(14, Font.BOLD));
+                name.SpacingBefore = 30f;
+                name.SpacingAfter = 1f;
+                name.Alignment = Element.ALIGN_CENTER;
 
-
+                Pdf_Document.Add(name);
+            }
         }
         #endregion
 
@@ -117,7 +130,7 @@ namespace BMMSBAL
         public static void AddHeaderPageNo(Document Pdf_Document)
         {
 
-            HeaderFooter header = new HeaderFooter(new Phrase("Page No: "), true);
+            HeaderFooter header = new HeaderFooter(PdfFonts.Phrase("Page No: ", PdfFonts.Get(12, Font.NORMAL)), true);
             header.Border = Rectangle.NO_BORDER;
             header.Alignment = Element.ALIGN_RIGHT;
             Pdf_Document.Header = header;
@@ -129,7 +142,7 @@ namespace BMMSBAL
         public static void AddFooterPageNo(Document Pdf_Document)
         {
 
-            HeaderFooter footer = new HeaderFooter(new Phrase("Page No: "), true);
+            HeaderFooter footer = new HeaderFooter(PdfFonts.Phrase("Page No: ", PdfFonts.Get(12, Font.NORMAL)), true);
             footer.Border = Rectangle.NO_BORDER;
             footer.Alignment = Element.ALIGN_RIGHT;
             Pdf_Document.Footer = footer;
@@ -177,12 +190,188 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region TryAddAgendaText (step SX4, R11)
+        /// <summary>
+        /// Step SX4 (R11): adds the pages of an agenda text or attachment PDF like AddAgendaText, but a file that is
+        /// missing or cannot be read as a PDF does not stop the report: a line in its place says so
+        /// ("[What] of agenda [AgendaNo] could not be added: the file is missing or is not a readable PDF."), one
+        /// error-log line gives the file and the reason, and false is returned so the page can name the agenda.
+        /// The file is opened, and each page imported, before a page is started, so a failure leaves no empty page;
+        /// pages already copied before a later page fails stay in the report.
+        /// </summary>
+        public static bool TryAddAgendaText(Document pdfDocument, PdfWriter writer, string fileName, string What, string AgendaNo,
+                                            string ClassName, string MethodName)
+        {
+            PdfReader reader;
+            try
+            {
+                if (!File.Exists(fileName))
+                    throw new FileNotFoundException("The file does not exist.");
+
+                reader = new PdfReader(fileName);
+                PdfContentByte cb = writer.DirectContent;
+                int n = reader.NumberOfPages;
+
+                for (int i = 1; i <= n; i++)
+                {
+                    PdfImportedPage page = writer.GetImportedPage(reader, i);
+                    int rotation = reader.GetPageRotation(i);
+
+                    pdfDocument.SetPageSize(reader.GetPageSizeWithRotation(i));
+                    pdfDocument.NewPage();
+
+                    if (rotation == 90 || rotation == 270)
+                        cb.AddTemplate(page, 0, -1f, 1f, 0, 0, reader.GetPageSizeWithRotation(i).Height);
+                    else
+                        cb.AddTemplate(page, 1f, 0, 0, 1f, 0, 0);
+                }
+
+                pdfDocument.NewPage();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Utilities.WriteErrorLog(ClassName, MethodName, What + " of agenda " + AgendaNo + " left out of the PDF ("
+                    + Path.GetFileName(fileName) + "): " + ex.GetType().Name + ": " + ex.Message);
+
+                pdfDocument.SetPageSize(PageSize.A4);
+                pdfDocument.NewPage();
+                pdfDocument.Add(PdfFonts.Paragraph(What + " of agenda " + AgendaNo
+                    + " could not be added: the file is missing or is not a readable PDF."));
+                pdfDocument.NewPage();
+                return false;
+            }
+            // The reader is not closed here (as AddAgendaText): the writer copies the imported pages when the document
+            // is closed.
+        }
+
+        /// <summary>
+        /// Step SX4 (R11): the page's message after a report was made without some files. LeftOut holds one entry per
+        /// file, "agenda [no] ([what])". Plain text: the caller HTML-encodes it for a message block or
+        /// JavaScriptStringEncodes it for a pop-up.
+        /// </summary>
+        public static string LeftOutFilesMessage(string ReportName, List<string> LeftOut)
+        {
+            bool one = LeftOut.Count == 1;
+            return "The " + ReportName + " was made without " + (one ? "1 file" : LeftOut.Count + " files") + ": "
+                + string.Join("; ", LeftOut.ToArray()) + ". "
+                + (one ? "Its place in the PDF says so." : "Their places in the PDF say so.")
+                + " The rest of the report is complete. Have the file" + (one ? "" : "s")
+                + " attached again on Agenda Entry, or ask your BMMS support to put "
+                + (one ? "it" : "them") + " back.";
+        }
+        #endregion
+
         #region AddParagraph
         public static void AddParagraph(Document pdfDocument, string strMessage, Font fntFormat, int intAlign)
         {
-            Paragraph para = new Paragraph(strMessage, fntFormat);
+            Paragraph para = PdfFonts.Paragraph(strMessage, fntFormat);
             para.Alignment = intAlign;
             pdfDocument.Add(para);
+        }
+        #endregion
+
+        #region HtmlReportToPdf
+        // An HTML report (Session["ViewReport"]: minutes, minutes extract, followup) as PDF bytes, built
+        // in memory; nothing is written to disk. HTMLWorker keeps the text and tables but not the page
+        // layout (widths, floats, borders); the browser's Print (Save as PDF) gives the faithful copy.
+        // The logo is read from its file; a missing or unreadable logo is left out. Each part between
+        // page breaks (HTML_Report.HTML_PageBreak) starts a new page, and a part that cannot be
+        // converted is replaced by a note without losing the others.
+        public static byte[] HtmlReportToPdf(string HtmlText)
+        {
+            return HtmlReportToPdf(HtmlText, OrganisationDetails.HasLogo ? OrganisationDetails.LogoFilePath : string.Empty);
+        }
+
+        public static byte[] HtmlReportToPdf(string HtmlText, string LogoFilePath)
+        {
+            string html = HtmlText == null ? string.Empty : HtmlText;
+
+            string logoSrc = "src='" + OrganisationDetails.LogoReportSrc + "'";
+            if (html.Contains(logoSrc))
+            {
+                if (CanReadImage(LogoFilePath))
+                    html = html.Replace(logoSrc, "src='" + LogoFilePath + "'");
+                else
+                    html = html.Replace("<img " + logoSrc + " />", string.Empty);
+            }
+
+            MemoryStream pdfStream = new MemoryStream();
+            Document pdfDocument = new Document(PageSize.A4, 50f, 50f, 40f, 40f);
+
+            try
+            {
+                PdfWriter.GetInstance(pdfDocument, pdfStream);
+                pdfDocument.Open();
+
+                // A document needs at least one element
+                pdfDocument.Add(PdfFonts.Paragraph(" "));
+
+                string[] parts = html.Split(new string[] { HTML_Report.HTML_PageBreak() }, StringSplitOptions.None);
+
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    if (i > 0)
+                        pdfDocument.NewPage();
+
+                    if (!AddHtmlPart(pdfDocument, parts[i])
+                        && !AddHtmlPart(pdfDocument, System.Text.RegularExpressions.Regex.Replace(parts[i], "<img[^>]*>", string.Empty,
+                                                         System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
+                    {
+                        pdfDocument.Add(PdfFonts.Paragraph("[This part of the report could not be converted to PDF. Use Print instead.]"));
+                    }
+                }
+            }
+            finally
+            {
+                pdfDocument.Close();
+            }
+
+            return pdfStream.ToArray();
+        }
+
+        // False when the part cannot be parsed (for example an image that cannot be read). In Noto Serif (step U1b).
+        private static bool AddHtmlPart(Document Pdf_Document, string HTML_Text)
+        {
+            ArrayList lt;
+
+            try
+            {
+                lt = HTMLWorker.ParseToList(new StringReader(PdfFonts.PrintableHtml(HTML_Text)), null, PdfFonts.HtmlWorkerProps());
+            }
+            catch
+            {
+                return false;
+            }
+
+            for (int l = 0; l < lt.Count; ++l)
+            {
+                try
+                {
+                    Pdf_Document.Add((IElement)lt[l]);
+                }
+                catch
+                {
+                }
+            }
+
+            return true;
+        }
+
+        private static bool CanReadImage(string FilePath)
+        {
+            if (string.IsNullOrEmpty(FilePath) || !File.Exists(FilePath))
+                return false;
+
+            try
+            {
+                iTextSharp.text.Image.GetInstance(FilePath);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
         #endregion
 

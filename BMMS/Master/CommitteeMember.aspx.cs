@@ -19,6 +19,11 @@ namespace BMMS.Master
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone
+            // Step RA2 (owner 2026-12-10): Controller only; the Admin and the protected system account are refused
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -47,14 +52,7 @@ namespace BMMS.Master
         {
             try
             {
-                DataTable dtMemberType = MemberTypeMgr.GetMemberTypeList(1);
-
-                DataView dv = new DataView(dtMemberType);
-                dv.RowFilter = "MemberTypeId <> 2 AND MemberTypeId <> 3 AND MemberTypeId <> 6";
-
-                dtMemberType = dv.ToTable("dtMemberType");
-
-                Common.LoadDropdownlist(ddlMemberType, dtMemberType, "MemberTypeName", "MemberTypeId", true);
+                LoadMemberTypes(0);
             }
             catch (Exception ex)
             {
@@ -67,16 +65,31 @@ namespace BMMS.Master
         }
         #endregion
 
+        #region LoadMemberTypes
+        // Active committee types in display order; on an edit also the row's current type,
+        // marked when it is inactive or a meeting type (BMMS-Fix-MemberTypes-Step21.sql)
+        private void LoadMemberTypes(int CurrentMemberTypeId)
+        {
+            DataTable dtMemberType = MemberTypeMgr.GetMemberTypeForTagging(MemberTypeMgr.CommitteeScope, CurrentMemberTypeId);
+
+            Common.LoadDropdownlist(ddlMemberType, dtMemberType, "DisplayName", "MemberTypeId", true);
+        }
+        #endregion
+
         #region ddlCommittee_SelectedIndexChanged
         protected void ddlCommittee_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
             {
                 MsgHide();
-                int _intCommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
+                // Step SX5 (C1): a committee value that is not a whole number is read as no committee chosen (0)
+                int _intCommitteeId;
+                if (!Common.TryParseId(ddlCommittee.SelectedValue, out _intCommitteeId))
+                    _intCommitteeId = 0;
 
                 DataTable dtCommitteeMember = new DataTable();
-                dtCommitteeMember = CommitteeMemberMgr.GetCommitteeMemberByCommitteeId(_intCommitteeId, -1);
+                // Step MD1: the list of all members of the committee with the use count and CanDelete (step 68)
+                dtCommitteeMember = CommitteeMemberMgr.GetCommitteeMemberForUnTag(_intCommitteeId);
 
                 ViewState["DataTable"] = dtCommitteeMember;
                 BindGridView();
@@ -98,7 +111,10 @@ namespace BMMS.Master
             try
             {
                 MsgHide();
-                int MemberId = Convert.ToInt16(ddlMemberName.SelectedValue);
+                // Step SX5 (C1): a member value that is not a whole number is read as no member chosen (0)
+                int MemberId;
+                if (!Common.TryParseId(ddlMemberName.SelectedValue, out MemberId))
+                    MemberId = 0;
                 hdnMemberId.Value = MemberId.ToString();
 
                 ltrlMemberDetails.Text = Common.LoadMemberDetails(MemberId);
@@ -145,7 +161,10 @@ namespace BMMS.Master
 
             try
             {
-                int CommitteeId = Convert.ToInt16(ddlCommittee.Text);
+                // Step SX5 (C1): a committee value that is not a whole number is read as no committee chosen (0)
+                int CommitteeId;
+                if (!Common.TryParseId(ddlCommittee.Text, out CommitteeId))
+                    CommitteeId = 0;
                 DataTable dtMember = new DataTable();
                 dtMember = MemberMgr.GetUnTagMemberByCommitteeId(CommitteeId);
 
@@ -177,6 +196,15 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step MD1: a committee member with attendance for the committee shows Delete greyed out with the reason
+                    // (spr_GetCommitteeMemberForUnTag, step 68); visual only, the delete procedure still refuses (Reason 21)
+                    DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.CommitteeMemberRemoveText(drv));
+                    if (GridDelete.InUse(drv))
+                        GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
+                            GridDelete.Reason(drv, "AttendanceUseCount", "attendance"));
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
 
@@ -230,6 +258,7 @@ namespace BMMS.Master
                     hdnCommitteeMemberId.Value = "0";
 
                     ddlMemberName.Text = "0";
+                    LoadMemberTypes(0);
                     ddlMemberType.Text = "0";
                     rdoIsFeeApplicable.Text = "0";
                     txtApplicableFee.Enabled = false;
@@ -253,11 +282,26 @@ namespace BMMS.Master
         #region btnSave_Click
         protected void btnSave_Click(object sender, EventArgs e)
         {
+            // Step SP3a: checked again before the action, outside any try (RequireRole ends the request); RA2: Controller only
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted ids and choices read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnCommitteeMemberId.Value, out int postedCommitteeMemberId)
+                    || !Common.TryParseId(hdnCommitteeId.Value, out int postedCommitteeId)
+                    || !Common.TryParseId(hdnMemberId.Value, out int postedMemberId)
+                    || !Common.TryParseId(ddlMemberType.SelectedValue, out int postedMemberTypeId)
+                    || !Common.TryParseId(rdoIsFeeApplicable.SelectedValue, out int postedIsFeeApplicable))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 CommitteeMemberMgr myCommitteeMemberMgr = new CommitteeMemberMgr();
                 CommitteeMemberBAL myCommitteeMember = new CommitteeMemberBAL();
                 string sMsg = string.Empty;
+                bool keepOpen = false;   // step SX2 (M13)
 
                 try
                 {
@@ -266,35 +310,40 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myCommitteeMember.Code = "Update";
 
-                    myCommitteeMember.CommitteeMemberId = Convert.ToInt16(hdnCommitteeMemberId.Value);
-                    myCommitteeMember.CommitteeId = Convert.ToInt16(hdnCommitteeId.Value); ;
-                    myCommitteeMember.MemberId = Convert.ToInt16(hdnMemberId.Value.ToString());
-                    myCommitteeMember.MemberTypeId = Convert.ToInt16(ddlMemberType.SelectedValue.ToString());
+                    myCommitteeMember.CommitteeMemberId = postedCommitteeMemberId;
+                    myCommitteeMember.CommitteeId = postedCommitteeId;
+                    myCommitteeMember.MemberId = postedMemberId;
+                    myCommitteeMember.MemberTypeId = postedMemberTypeId;
                     myCommitteeMember.AppointmentDate = Convert.ToDateTime(txtAppointmentDate.Text.Trim());
                     if (txtCessationDate.Text.Trim() != string.Empty)
                         myCommitteeMember.CessationDate = Convert.ToDateTime(txtCessationDate.Text.Trim()).ToString("dd-MMM-yyyy");
                     else
                         myCommitteeMember.CessationDate = "";
-                    myCommitteeMember.IsFeeApplicable = Convert.ToInt16(rdoIsFeeApplicable.SelectedValue);
+                    myCommitteeMember.IsFeeApplicable = postedIsFeeApplicable;
                     if (rdoIsFeeApplicable.SelectedValue == "0" || txtApplicableFee.Text.Trim() == string.Empty)
                         myCommitteeMember.ApplicableFee = 0;
                     else
                         myCommitteeMember.ApplicableFee = Convert.ToDecimal(txtApplicableFee.Text.Trim());
                     myCommitteeMember.CreatedOn = System.DateTime.Now;
-                    myCommitteeMember.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    myCommitteeMember.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myCommitteeMember.UpdatedOn = System.DateTime.Now;
-                    myCommitteeMember.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myCommitteeMember.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
-                    int result = myCommitteeMemberMgr.AddEditCommitteeMember(myCommitteeMember);
+                    // Refused when the type is not an active committee type (BMMS-Fix-MemberTypes-Step21.sql)
+                    MeetingChangeResult result = myCommitteeMemberMgr.AddEditCommitteeMember(myCommitteeMember);
 
-                    if (result == 1)
+                    if (result.Result == 1)
                         sMsg = "Successfully Saved";
                     else
-                        sMsg = "Record Not Saved";
+                    {
+                        sMsg = result.RefusalMessage(false);   // step SP3b3: also Reason 8 or 38 (the session user)
+                        keepOpen = result.Reason != MeetingChangeReason.NotFound;
+                    }
                 }
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -302,13 +351,22 @@ namespace BMMS.Master
                     myCommitteeMember = null;
                 }
 
-                MsgDisplay(sMsg);
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
+                if (keepOpen)
+                {
+                    MsgDisplay(sMsg, MessageKind.Warning);
+                    return;
+                }
 
                 ltrlMemberDetails.Text = string.Empty;
                 pnlViewCommitteeMember.Visible = true;
                 pnlEditCommitteeMember.Visible = false;
 
                 ddlCommittee_SelectedIndexChanged(this, e);
+
+                // After the list refresh, which hides the message
+                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : MessageKind.Warning);
             }
         }
         #endregion
@@ -327,7 +385,15 @@ namespace BMMS.Master
 
                 if (CommitteeIncorporationDate > AppointmentDate)
                 {
-                    MsgDisplay("Appointment Date should be greater than Committee Incorporation Date");
+                    // Step SX1 (M2): the rule is unchanged (the same date is accepted); the text now says so and names
+                    // the date. A committee without an Incorporation Date (DateTime.MinValue) never reaches this
+                    // line, but its text has no empty date (owner A2)
+                    if (committeeBal.IncorporationDate == DateTime.MinValue)
+                        MsgDisplay("Appointment Date must be on or after the committee's Incorporation Date. Choose a later date.");
+                    else
+                        MsgDisplay("Appointment Date must be on or after the committee's Incorporation Date ("
+                                 + committeeBal.IncorporationDate.ToString("dd-MMM-yyyy")
+                                 + "). Choose that date or a later one.");
                     ScriptManager.GetCurrent(this).SetFocus(txtCommitteeName.ClientID);
                     return false;
                 }
@@ -352,6 +418,9 @@ namespace BMMS.Master
         #region grvCommitteeMember_RowCommand
         protected void grvCommitteeMember_RowCommand(object sender, GridViewCommandEventArgs e)
         {
+            // Step SP3a: checked again before the row command (Delete among them), outside any try (RequireRole ends the request); RA2: Controller only
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             try
             {
                 if (e.CommandName == "EditRec")
@@ -370,6 +439,7 @@ namespace BMMS.Master
                     txtMemberName.Visible = true;
                     txtMemberName.Text = dtCommitteeMember.Rows[0]["MemberName"].ToString();
                     hdnMemberId.Value = dtCommitteeMember.Rows[0]["MemberId"].ToString();
+                    LoadMemberTypes(Convert.ToInt32(dtCommitteeMember.Rows[0]["MemberTypeId"]));
                     ddlMemberType.Text = dtCommitteeMember.Rows[0]["MemberTypeId"].ToString();
                     txtAppointmentDate.Text = Convert.ToDateTime(dtCommitteeMember.Rows[0]["AppointmentDate"].ToString()).ToString("dd-MMM-yyyy");
                     txtCessationDate.Enabled = true;
@@ -377,6 +447,9 @@ namespace BMMS.Master
                     txtCessationDate.Text = dtCommitteeMember.Rows[0]["CessationDate"].ToString();
                     rdoIsFeeApplicable.Text = dtCommitteeMember.Rows[0]["IsFeeApplicable"].ToString();
                     txtApplicableFee.Text = dtCommitteeMember.Rows[0]["ApplicableFee"].ToString();
+                    // Step SX1 (M1): the box is open only when the fee applies, the rule of Add and of the Yes/No
+                    // choice; before, it kept the state of an earlier Add (greyed) through ViewState
+                    txtApplicableFee.Enabled = rdoIsFeeApplicable.SelectedValue == "1";
 
                     ScriptManager.GetCurrent(this).SetFocus(ddlMemberName.ClientID);
                     btnSave.Text = "Update";
@@ -385,20 +458,39 @@ namespace BMMS.Master
                 if (e.CommandName == "DeleteRec")
                 {
                     int CommitteeMemberId = Convert.ToInt32(e.CommandArgument);
+                    string DeleteMsg;
+                    MessageKind DeleteKind = MessageKind.Warning;
 
                     try
                     {
-                        CommitteeMemberMgr.DeleteCommitteeMemberByCommitteeMemberId(CommitteeMemberId);
+                        // Step SP3b3: the procedure checks the session user (Reason 8 or 38), then the references (21)
+                        MeetingChangeResult Result = CommitteeMemberMgr.DeleteCommitteeMemberByCommitteeMemberId(CommitteeMemberId, Common.SessionUserId());
 
-                        MsgDisplay("Record Deleted Successfully");
+                        if (Result.Result == 1)
+                        {
+                            DeleteMsg = Common.GetAppSetting("delete_msg");   // step SX1 (M10): one success text
+                            DeleteKind = MessageKind.Success;
+                        }
+                        else
+                            DeleteMsg = Result.RefusalMessage(true);
+                    }
+                    // Step SX1 (M9): "in use" is Reason 21 above; only a foreign-key conflict (547) that the procedure's
+                    // check did not foresee is still "in use" here. Every error is logged; no exception text is shown.
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                    {
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        DeleteMsg = Common.GetAppSetting("delete_reference");
                     }
                     catch (Exception ex)
                     {
-                        string _ErrMsg = Common.GetAppSetting("delete_reference");
-                        MsgDisplay(_ErrMsg);
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        DeleteMsg = GridDelete.FailedMessage("committee member");
                     }
 
+                    // Step SP3b3: reload the grid first, then show the message, as the Save does: the reload
+                    // (ddlCommittee_SelectedIndexChanged) hides the message area, so a message shown before it was never seen
                     ddlCommittee_SelectedIndexChanged(this, e);
+                    MsgDisplay(DeleteMsg, DeleteKind);
                 }
             }
             catch (Exception ex)
@@ -420,9 +512,9 @@ namespace BMMS.Master
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

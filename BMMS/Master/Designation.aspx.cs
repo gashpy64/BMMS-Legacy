@@ -18,6 +18,9 @@ namespace BMMS.Master
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step RA1a: Admin only (role read from the database; ends the request otherwise)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -101,6 +104,15 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step MD1: a designation in use shows Delete greyed out with the reason (spr_GetDesignation, step 68);
+                    // visual only, spr_DeleteDesignationByDesignationId still refuses (Reason 21)
+                    DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.DeleteText("designation", GridDelete.Text(drv, "DesignationName")));
+                    if (GridDelete.InUse(drv))
+                        GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
+                            GridDelete.Reason(drv, "UserUseCount", "user", "MemberUseCount", "member"));
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
 
@@ -153,9 +165,18 @@ namespace BMMS.Master
         {
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and status read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnDesignationId.Value, out int postedId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 DesignationMgr myDesignationMgr = new DesignationMgr();
                 DesignationBAL myDesignation = new DesignationBAL();
                 string sMsg = string.Empty;
+                bool keepOpen = false;   // step SX2 (M13)
 
                 try
                 {
@@ -164,25 +185,30 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myDesignation.Code = "Update";
 
-                    myDesignation.DesignationId = Convert.ToInt16(hdnDesignationId.Value);
+                    myDesignation.DesignationId = postedId;
                     myDesignation.DesignationCode = txtDesignationCode.Text.Trim();
                     myDesignation.DesignationName = txtDesignationName.Text.Trim();
-                    myDesignation.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    myDesignation.StatusId = postedStatusId;
                     myDesignation.CreatedOn = System.DateTime.Now;
-                    myDesignation.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    myDesignation.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myDesignation.UpdatedOn = System.DateTime.Now;
-                    myDesignation.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myDesignation.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
-                    int result = myDesignationMgr.AddEditDesignation(myDesignation);
+                    // Step SP3b3: the procedure checks the session user (Reason 8 or 38: nothing saved, its own message)
+                    MeetingChangeResult result = myDesignationMgr.AddEditDesignation(myDesignation);
 
-                    if (result == 1)
+                    if (result.Result == 1)
                         sMsg = "Successfully Saved";
                     else
-                        sMsg = "Record Not Saved";
+                    {
+                        sMsg = result.RefusalMessage(false);
+                        keepOpen = result.Reason != MeetingChangeReason.NotFound;
+                    }
                 }
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -190,7 +216,12 @@ namespace BMMS.Master
                     myDesignation = null;
                 }
 
-                MsgDisplay(sMsg);
+                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
+                if (keepOpen)
+                    return;
 
                 pnlViewDesignation.Visible = true;
                 pnlEditDesignation.Visible = false;
@@ -210,9 +241,9 @@ namespace BMMS.Master
             dtDesignation.CaseSensitive = false;
 
             if (btnSave.Text == "Save")
-                dv.RowFilter = " DesignationName = '" + txtDesignationName.Text.Trim().ToLower() + "'";
+                dv.RowFilter = " DesignationName = '" + txtDesignationName.Text.Trim().ToLower().Replace("'", "''") + "'";
             if (btnSave.Text == "Update")
-                dv.RowFilter = " DesignationName = '" + txtDesignationName.Text.Trim().ToLower() + "' and DesignationId <> " + hdnDesignationId.Value;
+                dv.RowFilter = " DesignationName = '" + txtDesignationName.Text.Trim().ToLower().Replace("'", "''") + "' and DesignationId <> " + hdnDesignationId.Value;
 
             
             DataTable dtFilter = dv.ToTable("dtDesignation");
@@ -269,14 +300,25 @@ namespace BMMS.Master
 
                     try
                     {
-                        DesignationMgr.DeleteDesignationByDesignationId(DesignationId);
+                        // Step SP3b3: the procedure checks the session user (Reason 8 or 38), then the references (21)
+                        MeetingChangeResult Result = DesignationMgr.DeleteDesignationByDesignationId(DesignationId, Common.SessionUserId());
 
-                        MsgDisplay("Record Deleted Successfully");
+                        if (Result.Result == 1)
+                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
+                        else
+                            MsgDisplay(Result.RefusalMessage(true));
+                    }
+                    // Step SX1 (M9): "in use" is the refusal above; only a foreign-key conflict (547) that the procedure's
+                    // check did not foresee is still "in use" here. Every error is logged; no exception text is shown.
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                    {
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(Common.GetAppSetting("delete_reference"));
                     }
                     catch (Exception ex)
                     {
-                        string _ErrMsg = Common.GetAppSetting("delete_reference");
-                        MsgDisplay(_ErrMsg);
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(GridDelete.FailedMessage("designation"));
                     }
 
                     LoadDesignation();
@@ -299,9 +341,9 @@ namespace BMMS.Master
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

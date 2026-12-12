@@ -19,6 +19,10 @@ namespace BMMS.Report
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -44,8 +48,12 @@ namespace BMMS.Report
         {
             try
             {
+                MsgHide();
                 grvSittingFeesApplicable.Visible = false;
-                int _intCommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
+                // Step SX5 (C1): a committee value that is not a whole number is read as no committee chosen (0)
+                int _intCommitteeId;
+                if (!Common.TryParseId(ddlCommittee.SelectedValue, out _intCommitteeId))
+                    _intCommitteeId = 0;
 
                 DataTable dtMeeting = new DataTable();
                 dtMeeting = MeetingMgr.GetMeetingByCommitteeId(_intCommitteeId);
@@ -70,6 +78,7 @@ namespace BMMS.Report
         {
             try
             {
+                MsgHide();
                 grvSittingFeesApplicable.Visible = false;
 
             }
@@ -122,10 +131,27 @@ namespace BMMS.Report
         #region btnSubmit_Click
         protected void btnSubmit_Click(object sender, EventArgs e)
         {
-            int MeetingId = Convert.ToInt16(ddlMeeting.SelectedValue);
-            int CommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
-
+            MsgHide();
             grvSittingFeesApplicable.Visible = false;
+
+            // Step SF2: checked before the values are read (Submit with no committee used to reach the error page)
+            if (!CheckValidation())
+                return;
+
+            // Step SX5 (C1): a value that is not a whole number gets the "nothing chosen" refusal; nothing is read
+            int MeetingId, CommitteeId;
+            if (!Common.TryParseId(ddlCommittee.SelectedValue, out CommitteeId))
+            {
+                MsgDisplay("Select committee name.");
+                ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
+                return;
+            }
+            if (!Common.TryParseId(ddlMeeting.SelectedValue, out MeetingId))
+            {
+                MsgDisplay("Select meeting no.");
+                ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
+                return;
+            }
 
             if (MeetingId != 0 && CommitteeId != 0)
             {
@@ -142,6 +168,43 @@ namespace BMMS.Report
 
                 BindSittingFeesApplicable();
             }
+        }
+        #endregion
+
+        #region CheckValidation
+        // Step SF2: the same texts and focus as Attendance Details (AttendanceDetails.aspx.cs, CheckValidation)
+        private bool CheckValidation()
+        {
+            if (ddlCommittee.SelectedIndex <= 0 || ddlCommittee.SelectedValue.ToString() == "0")
+            {
+                MsgDisplay("Select committee name.");
+                ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
+                return false;
+            }
+
+            if (ddlMeeting.SelectedIndex <= 0)
+            {
+                MsgDisplay("Select meeting no.");
+                ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
+                return false;
+            }
+
+            return true;
+        }
+        #endregion
+
+        #region MsgDisplay
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
+        {
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
+            spanErrLogin.InnerHtml = errMsg;
+        }
+        #endregion
+
+        #region MsgHide
+        private void MsgHide()
+        {
+            divErrLogin.Attributes.Add("class", "divErrorHide");
         }
         #endregion
 

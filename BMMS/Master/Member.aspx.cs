@@ -19,6 +19,11 @@ namespace BMMS.Master
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone
+            // Step RA2 (owner 2026-12-10): Controller only; the Admin and the protected system account are refused
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -126,6 +131,15 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step MD1: a member in use shows Delete greyed out with the reason (spr_GetMember, step 68);
+                    // visual only, spr_DeleteMemberByMemberId still refuses (Reason 21)
+                    DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.DeleteText("member", GridDelete.Text(drv, "MemberName")));
+                    if (GridDelete.InUse(drv))
+                        GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
+                            GridDelete.Reason(drv, "CommitteeUseCount", "committee member", "MeetingUseCount", "meeting member", "ChairmanUseCount", "meeting chairman"));
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
 
@@ -177,11 +191,27 @@ namespace BMMS.Master
         #region btnSave_Click
         protected void btnSave_Click(object sender, EventArgs e)
         {
+            // Step SP3a: checked again before the action, outside any try (RequireRole ends the request); RA2: Controller only
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and choices read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnMemberId.Value, out int postedMemberId)
+                    || !Common.TryParseId(ddlDesignation.SelectedValue, out int postedDesignationId)
+                    || !Common.TryParseId(ddlSex.SelectedValue, out int postedSexId)
+                    || !Common.TryParseId(ddlState.SelectedValue.Trim(), out int postedStateId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 MemberMgr myMemberMgr = new MemberMgr();
                 MemberBAL myMember = new MemberBAL();
                 string sMsg = string.Empty;
+                bool keepOpen = false;   // step SX2 (M13)
+                string photoTemp = null, resumeTemp = null;   // step SX2 (M14): the uploads' temporary files
 
                 try
                 {
@@ -190,69 +220,99 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myMember.Code = "Update";
 
-                    myMember.MemberId = Convert.ToInt16(hdnMemberId.Value);
+                    myMember.MemberId = postedMemberId;
                     myMember.MemberCode = txtMemberCode.Text.Trim();
                     myMember.MemberName = txtMemberName.Text.Trim();
-                    myMember.DesignationId = Convert.ToInt16(ddlDesignation.SelectedValue);
-                    myMember.SexId = Convert.ToInt16(ddlSex.SelectedValue);
+                    myMember.DesignationId = postedDesignationId;
+                    myMember.SexId = postedSexId;
                     myMember.DOB = txtDOB.Text.Trim();
                     myMember.Address1 = txtAddress1.Text.Trim();
                     myMember.Address2 = txtAddress2.Text.Trim();
                     myMember.Address3 = txtAddress3.Text.Trim();
                     myMember.CityName = txtCityName.Text.Trim();
-                    myMember.State_Id = Convert.ToInt16(ddlState.SelectedValue.Trim());
+                    myMember.State_Id = postedStateId;
                     myMember.PinCode = txtPinCode.Text.Trim();
                     myMember.DOJ = txtDOJ.Text.Trim();
                     myMember.EmailId = txtEmailId.Text.Trim();
                     myMember.DinNo = txtDinNo.Text.Trim();
 
-                    if (txtPhotoPath.Text.Trim() == string.Empty)
-                        txtPhotoPath.Text = "~/Files/MemberPhoto/MalePhoto.png";
+                    // Step SX2 (M14): the file names are worked out here (the member code is the page's own, from
+                    // GetNextMemberCode on Add, stored by the procedure as given). An uploaded file is first written to
+                    // a temporary file beside its place (StageUpload), before the save: if that fails, nothing is saved.
+                    // Only after the database has accepted the save does it replace the member's file (CommitUpload);
+                    // a refused save removes the temporary file and leaves the member's existing photo and resume as
+                    // they were (before, SaveAs ran first and overwrote them).
+                    string photoPath = txtPhotoPath.Text.Trim();
+                    if (photoPath == string.Empty)
+                        photoPath = "~/Files/MemberPhoto/MalePhoto.png";
                     if (fileUploadPhotoPath.HasFile)
-                    {
-                        string fName = string.Empty;
-                        string fNameWithPath = string.Empty;
+                        photoPath = "~/Files/MemberPhoto/" + txtMemberCode.Text + "-Photo.jpg";
+                    myMember.PhotoPath = photoPath;
 
-                        fName = "~/Files/MemberPhoto/" + txtMemberCode.Text + "-Photo.jpg";
-                        fNameWithPath = MapPath(fName);
-
-                        fileUploadPhotoPath.SaveAs(fNameWithPath);
-
-                        txtPhotoPath.Text = fName;
-                    }
-                    myMember.PhotoPath = txtPhotoPath.Text.Trim();
-
+                    string resumePath = txtResumePath.Text.Trim();
                     if (fileUploadReasumePath.HasFile)
-                    {
-                        string fName = string.Empty;
-                        string fNameWithPath = string.Empty;
-
-                        fName = "~/Files/MemberResume/" + txtMemberCode.Text + "-Resume.Doc";
-                        fNameWithPath = MapPath(fName);
-
-                        fileUploadReasumePath.SaveAs(fNameWithPath);
-
-                        txtResumePath.Text = fName;
-                    }
-                    myMember.ResumePath = txtResumePath.Text.Trim();
+                        resumePath = "~/Files/MemberResume/" + txtMemberCode.Text + "-Resume.Doc";
+                    myMember.ResumePath = resumePath;
 
                     myMember.RelievingDate = txtRelievingDate.Text.Trim();
-                    myMember.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    myMember.StatusId = postedStatusId;
                     myMember.CreatedOn = System.DateTime.Now;
-                    myMember.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    myMember.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myMember.UpdatedOn = System.DateTime.Now;
-                    myMember.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myMember.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
-                    int result = myMemberMgr.AddEditMember(myMember);
-
-                    if (result == 1)
-                        sMsg = "Successfully Saved";
+                    // Step SX2 (M14): the uploads to their temporary files first; a failure saves nothing
+                    if ((fileUploadPhotoPath.HasFile && (photoTemp = StageUpload(fileUploadPhotoPath, photoPath)) == null)
+                        || (fileUploadReasumePath.HasFile && (resumeTemp = StageUpload(fileUploadReasumePath, resumePath)) == null))
+                    {
+                        DiscardUpload(photoTemp);
+                        sMsg = UploadNotStoredMessage;
+                        keepOpen = true;
+                    }
                     else
-                        sMsg = "Record Not Saved";
+                    {
+                        // Step SP3b3: the procedure checks the session user (Reason 8 or 38: nothing saved, its own message)
+                        MeetingChangeResult result = myMemberMgr.AddEditMember(myMember);
+
+                        if (result.Result == 1)
+                        {
+                            sMsg = "Successfully Saved";
+
+                            // Step SX2 (M14): the files now replace the member's, after the database accepted the save. A
+                            // replace that fails (rare: the file was already written beside it) leaves the member saved;
+                            // the error goes to the error log and the page says so.
+                            string notStored = string.Empty;
+                            if (photoTemp != null && !CommitUpload(photoTemp, photoPath))
+                                notStored = "photo";
+                            if (resumeTemp != null && !CommitUpload(resumeTemp, resumePath))
+                                notStored = notStored.Length > 0 ? "photo and the resume" : "resume";
+                            if (notStored.Length > 0)
+                                sMsg = "The member was saved, but the " + notStored + " could not be stored. Edit the member, choose the file again and save.";
+                        }
+                        else
+                        {
+                            DiscardUpload(photoTemp);
+                            DiscardUpload(resumeTemp);
+
+                            sMsg = result.RefusalMessage(false);
+                            keepOpen = result.Reason != MeetingChangeReason.NotFound;
+
+                            // Step SX2 (M13): the browser does not keep a chosen file after the postback
+                            if (keepOpen && (fileUploadPhotoPath.HasFile || fileUploadReasumePath.HasFile))
+                                sMsg += " Choose the file again before you save.";
+                        }
+                    }
+                }
+                catch (System.Threading.ThreadAbortException)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
+                    DiscardUpload(photoTemp);   // step SX2 (M14): no temporary file stays after an error
+                    DiscardUpload(resumeTemp);
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -260,11 +320,83 @@ namespace BMMS.Master
                     myMember = null;
                 }
 
-                MsgDisplay(sMsg);
+                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
+                if (keepOpen)
+                    return;
 
                 pnlViewMember.Visible = true;
                 pnlEditMember.Visible = false;
                 LoadMember();
+            }
+        }
+        #endregion
+
+        #region Uploads (step SX2, M14)
+        private const string UploadNotStoredMessage = "Nothing was saved: the chosen file could not be stored on the server. "
+            + "Choose the file again and save; if it happens again, tell the administrator.";
+
+        // Writes the upload to a temporary file beside its place ("<file>.upload-<guid>.tmp"); returns its full path,
+        // or null when it fails (the error goes to the error log)
+        private string StageUpload(FileUpload upload, string virtualPath)
+        {
+            string temp = MapPath(virtualPath) + ".upload-" + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                upload.SaveAs(temp);
+                return temp;
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Utilities.WriteErrorLog(className, "StageUpload", ex.ToString());
+                DiscardUpload(temp);
+                return null;
+            }
+        }
+
+        // Replaces the member's file with the temporary one; false when it fails (the error goes to the error log)
+        private bool CommitUpload(string temp, string virtualPath)
+        {
+            try
+            {
+                System.IO.File.Copy(temp, MapPath(virtualPath), true);
+                return true;
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Utilities.WriteErrorLog(className, "CommitUpload", ex.ToString());
+                return false;
+            }
+            finally
+            {
+                DiscardUpload(temp);
+            }
+        }
+
+        // Removes a temporary file. A delete that fails is written to the error log and leaves the .tmp file in the
+        // folder (no row points to it; it can be deleted by hand)
+        private void DiscardUpload(string temp)
+        {
+            if (temp == null)
+                return;
+            try
+            {
+                if (System.IO.File.Exists(temp))
+                    System.IO.File.Delete(temp);
+            }
+            catch (Exception ex)
+            {
+                Utilities.WriteErrorLog(className, "DiscardUpload", ex.ToString());
             }
         }
         #endregion
@@ -326,6 +458,9 @@ namespace BMMS.Master
         #region grvMember_RowCommand
         protected void grvMember_RowCommand(object sender, GridViewCommandEventArgs e)
         {
+            // Step SP3a: checked again before the row command (Delete among them), outside any try (RequireRole ends the request); RA2: Controller only
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             try
             {
                 if (e.CommandName == "EditRec")
@@ -369,17 +504,25 @@ namespace BMMS.Master
 
                     try
                     {
-                        int Result = MemberMgr.DeleteMemberByMemberId(MemberId);
+                        // Step SP3b3: the procedure checks the session user (Reason 8 or 38), then the references (21)
+                        MeetingChangeResult Result = MemberMgr.DeleteMemberByMemberId(MemberId, Common.SessionUserId());
 
-                        if (Result == 1)
-                            MsgDisplay("Record Deleted Successfully");
+                        if (Result.Result == 1)
+                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
                         else
-                            MsgDisplay(Common.GetAppSetting("delete_reference"));
+                            MsgDisplay(Result.RefusalMessage(true));
+                    }
+                    // Step SX1 (M9): "in use" is the refusal above; only a foreign-key conflict (547) that the procedure's
+                    // check did not foresee is still "in use" here. Every error is logged; no exception text is shown.
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                    {
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(Common.GetAppSetting("delete_reference"));
                     }
                     catch (Exception ex)
                     {
-                        string _ErrMsg = Common.GetAppSetting("delete_reference");
-                        MsgDisplay(_ErrMsg);
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(GridDelete.FailedMessage("member"));
                     }
                     LoadMember();
                 }
@@ -416,9 +559,9 @@ namespace BMMS.Master
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

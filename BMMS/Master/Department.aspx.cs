@@ -18,6 +18,9 @@ namespace BMMS.Master
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step RA1a: Admin only (role read from the database; ends the request otherwise)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -102,6 +105,15 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step MD1: a department in use shows Delete greyed out with the reason (spr_GetDepartment, step 68);
+                    // visual only, spr_DeleteDepartmentByDeptId still refuses (Reason 5 or 25)
+                    DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.DeleteText("department", GridDelete.Text(drv, "DepartmentName")));
+                    if (GridDelete.InUse(drv))
+                        GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
+                            GridDelete.Reason(drv, "AgendaUseCount", "agenda item", "UserUseCount", "user", "MappingUseCount", "department mapping"));
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
 
@@ -164,6 +176,14 @@ namespace BMMS.Master
         {
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and status read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnDeptId.Value, out int postedId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 DepartmentMgr myDeptMgr = new DepartmentMgr();
                 DepartmentBAL myDept = new DepartmentBAL();
                 string sMsg = string.Empty;
@@ -175,29 +195,33 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myDept.Code = "Update";
 
-                    myDept.DepartmentId = Convert.ToInt16(hdnDeptId.Value);
+                    myDept.DepartmentId = postedId;
                     myDept.DepartmentCode = txtDeptCode.Text.Trim();
                     myDept.DepartmentName = txtDeptName.Text.Trim();
-                    if (txtOrderNo.Text.Trim() == string.Empty)
-                        myDept.OrderNo = 0;
-                    else
-                        myDept.OrderNo = Convert.ToInt16(txtOrderNo.Text.Trim());
-                    myDept.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    // Step SF3: PageValidation has refused an empty or wrong Display Order; no 0 for an empty box
+                    int orderNo;
+                    Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
+                    myDept.OrderNo = orderNo;
+                    myDept.StatusId = postedStatusId;
                     myDept.CreatedOn = System.DateTime.Now;
-                    myDept.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    myDept.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myDept.UpdatedOn = System.DateTime.Now;
-                    myDept.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myDept.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
-                    int result = myDeptMgr.AddEditDepartment(myDept);
+                    // Step GM1a: the signed-in user is the acting user; the procedure refuses any role but Admin (Reason 4)
+                    // and an inactive account (Reason 8) before anything is changed
+                    string refusal;
+                    int result = myDeptMgr.AddEditDepartment(myDept, Common.SessionUserId(), out refusal);
 
                     if (result == 1)
                         sMsg = "Successfully Saved";
                     else
-                        sMsg = "Record Not Saved";
+                        sMsg = refusal ?? "Record Not Saved";
                 }
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -205,7 +229,12 @@ namespace BMMS.Master
                     myDept = null;
                 }
 
-                MsgDisplay(sMsg);
+                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. (This save has no "no longer exists" reason of its own: every refusal keeps it open.)
+                if (sMsg != "Successfully Saved")
+                    return;
 
                 pnlViewDept.Visible = true;
                 pnlEditDept.Visible = false;
@@ -217,6 +246,15 @@ namespace BMMS.Master
         #region PageValidation
         private bool PageValidation()
         {
+            // Step SF3: the Display Order rule on the server too (the browser checks only that the box is filled)
+            int orderNo;
+            string orderRefusal = Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
+            if (orderRefusal != null)
+            {
+                MsgDisplay(orderRefusal);
+                ScriptManager.GetCurrent(this).SetFocus(txtOrderNo.ClientID);
+                return false;
+            }
 
             DataTable dtDepartment = (DataTable)ViewState["dtDepartment"];
 
@@ -225,9 +263,9 @@ namespace BMMS.Master
             dtDepartment.CaseSensitive = false;
 
             if (btnSave.Text == "Save")
-                dv.RowFilter = " DepartmentName = '" + txtDeptName.Text.Trim().ToLower() + "'";
+                dv.RowFilter = " DepartmentName = '" + txtDeptName.Text.Trim().ToLower().Replace("'", "''") + "'";
             if (btnSave.Text == "Update")
-                dv.RowFilter = " DepartmentName = '" + txtDeptName.Text.Trim().ToLower() + "' and DepartmentId <> " + hdnDeptId.Value;
+                dv.RowFilter = " DepartmentName = '" + txtDeptName.Text.Trim().ToLower().Replace("'", "''") + "' and DepartmentId <> " + hdnDeptId.Value;
 
 
             DataTable dtFilter = dv.ToTable("dtDepartment");
@@ -285,14 +323,26 @@ namespace BMMS.Master
 
                     try
                     {
-                        DepartmentMgr.DeleteDepartmentByDeptId(DeptId);
+                        // Step UD1a: a department mapped to users, or in their history, gets its own message
+                        // Step SP3b3: the procedure checks the session user first (Reason 8 or 38)
+                        string refusal = DepartmentMgr.DeleteDepartment(DeptId, Common.SessionUserId());
 
-                        MsgDisplay("Record Deleted Successfully");
+                        if (refusal == null)
+                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
+                        else
+                            MsgDisplay(refusal);
+                    }
+                    // Step SX1 (M9): "in use" is the refusal above; only a foreign-key conflict (547) that the procedure's
+                    // check did not foresee is still "in use" here. Every error is logged; no exception text is shown.
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                    {
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(Common.GetAppSetting("delete_reference"));
                     }
                     catch (Exception ex)
                     {
-                        string _ErrMsg = Common.GetAppSetting("delete_reference");
-                        MsgDisplay(_ErrMsg);
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(GridDelete.FailedMessage("department"));
                     }
                     
                     LoadDepartment();
@@ -316,9 +366,9 @@ namespace BMMS.Master
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

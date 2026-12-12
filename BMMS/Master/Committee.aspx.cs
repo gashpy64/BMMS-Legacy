@@ -16,8 +16,18 @@ namespace BMMS.Master
     {
         private string className = "Committee";
 
+        // Step IU1: the messages of the Meeting page
+        private const string MailNotSentMessage = "The committee was saved, but the mail could not be sent. The error is in the error log.";
+        private const string NoRecipientsMessage = "The committee was saved. No mail was sent because there were no recipients.";
+        private const string NoRecipientsResult = "NoRecipients";
+
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone
+            // Step RA2 (owner 2026-12-10): Controller only; the Admin and the protected system account are refused
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -104,6 +114,15 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step MD1: a committee in use shows Delete greyed out with the reason (spr_GetCommittee, step 68);
+                    // visual only, spr_DeleteCommitteeByCommitteeId still refuses (Reason 21)
+                    DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.DeleteText("committee", GridDelete.Text(drv, "CommitteeName")));
+                    if (GridDelete.InUse(drv))
+                        GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
+                            GridDelete.Reason(drv, "MeetingUseCount", "meeting", "CommitteeMemberUseCount", "committee member"));
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
 
@@ -158,11 +177,23 @@ namespace BMMS.Master
         #region btnSave_Click
         protected void btnSave_Click(object sender, EventArgs e)
         {
+            // Step SP3a: checked again before the action, outside any try (RequireRole ends the request); RA2: Controller only
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and status read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnCommitteeId.Value, out int postedCommitteeId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 CommitteeMgr myCommitteeMgr = new CommitteeMgr();
                 CommitteeBAL myCommittee = new CommitteeBAL();
                 string sMsg = string.Empty;
+                bool keepOpen = false;   // step SX2 (M13)
 
                 try
                 {
@@ -171,7 +202,7 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myCommittee.Code = "Update";
 
-                    myCommittee.CommitteeId = Convert.ToInt16(hdnCommitteeId.Value);
+                    myCommittee.CommitteeId = postedCommitteeId;
                     myCommittee.CommitteeCode = txtCommitteeCode.Text.Trim();
                     myCommittee.CommitteeName = txtCommitteeName.Text.Trim();
                     if (chkBoard.Checked)
@@ -186,33 +217,42 @@ namespace BMMS.Master
                         myCommittee.CessationDate = Convert.ToDateTime(txtCessationDate.Text.Trim()).ToString("dd-MMM-yyyy");
                     else
                         myCommittee.CessationDate = "";
-                    myCommittee.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    myCommittee.StatusId = postedStatusId;
                     myCommittee.CreatedOn = System.DateTime.Now;
-                    myCommittee.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    myCommittee.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myCommittee.UpdatedOn = System.DateTime.Now;
-                    myCommittee.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myCommittee.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
 
-                    string strResult = "Success";
+                    // Step IU1: save first; the "Committee Created / Updated" mail goes out only after the save, as on the
+                    // Meeting page. A save error goes to the error page as before (nothing is mailed then).
+                    // Step SP3b3: the procedure checks the session user; a refused or unsaved committee sends no mail.
+                    MeetingChangeResult result = myCommitteeMgr.AddEditCommittee(myCommittee);
 
-                    //if (btnSave.Text == "Save")
-                    //    strResult = GenerateMail("Created");
-                    //if (btnSave.Text == "Update")
-                    //    strResult = GenerateMail("Updated");
-
-                    if (strResult == "Success")
+                    if (result.Result != 1)
                     {
-                        int result = myCommitteeMgr.AddEditCommittee(myCommittee);
-                        sMsg = "Successfully Saved";
+                        sMsg = result.RefusalMessage(false);
+                        keepOpen = result.Reason != MeetingChangeReason.NotFound;
                     }
                     else
                     {
-                        sMsg = strResult;
+                        string strResult = "Success";
+
+                        if (btnSave.Text == "Save")
+                            strResult = GenerateMail("Created");
+                        else if (btnSave.Text == "Update")
+                            strResult = GenerateMail("Updated");
+
+                        // The committee is saved either way; the mail error itself is in the error log
+                        sMsg = strResult == "Success" ? "Successfully Saved"
+                             : strResult == NoRecipientsResult ? NoRecipientsMessage
+                             : MailNotSentMessage;
                     }
                 }
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -220,7 +260,12 @@ namespace BMMS.Master
                     myCommittee = null;
                 }
 
-                MsgDisplay(sMsg);
+                MsgDisplay(sMsg, (sMsg == "Successfully Saved" || sMsg == NoRecipientsMessage) ? MessageKind.Success : MessageKind.Warning);
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
+                if (keepOpen)
+                    return;
 
                 pnlViewCommittee.Visible = true;
                 pnlEditCommittee.Visible = false;
@@ -240,9 +285,9 @@ namespace BMMS.Master
             dtCommittee.CaseSensitive = false;
 
             if (btnSave.Text == "Save")
-                dv.RowFilter = " CommitteeName = '" + txtCommitteeName.Text.Trim().ToLower() + "'";
+                dv.RowFilter = " CommitteeName = '" + txtCommitteeName.Text.Trim().ToLower().Replace("'", "''") + "'";
             if (btnSave.Text == "Update")
-                dv.RowFilter = " CommitteeName = '" + txtCommitteeName.Text.Trim().ToLower() + "' and CommitteeId <> " + hdnCommitteeId.Value;
+                dv.RowFilter = " CommitteeName = '" + txtCommitteeName.Text.Trim().ToLower().Replace("'", "''") + "' and CommitteeId <> " + hdnCommitteeId.Value;
 
 
             DataTable dtFilter = dv.ToTable("dtCommittee");
@@ -254,9 +299,16 @@ namespace BMMS.Master
                 return false;
             }
 
+            if (txtIncorporationDate.Text.Trim() == string.Empty)
+            {
+                MsgDisplay("Incorporation Date is required.");
+                ScriptManager.GetCurrent(this).SetFocus(txtIncorporationDate.ClientID);
+                return false;
+            }
+
             if (int.Parse(txtMeetingStartNo.Text.Trim()) <= 0)
             {
-                MsgDisplay("Meeting starting no must be greater then zero.");
+                MsgDisplay("Meeting starting no must be greater than zero.");
                 ScriptManager.GetCurrent(this).SetFocus(txtMeetingStartNo.ClientID);
                 return false;
             }
@@ -267,63 +319,80 @@ namespace BMMS.Master
         #endregion
 
         #region GenerateMail
+        // Step IU1: "Success", NoRecipientsResult (nothing sent), or an error: Mail_Mgr logs its own failures; anything
+        // else here is logged once below. The rule of the Meeting mail (BMMS-Fix-InactiveUsers-Step55.sql).
         private string GenerateMail(string SubjectStatus)
         {
-            string ToMailId = string.Empty;
-            string Bcc = string.Empty;
-
-            DataTable dtUser = UserMgr.GetUserList();
-            if (dtUser.Rows.Count > 0)
+            try
             {
-                for (int i = 0; i <= dtUser.Rows.Count - 1; i++)
+                string ToMailId = MailToActingUser();
+
+                // The Bcc is the users the CC / CU alert rows were written for (active, not the system account, not the
+                // Admin role, not the person who saved), with an address
+                int reason;
+                string Bcc = AlertMgr.GetMeetingCommitteeMailId(Common.SessionUserId(), out reason);
+
+                if (reason != 0)
                 {
-                    if (dtUser.Rows[i]["UserId"].ToString() == Session["UserId"].ToString())
-                    {
-                        ToMailId = dtUser.Rows[i]["EmailId"].ToString();
-                    }
-                    else
-                    {
-                        if (i == dtUser.Rows.Count - 1)
-                            Bcc += dtUser.Rows[i]["EmailId"].ToString();
-                        else
-                            Bcc += dtUser.Rows[i]["EmailId"].ToString() + ", ";
-                    }
+                    Utilities.WriteErrorLog(className, "GenerateMail", "spr_GetMeetingCommitteeMailId refused the acting user: Reason " + reason);
+                    return "Error";
                 }
+
+                if (Bcc.Trim() == string.Empty)
+                    return NoRecipientsResult;
+
+                string Subject = "Committee (" + txtCommitteeCode.Text.Trim() + ") has been " + SubjectStatus;
+                string BodyText = string.Empty;
+                BodyText += "<table>";
+
+                BodyText += "<tr>";
+                BodyText += "<td style='text-align:left; font-weight:bold;'>";
+                BodyText += "Committee Code <br /><br />";
+                BodyText += "Committee Name <br /><br />";
+                BodyText += "Is Board <br /><br />";
+                BodyText += "Incorporation Date <br /><br />";
+                BodyText += "</td>";
+
+                BodyText += "<td style='text-align:left; font-weight:normal;'>";
+                BodyText += ": " + HttpUtility.HtmlEncode(txtCommitteeCode.Text.Trim()) + "<br /><br />";
+                BodyText += ": " + HttpUtility.HtmlEncode(txtCommitteeName.Text.Trim()) + "<br /><br />";
+                if (chkBoard.Checked)
+                    BodyText += ": Yes<br /><br />";
+                else
+                    BodyText += ": No<br /><br />";
+                BodyText += ": " + HttpUtility.HtmlEncode(txtIncorporationDate.Text.Trim()) + "<br /><br />";
+                BodyText += "</td>";
+
+                BodyText += "</tr>";
+
+                BodyText += "</table>";
+
+
+                string result = Mail_Mgr.SendWebEmail(ToMailId, Subject, BodyText, null, Bcc);
+
+                return result;
             }
+            catch (Exception ex)
+            {
+                // The committee is already saved: log, and let the page say the mail was not sent
+                Utilities.WriteErrorLog(className, "GenerateMail", ex.ToString());
+                return "Error";
+            }
+        }
+        #endregion
 
+        #region MailToActingUser
+        // The To of the Committee mail: the address of the person who saved (an active user other than the system
+        // account; empty otherwise), as on the Meeting page
+        private string MailToActingUser()
+        {
+            DataTable dtUser = UserMgr.GetActiveUserList();   // active users only (stage 2a)
 
-            string Subject = "Committee (" + txtCommitteeCode.Text.Trim() + ") has been " + SubjectStatus;
-            string BodyText = string.Empty;
-            BodyText += "<table>";
+            foreach (DataRow row in dtUser.Rows)
+                if (row["UserId"].ToString() == Session["UserId"].ToString())
+                    return row["EmailId"].ToString();
 
-            BodyText += "<tr>";
-            BodyText += "<td style='text-align:left; font-weight:bold;'>";
-            BodyText += "Committee Code <br /><br />";
-            BodyText += "Committee Name <br /><br />";
-            BodyText += "Is Board <br /><br />";
-            BodyText += "Incorporation Date <br /><br />";
-            BodyText += "</td>";
-
-            BodyText += "<td style='text-align:left; font-weight:normal;'>";
-            BodyText += ": " + txtCommitteeCode.Text.Trim() + "<br /><br />";
-            BodyText += ": " + txtCommitteeName.Text.Trim() + "<br /><br />";
-            if (chkBoard.Checked)
-                BodyText += ": Yes<br /><br />";
-            else
-                BodyText += ": No<br /><br />";
-            BodyText += ": " + txtIncorporationDate.Text.Trim() + "<br /><br />";
-            BodyText += "</td>";
-
-            BodyText += "</tr>";
-
-            BodyText += "</table>";
-
-
-            string result = Mail_Mgr.SendWebEmail(ToMailId, Subject, BodyText, null, Bcc);
-
-            
-
-            return result;
+            return string.Empty;
         }
         #endregion
 
@@ -339,6 +408,9 @@ namespace BMMS.Master
         #region grvCommittee_RowCommand
         protected void grvCommittee_RowCommand(object sender, GridViewCommandEventArgs e)
         {
+            // Step SP3a: checked again before the row command (Delete among them), outside any try (RequireRole ends the request); RA2: Controller only
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             try
             {
                 if (e.CommandName == "EditRec")
@@ -358,7 +430,7 @@ namespace BMMS.Master
                         chkBoard.Checked = true;
                     else
                         chkBoard.Checked = false;
-                    txtIncorporationDate.Text = myCommittee.IncorporationDate.ToString("dd-MMM-yyyy");
+                    txtIncorporationDate.Text = myCommittee.IncorporationDate == DateTime.MinValue ? string.Empty : myCommittee.IncorporationDate.ToString("dd-MMM-yyyy");
                     txtMeetingStartNo.Text = myCommittee.MeetingStartNo.ToString();
 
                     DataTable dtMeeting = MeetingMgr.GetMeetingByCommitteeId(CommitteeId);
@@ -394,14 +466,26 @@ namespace BMMS.Master
                         }
                         else
                         {
-                            CommitteeMgr.DeleteCommitteeByCommitteeId(CommitteeId);
+                            // Step SP3b3: the procedure checks the session user (Reason 8 or 38), then the references (21)
+                            MeetingChangeResult Result = CommitteeMgr.DeleteCommitteeByCommitteeId(CommitteeId, Common.SessionUserId());
 
-                            MsgDisplay(Common.GetAppSetting("delete_msg"));
+                            if (Result.Result == 1)
+                                MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);
+                            else
+                                MsgDisplay(Result.RefusalMessage(true));
                         }
+                    }
+                    // Step SX1 (M9): "in use" is Reason 21 above; only a foreign-key conflict (547) that the procedure's
+                    // check did not foresee is still "in use" here. Every error is logged; no exception text is shown.
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                    {
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(Common.GetAppSetting("delete_reference"));
                     }
                     catch (Exception ex)
                     {
-                        MsgDisplay(Common.GetAppSetting("delete_reference"));
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(GridDelete.FailedMessage("committee"));
                     }
 
                     LoadCommittee();
@@ -430,9 +514,9 @@ namespace BMMS.Master
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

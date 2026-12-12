@@ -118,17 +118,18 @@ namespace BMMSBAL
         }
         #endregion
 
-        #region GetNextCommitteeMemberCode
-        public static string GetNextCommitteeMemberCode()
-        {
-            return CommitteeMemberDB.GetNextCommitteeMemberCode();
-        }
-        #endregion
-
         #region GetCommitteeMemberByCommitteeId
         public static DataTable GetCommitteeMemberByCommitteeId(int CommitteeId, int MeetingId)
         {
             return CommitteeMemberDB.GetCommitteeMemberByCommitteeId(CommitteeId, MeetingId);
+        }
+        #endregion
+
+        #region GetCommitteeMemberForUnTag
+        // Step MD1: the Committee Member Tag / UnTag list with AttendanceUseCount and CanDelete (database step 68)
+        public static DataTable GetCommitteeMemberForUnTag(int CommitteeId)
+        {
+            return CommitteeMemberDB.GetCommitteeMemberForUnTag(CommitteeId);
         }
         #endregion
 
@@ -161,7 +162,7 @@ namespace BMMSBAL
         #endregion
 
         #region AddEditCommitteeMember
-        public int AddEditCommitteeMember(CommitteeMemberBAL CommitteeMemberBAL)
+        public MeetingChangeResult AddEditCommitteeMember(CommitteeMemberBAL CommitteeMemberBAL)
         {
             CommitteeMemberDAL CommitteeMemberDAL = new CommitteeMemberDAL();
             CommitteeMemberDAL.Code = CommitteeMemberBAL.Code;
@@ -178,14 +179,21 @@ namespace BMMSBAL
             CommitteeMemberDAL.UpdatedOn = CommitteeMemberBAL.UpdatedOn;
             CommitteeMemberDAL.UpdatedBy = CommitteeMemberBAL.UpdatedBy;
 
-            return CommitteeMemberDB.AddEditCommitteeMember(CommitteeMemberDAL);
+            // Refused when the member type is not an active committee type (BMMS-Fix-MemberTypes-Step21.sql)
+            DataTable dt = CommitteeMemberDB.AddEditCommitteeMember(CommitteeMemberDAL);
+            if (dt == null || !dt.Columns.Contains("Reason"))
+                throw new InvalidOperationException("spr_AddEditCommitteeMember returned no Reason. Run Database/BMMS-Fix-MemberTypes-Step21.sql.");
+
+            return MeetingChangeResult.FromTable(dt);
         }
         #endregion
 
         #region DeleteCommitteeMemberByCommitteeMemberId
-        public static int DeleteCommitteeMemberByCommitteeMemberId(int CommitteeMemberId)
+        // Step SP3b3 (database step 66): ActingUserId is the session user; Reason 8 or 38 refused, 21 in use
+        public static MeetingChangeResult DeleteCommitteeMemberByCommitteeMemberId(int CommitteeMemberId, int ActingUserId)
         {
-            return CommitteeMemberDB.DeleteCommitteeMemberByCommitteeMemberId(CommitteeMemberId);
+            return MeetingChangeResult.FromTable(CommitteeMemberDB.DeleteCommitteeMemberByCommitteeMemberId(CommitteeMemberId, ActingUserId),
+                "spr_DeleteCommitteeMemberByCommitteeMemberId", "BMMS-Fix-MastersActingUser-Step66.sql");
         }
         #endregion
 

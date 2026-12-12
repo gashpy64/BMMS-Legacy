@@ -18,6 +18,11 @@ namespace BMMS.Master
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone
+            // Step RA2 (owner 2026-12-10): Controller only; the Admin and the protected system account are refused
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -46,14 +51,7 @@ namespace BMMS.Master
         {
             try
             {
-                DataTable dtMemberType = MemberTypeMgr.GetMemberTypeList(1);
-
-                DataView dv = new DataView(dtMemberType);
-                dv.RowFilter = "MemberTypeId = 2 OR MemberTypeId = 3 OR MemberTypeId = 6";
-
-                dtMemberType = dv.ToTable("dtMemberType");
-
-                Common.LoadDropdownlist(ddlMemberType, dtMemberType, "MemberTypeName", "MemberTypeId", true);
+                LoadMemberTypes(0);
             }
             catch (Exception ex)
             {
@@ -66,17 +64,40 @@ namespace BMMS.Master
         }
         #endregion
 
+        #region LoadMemberTypes
+        // Active meeting types in display order; on an edit also the row's current type,
+        // marked when it is inactive or a committee type (BMMS-Fix-MemberTypes-Step21.sql)
+        private void LoadMemberTypes(int CurrentMemberTypeId)
+        {
+            DataTable dtMemberType = MemberTypeMgr.GetMemberTypeForTagging(MemberTypeMgr.MeetingScope, CurrentMemberTypeId);
+
+            Common.LoadDropdownlist(ddlMemberType, dtMemberType, "DisplayName", "MemberTypeId", true);
+        }
+        #endregion
+
         #region ddlMeeting_SelectedIndexChanged
         protected void ddlMeeting_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
             {
                 MsgHide();
-                int _intMeetingId = Convert.ToInt16(ddlMeeting.SelectedValue);
+                // Step SX5 (C1): a meeting value that is not a whole number is read as no meeting chosen (0)
+                int _intMeetingId;
+                if (!Common.TryParseId(ddlMeeting.SelectedValue, out _intMeetingId))
+                    _intMeetingId = 0;
                 DataTable dtMeetingMember = new DataTable();
                 dtMeetingMember = MeetingMemberMgr.GetMeetingMemberByMeetingId(_intMeetingId);
 
                 ViewState["DataTable"] = dtMeetingMember;
+
+                // Read only once the minutes are finalized (BMMS-Fix-MeetingLocks.sql)
+                bool locked = _intMeetingId > 0 && MeetingMgr.IsMinutesFinalized(_intMeetingId);
+                ViewState["MeetingLocked"] = locked;
+                btnAdd.Enabled = !locked;
+                btnAdd.ToolTip = locked ? MeetingChangeReason.MinutesFinalizedMessage : "Add";
+                if (locked)
+                    MsgDisplay(MeetingChangeReason.MinutesFinalizedMessage);
+
                 BindGridView();
             }
             catch (Exception ex)
@@ -96,7 +117,10 @@ namespace BMMS.Master
             try
             {
                 MsgHide();
-                int MemberId = Convert.ToInt16(ddlMemberName.SelectedValue);
+                // Step SX5 (C1): a member value that is not a whole number is read as no member chosen (0)
+                int MemberId;
+                if (!Common.TryParseId(ddlMemberName.SelectedValue, out MemberId))
+                    MemberId = 0;
                 hdnMemberId.Value = MemberId.ToString();
                 ltrlMemberDetails.Text = Common.LoadMemberDetails(MemberId);
             }
@@ -160,8 +184,12 @@ namespace BMMS.Master
 
             try
             {
-                int CommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
-                int MeetingId = Convert.ToInt16(ddlMeeting.SelectedValue);
+                // Step SX5 (C1): a value that is not a whole number is read as nothing chosen (0)
+                int CommitteeId, MeetingId;
+                if (!Common.TryParseId(ddlCommittee.SelectedValue, out CommitteeId))
+                    CommitteeId = 0;
+                if (!Common.TryParseId(ddlMeeting.SelectedValue, out MeetingId))
+                    MeetingId = 0;
 
                 DataTable dtUnTagMember = new DataTable();
                 dtUnTagMember = MemberMgr.GetUnTagMemberByMeetingId(CommitteeId, MeetingId);
@@ -195,6 +223,35 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.MeetingMemberRemoveText((DataRowView)e.Row.DataItem));
+
+                    // Visual only: the procedures refuse these anyway
+                    if (MeetingLocked())
+                    {
+                        Button btnEdit = (Button)e.Row.FindControl("btnEdit");
+                        btnEdit.Enabled = false;
+                        btnEdit.ToolTip = MeetingChangeReason.MinutesFinalizedMessage;
+
+                        Button btnDelete = (Button)e.Row.FindControl("btnDelete");
+                        btnDelete.Enabled = false;
+                        btnDelete.ToolTip = MeetingChangeReason.MinutesFinalizedMessage;
+                    }
+                    else
+                    {
+                        // Step MD1: a meeting member whose attendance is recorded shows Delete greyed out with the reason
+                        // (spr_GetMeetingMemberByMeetingId, step 68); CanDelete is also 0 when the minutes are finalized
+                        // or confirmed, which keeps its own text. Visual only: the delete procedure still refuses (Reason 1 or 2)
+                        DataRowView drv = (DataRowView)e.Row.DataItem;
+                        if (GridDelete.InUse(drv))
+                        {
+                            string attendance = GridDelete.Count(drv, "AttendanceUseCount");
+                            GridDelete.Disable((Button)e.Row.FindControl("btnDelete"), attendance != "0"
+                                ? GridDelete.Reason(drv, "AttendanceUseCount", "attendance")
+                                : MeetingChangeReason.MinutesFinalizedMessage);
+                        }
+                    }
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
 
@@ -208,6 +265,23 @@ namespace BMMS.Master
             {
                 Utilities.GoToErrPage(className, "grvMeetingMember_RowDataBound", ex);
             }
+        }
+        #endregion
+
+        #region MeetingLocked
+        // Set when a meeting is chosen: minutes finalized ('F') or confirmed ('C')
+        private bool MeetingLocked()
+        {
+            return ViewState["MeetingLocked"] != null && (bool)ViewState["MeetingLocked"];
+        }
+        #endregion
+
+        #region ActingUserId
+        // The logged-in user, from the server-side session only
+        private int ActingUserId()
+        {
+            int userId;
+            return (Session["UserId"] != null && int.TryParse(Session["UserId"].ToString(), out userId)) ? userId : 0;
         }
         #endregion
 
@@ -231,7 +305,11 @@ namespace BMMS.Master
         protected void btnAdd_Click(object sender, EventArgs e)
         {
             MsgHide();
-            if (ddlMeeting.Text != "0")
+            if (ddlMeeting.Text != "0" && MeetingMgr.IsMinutesFinalized(Convert.ToInt32(ddlMeeting.SelectedValue)))
+            {
+                MsgDisplay(MeetingChangeReason.MinutesFinalizedMessage);
+            }
+            else if (ddlMeeting.Text != "0")
             {
                 ddlMemberName.Visible = true;
                 LoadUnTagMember();
@@ -251,6 +329,7 @@ namespace BMMS.Master
                     hdnMeetingMemberId.Value = "0";
 
                     ddlMemberName.Text = "0";
+                    LoadMemberTypes(0);
                     ddlMemberType.Text = "0";
                     txtMemberName.Visible = false;
                     hdnMemberId.Value = "0";
@@ -273,11 +352,25 @@ namespace BMMS.Master
         #region btnSave_Click
         protected void btnSave_Click(object sender, EventArgs e)
         {
+            // Step RA2: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("controller");
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted ids and choices read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnMeetingMemberId.Value, out int postedMeetingMemberId)
+                    || !Common.TryParseId(hdnMeetingId.Value, out int postedMeetingId)
+                    || !Common.TryParseId(hdnMemberId.Value, out int postedMemberId)
+                    || !Common.TryParseId(ddlMemberType.SelectedValue, out int postedMemberTypeId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 MeetingMemberMgr myMeetingMemberMgr = new MeetingMemberMgr();
                 MeetingMemberBAL myMeetingMember = new MeetingMemberBAL();
                 string sMsg = string.Empty;
+                bool keepOpen = false;   // step SX2 (M13)
 
                 try
                 {
@@ -286,26 +379,31 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myMeetingMember.Code = "Update";
 
-                    myMeetingMember.MeetingMemberId = Convert.ToInt16(hdnMeetingMemberId.Value);
-                    myMeetingMember.MeetingId = Convert.ToInt16(hdnMeetingId.Value); ;
-                    myMeetingMember.MemberId = Convert.ToInt16(hdnMemberId.Value);
-                    myMeetingMember.MemberTypeId = Convert.ToInt16(ddlMemberType.SelectedValue.ToString());
-                    myMeetingMember.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    myMeetingMember.MeetingMemberId = postedMeetingMemberId;
+                    myMeetingMember.MeetingId = postedMeetingId;
+                    myMeetingMember.MemberId = postedMemberId;
+                    myMeetingMember.MemberTypeId = postedMemberTypeId;
+                    myMeetingMember.StatusId = postedStatusId;
                     myMeetingMember.CreatedOn = System.DateTime.Now;
-                    myMeetingMember.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    myMeetingMember.CreatedBy = ActingUserId();
                     myMeetingMember.UpdatedOn = System.DateTime.Now;
-                    myMeetingMember.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myMeetingMember.UpdatedBy = ActingUserId();
 
-                    int result = myMeetingMemberMgr.AddEditMeetingMember(myMeetingMember);
+                    // Refused once the minutes are finalized (BMMS-Fix-MeetingLocks.sql)
+                    MeetingChangeResult result = myMeetingMemberMgr.AddEditMeetingMember(myMeetingMember);
 
-                    if (result == 1)
+                    if (result.Result == 1)
                         sMsg = "Successfully Saved";
                     else
-                        sMsg = "Record Not Saved";
+                    {
+                        sMsg = result.RefusalMessage();
+                        keepOpen = result.Reason != MeetingChangeReason.NotFound;
+                    }
                 }
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -313,12 +411,21 @@ namespace BMMS.Master
                     myMeetingMember = null;
                 }
 
-                MsgDisplay(sMsg);
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
+                if (keepOpen)
+                {
+                    MsgDisplay(sMsg, MessageKind.Warning);
+                    return;
+                }
 
                 ltrlMemberDetails.Text = string.Empty;
                 pnlViewMeetingMember.Visible = true;
                 pnlEditMeetingMember.Visible = false;
                 ddlMeeting_SelectedIndexChanged(this,e);
+
+                // After the list refresh, which hides the message
+                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : MessageKind.Warning);
             }
         }
         #endregion
@@ -351,7 +458,10 @@ namespace BMMS.Master
             try
             {
                 MsgHide();
-                int _intCommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
+                // Step SX5 (C1): a committee value that is not a whole number is read as no committee chosen (0)
+                int _intCommitteeId;
+                if (!Common.TryParseId(ddlCommittee.SelectedValue, out _intCommitteeId))
+                    _intCommitteeId = 0;
                 DataTable dtMeeting = new DataTable();
                 dtMeeting = MeetingMgr.GetMeetingByCommitteeId(_intCommitteeId);
 
@@ -375,11 +485,19 @@ namespace BMMS.Master
         #region grvMeetingMember_RowCommand
         protected void grvMeetingMember_RowCommand(object sender, GridViewCommandEventArgs e)
         {
+            // Step RA2: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("controller");
             try
             {
                 if (e.CommandName == "EditRec")
                 {
                     int MeetingMemberId = Convert.ToInt32(e.CommandArgument);
+
+                    if (MeetingMgr.IsMinutesFinalized(Convert.ToInt32(ddlMeeting.SelectedValue)))
+                    {
+                        MsgDisplay(MeetingChangeReason.MinutesFinalizedMessage);
+                        return;
+                    }
 
                     pnlViewMeetingMember.Visible = false;
                     pnlEditMeetingMember.Visible = true;
@@ -399,6 +517,7 @@ namespace BMMS.Master
                     txtMemberName.Visible = true;
                     txtMemberName.Text = dtMeetingMember.Rows[0]["MemberName"].ToString();
                     hdnMemberId.Value = dtMeetingMember.Rows[0]["MemberId"].ToString();
+                    LoadMemberTypes(Convert.ToInt32(dtMeetingMember.Rows[0]["MemberTypeId"]));
                     ddlMemberType.Text = dtMeetingMember.Rows[0]["MemberTypeId"].ToString();
 
                     ddlStatus.Enabled = true;
@@ -412,22 +531,27 @@ namespace BMMS.Master
                 {
                     int MeetingMemberId = Convert.ToInt32(e.CommandArgument);
                     
+                    // Refused once the minutes are finalized or the member's attendance is recorded
+                    // (BMMS-Fix-MeetingLocks.sql). Only a foreign-key refusal (547) is "in use";
+                    // any other error goes to the outer catch and the error page.
                     try
                     {
-                        int Result = MeetingMemberMgr.DeleteMeetingMemberByMeetingMemberId(MeetingMemberId);
+                        MeetingChangeResult result = MeetingMemberMgr.DeleteMeetingMemberByMeetingMemberId(MeetingMemberId, ActingUserId());   // step SP3b2
 
-                        if (Result == 1)
-                            MsgDisplay("Record Deleted Successfully");
+                        if (result.Result == 1)
+                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
                         else
-                            MsgDisplay(Common.GetAppSetting("delete_reference"));
+                            MsgDisplay(result.RefusalMessage(true));   // step SP3b2: Reason 38 says "Nothing was deleted"
                     }
-                    catch (Exception ex)
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
                     {
-                        string _ErrMsg = Common.GetAppSetting("delete_reference");
-                        MsgDisplay(_ErrMsg);
+                        MsgDisplay(Common.GetAppSetting("delete_reference"));
                     }
 
-                    int _intMeetingId = Convert.ToInt16(ddlMeeting.SelectedValue);
+                    // Step SX5 (C1): a meeting value that is not a whole number is read as no meeting chosen (0)
+                    int _intMeetingId;
+                    if (!Common.TryParseId(ddlMeeting.SelectedValue, out _intMeetingId))
+                        _intMeetingId = 0;
                     DataTable dtMeetingMember = new DataTable();
                     dtMeetingMember = MeetingMemberMgr.GetMeetingMemberByMeetingId(_intMeetingId);
 
@@ -452,9 +576,9 @@ namespace BMMS.Master
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

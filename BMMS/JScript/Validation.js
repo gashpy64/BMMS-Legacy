@@ -9,13 +9,11 @@ function SMTPServerConfigValidation() {
     if (errMsg.length <= 0)    
         errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtSMTPServerPort', "ctl00_ContentPlaceHolder1_spanErrLogin", "SMTP Server Port is required field"));
 
-    if (errMsg.length <= 0)    
-        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtUserName', "ctl00_ContentPlaceHolder1_spanErrLogin", "User Name is required field"));
+    // User Name and Password: both empty (a server without login) or both filled (step 30)
+    if (errMsg.length <= 0)
+        errMsg = errMsg + (smtpLoginValidation('ctl00_ContentPlaceHolder1_txtUserName', 'ctl00_ContentPlaceHolder1_txtPassword', "ctl00_ContentPlaceHolder1_spanErrLogin"));
 
-    if (errMsg.length <= 0)    
-        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtPassword', "ctl00_ContentPlaceHolder1_spanErrLogin", "Password is required field"));
-        
-    if (errMsg.length <= 0)    
+    if (errMsg.length <= 0)
         errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtFromMailId', "ctl00_ContentPlaceHolder1_spanErrLogin", "From Mail Id is required field"));
 
     if (errMsg.length <= 0)    
@@ -24,6 +22,22 @@ function SMTPServerConfigValidation() {
                
      return throwErr(errMsg,"ctl00_ContentPlaceHolder1_divErrLogin");
 
+}
+
+// SMTP login: refused when only one of User Name and Password is filled. The server checks the same
+// (SMTPServerConfig.aspx.cs).
+function smtpLoginValidation(userControlId, passwordControlId, errId) {
+    var userName = Trim(document.getElementById(userControlId).value);
+    var password = Trim(document.getElementById(passwordControlId).value);
+
+    if ((userName == "") != (password == "")) {
+        var emptyControlId = (userName == "") ? userControlId : passwordControlId;
+        document.getElementById(errId).innerHTML = "User Name and Password go together: fill both, or leave both empty for a mail server without login";
+        document.getElementById(emptyControlId).focus();
+        document.getElementById(emptyControlId).className = "skinNormalValidationText";
+        return "Login";
+    }
+    return "";
 }
 
 ///For ChangePasswordValidation()
@@ -126,8 +140,7 @@ function MeetingValidation() {
     if (errMsg.length <= 0)    
         errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtAgendaSubmissionDate', "ctl00_ContentPlaceHolder1_spanErrLogin", "Agenda Submission Date is required field"));
 
-    if (errMsg.length <= 0)    
-        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtColor', "ctl00_ContentPlaceHolder1_spanErrLogin", "Meeting Color Code is required field"));
+    // Step SX1 (M6): no check of the Meeting Color Code box; it is hidden (wb-hidden) and not saved
 
                       
      return throwErr(errMsg,"ctl00_ContentPlaceHolder1_divErrLogin");
@@ -287,7 +300,7 @@ function SubjectTypeValidation() {
         errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtSubjectTypeName', "ctl00_ContentPlaceHolder1_spanErrLogin", "Subject Type Name is required field"));
 
     if (errMsg.length <= 0)    
-        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtOrderNo', "ctl00_ContentPlaceHolder1_spanErrLogin", "Display Order is required field"));
+        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtOrderNo', "ctl00_ContentPlaceHolder1_spanErrLogin", "Display Order is a required field."));
 
      return throwErr(errMsg,"ctl00_ContentPlaceHolder1_divErrLogin");
 
@@ -303,6 +316,9 @@ function MemberTypeValidation() {
 
     if (errMsg.length <= 0)    
         errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtMemberTypeName', "ctl00_ContentPlaceHolder1_spanErrLogin", "Member Type Name is required field"));
+
+    if (errMsg.length <= 0)
+        errMsg = errMsg + (zeroValidation('ctl00_ContentPlaceHolder1_ddlMemberScope', "ctl00_ContentPlaceHolder1_spanErrLogin", "Used On is required field"));
 
      return throwErr(errMsg,"ctl00_ContentPlaceHolder1_divErrLogin");
 
@@ -320,7 +336,7 @@ function DeptValidation() {
         errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtDeptName', "ctl00_ContentPlaceHolder1_spanErrLogin", "Department Name is required field"));
 
     if (errMsg.length <= 0)    
-        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtOrderNo', "ctl00_ContentPlaceHolder1_spanErrLogin", "Display Order is required field"));
+        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtOrderNo', "ctl00_ContentPlaceHolder1_spanErrLogin", "Display Order is a required field."));
 
      return throwErr(errMsg,"ctl00_ContentPlaceHolder1_divErrLogin");
 
@@ -534,43 +550,39 @@ function contains(password, validChars) {
     return false;
 
 }
+// Step SP1: the browser half of the password rule; the server checks the same (Common.CheckNewPassword) and its
+// check is the one that counts. The texts are the server's.
 function ChkPasswordRules(controlId, errId) {
 
     var password = document.getElementById(controlId).value;
-    var numbers = "1234567890";
-    var lowercase = "abcdefghijklmnopqrstuvwxyz";
-    var uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    var special = "~`!@#$%^&*()_+{}[];:'><.,/?|";
+    var signs = "~`!@#$%^&*()_+{}[]:'><?/|";
+    var message = "";
 
-    var containsNumber = contains(password, numbers);
-    var containsLowercase = contains(password, lowercase);
-    var containsUppercase = contains(password, uppercase);
-    var containsSpecial = contains(password, special);
+    if (password.length < 8)
+        message = "The new password must have at least 8 characters.";
+    else if (password.length > 64)
+        message = "The new password can have at most 64 characters.";
+    else if (/[\s.,;]/.test(password))
+        message = "The new password cannot contain spaces, full stops, commas or semicolons.";
+    else if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !containsAny(password, signs))
+        message = "The new password must contain a capital letter, a small letter, a number and one of these signs: ~ ` ! @ # $ % ^ & * ( ) _ + { } [ ] : ' > < ? / |";
 
-    var chkStatus = true;
-
-    if (containsNumber == false)
-        chkStatus = false;
-
-    if (containsLowercase == false)
-        chkStatus = false;
-
-    if (containsUppercase == false)
-        chkStatus = false;
-
-    if (containsSpecial == false)
-        chkStatus = false;
-    
-    if (chkStatus == false) {
+    if (message != "") {
         document.getElementById(controlId).focus();
         document.getElementById(controlId).className = "skinNormalValidationText";
-        document.getElementById(errId).innerHTML = "The password should contain combination of UpperCase, LowerCase, Number and Special Character";
-        //alert("Numbers only allowed");
+        document.getElementById(errId).textContent = message;
         return "pass";
     }
-    else {
-        return "";
+    return "";
+}
+
+// Step SP1: true when the text holds one of the characters
+function containsAny(text, characters) {
+    for (var i = 0; i < text.length; i++) {
+        if (characters.indexOf(text.charAt(i)) >= 0)
+            return true;
     }
+    return false;
 }
 
 //URL Validation
@@ -596,12 +608,17 @@ function URLValidation(controlId, errId) {
 }
 
 //Email Validation
+// Used by SMTP Configuration (From Mail Id), Member Master and User Master. Step 30: the last part after
+// the dot is 2 or more letters (it was 2 or 3 letters or digits, which refused real addresses such as
+// .company or .photography and the seeded example.invalid addresses). Still refused: spaces, a second @,
+// no dot or no domain. Each dot or hyphen must stand between two word parts, so the check cannot hang
+// on a long wrong address (the old pattern took seconds on 28 characters).
 function emailValidation(controlId, errId) {
 
     var chkTxt = " ";
     chkTxt = document.getElementById(controlId).value;
 
-    if (!(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(chkTxt))) {
+    if (!(/^\w+([\.-]\w+)*@\w+([\.-]\w+)*\.[A-Za-z]{2,}$/.test(chkTxt))) {
         document.getElementById(controlId).focus();
         document.getElementById(controlId).className = "skinNormalValidationText";
         document.getElementById(errId).innerHTML = "Invalid E-Mail Id";

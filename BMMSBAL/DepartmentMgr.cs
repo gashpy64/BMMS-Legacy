@@ -100,6 +100,35 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region GetDashboardDepartments
+        // Step UN6b: the departments of a Manager or a User for the Dashboard (spr_GetDashboardDepartments)
+        public static DataTable GetDashboardDepartments(int ActingUserId, out int Reason)
+        {
+            return DepartmentDB.GetDashboardDepartments(ActingUserId, out Reason);
+        }
+        #endregion
+
+        #region GetManagerDepartments
+        // Step UD1c (BMMS-Fix-ManagerScope-Step54.sql): the acting Manager's departments (spr_GetManagerDepartments: home
+        // first; IsHome, IsActive) for Agenda Entry and the reports. Reason 0 when allowed, otherwise 8 or 4, then no rows.
+        public static DataTable GetManagerDepartments(int ActingUserId, out int Reason)
+        {
+            return DepartmentDB.GetManagerDepartments(ActingUserId, out Reason);
+        }
+
+        /// <summary>Step UD1c: the text of a Manager's department in a drop-down: the name, " (home)" for the home
+        /// department, " (inactive)" for an inactive one. Plain text (a ListItem encodes it).</summary>
+        public static string ManagerDepartmentText(DataRow Row)
+        {
+            return Convert.ToString(Row["DepartmentName"])
+                 + (Convert.ToBoolean(Row["IsHome"]) ? " (home)" : string.Empty)
+                 + (Convert.ToBoolean(Row["IsActive"]) ? string.Empty : " (inactive)");
+        }
+
+        /// <summary>Step UD1c: the first item of a Manager's department filter (value 0 or -1 as the page needs it).</summary>
+        public const string AllMyDepartmentsText = "All my departments";
+        #endregion
+
         #region GetNextDeptCode
         public static string GetNextDeptCode()
         {
@@ -125,7 +154,12 @@ namespace BMMSBAL
         #endregion
 
         #region AddEditDepartment
-        public int AddEditDepartment(DepartmentBAL deptBAL)
+        /// <summary>
+        /// Step GM1a (BMMS-Fix-GovernanceLog-Step56.sql): the save with the acting user, which the procedure checks
+        /// before anything is changed (Reason 8 missing or inactive, 4 not an Admin). 1 when saved; Message the text for
+        /// the page when not (null when saved).
+        /// </summary>
+        public int AddEditDepartment(DepartmentBAL deptBAL, int ActingUserId, out string Message)
         {
             DepartmentDAL deptDAL = new DepartmentDAL();
             deptDAL.Code = deptBAL.Code;
@@ -139,14 +173,67 @@ namespace BMMSBAL
             deptDAL.UpdatedOn = deptBAL.UpdatedOn;
             deptDAL.UpdatedBy = deptBAL.UpdatedBy;
 
-            return DepartmentDB.AddEditDepartment(deptDAL);
+            int reason;
+            int result = DepartmentDB.AddEditDepartment(deptDAL, ActingUserId, out reason);
+
+            if (result == 1)
+                Message = null;
+            else if (reason == 8)
+                Message = "Not saved: your account is not active. Sign in again. Nothing was changed.";
+            else if (reason == 4)
+                Message = "Not saved: only an Admin can change departments. Nothing was changed.";
+            else
+                Message = "Record Not Saved";
+            return result;
         }
         #endregion
 
         #region DeleteDepartmentByDeptId
-        public static int DeleteDepartmentByDeptId(int DeptId)
+        // Step SP3b3 (database step 66): ActingUserId is the session user
+        public static MeetingChangeResult DeleteDepartmentByDeptId(int DeptId, int ActingUserId)
         {
-            return DepartmentDB.DeleteDepartmentByDeptId(DeptId);
+            return MeetingChangeResult.FromTable(DepartmentDB.DeleteDepartmentByDeptId(DeptId, ActingUserId),
+                "spr_DeleteDepartmentByDeptId", "BMMS-Fix-MastersActingUser-Step66.sql");
+        }
+        #endregion
+
+        #region DeleteDepartment
+        /// <summary>
+        /// Step UD1a: deletes the department and returns the message for the page (null when it was deleted).
+        /// Reason 25 (BMMS-Fix-UserHistory-Step39.sql): still mapped to users (ReasonDetail "Mapped:names") or used in
+        /// the department history ("History"); any other refusal keeps the general "in use" message. Without
+        /// step 39 the procedure returns Result only, as before.
+        /// Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): ActingUserId is the session user; Reason 8 or 38 (the
+        /// procedure refused the user) give the fixed messages of step 65 ("Nothing was deleted: ...").
+        /// </summary>
+        public static string DeleteDepartment(int DeptId, int ActingUserId)
+        {
+            DataTable dt = DepartmentDB.DeleteDepartment(DeptId, ActingUserId);
+
+            if (dt.Rows.Count > 0 && Convert.ToInt32(dt.Rows[0]["Result"]) == 1)
+                return null;
+
+            if (dt.Rows.Count > 0 && dt.Columns.Contains("Reason"))
+            {
+                int reason = Convert.ToInt32(dt.Rows[0]["Reason"]);
+                if (reason == MeetingChangeReason.ActingUserInvalid || reason == MeetingChangeReason.RoleNotAllowed)
+                    return MeetingChangeResult.FromTable(dt).RefusalMessage(true);
+            }
+
+            if (dt.Rows.Count > 0 && dt.Columns.Contains("Reason") && Convert.ToInt32(dt.Rows[0]["Reason"]) == 25)
+            {
+                string detail = Convert.ToString(dt.Rows[0]["ReasonDetail"]);
+                const string mapped = "Mapped:";
+
+                if (detail.StartsWith(mapped, StringComparison.Ordinal))
+                    return "This department cannot be deleted: it is mapped to "
+                         + System.Web.HttpUtility.HtmlEncode(detail.Substring(mapped.Length))
+                         + ". Remove it from them in User Master first, or make it inactive.";
+
+                return "This department cannot be deleted: it is used in the department history of users. Make it inactive instead.";
+            }
+
+            return Common.GetAppSetting("delete_reference");
         }
         #endregion
         

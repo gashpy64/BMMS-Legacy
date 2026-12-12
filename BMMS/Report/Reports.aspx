@@ -1,5 +1,5 @@
 <%@ Page Language="C#" MasterPageFile="~/MasterPage/Main.Master" AutoEventWireup="true"
-    Codebehind="Reports.aspx.cs" Inherits="BMMS.Report.Reports" Title="Untitled Page" %>
+    Codebehind="Reports.aspx.cs" Inherits="BMMS.Report.Reports" Title="Reports" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:UpdatePanel ID="UpdatePanel1" runat="server">
@@ -15,181 +15,183 @@
                 </ProgressTemplate>
             </asp:UpdateProgress>
             <asp:Panel ID="pnlMeetingMaster" runat="server">
-                <div class="formContent">
-                    <div class="formPanel">
-                        <div class="divHeader">
-                            <asp:Label ID="lblPageHeader" runat="server" Text=""></asp:Label></div>
-                        <div class="divRowFixed" style="height: 500px;">
+                <%-- Step UI2b: the Masters' form look (Committee Master): breadcrumb and title as in the menu (the text of
+                     lblPageHeader, set from the query string in Page_Load), a card with label and field rows, View as the
+                     primary button and Generate as the secondary one, in today's order (D8). Step UI3d: the grid is a
+                     card inside .wb-page (was the old frame outside it, UI2b R12); each radio list and the pickers under
+                     it are named by the radio row's label (role and aria-labelledby; plain HTML ids). Control IDs,
+                     events and the handlers are unchanged. --%>
+                <div class="wb-page">
+                    <div class="wb-breadcrumb">
+                        Reports<span class="wb-breadcrumb-sep">/</span><%: lblPageHeader.Text %></div>
+                    <h1 class="wb-h1">
+                        <asp:Label ID="lblPageHeader" runat="server" Text=""></asp:Label></h1>
+                    <div aria-live="polite">
+                        <div id="divErrLogin" runat="server" class="divErrorHide">
+                            <span id="spanErrLogin" runat="server" class="lblError"></span>
                         </div>
-                        <div class="divRow" style="height: 25px">
-                            <div id="divErrLogin" runat="server" class="divErrorHide">
-                                <span id="spanErrLogin" runat="server" class="lblError"></span>
+                    </div>
+                    <asp:Panel ID="pnlReportFilter" runat="server">
+                        <div class="wb-card">
+                            <div class="wb-card-header">
+                                Filter</div>
+                            <div class="wb-card-body">
+                                <div class="wb-row">
+                                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_ddlCommittee">
+                                        Committee Name <span class="wb-req">*</span></label>
+                                    <div class="wb-field">
+                                        <asp:DropDownList ID="ddlCommittee" runat="server" AutoPostBack="true"
+                                            OnSelectedIndexChanged="ddlCommittee_SelectedIndexChanged">
+                                        </asp:DropDownList>
+                                    </div>
+                                </div>
+                                <div class="wb-row">
+                                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_ddlDepartment">
+                                        Department</label>
+                                    <div class="wb-field">
+                                        <asp:DropDownList ID="ddlDepartment" runat="server" AutoPostBack="true"
+                                            OnSelectedIndexChanged="ddlDepartment_SelectedIndexChanged">
+                                        </asp:DropDownList>
+                                    </div>
+                                </div>
+                                <div class="wb-row">
+                                    <div class="wb-label" id="lblMeetingNoGroup">
+                                        Meeting No.</div>
+                                    <div class="wb-field">
+                                        <asp:RadioButtonList ID="rdoMeatingNoSearch" runat="server" RepeatDirection="Horizontal"
+                                            CssClass="wb-radio-list" AutoPostBack="true" OnSelectedIndexChanged="rdoMeatingNoSearch_SelectedIndexChanged"
+                                            role="radiogroup" aria-labelledby="lblMeetingNoGroup">
+                                            <asp:ListItem Text="Particular" Value="0" Selected="True"></asp:ListItem>
+                                            <asp:ListItem Text="Between" Value="1"></asp:ListItem>
+                                        </asp:RadioButtonList>
+                                    </div>
+                                </div>
+                                <div class="wb-row">
+                                    <div class="wb-label">
+                                    </div>
+                                    <div class="wb-field" role="group" aria-labelledby="lblMeetingNoGroup">
+                                        <asp:Panel ID="pnlMeetingNoParticular" runat="server">
+                                            <asp:DropDownList ID="ddlMeetingNo" runat="server" CssClass="wb-filter-select wb-filter-meetno" AutoPostBack="true"
+                                                OnSelectedIndexChanged="ddlMeetingNo_SelectedIndexChanged">
+                                            </asp:DropDownList>
+                                        </asp:Panel>
+                                        <asp:Panel ID="pnlMeetingNoBetween" runat="server">
+                                            <asp:DropDownList ID="ddlMeetingNoFrom" runat="server" CssClass="wb-filter-select wb-filter-meetno">
+                                            </asp:DropDownList>
+                                            <asp:Label ID="Label1" runat="server" CssClass="wb-unit" Text=" to "></asp:Label>
+                                            <asp:DropDownList ID="ddlMeetingNoTo" runat="server" CssClass="wb-filter-select wb-filter-meetno">
+                                            </asp:DropDownList>
+                                        </asp:Panel>
+                                    </div>
+                                </div>
+                                <div class="wb-row">
+                                    <div class="wb-label" id="lblSubjectNoGroup">
+                                        Subject No.</div>
+                                    <div class="wb-field">
+                                        <asp:RadioButtonList ID="rdoSubjectNoSearch" runat="server" RepeatDirection="Horizontal"
+                                            CssClass="wb-radio-list" AutoPostBack="true" OnSelectedIndexChanged="rdoSubjectNoSearch_SelectedIndexChanged"
+                                            role="radiogroup" aria-labelledby="lblSubjectNoGroup">
+                                            <asp:ListItem Text="All" Value="0" Selected="True"></asp:ListItem>
+                                            <asp:ListItem Text="Between" Value="1"></asp:ListItem>
+                                        </asp:RadioButtonList>
+                                    </div>
+                                </div>
+                                <div class="wb-row">
+                                    <div class="wb-label">
+                                    </div>
+                                    <div class="wb-field" role="group" aria-labelledby="lblSubjectNoGroup">
+                                        <asp:DropDownList ID="ddlSubjectNoFrom" runat="server" CssClass="wb-filter-select wb-filter-short">
+                                        </asp:DropDownList>
+                                        <span class="wb-unit">To</span>
+                                        <asp:DropDownList ID="ddlSubjectNoTo" runat="server" CssClass="wb-filter-select wb-filter-short">
+                                        </asp:DropDownList>
+                                    </div>
+                                </div>
+                                <div class="wb-actions">
+                                    <asp:Button ID="btnView" runat="server" Text="View" OnClick="btnView_Click" CssClass="wb-btn" />
+                                    <asp:Button ID="btnGenerateReport" runat="server" Text="Generate" OnClick="btnGenerateReport_Click"
+                                        CssClass="wb-btn wb-btn-secondary" />
+                                </div>
                             </div>
                         </div>
-                        <asp:Panel ID="pnlReportFilter" runat="server">
-                            <div class="divRow">
-                                <table cellspacing="12" cellpadding="0" border="0" width="100%">
-                                    <tr>
-                                        <td class="Lable" style="width: 40%">
-                                            Committee Name :
-                                        </td>
-                                        <td>
-                                            <asp:DropDownList ID="ddlCommittee" runat="server" Width="300px" AutoPostBack="true"
-                                                OnSelectedIndexChanged="ddlCommittee_SelectedIndexChanged">
-                                            </asp:DropDownList>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="Lable">
-                                            Department :
-                                        </td>
-                                        <td>
-                                            <asp:DropDownList ID="ddlDepartment" runat="server" Width="300px" AutoPostBack="true"
-                                                OnSelectedIndexChanged="ddlDepartment_SelectedIndexChanged">
-                                            </asp:DropDownList>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="Lable">
-                                            Meeting No. :
-                                        </td>
-                                        <td>
-                                            <asp:RadioButtonList ID="rdoMeatingNoSearch" runat="server" RepeatDirection="Horizontal"
-                                                AutoPostBack="true" OnSelectedIndexChanged="rdoMeatingNoSearch_SelectedIndexChanged">
-                                                <asp:ListItem Text="Particular" Value="0" Selected="True"></asp:ListItem>
-                                                <asp:ListItem Text="Between" Value="1"></asp:ListItem>
-                                            </asp:RadioButtonList>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="Lable">
-                                        </td>
-                                        <td>
-                                            <asp:Panel ID="pnlMeetingNoParticular" runat="server">
-                                                <asp:DropDownList ID="ddlMeetingNo" runat="server" Width="80px" AutoPostBack="true"
-                                                    OnSelectedIndexChanged="ddlMeetingNo_SelectedIndexChanged">
-                                                </asp:DropDownList>
-                                            </asp:Panel>
-                                            <asp:Panel ID="pnlMeetingNoBetween" runat="server">
-                                                <asp:DropDownList ID="ddlMeetingNoFrom" runat="server" Width="80px">
-                                                </asp:DropDownList>
-                                                <asp:Label ID="Label1" runat="server" Text=" to "></asp:Label>
-                                                <asp:DropDownList ID="ddlMeetingNoTo" runat="server" Width="80px">
-                                                </asp:DropDownList>
-                                            </asp:Panel>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="Lable">
-                                            Subject No. :
-                                        </td>
-                                        <td>
-                                            <asp:RadioButtonList ID="rdoSubjectNoSearch" runat="server" RepeatDirection="Horizontal"
-                                                AutoPostBack="true" OnSelectedIndexChanged="rdoSubjectNoSearch_SelectedIndexChanged">
-                                                <asp:ListItem Text="All" Value="0" Selected="True"></asp:ListItem>
-                                                <asp:ListItem Text="Between" Value="1"></asp:ListItem>
-                                            </asp:RadioButtonList>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="Lable">
-                                        </td>
-                                        <td>
-                                            <asp:DropDownList ID="ddlSubjectNoFrom" runat="server" Width="80px">
-                                            </asp:DropDownList>
-                                            To
-                                            <asp:DropDownList ID="ddlSubjectNoTo" runat="server" Width="80px">
-                                            </asp:DropDownList>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="2" style="text-align: center;">
-                                            <asp:Button ID="btnView" runat="server" Text="View" OnClick="btnView_Click" CssClass="button" />
-                                            <asp:Button ID="btnGenerateReport" runat="server" Text="Generate" OnClick="btnGenerateReport_Click"
-                                                CssClass="button" />
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </asp:Panel>
-                        <asp:Panel ID="pnlViewReport" runat="server">
-                            <div class="divRow">
-                                <asp:GridView ID="grvMinutes" runat="server" AutoGenerateColumns="false" CssClass="contentTable1"
-                                    AllowSorting="true" CellPadding="4" DataKeyNames="MeetingId" Font-Names="Verdana, Arial, Helvetica, sans-serif"
-                                    Font-Size="X-Small" ForeColor="#333333" GridLines="Horizontal" Height="32px"
-                                    Width="100%" OnSorting="grvRecord_Sorting">
-                                    <HeaderStyle CssClass="contentTableHeader" HorizontalAlign="Center" Font-Bold="true" />
+                    </asp:Panel>
+                <asp:Panel ID="pnlViewReport" runat="server">
+                    <%-- Step UI3d: the list card inside .wb-page (wb-card-list takes no room while the grid is not
+                         rendered); the panel still hides it before View. "Items": each of the four reports lists agenda
+                         or minutes items (Agenda No, Sub.No., Agenda Short Text) --%>
+                    <div class="wb-card wb-card-list">
+                        <div class="wb-card-header">
+                            Items</div>
+                        <div class="wb-table-scroll">
+                                <asp:GridView ID="grvMinutes" runat="server" AutoGenerateColumns="false" CssClass="wb-table wb-table-wrap-head" AllowSorting="true" DataKeyNames="MeetingId" GridLines="None" OnSorting="grvRecord_Sorting">
                                     <Columns>
-                                        <asp:TemplateField HeaderText="S.No.">
+                                        <asp:TemplateField>
+                                            <%-- Step SX4 (R9): the heading centred over its centred cells (wb-th-center) --%>
+                                            <HeaderTemplate><span class="wb-th-center">S.No.</span></HeaderTemplate>
                                             <ItemTemplate>
                                                 <%# Container.DataItemIndex+1 + "."%>
                                             </ItemTemplate>
-                                            <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center"
-                                                Width="10px" />
+                                            <ItemStyle CssClass="wb-col-action wb-col-center" />
                                         </asp:TemplateField>
                                         <asp:TemplateField SortExpression="MeetingNo">
                                             <HeaderTemplate>
-                                                <asp:LinkButton ID="LinkButton1" runat="server" Text="Meeting No" CommandName="Sort"
-                                                    Style="color: White" CommandArgument="MeetingNo"></asp:LinkButton>
+                                                <asp:LinkButton ID="LinkButton1" runat="server" Text="Meeting No" CommandName="Sort" CommandArgument="MeetingNo"></asp:LinkButton>
                                             </HeaderTemplate>
                                             <ItemTemplate>
-                                                <asp:Label ID="lblMeetingNoe" SkinID="lblSkinGen" Text='<%#Eval("MeetingNo")%>' runat="server" />
+                                                <asp:Label ID="lblMeetingNoe" SkinID="lblSkinGen" Text='<%# HttpUtility.HtmlEncode(Eval("MeetingNo")) %>' runat="server" />
                                                 <asp:HiddenField ID="hdnMeetingNo" runat="server" />
                                             </ItemTemplate>
-                                            <ItemStyle Width="70px" CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                         </asp:TemplateField>
                                         <asp:TemplateField SortExpression="MeetingDate">
                                             <HeaderTemplate>
-                                                <asp:LinkButton ID="LinkButton2" runat="server" Text="Meeting Date" CommandName="Sort"
-                                                    Style="color: White" CommandArgument="MeetingDate"></asp:LinkButton>
+                                                <asp:LinkButton ID="LinkButton2" runat="server" Text="Meeting Date" CommandName="Sort" CommandArgument="MeetingDate"></asp:LinkButton>
                                             </HeaderTemplate>
                                             <ItemTemplate>
                                                 <asp:Label ID="lblMeetingDate" runat="server" SkinID="lblskingen" Text='<%#Eval("MeetingDate", "{0:dd-MMM-yyyy}")%>'></asp:Label>
                                                 <%--&nbsp; / &nbsp;
-                                                <asp:Label ID="lblMeetingTime" runat="server" SkinID="lblskingen" Text='<%#Eval("MeetingTime")%>'></asp:Label>
+                                                <asp:Label ID="lblMeetingTime" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("MeetingTime")) %>'></asp:Label>
                                                 Hrs.--%>
                                             </ItemTemplate>
-                                            <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                         </asp:TemplateField>
                                         <asp:TemplateField SortExpression="AgendaNo">
                                             <HeaderTemplate>
-                                                <asp:LinkButton ID="LinkButton3" runat="server" Text="Agenda No" CommandName="Sort"
-                                                    Style="color: White" CommandArgument="AgendaNo"></asp:LinkButton>
+                                                <asp:LinkButton ID="LinkButton3" runat="server" Text="Agenda No" CommandName="Sort" CommandArgument="AgendaNo"></asp:LinkButton>
                                             </HeaderTemplate>
                                             <ItemTemplate>
-                                                <asp:Label ID="lblAgendaNo" runat="server" SkinID="lblskingen" Text='<%#Eval("AgendaNo")%>'></asp:Label>
+                                                <asp:Label ID="lblAgendaNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("AgendaNo")) %>'></asp:Label>
                                             </ItemTemplate>
-                                            <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                         </asp:TemplateField>
                                         <asp:TemplateField SortExpression="SubjectNo">
                                             <HeaderTemplate>
-                                                <asp:LinkButton ID="LinkButton4" runat="server" Text="Sub.No." CommandName="Sort"
-                                                    Style="color: White" CommandArgument="SubjectNo"></asp:LinkButton>
+                                                <asp:LinkButton ID="LinkButton4" runat="server" Text="Sub.No." CommandName="Sort" CommandArgument="SubjectNo"></asp:LinkButton>
                                             </HeaderTemplate>
                                             <ItemTemplate>
-                                                <asp:Label ID="lblSubjectNo" runat="server" SkinID="lblskingen" Text='<%#Eval("SubjectNo")%>'></asp:Label>
+                                                <asp:Label ID="lblSubjectNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(BMMSBAL.AgendaMgr.SubjectNoText(Eval("SubjectNo"))) %>'></asp:Label>
                                             </ItemTemplate>
-                                            <ItemStyle CssClass="contentTabletd" VerticalAlign="Middle" HorizontalAlign="Center" />
                                         </asp:TemplateField>
                                         <asp:TemplateField SortExpression="DepartmentName">
                                             <HeaderTemplate>
                                                 <asp:LinkButton ID="LinkButton5" runat="server" CommandArgument="DepartmentName"
-                                                    CommandName="Sort" Style="color: White" Text="Department Name"></asp:LinkButton>
+                                                    CommandName="Sort" Text="Department Name"></asp:LinkButton>
                                             </HeaderTemplate>
                                             <ItemTemplate>
-                                                <asp:Label ID="lblDepartmentName" runat="server" SkinID="lblskingen" Text='<%#Eval("DepartmentName")%>'></asp:Label>
+                                                <asp:Label ID="lblDepartmentName" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("DepartmentName")) %>'></asp:Label>
                                             </ItemTemplate>
-                                            <ItemStyle CssClass="contentTabletd" HorizontalAlign="Left" VerticalAlign="Middle" />
                                         </asp:TemplateField>
                                         <asp:TemplateField SortExpression="ShortText">
                                             <HeaderTemplate>
-                                                <asp:LinkButton ID="LinkButton6" runat="server" CommandArgument="ShortText" CommandName="Sort"
-                                                    Style="color: White" Text="Agenda Short Text"></asp:LinkButton>
+                                                <asp:LinkButton ID="LinkButton6" runat="server" CommandArgument="ShortText" CommandName="Sort" Text="Agenda Short Text"></asp:LinkButton>
                                             </HeaderTemplate>
                                             <ItemTemplate>
-                                                <asp:Label ID="lblShortText" runat="server" SkinID="lblskingen" Text='<%#Eval("ShortText")%>'></asp:Label>
+                                                <asp:Label ID="lblShortText" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("ShortText")) %>'></asp:Label>
                                             </ItemTemplate>
-                                            <ItemStyle Width="450px" CssClass="contentTabletd" HorizontalAlign="Left" VerticalAlign="Middle" />
+                                            <ItemStyle CssClass="wb-col-text" />
+                                        </asp:TemplateField>
+                                        <%-- Step RA1b: shown only in the every-status Minutes report (Controller, Management) --%>
+                                        <asp:TemplateField HeaderText="Minutes status" Visible="false">
+                                            <ItemTemplate>
+                                                <asp:Label ID="lblMinutesStatus" runat="server" SkinID="lblskingen" Text='<%# StatusMarkText(Container.DataItem) %>'></asp:Label>
+                                            </ItemTemplate>
                                         </asp:TemplateField>
                                     </Columns>
                                     <EmptyDataTemplate>
@@ -198,9 +200,9 @@
                                         </div>
                                     </EmptyDataTemplate>
                                 </asp:GridView>
-                            </div>
-                        </asp:Panel>
+                        </div>
                     </div>
+                </asp:Panel>
                 </div>
             </asp:Panel>
         </ContentTemplate>
