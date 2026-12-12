@@ -165,6 +165,14 @@ namespace BMMS.Master
         {
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and status read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnDesignationId.Value, out int postedId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 DesignationMgr myDesignationMgr = new DesignationMgr();
                 DesignationBAL myDesignation = new DesignationBAL();
                 string sMsg = string.Empty;
@@ -177,10 +185,10 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myDesignation.Code = "Update";
 
-                    myDesignation.DesignationId = Convert.ToInt16(hdnDesignationId.Value);
+                    myDesignation.DesignationId = postedId;
                     myDesignation.DesignationCode = txtDesignationCode.Text.Trim();
                     myDesignation.DesignationName = txtDesignationName.Text.Trim();
-                    myDesignation.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    myDesignation.StatusId = postedStatusId;
                     myDesignation.CreatedOn = System.DateTime.Now;
                     myDesignation.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myDesignation.UpdatedOn = System.DateTime.Now;
@@ -200,6 +208,7 @@ namespace BMMS.Master
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {

@@ -160,6 +160,14 @@ namespace BMMS.Master
         {
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and status read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnDecisionTypeId.Value, out int postedId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 DecisionTypeMgr myDecisionTypeMgr = new DecisionTypeMgr();
                 DecisionTypeBAL myDecisionType = new DecisionTypeBAL();
                 string sMsg = string.Empty;
@@ -172,10 +180,10 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myDecisionType.Code = "Update";
 
-                    myDecisionType.DecisionTypeId = Convert.ToInt16(hdnDecisionTypeId.Value);
+                    myDecisionType.DecisionTypeId = postedId;
                     myDecisionType.DecisionTypeCode = txtDecisionTypeCode.Text.Trim();
                     myDecisionType.DecisionTypeName = txtDecisionTypeName.Text.Trim();
-                    myDecisionType.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    myDecisionType.StatusId = postedStatusId;
                     myDecisionType.CreatedOn = System.DateTime.Now;
                     myDecisionType.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myDecisionType.UpdatedOn = System.DateTime.Now;
@@ -195,6 +203,7 @@ namespace BMMS.Master
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {

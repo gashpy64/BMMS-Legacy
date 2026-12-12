@@ -51,14 +51,11 @@ SET QUOTED_IDENTIFIER ON;
 
 DECLARE @CurrentDatabase SYSNAME = DB_NAME();
 
-IF (@CurrentDatabase NOT LIKE 'BMMS%')
+-- Step SX5 (T4/K5): the two test copies only, BMMS_Test (also the Azure copy, named BMMS_Test) and BMMS_Quality,
+-- where this test is documented to run (System Manual 10, step 70); was: any BMMS% name but BMMS
+IF (@CurrentDatabase NOT IN (N'BMMS_Test', N'BMMS_Quality'))
 BEGIN
-    RAISERROR('Current database is "%s". Select the test copy of the BMMS database and run again. Nothing was changed.', 16, 1, @CurrentDatabase);
-    SET NOEXEC ON;
-END
-ELSE IF (@CurrentDatabase = 'BMMS')
-BEGIN
-    RAISERROR('Current database is "%s". This test runs on the test copy only (for example BMMS_Test). Nothing was changed.', 16, 1, @CurrentDatabase);
+    RAISERROR('Current database is "%s". This test runs only on BMMS_Test or BMMS_Quality. Select one of them and run again. Nothing was changed.', 16, 1, @CurrentDatabase);
     SET NOEXEC ON;
 END
 ELSE IF NOT EXISTS (SELECT 1 FROM sys.extended_properties WHERE class = 0 AND name = N'BMMS-Step70')

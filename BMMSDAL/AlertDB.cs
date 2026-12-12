@@ -194,7 +194,7 @@ namespace BMMSDAL
         // the addresses of the users the MC / MU / CC / CU alert rows are written for (fn_FunctionalUsers: active, not
         // the system account, not the Admin role), without the acting user, blank addresses left out; as one
         // comma-separated list (empty when there is nobody). Reason 0 when allowed, otherwise 8 (acting user missing or
-        // inactive) or 4 (a role other than Admin and Controller), and then an empty list.
+        // inactive) or 4 (a role other than Controller; step 67), and then an empty list.
         public static string GetMeetingCommitteeMailId(int ActingUserId, out int Reason)
         {
             SqlParameter reason = new SqlParameter("@Reason", SqlDbType.Int);

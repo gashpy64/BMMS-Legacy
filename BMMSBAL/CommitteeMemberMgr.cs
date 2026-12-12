@@ -118,13 +118,6 @@ namespace BMMSBAL
         }
         #endregion
 
-        #region GetNextCommitteeMemberCode
-        public static string GetNextCommitteeMemberCode()
-        {
-            return CommitteeMemberDB.GetNextCommitteeMemberCode();
-        }
-        #endregion
-
         #region GetCommitteeMemberByCommitteeId
         public static DataTable GetCommitteeMemberByCommitteeId(int CommitteeId, int MeetingId)
         {

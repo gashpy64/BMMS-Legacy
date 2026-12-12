@@ -33,10 +33,6 @@ namespace BMMSDAL
                 result = cmd.ExecuteNonQuery();
 
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 cmd.Parameters.Clear();
@@ -74,10 +70,6 @@ namespace BMMSDAL
                 SqlDataAdapter da = new SqlDataAdapter(cmd);
 
                 da.Fill(dt);
-            }
-            catch (Exception ex)
-            {
-                throw ex;
             }
             finally
             {
@@ -150,10 +142,6 @@ namespace BMMSDAL
                 SqlDataAdapter da = new SqlDataAdapter(cmd);
 
                 da.Fill(dt);
-            }
-            catch (Exception ex)
-            {
-                throw ex;
             }
             finally
             {

@@ -62,7 +62,10 @@ namespace BMMS.Master
             {
                 MsgHide();
                 pnlViewMinute.Visible = false;
-                int _intCommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
+                // Step SX5 (C1): a committee value that is not a whole number is read as no committee chosen (0)
+                int _intCommitteeId;
+                if (!Common.TryParseId(ddlCommittee.SelectedValue, out _intCommitteeId))
+                    _intCommitteeId = 0;
                 DataTable dtMeeting = new DataTable();
                 dtMeeting = MeetingMgr.GetMeetingByCommitteeId(_intCommitteeId);
 
@@ -700,9 +703,18 @@ namespace BMMS.Master
         #region btnShortTextSave_Click
         protected void btnShortTextSave_Click(object sender, EventArgs e)
         {
+            // Step SX5 (C1): an item id that is not a whole number saves nothing
+            int postedAgendaId;
+            if (!Common.TryParseId(hdnAgendaId.Value.Trim(), out postedAgendaId))
+            {
+                MsgDisplay(Common.FormNotValidMessage);
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "scroll", "window.scrollTo(0,0);", true);
+                return;
+            }
+
             AgendaBAL myAgenda = new AgendaBAL();
 
-            myAgenda.AgendaId = Convert.ToInt16(hdnAgendaId.Value.Trim());
+            myAgenda.AgendaId = postedAgendaId;
             myAgenda.ShortText = txtShortText.Text.Trim();
             myAgenda.UpdatedBy = Common.SessionUserId(); // step SP1
 
@@ -736,7 +748,14 @@ namespace BMMS.Master
         {
             MsgHide();
             string strMsg = string.Empty;
-            int MeetingId = Convert.ToInt16(ddlMeeting.SelectedValue.ToString());
+            // Step SX5 (C1): a meeting value that is not a whole number gets the "nothing chosen" refusal; nothing is saved
+            int MeetingId;
+            if (!Common.TryParseId(ddlMeeting.SelectedValue, out MeetingId))
+            {
+                MsgDisplay("Please Select Meeting No");
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "scroll", "window.scrollTo(0,0);", true);
+                return;
+            }
 
             // Step SX3 (A17): the values on screen, read before anything else (the list may be read again below)
             System.Collections.Generic.Dictionary<int, TypedRow> typed = ReadTypedRows();

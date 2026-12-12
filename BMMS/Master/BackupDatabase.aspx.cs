@@ -63,8 +63,13 @@ namespace BMMS.Master
                 return;
             }
 
-            ltrlNote.Text = supported ? BackupNote : BackupNotAvailableNote;
-            btnBackupDatabase.Enabled = supported;
+            // Step SX5 (C7): a backup folder inside the web site's folder turns Backup off; owner G7: so does a backup
+            // folder that is not a full folder path (checked first)
+            bool folderNotFull = supported && Sql_Backup_Mgr.IsBackupFolderNotFullPath();
+            bool folderInSite = supported && !folderNotFull && Sql_Backup_Mgr.IsBackupFolderInsideSite();
+            ltrlNote.Text = !supported ? BackupNotAvailableNote : folderNotFull ? BackupFolderNotFullNote
+                : folderInSite ? BackupFolderInSiteNote : BackupNote;
+            btnBackupDatabase.Enabled = supported && !folderNotFull && !folderInSite;
         }
         #endregion
         
@@ -119,6 +124,23 @@ namespace BMMS.Master
                 {
                     ltrlNote.Text = BackupNotAvailableNote;
                     btnBackupDatabase.Enabled = false;
+                    return;
+                }
+
+                // Step SX5 (C7, owner G7): checked again before BACKUP (the setting may have changed since the page was
+                // shown); nothing is written
+                if (Sql_Backup_Mgr.IsBackupFolderNotFullPath())
+                {
+                    ltrlNote.Text = BackupFolderNotFullNote;
+                    btnBackupDatabase.Enabled = false;
+                    MsgDisplay(BackupFolderNotFullMessage);
+                    return;
+                }
+                if (Sql_Backup_Mgr.IsBackupFolderInsideSite())
+                {
+                    ltrlNote.Text = BackupFolderInSiteNote;
+                    btnBackupDatabase.Enabled = false;
+                    MsgDisplay(BackupFolderInSiteMessage);
                     return;
                 }
 
@@ -202,6 +224,17 @@ namespace BMMS.Master
             + "not on this web server. Your database administrator can copy them from there.";
         private const string BackupNotAvailableNote = "<b>Note :</b> Backup is not available on this database. "
             + "Ask your database administrator or hosting provider about backups.";
+        // Step SX5 (C7, owner K6): the backup folder is inside the web site's folder; no path shown (D6)
+        private const string BackupFolderInSiteNote = "<b>Note :</b> Backup is turned off: the backup folder set for BMMS is "
+            + "inside the web site's folder, where a backup file could be downloaded. Ask BMMS support to set a backup folder "
+            + "outside the web site.";
+        private const string BackupFolderInSiteMessage = "The database was not backed up: the backup folder set for BMMS is "
+            + "inside the web site's folder. Nothing was written. Ask BMMS support to set a backup folder outside the web site.";
+        // Step SX5 (owner G7): the backup folder is not a full folder path; no value shown (D6)
+        private const string BackupFolderNotFullNote = "<b>Note :</b> Backup is turned off: the backup folder set for BMMS is "
+            + "not a full folder path. Ask BMMS support to set a full folder path outside the web site.";
+        private const string BackupFolderNotFullMessage = "The database was not backed up: the backup folder set for BMMS is "
+            + "not a full folder path. Nothing was written. Ask BMMS support to set a full folder path outside the web site.";
 
         private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {

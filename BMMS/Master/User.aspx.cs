@@ -475,10 +475,10 @@ namespace BMMS.Master
                     // Step SP1: the ids checked in PageValidation (was Convert.ToInt16)
                     myUser.UserId = postedUserId;
                     myUser.UserName = txtUserName.Text.Trim();
-                    myUser.DepartmentId = Convert.ToInt16(ddlDepartment.SelectedValue);
-                    myUser.DesignationId = Convert.ToInt16(ddlDesignation.SelectedValue);
+                    myUser.DepartmentId = postedDepartmentId;   // step SX5 (C1): checked in PageValidation
+                    myUser.DesignationId = postedDesignationId;
                     myUser.ManagerId = postedManagerId;
-                    myUser.RoleId = Convert.ToInt16(ddlRole.SelectedValue);
+                    myUser.RoleId = postedRoleId;
                     myUser.EmailId = txtEmailId.Text.Trim();
                     myUser.LoginName = txtLoginName.Text.Trim();
 
@@ -523,6 +523,7 @@ namespace BMMS.Master
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -549,14 +550,20 @@ namespace BMMS.Master
         // Step SP1: the posted user id and Reporting Person, parsed once in PageValidation
         private int postedUserId;
         private int postedManagerId;
-        private const string FormNotValidMessage = "The form was not valid. Reload the page and try again.";
+        // Step SX5 (C1): the department, designation and role, parsed there too; the message is Common.FormNotValidMessage
+        private int postedDepartmentId;
+        private int postedDesignationId;
+        private int postedRoleId;
 
         private bool PageValidation()
         {
             // Step SP1: a posted id that is not a whole number stops the save (was Convert.ToInt16 in btnSave_Click)
-            if (!Common.TryParseId(hdnUserId.Value, out postedUserId) || !Common.TryParseId(ddlManager.SelectedValue, out postedManagerId))
+            if (!Common.TryParseId(hdnUserId.Value, out postedUserId) || !Common.TryParseId(ddlManager.SelectedValue, out postedManagerId)
+                || !Common.TryParseId(ddlDepartment.SelectedValue, out postedDepartmentId)
+                || !Common.TryParseId(ddlDesignation.SelectedValue, out postedDesignationId)
+                || !Common.TryParseId(ddlRole.SelectedValue, out postedRoleId))
             {
-                MsgDisplay(FormNotValidMessage);
+                MsgDisplay(Common.FormNotValidMessage);
                 return false;
             }
 

@@ -1,0 +1,19 @@
+{
+  "comment": "Step SX5 (T8; database step 59, rules R1 and R2): a Manager's new item alerts the other Managers of its department ('AMN'), not the creator. The rules are in README.md. The owner, or Claude on the owner's instruction, changes this file; never the tester.",
+  "creator": "manager2",
+  "otherManager": "manager4",
+  "controller": "controller",
+  "committee": "QA Test Committee",
+  "meeting": "00001",
+  "departmentOptions": ["HRD (home)", "Secretarial"],
+  "department": "HRD (home)",
+  "subjectType": "Information",
+  "subject": "QA SX5 manager new item",
+  "savedMessage": "The agenda item was saved, but the mail could not be sent. The error is in the error log.",
+  "item": "QA1-00001-007",
+  "listRow": "QA1-00001-007 | HRD | QA Manager Two | QA SX5 manager new item | Manager Approved",
+  "alert": "Agenda (QA1-00001-007)",
+  "alertMeta": "New item by another Manager | QA Test Committee | HRD | by QA Manager Two",
+  "removeButton": "Remove from my list",
+  "deletedMessage": "Record Deleted Successfully"
+}

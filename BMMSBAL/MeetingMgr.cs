@@ -741,7 +741,7 @@ namespace BMMSBAL
         #endregion
 
         #region UpdateMeetingChairman
-        // Step SP3b2: ActingUserId, the session user (an active Admin or Controller only; Reason 8 or 38 otherwise)
+        // Step SP3b2: ActingUserId, the session user (an active Controller only since step 67; Reason 8 or 38 otherwise)
         public static MeetingChangeResult UpdateMeetingChairman(int MeetingId, int CommitteeId, int ChairmanNameId, int ActingUserId)
         {
             return MeetingChangeResult.FromTable(MeetingDB.UpdateMeetingChairman(MeetingId, CommitteeId, ChairmanNameId, ActingUserId));
@@ -792,7 +792,7 @@ namespace BMMSBAL
 
         #region DeleteMeetingByMeetingId
         // Step D1: Result, Reason (4 not found, 20 date passed, 21 in use) and ReasonDetail. Step SP3b2: ActingUserId, the
-        // session user (an active Admin or Controller only; Reason 8 or 38 otherwise); the date is the business date
+        // session user (an active Controller only since step 67; Reason 8 or 38 otherwise); the date is the business date
         public static MeetingChangeResult DeleteMeetingByMeetingId(int MeetingId, int ActingUserId)
         {
             return MeetingChangeResult.FromTable(MeetingDB.DeleteMeetingByMeetingId(MeetingId, ActingUserId));

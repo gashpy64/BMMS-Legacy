@@ -101,7 +101,7 @@ namespace BMMSDAL
     {
         #region UpdateAttendance
         // Step SP3b2: the whole row (Result, Reason, ReasonDetail; BMMS-Fix-ActingUser-Step65.sql). Reason 8 or 38: the
-        // acting user (@UpdatedBy, the session user) is not an active Admin or Controller; Reason 0 with Result 0: the
+        // acting user (@UpdatedBy, the session user) is not an active Controller (step 67); Reason 0 with Result 0: the
         // earlier refusals (meeting not yet held, minutes finalized, agenda not finalized, not on the committee)
         public static DataTable UpdateAttendance(AttendanceDAL AttendanceDAL)
         {
@@ -133,7 +133,7 @@ namespace BMMSDAL
             DataTable dtResult = new DataTable();
             dtResult = CommonDB.GetDataTable("spr_CheckMeetingHeldByMeetingId", parameter);
 
-            return Convert.ToInt16(dtResult.Rows[0]["Result"].ToString()) == 1;
+            return Convert.ToInt32(dtResult.Rows[0]["Result"].ToString()) == 1;
         }
         #endregion
 

@@ -63,7 +63,8 @@
        the one default row, and with a wrong database name is refused
        (Reason 3) and changes nothing; spr_UpdateSMTPMaster on an empty table
        inserts the row and a second save updates it (each rolled back)
-     * last: SMTP_Master rows and values are as before the test
+     * last: SMTP_Master rows and values are as before the test (since step
+       SX5 with EnableSsl)
    The mail settings of the test copy are only compared, never shown.
    Since step 66 the committee save and spr_UpdateSMTPMaster check the acting
    user and return Result, Reason, ReasonDetail (kept out of the grid): the
@@ -80,9 +81,10 @@ SET NOCOUNT ON;
 
 DECLARE @CurrentDatabase SYSNAME = DB_NAME();
 
-IF (@CurrentDatabase = 'BMMS' OR @CurrentDatabase NOT LIKE 'BMMS%')
+-- Step SX5 (T4): this test runs on BMMS_Test only (exact name; was: any BMMS% name)
+IF (@CurrentDatabase <> N'BMMS_Test')
 BEGIN
-    RAISERROR('Current database is "%s". This test runs spr_sys_ResetDatabase and is only allowed in a test copy whose name starts with "BMMS" but is not "BMMS" (for example BMMS_bak1). Nothing was changed.', 16, 1, @CurrentDatabase);
+    RAISERROR('Current database is "%s". This test runs only on BMMS_Test. Select BMMS_Test and run again. Nothing was changed.', 16, 1, @CurrentDatabase);
     SET NOEXEC ON;
 END
 ELSE IF NOT EXISTS (SELECT 1 FROM sys.parameters WHERE object_id = OBJECT_ID('dbo.spr_sys_ResetDatabase') AND name = '@ConfirmDatabaseName')
@@ -235,7 +237,8 @@ GO
 -------------------------------------------------------------------------------
 CREATE PROCEDURE #ZZ_Step30_Smtp
     @Rows INT OUTPUT,
-    @Snapshot VARCHAR(MAX) OUTPUT
+    @Snapshot VARCHAR(MAX) OUTPUT,
+    @IncludeSsl BIT = 0   -- Step SX5 (T5): 1 for the before / after comparisons only; the value checks keep 0
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -253,6 +256,19 @@ BEGIN
               FROM dbo.SMTP_Master) r
         ORDER BY r.Line
         FOR XML PATH(''), TYPE).value('.', 'VARCHAR(MAX)'), 1, 1, ''), '');
+
+    -- Step SX5 (T5): SMTP_Master.EnableSsl (step 64) in the before / after snapshots too (@IncludeSsl = 1), read only
+    -- when the column exists (dynamic SQL, so the script still runs before step 64); the values in the order of the lines
+    IF (@IncludeSsl = 1 AND COL_LENGTH('dbo.SMTP_Master', 'EnableSsl') IS NOT NULL)
+    BEGIN
+        DECLARE @Ssl VARCHAR(MAX);
+        EXEC sp_executesql N'SELECT @SslOut = ISNULL(STUFF((
+            SELECT ''#'' + ISNULL(CAST(EnableSsl AS VARCHAR(1)), ''(null)'')
+            FROM dbo.SMTP_Master
+            ORDER BY ISNULL(RTRIM(CAST(SMTPServer AS VARCHAR(MAX))), ''(null)''), ISNULL(RTRIM(CAST(SMTPServerPort AS VARCHAR(MAX))), ''(null)''), ISNULL(RTRIM(CAST(UserName AS VARCHAR(MAX))), ''(null)''), ISNULL(RTRIM(CAST([Password] AS VARCHAR(MAX))), ''(null)''), ISNULL(RTRIM(CAST(FromMailId AS VARCHAR(MAX))), ''(null)''), ISNULL(RTRIM(CAST(Bcc AS VARCHAR(MAX))), ''(null)''), EnableSsl
+            FOR XML PATH(''''), TYPE).value(''.'', ''VARCHAR(MAX)''), 1, 1, ''''), '''')', N'@SslOut VARCHAR(MAX) OUTPUT', @SslOut = @Ssl OUTPUT;
+        SET @Snapshot = @Snapshot + '|EnableSsl:' + @Ssl;
+    END
 END
 GO
 
@@ -260,7 +276,7 @@ GO
 DECLARE @SmtpRows INT;
 DECLARE @SmtpSnapshot VARCHAR(MAX);
 
-EXEC #ZZ_Step30_Smtp @Rows = @SmtpRows OUTPUT, @Snapshot = @SmtpSnapshot OUTPUT;
+EXEC #ZZ_Step30_Smtp @Rows = @SmtpRows OUTPUT, @Snapshot = @SmtpSnapshot OUTPUT, @IncludeSsl = 1;
 INSERT INTO #Smtp (RowsBefore, SnapshotBefore) VALUES (@SmtpRows, @SmtpSnapshot);
 GO
 
@@ -687,7 +703,7 @@ INSERT INTO @T SELECT 'Forced failure: the test trigger is gone [step 29]', '0',
 IF (@Step30 = 1)
 BEGIN
     -- The reset writes the default before the seeds, so the failing Committee insert comes after it
-    EXEC #ZZ_Step30_Smtp @Rows = @SmtpRows OUTPUT, @Snapshot = @SmtpSnap OUTPUT;
+    EXEC #ZZ_Step30_Smtp @Rows = @SmtpRows OUTPUT, @Snapshot = @SmtpSnap OUTPUT, @IncludeSsl = 1;
     INSERT INTO @T SELECT 'Forced failure: SMTP_Master rows and values as before the test [step 30]', 'same',
            CASE WHEN @SmtpSnap COLLATE Latin1_General_BIN2 = @SmtpBefore COLLATE Latin1_General_BIN2 THEN 'same' ELSE 'changed' END;
 
@@ -810,9 +826,9 @@ DECLARE @SmtpSnapshot VARCHAR(MAX);
 
 IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_sys_ResetDatabase')), '') LIKE '%SmtpDefault-Step30%')
 BEGIN
-    EXEC #ZZ_Step30_Smtp @Rows = @SmtpRows OUTPUT, @Snapshot = @SmtpSnapshot OUTPUT;
+    EXEC #ZZ_Step30_Smtp @Rows = @SmtpRows OUTPUT, @Snapshot = @SmtpSnapshot OUTPUT, @IncludeSsl = 1;
     INSERT INTO #T
-    SELECT 'Test copy restored: SMTP_Master rows and values unchanged [step 30]', 'same',
+    SELECT 'Test copy restored: SMTP_Master rows and values unchanged (with EnableSsl since step SX5) [step 30]', 'same',
            CASE WHEN @SmtpRows = s.RowsBefore
                  AND @SmtpSnapshot COLLATE Latin1_General_BIN2 = s.SnapshotBefore COLLATE Latin1_General_BIN2 THEN 'same' ELSE 'changed' END
     FROM #Smtp s;

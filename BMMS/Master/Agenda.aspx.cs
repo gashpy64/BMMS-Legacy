@@ -314,8 +314,9 @@ namespace BMMS.Master
         private void LoadAgenda()
         {
             int MeetingId = 0;
-            if (ddlMeeting.Items.Count > 0)
-                MeetingId = Convert.ToInt16(ddlMeeting.SelectedValue);
+            // Step SX5 (C1): a meeting value that is not a whole number is read as no meeting chosen
+            if (ddlMeeting.Items.Count > 0 && !Common.TryParseId(ddlMeeting.SelectedValue, out MeetingId))
+                MeetingId = 0;
 
             int UserId = int.Parse(Session["UserId"].ToString());
 
@@ -787,6 +788,16 @@ namespace BMMS.Master
 
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted ids read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnAgendaId.Value, out int postedAgendaId)
+                    || !Common.TryParseId(hdnCommitteeId.Value, out int postedCommitteeId)
+                    || !Common.TryParseId(ddlMeeting.SelectedValue, out int postedMeetingId)
+                    || !Common.TryParseId(ddlSubjectType.SelectedValue, out int postedSubjectTypeId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 AgendaMgr myAgendaMgr = new AgendaMgr();
                 AgendaBAL myAgenda = new AgendaBAL();
                 string sMsg = string.Empty;
@@ -804,7 +815,7 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myAgenda.Code = "Update";
 
-                    myAgenda.AgendaId = Convert.ToInt16(hdnAgendaId.Value);
+                    myAgenda.AgendaId = postedAgendaId;
                     myAgenda.AgendaNo = txtAgendaNo.Text.Trim();
 
                     myAgenda.SubjectNo = txtSubjectNo.Text.Trim();
@@ -831,8 +842,8 @@ namespace BMMS.Master
                         }
                     }
 
-                    myAgenda.CommitteeId = Convert.ToInt16(hdnCommitteeId.Value);
-                    myAgenda.MeetingId = Convert.ToInt16(ddlMeeting.SelectedValue.ToString());
+                    myAgenda.CommitteeId = postedCommitteeId;
+                    myAgenda.MeetingId = postedMeetingId;
 
                     // Step C2: the Controller chooses the department. For every other role a new item (Save) takes the
                     // department of the user master, read now (as the Edit check does), never the posted hidden field
@@ -879,7 +890,7 @@ namespace BMMS.Master
                             myAgenda.DepartmentId = postedDepartmentValid ? postedDepartmentId : 0;
                     }
 
-                    myAgenda.SubjectTypeId = Convert.ToInt16(ddlSubjectType.SelectedValue);
+                    myAgenda.SubjectTypeId = postedSubjectTypeId;
                     myAgenda.ShortText = txtShortText.Text.Trim();
 
                     myAgenda.AgendaType = rdoAgendaType.SelectedValue.ToString();
@@ -1014,6 +1025,7 @@ namespace BMMS.Master
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {

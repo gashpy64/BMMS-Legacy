@@ -752,7 +752,7 @@ namespace BMMS.Report
 
                         string para = "Minutes of the  " + BMMSBAL.Utilities.ConvertOrdinalValue(int.Parse(dtMeeting.Rows[0]["MeetingNo"].ToString())) + " meeting of the " + HttpUtility.HtmlEncode(dtMeeting.Rows[0]["CommitteeName"].ToString());
 
-                        para += " held on " + Convert.ToDateTime(dtMeeting.Rows[0]["MeetingDate"].ToString()).ToString("dddd") + " the " + BMMSBAL.Utilities.ConvertOrdinalValue(Convert.ToInt16(Convert.ToDateTime(dtMeeting.Rows[0]["MeetingDate"].ToString()).ToString("dd"))) + " " + Convert.ToDateTime(dtMeeting.Rows[0]["MeetingDate"].ToString()).ToString("MMMM yyyy") +
+                        para += " held on " + Convert.ToDateTime(dtMeeting.Rows[0]["MeetingDate"].ToString()).ToString("dddd") + " the " + BMMSBAL.Utilities.ConvertOrdinalValue(Convert.ToInt32(Convert.ToDateTime(dtMeeting.Rows[0]["MeetingDate"].ToString()).ToString("dd"))) + " " + Convert.ToDateTime(dtMeeting.Rows[0]["MeetingDate"].ToString()).ToString("MMMM yyyy") +
                                     " at " + HttpUtility.HtmlEncode(dtMeeting.Rows[0]["MeetingTime"].ToString()) + "Hrs. at " + HttpUtility.HtmlEncode(dtMeeting.Rows[0]["Place"].ToString()) + ".</b>";
 
                         htmlTxt += "<div style='float:left; width:100%; text-align:justify; font-size:12pt;font-weight: bold; padding-top: 5px; padding-bottom: 5px;'>" + para + "</div>";
@@ -1018,9 +1018,9 @@ namespace BMMS.Report
                 }
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
             finally
             {
@@ -1168,9 +1168,9 @@ namespace BMMS.Report
                     htmlTxt += "</div>";
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
             finally
             {
@@ -1326,9 +1326,9 @@ namespace BMMS.Report
                 pdfDocument.NewPage();
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
             finally
             {
@@ -1454,9 +1454,9 @@ namespace BMMS.Report
                 }
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
             finally
             {
@@ -1511,8 +1511,6 @@ namespace BMMS.Report
 
             try
             {
-                int CommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
-
                 string htmlTxt = string.Empty;
 
                 PdfWriter writer = PdfWriter.GetInstance(pdfDocument, pdfStream);
@@ -1656,9 +1654,9 @@ namespace BMMS.Report
 
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
             finally
             {

@@ -166,6 +166,14 @@ namespace BMMS.Master
         {
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and status read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnSubjectTypeId.Value, out int postedId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 SubjectTypeMgr mySubjectTypeMgr = new SubjectTypeMgr();
                 SubjectTypeBAL mySubjectType = new SubjectTypeBAL();
                 string sMsg = string.Empty;
@@ -178,14 +186,14 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         mySubjectType.Code = "Update";
 
-                    mySubjectType.SubjectTypeId = Convert.ToInt16(hdnSubjectTypeId.Value);
+                    mySubjectType.SubjectTypeId = postedId;
                     mySubjectType.SubjectTypeCode = txtSubjectTypeCode.Text.Trim();
                     mySubjectType.SubjectTypeName = txtSubjectTypeName.Text.Trim();
                     // Step SF3: PageValidation has refused an empty or wrong Display Order; no 0 for an empty box
                     int orderNo;
                     Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
                     mySubjectType.OrderNo = orderNo;
-                    mySubjectType.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    mySubjectType.StatusId = postedStatusId;
                     mySubjectType.CreatedOn = System.DateTime.Now;
                     mySubjectType.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     mySubjectType.UpdatedOn = System.DateTime.Now;
@@ -205,6 +213,7 @@ namespace BMMS.Master
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {

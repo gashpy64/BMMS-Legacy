@@ -84,9 +84,9 @@ namespace BMMSBAL
                 loCryptoClass.IV = lbtVector;
                 return Encoding.ASCII.GetString(loCryptoClass.CreateDecryptor().TransformFinalBlock(buffer, 0, buffer.Length));
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
             finally
             {
@@ -596,41 +596,6 @@ namespace BMMSBAL
         }
         #endregion
 
-        #region MondifyAppSettings
-        public static string MondifyAppSettings(string KeyName, string NewValue)
-        {
-            try
-            {
-                string xmlFileWithPath = HttpContext.Current.Server.MapPath("~/XML") + @"\AppSettings.xml";
-
-                XmlDocument xmlDoc = new XmlDocument();
-
-                xmlDoc.Load(xmlFileWithPath);
-
-                XmlNode appSettingsNode = xmlDoc.SelectSingleNode("appSettings");
-
-                foreach (XmlNode childNode in appSettingsNode)
-                {
-                    if (childNode.Attributes["key"] != null)
-                    {
-                        if (childNode.Attributes["key"].Value == KeyName)
-                            childNode.Attributes["value"].Value = NewValue;
-                    }
-                }
-
-                xmlDoc.Save(xmlFileWithPath);
-
-                return ("Success");
-            }
-            catch (Exception ex)
-            {
-                return "Error : " + ex.ToString();
-            }
-
-        }
-
-        #endregion
-
         #region HashPassword / VerifyPassword
         // PBKDF2 (RFC 2898), 100,000 iterations, 16-byte random salt per password.
         // Stored format: "100000.<base64 salt>.<base64 hash>" — self-describing,
@@ -831,6 +796,9 @@ namespace BMMSBAL
         }
 
         // Step SP1: a posted id (a list value, a hidden field) parsed as a whole number from 0 up; false otherwise.
+        // Step SX5 (C1): the refusal when a posted id (a hidden field) is not a whole number; the page saves nothing.
+        public const string FormNotValidMessage = "The form was not valid. Reload the page and try again.";
+
         public static bool TryParseId(string Value, out int Id)
         {
             return int.TryParse(Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out Id);

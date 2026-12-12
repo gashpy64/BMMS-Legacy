@@ -175,7 +175,7 @@ namespace BMMSDAL
             memberTypeDAL.MemberTypeId = Convert.ToInt32(dt.Rows[0]["MemberTypeId"].ToString());
             memberTypeDAL.MemberTypeCode = dt.Rows[0]["MemberTypeCode"].ToString();
             memberTypeDAL.MemberTypeName = dt.Rows[0]["MemberTypeName"].ToString();
-            memberTypeDAL.StatusId = Convert.ToInt16(dt.Rows[0]["StatusId"].ToString());
+            memberTypeDAL.StatusId = Convert.ToInt32(dt.Rows[0]["StatusId"].ToString());
             memberTypeDAL.MemberScope = dt.Rows[0]["MemberScope"].ToString();
             memberTypeDAL.DisplayOrder = Convert.ToInt32(dt.Rows[0]["DisplayOrder"].ToString());
             memberTypeDAL.IsReserved = Convert.ToInt32(dt.Rows[0]["IsReserved"].ToString());

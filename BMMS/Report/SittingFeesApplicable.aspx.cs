@@ -50,7 +50,10 @@ namespace BMMS.Report
             {
                 MsgHide();
                 grvSittingFeesApplicable.Visible = false;
-                int _intCommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
+                // Step SX5 (C1): a committee value that is not a whole number is read as no committee chosen (0)
+                int _intCommitteeId;
+                if (!Common.TryParseId(ddlCommittee.SelectedValue, out _intCommitteeId))
+                    _intCommitteeId = 0;
 
                 DataTable dtMeeting = new DataTable();
                 dtMeeting = MeetingMgr.GetMeetingByCommitteeId(_intCommitteeId);
@@ -135,8 +138,20 @@ namespace BMMS.Report
             if (!CheckValidation())
                 return;
 
-            int MeetingId = Convert.ToInt16(ddlMeeting.SelectedValue);
-            int CommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
+            // Step SX5 (C1): a value that is not a whole number gets the "nothing chosen" refusal; nothing is read
+            int MeetingId, CommitteeId;
+            if (!Common.TryParseId(ddlCommittee.SelectedValue, out CommitteeId))
+            {
+                MsgDisplay("Select committee name.");
+                ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
+                return;
+            }
+            if (!Common.TryParseId(ddlMeeting.SelectedValue, out MeetingId))
+            {
+                MsgDisplay("Select meeting no.");
+                ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
+                return;
+            }
 
             if (MeetingId != 0 && CommitteeId != 0)
             {

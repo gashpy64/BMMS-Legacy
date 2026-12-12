@@ -187,13 +187,6 @@ namespace BMMSDAL
     public class AgendaDB
     {
 
-        #region GetAgenda
-        public static DataTable GetAgenda()
-        {
-            return CommonDB.GetDataTable("spr_GetAgenda", null); ;
-        }
-        #endregion
-
         #region GetAgendaByMeetingId
         public static DataTable GetAgendaByMeetingId(int MeetingId)
         {

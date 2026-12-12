@@ -182,6 +182,14 @@ namespace BMMS.Master
 
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and status read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnCommitteeId.Value, out int postedCommitteeId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 CommitteeMgr myCommitteeMgr = new CommitteeMgr();
                 CommitteeBAL myCommittee = new CommitteeBAL();
                 string sMsg = string.Empty;
@@ -194,7 +202,7 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myCommittee.Code = "Update";
 
-                    myCommittee.CommitteeId = Convert.ToInt16(hdnCommitteeId.Value);
+                    myCommittee.CommitteeId = postedCommitteeId;
                     myCommittee.CommitteeCode = txtCommitteeCode.Text.Trim();
                     myCommittee.CommitteeName = txtCommitteeName.Text.Trim();
                     if (chkBoard.Checked)
@@ -209,7 +217,7 @@ namespace BMMS.Master
                         myCommittee.CessationDate = Convert.ToDateTime(txtCessationDate.Text.Trim()).ToString("dd-MMM-yyyy");
                     else
                         myCommittee.CessationDate = "";
-                    myCommittee.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    myCommittee.StatusId = postedStatusId;
                     myCommittee.CreatedOn = System.DateTime.Now;
                     myCommittee.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myCommittee.UpdatedOn = System.DateTime.Now;
@@ -244,6 +252,7 @@ namespace BMMS.Master
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {

@@ -71,7 +71,10 @@ async function readUsers(page) {
       if (!login) return;
       out[txt(login)] = {
         role: txt(tr.querySelector('[id*="lblRoleName"]')),
-        departments: txt(tr.querySelector('[id*="lblDepartmentName"]')),
+        // Step SX5 (G2): since SX1 (M17) User Master shows one department per line; the list is kept one per line
+        // (line breaks and commas both separate), so the count below sees each department
+        departments: (() => { const el = tr.querySelector('[id*="lblDepartmentName"]');
+          return (el ? el.textContent : '').split(/[\r\n,]+/).map((d) => d.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n'); })(),
         active: !/wb-row-inactive/.test(tr.className),
       };
     });
@@ -148,7 +151,7 @@ async function setStatus(page, login) {
 }
 
 const ok = (u, want) => !!u && u.role === want.role && u.active === want.active
-  && want.departments.every((d) => u.departments.indexOf(d) >= 0) && (want.only === undefined || u.departments.split(',').length === want.only);
+  && want.departments.every((d) => u.departments.indexOf(d) >= 0) && (want.only === undefined || u.departments.split(/[\n,]/).filter(Boolean).length === want.only);   // Step SX5 (G2)
 
 module.exports = {
   title: 'Session check: a change of role, departments or status ends the session at the next click',

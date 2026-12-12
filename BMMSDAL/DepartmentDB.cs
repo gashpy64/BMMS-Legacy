@@ -171,11 +171,11 @@ namespace BMMSDAL
             dt = CommonDB.GetDataTable("spr_GetDepartmentByDeptId", parameter);
 
             DepartmentDAL deptDAL = new DepartmentDAL();
-            deptDAL.DepartmentId = Convert.ToInt16(dt.Rows[0]["DepartmentId"].ToString());
+            deptDAL.DepartmentId = Convert.ToInt32(dt.Rows[0]["DepartmentId"].ToString());
             deptDAL.DepartmentCode = dt.Rows[0]["DepartmentCode"].ToString();
             deptDAL.DepartmentName = dt.Rows[0]["DepartmentName"].ToString();
-            deptDAL.OrderNo = Convert.ToInt16(dt.Rows[0]["OrderNo"].ToString());
-            deptDAL.StatusId = Convert.ToInt16(dt.Rows[0]["StatusId"].ToString());
+            deptDAL.OrderNo = Convert.ToInt32(dt.Rows[0]["OrderNo"].ToString());
+            deptDAL.StatusId = Convert.ToInt32(dt.Rows[0]["StatusId"].ToString());
 
             return deptDAL;
         }

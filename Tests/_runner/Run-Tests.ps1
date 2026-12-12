@@ -22,7 +22,8 @@
        that every step of the repository's Check script is installed and the fixture is intact.
     5. Starts the site copy on http://localhost:18573 (IIS Express).
     6. Signs in as the fixture's Admin and reads "Database: BMMS_Quality" in the footer.
-    7. Runs the self-test, then the packs named (-CheckOnly: stops after step 6).
+    7. Runs the self-test, then the packs named (-CheckOnly: stops after step 6), always in the fixed
+       order of $QaPackOrder below, whatever order -Pack gives (step SX5, owner P1).
     8. Stops the site copy (unless -LeaveSiteRunning was given), collects the new log lines,
        writes the results:
        Tests\_results\<date_time>\results.md (for reading) and results.json.
@@ -168,6 +169,16 @@ try {
             if ($p -ne 'selftest' -and $packs -notcontains $p) { $packs += $p }
         }
     } elseif (-not $CheckOnly) { Stop-Qa 'Give -Pack <name> (several: a,b) or -CheckOnly.' }
+    # Step SX5 (T7, owner P1): the packs run in one fixed order, whatever order -Pack gives; a pack whose needs are
+    # not in the run is refused before anything is restored or tested ("Run the <pack> pack first."). The guard
+    # proves itself on a planted need first; a guard that does not refuse it refuses the run.
+    $guardProof = Test-QaPackNeeds -Asked @('followup-reports') -Needs @{ 'followup-reports' = @('followup') }
+    $guardPass = Test-QaPackNeeds -Asked @('followup', 'followup-reports') -Needs @{ 'followup-reports' = @('followup') }
+    if ($guardProof -ne 'Run the followup pack first.' -or $guardPass) { Stop-Qa "The runner's pack-order guard failed its own check (planted need of followup-reports on followup). No test was run." }
+    $run['orderGuard'] = 'the guard refused a planted need (followup-reports without followup: "Run the followup pack first.") and accepted it with followup in the run'
+    $packs = @(Get-QaPackOrder -Asked $packs)
+    $needMessage = Test-QaPackNeeds -Asked $packs -Needs $QaPackNeeds
+    if ($needMessage) { Stop-Qa $needMessage }
     $run.packsAsked = @($packs)
     $matrix = $packs -contains 'access-matrix'
     if ($ProofFullMatrix -and -not $matrix) { Stop-Qa '-ProofFullMatrix needs -Pack access-matrix.' }
@@ -319,8 +330,16 @@ try {
     # with the refused connection to 127.0.0.1:25, written in the declared window. Every other new line still fails.
     $acceptedError = @(); $declared = @(Prop $c 'expectedErrorEntries' | Where-Object { $_ })
     $run['acceptedErrorEntries'] = 0; $run['declaredErrorEntries'] = $declared.Count; $run['dateNotParsed'] = 0
-    if ($declared.Count -eq 1 -and "$($declared[0].pack)" -eq 'sign-in' -and "$($declared[0].kind)" -eq 'mail-refused-127.0.0.1:25' -and $errorNew.Count -gt 0) {
-        $d0 = $declared[0]
+    # Step SX5 (T8; owner's word needed, see the SX5 report): the manager-new-item pack may declare one such entry too
+    # (the "has been Created" mail of its Manager's new item). At most one declaration per pack, from these two packs
+    # only; each declaration accepts at most one matching entry in its own window.
+    $declarers = @('sign-in', 'manager-new-item')
+    $declOk = ($declared.Count -ge 1) -and
+              (@($declared | Where-Object { $declarers -notcontains "$($_.pack)" -or "$($_.kind)" -ne 'mail-refused-127.0.0.1:25' }).Count -eq 0) -and
+              (@($declared | Group-Object -Property pack | Where-Object { $_.Count -gt 1 }).Count -eq 0)
+    if ($declOk -and $errorNew.Count -gt 0) {
+      foreach ($d0 in $declared) {
+        if ($errorNew.Count -eq 0) { break }
         $fromMs = [long]([Math]::Floor([double]$d0.fromMs / 1000) * 1000); $toMs = [long]$d0.toMs + 1000
         # The entries: the product writes each one between two lines of dashes (Utilities.WriteErrorLog). An entry runs
         # from the dash line before its "Date & Time" line to the first dash line after it (before the next entry).
@@ -354,11 +373,12 @@ try {
                            ($text -match 'actively refused it 127\.0\.0\.1:25')
             if ($isMailEntry -and -not $dt) { $run['dateNotParsed'] = 1 }
             $ok = $isMailEntry -and ($ms -ge $fromMs -and $ms -le $toMs)
-            if ($ok) { $match = $k; $acceptedError = $lines; $run['acceptedErrorEntries'] = 1
+            if ($ok) { $match = $k; $acceptedError += $lines; $run['acceptedErrorEntries'] += 1
                        $keep = [System.Collections.Generic.List[string]]::new()
                        for ($x = 0; $x -lt $errorNew.Count; $x++) { if ($x -lt $a -or $x -gt $b) { $keep.Add($errorNew[$x]) } }
                        $errorNew = @($keep) }
         }
+      }
         if ($acceptedError.Count -gt 0) {
             $acceptedError | Set-Content -LiteralPath (Join-Path $dir 'error-log-accepted.txt')
             if ($errorNew.Count -gt 0) { $errorNew | Set-Content -LiteralPath (Join-Path $dir 'error-log-new.txt') } else { Remove-Item -LiteralPath (Join-Path $dir 'error-log-new.txt') -ErrorAction SilentlyContinue }
@@ -522,6 +542,7 @@ try {
     if ($run.Contains('memoryStart')) {
         $md.Add("- Memory at the start: $(Format-QaMemory $run.memoryStart)" + $(if ($run.memoryStart -and $run.memoryStart.Low) { " (**warning**: below $QaMemoryWarnMB MB)" } else { '' }) + $(if ($run.Contains('memoryEnd')) { "; at the end: $(Format-QaMemory $run.memoryEnd)" } else { '' }) + '.')
     }
+    if ($run['orderGuard']) { $md.Add("- Pack order (step SX5): the fixed order of the runner; $($run.orderGuard).") }
     if (@($run.packs).Count -gt 0) { $md.Add('- Packs: ' + ((@($run.packs) | ForEach-Object { "$($_.name) ($($_.checks) checks, $($_.seconds) s)" }) -join '; ') + '.') }
     $mainOpened = @($checks | Where-Object { $_.PSObject.Properties['grid'] -and $_.seen -ne 'not-opened' }).Count
     $proofOpened = @($proofChecks | Where-Object { $_.PSObject.Properties['grid'] -and $_.seen -ne 'not-opened' }).Count
@@ -623,7 +644,7 @@ try {
     $md.Add('A refusal ("Access denied") writes a DENIED line to the page access log, so new DENIED lines are normal for checks that expect a refusal. The self-test adds two for Master/User.aspx (its control and its planted check); the access matrix adds one for every "Access denied" cell, the standing proof''s cells first.'); $md.Add('')
     $md.Add("- Page access log (``Tests\_site\App_Data\PageAccessLog-yyyy-MM.txt``): $($accessNew.Count) new line(s)" + $(if ($accessNew.Count -gt 0) { ', all in `page-access-log-new.txt`:' } else { '.' }))
     if ($accessNew.Count -gt 0) { $md.Add(''); $md.Add('```'); foreach ($l in ($accessNew | Select-Object -First 40)) { $md.Add($l) }; if ($accessNew.Count -gt 40) { $md.Add("... and $($accessNew.Count - 40) more") }; $md.Add('```') }
-    if ($run['declaredErrorEntries'] -gt 0) { $md.Add("- Error-log entry declared by the sign-in pack (its Reset Password mail; the site copy has no mail server): " + $(if ($run['acceptedErrorEntries'] -eq 1) { 'one entry of Mail_Mgr / SendWebEmail with the refused connection to 127.0.0.1:25 was accepted (in `error-log-accepted.txt`); it is not counted below.' } elseif ($run['dateNotParsed'] -eq 1) { 'a Mail_Mgr / SendWebEmail entry with the refused connection to 127.0.0.1:25 was found, but its date not parsed (this machine writes the date in a form the runner does not know), so it was not accepted; any new lines in error-log-new.txt count as failures.' } else { 'no matching entry was found, none accepted; any new lines in error-log-new.txt count as failures.' })) }
+    if ($run['declaredErrorEntries'] -gt 0) { $md.Add("- Error-log entries declared by the packs (" + ((@($declared | ForEach-Object { "$($_.pack)" }) | Sort-Object -Unique) -join ', ') + "; sign-in: its Reset Password mail, manager-new-item: the mail of its new item; the site copy has no mail server): $($run['declaredErrorEntries']) declared; " + $(if ($run['acceptedErrorEntries'] -eq $run['declaredErrorEntries']) { "$($run['acceptedErrorEntries']) entry(ies) of Mail_Mgr / SendWebEmail with the refused connection to 127.0.0.1:25 accepted, one per declaration (in ``error-log-accepted.txt``); they are not counted below." } elseif ($run['dateNotParsed'] -eq 1) { 'a Mail_Mgr / SendWebEmail entry with the refused connection to 127.0.0.1:25 was found, but its date not parsed (this machine writes the date in a form the runner does not know), so it was not accepted; any new lines in error-log-new.txt count as failures.' } else { 'no matching entry was found, none accepted; any new lines in error-log-new.txt count as failures.' })) }
     $errEntries = @($errorNew | Where-Object { $_ -match '^Date & Time\s*:' }).Count
     $md.Add("- Error log (``Tests\_site\Log``): $($errorNew.Count) new line(s), $errEntries entr$(if ($errEntries -eq 1) { 'y' } else { 'ies' })" + $(if ($errorNew.Count -gt 0) { ', all in `error-log-new.txt`. Every new line counts as a failure:' } else { '.' }))
     if ($errorNew.Count -gt 0) { $md.Add(''); $md.Add('```'); foreach ($l in ($errorNew | Select-Object -First 20)) { $md.Add($l.Substring(0, [Math]::Min(300, $l.Length))) }; if ($errorNew.Count -gt 20) { $md.Add("... and $($errorNew.Count - 20) more, see error-log-new.txt") }; $md.Add('```'); $md.Add('(Long lines are cut to 300 characters here; the file has them whole.)') }

@@ -205,9 +205,11 @@ class Tester {
   // step: Run-Tests.ps1 then accepts exactly ONE entry of Class Mail_Mgr, Method SendWebEmail with the refused
   // connection to 127.0.0.1:25, written between the start and the end of the step. Any other new line still fails.
   // Only the sign-in pack may declare, and only once in a run. Returns end(), to call when the step is over.
+  // Step SX5 (T8): the manager-new-item pack may declare one too (the mail of its Manager's new item); still at most one
+  // declaration per pack, so at most two in a run.
   expectMailRefusedEntry(step) {
-    if (this.pack !== 'sign-in') throw new Error('only the sign-in pack may declare an expected error-log entry');
-    if (this.expectedErrorEntries.length > 0) throw new Error('only one expected error-log entry may be declared in a run');
+    if (this.pack !== 'sign-in' && this.pack !== 'manager-new-item') throw new Error('only the sign-in and manager-new-item packs may declare an expected error-log entry');
+    if (this.expectedErrorEntries.some((e) => e.pack === this.pack)) throw new Error('only one expected error-log entry may be declared per pack in a run');
     const entry = { pack: this.pack, step: String(step || '').slice(0, 200), kind: 'mail-refused-127.0.0.1:25', fromMs: Date.now(), toMs: null };
     this.expectedErrorEntries.push(entry);
     return () => { if (entry.toMs === null) entry.toMs = Date.now(); };

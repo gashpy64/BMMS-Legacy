@@ -1013,6 +1013,16 @@ Messages and what to do:
 - The note "Note : Backup is not available on this database. Ask your database administrator or hosting provider
   about backups." and the button greyed: this database cannot be backed up from BMMS (for example a database in the
   cloud). Ask your database administrator or the hosting provider how the backups are made.
+- The note "Note : Backup is turned off: the backup folder set for BMMS is not a full folder path. Ask BMMS support to
+  set a full folder path outside the web site." or "Note : Backup is turned off: the backup folder set for BMMS is
+  inside the web site's folder, where a backup file could be downloaded. Ask BMMS support to set a backup folder
+  outside the web site." and the button greyed: no backup can be made until your organisation's BMMS support changes
+  the backup folder. Ask them to.
+- "The database was not backed up: the backup folder set for BMMS is not a full folder path. Nothing was written. Ask
+  BMMS support to set a full folder path outside the web site." or "The database was not backed up: the backup folder
+  set for BMMS is inside the web site's folder. Nothing was written. Ask BMMS support to set a backup folder outside the
+  web site.": the backup folder was changed after you opened the screen. No backup was made; the note above changes to
+  the same reason and the button is greyed. Ask your organisation's BMMS support.
 
 Notes: the backup file stays in the backup folder of the database server; your database administrator can copy it
 from there. Reset Database deletes the list but not the files: see "Reset Database". A backup holds all the data of
@@ -1042,7 +1052,10 @@ Fields and buttons:
 - Bcc: the address that gets a blind copy of every mail. See "Alerts and mails you receive".
 - Use secure connection (STARTTLS): a tick box. A help line below the boxes says: "Use secure connection (STARTTLS): tick it when
   the mail server asks for it, usually on port 587. A server that only accepts SSL from the start (port 465) is not
-  supported." Your mail provider tells you whether the server needs it.
+  supported." Your mail provider tells you whether the server needs it. With the tick on, the mail server must support
+  TLS 1.2, the secure connection BMMS uses; a server that offers only an older one cannot be used. If, after you tick
+  it, screens say that items were saved but the mail could not be sent, ask your mail provider whether the server
+  supports TLS 1.2; if it does not, ask your organisation's BMMS support.
 - When you open the screen, the boxes and the tick box are greyed and the button is Edit. After you press Edit, the
   boxes are open and the buttons are Update and Cancel.
 

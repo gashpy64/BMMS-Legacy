@@ -52,6 +52,35 @@ $QaFixtureCheckScript = Join-Path $QaFixtureDir 'BMMS-Quality-Fixture-Check.sql'
 $QaFixtureDatesScript = Join-Path $QaFixtureDir 'BMMS-Quality-Fixture-Dates.sql'
 $QaIisExpress  = 'C:\Program Files (x86)\IIS Express\iisexpress.exe'
 
+# Step SX5 (T7, owner P1): the one order in which the packs run, whatever order -Pack gives. The packs that only read
+# come first; dashboard before the packs that write the action items and alerts it reads (followup, followup-reports;
+# runs 2026-11-26_174407 and 2026-12-12_084427 were VOID in the other order); followup before followup-reports;
+# manager-scope before manager-new-item (it adds and then removes an HRD item); sign-in and session-check, which change
+# fixture users, last. A new pack must be given its place here before it can run.
+$QaPackOrder = @('access-matrix', 'page-assets', 'dashboard', 'two-approvers', 'followup', 'followup-reports',
+                 'manager-scope', 'manager-new-item', 'sign-in', 'session-check')
+# A pack that reads data only another pack writes names that pack here (pack = @(packs it needs)). None does today: the
+# baseline is restored at the start of every run and each pack reads the fixture as restored (step SX5 plan, Q7).
+$QaPackNeeds = @{}
+
+function Get-QaPackOrder([string[]]$Asked) {
+    foreach ($p in $Asked) {
+        if ($QaPackOrder -notcontains $p) { Stop-Qa "The pack '$p' has no place in the fixed order of the runner (`$QaPackOrder in Tests\_runner\Tester.Common.ps1). No test was run." }
+    }
+    return @($QaPackOrder | Where-Object { $Asked -contains $_ })
+}
+
+# The first unmet need as the refusal text, or $null when every need of the packs asked is in the run.
+function Test-QaPackNeeds([string[]]$Asked, [hashtable]$Needs) {
+    foreach ($p in $Asked) {
+        if (-not $Needs.ContainsKey($p)) { continue }
+        foreach ($n in @($Needs[$p])) {
+            if ($Asked -notcontains $n) { return "Run the $n pack first." }
+        }
+    }
+    return $null
+}
+
 # The test accounts of the fixture: key (used by the packs) = login name in BMMS_Quality.
 $QaAccounts = [ordered]@{
     admin      = 'qa_admin'

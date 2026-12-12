@@ -82,7 +82,10 @@ namespace BMMS.Master
             try
             {
                 MsgHide();
-                int _intCommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
+                // Step SX5 (C1): a committee value that is not a whole number is read as no committee chosen (0)
+                int _intCommitteeId;
+                if (!Common.TryParseId(ddlCommittee.SelectedValue, out _intCommitteeId))
+                    _intCommitteeId = 0;
 
                 DataTable dtCommitteeMember = new DataTable();
                 // Step MD1: the list of all members of the committee with the use count and CanDelete (step 68)
@@ -108,7 +111,10 @@ namespace BMMS.Master
             try
             {
                 MsgHide();
-                int MemberId = Convert.ToInt16(ddlMemberName.SelectedValue);
+                // Step SX5 (C1): a member value that is not a whole number is read as no member chosen (0)
+                int MemberId;
+                if (!Common.TryParseId(ddlMemberName.SelectedValue, out MemberId))
+                    MemberId = 0;
                 hdnMemberId.Value = MemberId.ToString();
 
                 ltrlMemberDetails.Text = Common.LoadMemberDetails(MemberId);
@@ -155,7 +161,10 @@ namespace BMMS.Master
 
             try
             {
-                int CommitteeId = Convert.ToInt16(ddlCommittee.Text);
+                // Step SX5 (C1): a committee value that is not a whole number is read as no committee chosen (0)
+                int CommitteeId;
+                if (!Common.TryParseId(ddlCommittee.Text, out CommitteeId))
+                    CommitteeId = 0;
                 DataTable dtMember = new DataTable();
                 dtMember = MemberMgr.GetUnTagMemberByCommitteeId(CommitteeId);
 
@@ -278,6 +287,17 @@ namespace BMMS.Master
 
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted ids and choices read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnCommitteeMemberId.Value, out int postedCommitteeMemberId)
+                    || !Common.TryParseId(hdnCommitteeId.Value, out int postedCommitteeId)
+                    || !Common.TryParseId(hdnMemberId.Value, out int postedMemberId)
+                    || !Common.TryParseId(ddlMemberType.SelectedValue, out int postedMemberTypeId)
+                    || !Common.TryParseId(rdoIsFeeApplicable.SelectedValue, out int postedIsFeeApplicable))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 CommitteeMemberMgr myCommitteeMemberMgr = new CommitteeMemberMgr();
                 CommitteeMemberBAL myCommitteeMember = new CommitteeMemberBAL();
                 string sMsg = string.Empty;
@@ -290,16 +310,16 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myCommitteeMember.Code = "Update";
 
-                    myCommitteeMember.CommitteeMemberId = Convert.ToInt16(hdnCommitteeMemberId.Value);
-                    myCommitteeMember.CommitteeId = Convert.ToInt16(hdnCommitteeId.Value); ;
-                    myCommitteeMember.MemberId = Convert.ToInt16(hdnMemberId.Value.ToString());
-                    myCommitteeMember.MemberTypeId = Convert.ToInt16(ddlMemberType.SelectedValue.ToString());
+                    myCommitteeMember.CommitteeMemberId = postedCommitteeMemberId;
+                    myCommitteeMember.CommitteeId = postedCommitteeId;
+                    myCommitteeMember.MemberId = postedMemberId;
+                    myCommitteeMember.MemberTypeId = postedMemberTypeId;
                     myCommitteeMember.AppointmentDate = Convert.ToDateTime(txtAppointmentDate.Text.Trim());
                     if (txtCessationDate.Text.Trim() != string.Empty)
                         myCommitteeMember.CessationDate = Convert.ToDateTime(txtCessationDate.Text.Trim()).ToString("dd-MMM-yyyy");
                     else
                         myCommitteeMember.CessationDate = "";
-                    myCommitteeMember.IsFeeApplicable = Convert.ToInt16(rdoIsFeeApplicable.SelectedValue);
+                    myCommitteeMember.IsFeeApplicable = postedIsFeeApplicable;
                     if (rdoIsFeeApplicable.SelectedValue == "0" || txtApplicableFee.Text.Trim() == string.Empty)
                         myCommitteeMember.ApplicableFee = 0;
                     else
@@ -323,6 +343,7 @@ namespace BMMS.Master
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {

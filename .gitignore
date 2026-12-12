@@ -88,3 +88,5 @@ Tests/node_modules/
 /BMMS/Properties/PublishProfiles/
 # Local working folder of Claude sessions
 Claude outputs/
+# Step SX5 (C8): scratch SQL of the owner's test aids (Database/Scratch-SX3/, Scratch-SX4/, ...), never committed
+Database/Scratch-*/

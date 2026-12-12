@@ -93,13 +93,6 @@ namespace BMMSBAL
     public class MeetingMemberMgr
     {
 
-        #region GetNextMeetingMemberCode
-        public static string GetNextMeetingMemberCode()
-        {
-            return MeetingMemberDB.GetNextMeetingMemberCode();
-        }
-        #endregion
-
         #region GetMeetingMemberByMeetingId
         public static DataTable GetMeetingMemberByMeetingId(int MeetingId)
         {
@@ -141,7 +134,7 @@ namespace BMMSBAL
         #endregion
 
         #region DeleteMeetingMemberByMeetingMemberId
-        // Step SP3b2: ActingUserId, the session user (an active Admin or Controller only; Reason 8 or 38 otherwise)
+        // Step SP3b2: ActingUserId, the session user (an active Controller only since step 67; Reason 8 or 38 otherwise)
         public static MeetingChangeResult DeleteMeetingMemberByMeetingMemberId(int MeetingMemberId, int ActingUserId)
         {
             return MeetingChangeResult.FromTable(MeetingMemberDB.DeleteMeetingMemberByMeetingMemberId(MeetingMemberId, ActingUserId));

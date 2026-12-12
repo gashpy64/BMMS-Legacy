@@ -122,11 +122,11 @@ namespace BMMSDAL
             dt = CommonDB.GetDataTable("spr_GetSubjectTypeBySubjectTypeId", parameter);
 
             SubjectTypeDAL SubjectTypeDAL = new SubjectTypeDAL();
-            SubjectTypeDAL.SubjectTypeId = Convert.ToInt16(dt.Rows[0]["SubjectTypeId"].ToString());
+            SubjectTypeDAL.SubjectTypeId = Convert.ToInt32(dt.Rows[0]["SubjectTypeId"].ToString());
             SubjectTypeDAL.SubjectTypeCode = dt.Rows[0]["SubjectTypeCode"].ToString();
             SubjectTypeDAL.SubjectTypeName = dt.Rows[0]["SubjectTypeName"].ToString();
-            SubjectTypeDAL.OrderNo = Convert.ToInt16(dt.Rows[0]["OrderNo"].ToString());
-            SubjectTypeDAL.StatusId = Convert.ToInt16(dt.Rows[0]["StatusId"].ToString());
+            SubjectTypeDAL.OrderNo = Convert.ToInt32(dt.Rows[0]["OrderNo"].ToString());
+            SubjectTypeDAL.StatusId = Convert.ToInt32(dt.Rows[0]["StatusId"].ToString());
 
             return SubjectTypeDAL;
         }

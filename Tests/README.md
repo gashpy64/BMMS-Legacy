@@ -32,10 +32,16 @@ pwsh -NoProfile -File Tests/_runner/Run-Tests.ps1 -Pack access-matrix
 
 - `-CheckOnly` runs no checks. It proves that the site copy is the current working tree, that it
   is on BMMS_Quality, that the baseline is current and the fixture intact.
-- `-Pack <name>` runs the self-test and then the pack. Several packs: `-Pack a,b`. The packs run in the order
-  given. Put `dashboard` before `followup` (step UI2a): the followup pack writes (an action text Save, a Confirm and
-  a Reopen) and the dashboard pack expects the action items as the fixture has them; with followup first, dashboard
-  checks miss an item and the run can end VOID. The usual order: `-Pack access-matrix,page-assets,dashboard,followup,followup-reports,manager-scope`.
+- `-Pack <name>` runs the self-test and then the pack. Several packs: `-Pack a,b`, in any order: since step SX5
+  (owner P1) the runner always runs them in one fixed order (`$QaPackOrder`, Tests\_runner\Tester.Common.ps1):
+  access-matrix, page-assets, dashboard, two-approvers, followup, followup-reports, manager-scope, manager-new-item,
+  sign-in, session-check. The packs that only read come first; dashboard runs before the packs that write the action
+  items it reads (followup, followup-reports; two runs in the other order were VOID, steps UI2a and SX3); sign-in and
+  session-check, which change fixture users, run last. A pack that is not in the list is refused. A pack that needs
+  data only another pack writes would be refused with "Run the <pack> pack first." before anything is restored
+  (`$QaPackNeeds`); no pack needs one today, because the baseline is restored at the start of every run. The runner
+  proves this guard on a planted need at every run (results.md, "Pack order"). The full run:
+  `-Pack access-matrix,page-assets,dashboard,two-approvers,followup,followup-reports,manager-scope,manager-new-item,sign-in,session-check`.
 - `-Pack access-matrix` (step WF3a2): what each role can open, against your rules. Its rules,
   files and cells: `Tests\packs\access-matrix\README.md`. It starts with its standing proof and, since step SP3a, its broken-policy proof (PageAccess.xml of the site copy made unreadable: the site must fail closed; see the pack README) (below)
   and takes about three minutes in all (measured on this laptop: 2 min 40 s to 3 min 40 s; most of
@@ -73,7 +79,14 @@ pwsh -NoProfile -File Tests/_runner/Run-Tests.ps1 -Pack access-matrix
   ASP.NET_SessionId cookie, and the page access log has one SESSION-ENDED line each; qa_ctrl, unchanged, is never
   interrupted. Step MR1: qa_admin's change of qa_manager to User is refused with the lines of the open and the past
   items, and nothing changes. The users are put back at the end, also after a failure, and a user left changed
-  fails a check. Run it as the last pack of a run. Its rules and checks: `Tests\packs\session-check\README.md`.
+  fails a check. Run it as the last pack of a run. Since step SX5 (owner G2) it reads the departments of User Master
+  one per line (step SX1 shows them so) and counts them by line breaks as well as commas. Its rules and checks:
+  `Tests\packs\session-check\README.md`.
+- `-Pack manager-new-item` (step SX5, database step 59): a Manager's new item in a department with two active
+  Managers: qa_manager2 adds an HRD item on QA1 00001; qa_manager4 (the other HRD Manager) gets the unread "New item
+  by another Manager" alert and opens the item read-only (no Approve, no Reject); qa_manager2, the creator, gets none.
+  In a finally block qa_ctrl deletes the item (its alert rows go with it), so later packs and runs see the fixture
+  unchanged. One declared error-log entry (the item's mail). Its rules and checks: `Tests\packs\manager-new-item\README.md`.
 - `-Pack sign-in` (step SP1, database step 63): one text for every failed sign-in (a login that is no user, a wrong
   password, a paused account); qa_lock paused after 5 wrong passwords in a row, the pause shown and ended by qa_admin's
   Reset Password, then the forced change of the default password (no other page opens) and a sign-in with the chosen
@@ -367,7 +380,10 @@ Manager an error. Step RA1c1 removed Event Calendar and Report Print and made Vi
   site copy cannot deliver. Around that one step the pack calls t.expectMailRefusedEntry(); Run-Tests.ps1 then
   accepts exactly one entry of Class Mail_Mgr, Method SendWebEmail with the refused connection to 127.0.0.1:25,
   written during the step (kept in error-log-accepted.txt, named in results.md). Only the sign-in pack may
-  declare, once per run; every other new error-log line still counts as a failure.
+  declare, once per run; every other new error-log line still counts as a failure. Step SX5 (T8): the
+  manager-new-item pack may also declare one, around the Save of its Manager's new item (the "has been Created"
+  mail); at most one declaration per pack, each accepting one matching entry in its own window. Nothing may listen
+  on port 25 of this machine during a run (smtp4dev off), or these two packs' mail is sent and their checks differ.
 - The site copy and other machines: while the site copy runs, port 18573 listens on this laptop
   (seen on 2026-11-11: on ::1 and on ::). Two guards since step WF3a2.
 

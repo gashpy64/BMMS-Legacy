@@ -326,7 +326,7 @@ namespace BMMSDAL
         #endregion
 
         #region UpdateMeetingChairman
-        // Step SP3b2: ActingUserId, the session user (BMMS-Fix-ActingUser-Step65.sql: an active Admin or Controller only)
+        // Step SP3b2: ActingUserId, the session user (BMMS-Fix-ActingUser-Step65.sql; Controller only since BMMS-Fix-ControllerMasters-Step67.sql)
         public static DataTable UpdateMeetingChairman(int MeetingId, int CommitteeId, int ChairmanNameId, int ActingUserId)
         {
             SqlParameter[] parameter = new SqlParameter[4];
@@ -376,7 +376,7 @@ namespace BMMSDAL
 
         #region DeleteMeetingByMeetingId
         // Step D1: Result, Reason, ReasonDetail (BMMS-Fix-MeetingDelete-D1.sql)
-        // Step SP3b2: ActingUserId, the session user (BMMS-Fix-ActingUser-Step65.sql: an active Admin or Controller only)
+        // Step SP3b2: ActingUserId, the session user (BMMS-Fix-ActingUser-Step65.sql; Controller only since BMMS-Fix-ControllerMasters-Step67.sql)
         public static DataTable DeleteMeetingByMeetingId(int MeetingId, int ActingUserId)
         {
             SqlParameter[] parameter = new SqlParameter[2];

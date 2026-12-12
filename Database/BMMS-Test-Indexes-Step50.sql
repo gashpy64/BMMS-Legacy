@@ -26,9 +26,10 @@
 SET NOCOUNT ON;
 
 DECLARE @CurrentDatabase SYSNAME = DB_NAME();
-IF (@CurrentDatabase NOT LIKE 'BMMS%' OR @CurrentDatabase = 'BMMS')
+-- Step SX5 (T4): this test runs on BMMS_Test only (exact name; was: any BMMS% name)
+IF (@CurrentDatabase <> N'BMMS_Test')
 BEGIN
-    RAISERROR('Current database is "%s". This test is only allowed in a test copy whose name starts with "BMMS" but is not "BMMS" (for example BMMS_Test). Nothing was changed.', 16, 1, @CurrentDatabase);
+    RAISERROR('Current database is "%s". This test runs only on BMMS_Test. Select BMMS_Test and run again. Nothing was changed.', 16, 1, @CurrentDatabase);
     SET NOEXEC ON;
 END
 GO

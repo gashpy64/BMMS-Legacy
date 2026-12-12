@@ -81,7 +81,10 @@ namespace BMMS.Master
             try
             {
                 MsgHide();
-                int _intMeetingId = Convert.ToInt16(ddlMeeting.SelectedValue);
+                // Step SX5 (C1): a meeting value that is not a whole number is read as no meeting chosen (0)
+                int _intMeetingId;
+                if (!Common.TryParseId(ddlMeeting.SelectedValue, out _intMeetingId))
+                    _intMeetingId = 0;
                 DataTable dtMeetingMember = new DataTable();
                 dtMeetingMember = MeetingMemberMgr.GetMeetingMemberByMeetingId(_intMeetingId);
 
@@ -114,7 +117,10 @@ namespace BMMS.Master
             try
             {
                 MsgHide();
-                int MemberId = Convert.ToInt16(ddlMemberName.SelectedValue);
+                // Step SX5 (C1): a member value that is not a whole number is read as no member chosen (0)
+                int MemberId;
+                if (!Common.TryParseId(ddlMemberName.SelectedValue, out MemberId))
+                    MemberId = 0;
                 hdnMemberId.Value = MemberId.ToString();
                 ltrlMemberDetails.Text = Common.LoadMemberDetails(MemberId);
             }
@@ -178,8 +184,12 @@ namespace BMMS.Master
 
             try
             {
-                int CommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
-                int MeetingId = Convert.ToInt16(ddlMeeting.SelectedValue);
+                // Step SX5 (C1): a value that is not a whole number is read as nothing chosen (0)
+                int CommitteeId, MeetingId;
+                if (!Common.TryParseId(ddlCommittee.SelectedValue, out CommitteeId))
+                    CommitteeId = 0;
+                if (!Common.TryParseId(ddlMeeting.SelectedValue, out MeetingId))
+                    MeetingId = 0;
 
                 DataTable dtUnTagMember = new DataTable();
                 dtUnTagMember = MemberMgr.GetUnTagMemberByMeetingId(CommitteeId, MeetingId);
@@ -346,6 +356,17 @@ namespace BMMS.Master
             BMMS.Security.PageAccessModule.RequireRole("controller");
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted ids and choices read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnMeetingMemberId.Value, out int postedMeetingMemberId)
+                    || !Common.TryParseId(hdnMeetingId.Value, out int postedMeetingId)
+                    || !Common.TryParseId(hdnMemberId.Value, out int postedMemberId)
+                    || !Common.TryParseId(ddlMemberType.SelectedValue, out int postedMemberTypeId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 MeetingMemberMgr myMeetingMemberMgr = new MeetingMemberMgr();
                 MeetingMemberBAL myMeetingMember = new MeetingMemberBAL();
                 string sMsg = string.Empty;
@@ -358,11 +379,11 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myMeetingMember.Code = "Update";
 
-                    myMeetingMember.MeetingMemberId = Convert.ToInt16(hdnMeetingMemberId.Value);
-                    myMeetingMember.MeetingId = Convert.ToInt16(hdnMeetingId.Value); ;
-                    myMeetingMember.MemberId = Convert.ToInt16(hdnMemberId.Value);
-                    myMeetingMember.MemberTypeId = Convert.ToInt16(ddlMemberType.SelectedValue.ToString());
-                    myMeetingMember.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    myMeetingMember.MeetingMemberId = postedMeetingMemberId;
+                    myMeetingMember.MeetingId = postedMeetingId;
+                    myMeetingMember.MemberId = postedMemberId;
+                    myMeetingMember.MemberTypeId = postedMemberTypeId;
+                    myMeetingMember.StatusId = postedStatusId;
                     myMeetingMember.CreatedOn = System.DateTime.Now;
                     myMeetingMember.CreatedBy = ActingUserId();
                     myMeetingMember.UpdatedOn = System.DateTime.Now;
@@ -382,6 +403,7 @@ namespace BMMS.Master
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -436,7 +458,10 @@ namespace BMMS.Master
             try
             {
                 MsgHide();
-                int _intCommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
+                // Step SX5 (C1): a committee value that is not a whole number is read as no committee chosen (0)
+                int _intCommitteeId;
+                if (!Common.TryParseId(ddlCommittee.SelectedValue, out _intCommitteeId))
+                    _intCommitteeId = 0;
                 DataTable dtMeeting = new DataTable();
                 dtMeeting = MeetingMgr.GetMeetingByCommitteeId(_intCommitteeId);
 
@@ -523,7 +548,10 @@ namespace BMMS.Master
                         MsgDisplay(Common.GetAppSetting("delete_reference"));
                     }
 
-                    int _intMeetingId = Convert.ToInt16(ddlMeeting.SelectedValue);
+                    // Step SX5 (C1): a meeting value that is not a whole number is read as no meeting chosen (0)
+                    int _intMeetingId;
+                    if (!Common.TryParseId(ddlMeeting.SelectedValue, out _intMeetingId))
+                        _intMeetingId = 0;
                     DataTable dtMeetingMember = new DataTable();
                     dtMeetingMember = MeetingMemberMgr.GetMeetingMemberByMeetingId(_intMeetingId);
 

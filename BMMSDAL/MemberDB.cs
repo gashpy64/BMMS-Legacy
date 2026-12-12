@@ -229,17 +229,17 @@ namespace BMMSDAL
             dt = CommonDB.GetDataTable("spr_GetMemberByMemberId", parameter);
 
             MemberDAL MemberDAL = new MemberDAL();
-            MemberDAL.MemberId = Convert.ToInt16(dt.Rows[0]["MemberId"].ToString());
+            MemberDAL.MemberId = Convert.ToInt32(dt.Rows[0]["MemberId"].ToString());
             MemberDAL.MemberCode = dt.Rows[0]["MemberCode"].ToString();
             MemberDAL.MemberName = dt.Rows[0]["MemberName"].ToString();
-            MemberDAL.SexId = Convert.ToInt16(dt.Rows[0]["SexId"].ToString());
-            MemberDAL.DesignationId = Convert.ToInt16(dt.Rows[0]["DesignationId"].ToString());
+            MemberDAL.SexId = Convert.ToInt32(dt.Rows[0]["SexId"].ToString());
+            MemberDAL.DesignationId = Convert.ToInt32(dt.Rows[0]["DesignationId"].ToString());
             MemberDAL.DOB = dt.Rows[0]["DOB"].ToString();
             MemberDAL.Address1 = dt.Rows[0]["Address1"].ToString();
             MemberDAL.Address2 = dt.Rows[0]["Address2"].ToString();
             MemberDAL.Address3 = dt.Rows[0]["Address3"].ToString();
             MemberDAL.CityName = dt.Rows[0]["CityName"].ToString();
-            MemberDAL.State_Id = dt.Rows[0]["State_Id"] == DBNull.Value ? 0 : Convert.ToInt16(dt.Rows[0]["State_Id"].ToString());
+            MemberDAL.State_Id = dt.Rows[0]["State_Id"] == DBNull.Value ? 0 : Convert.ToInt32(dt.Rows[0]["State_Id"].ToString());
             MemberDAL.PinCode = dt.Rows[0]["PinCode"].ToString();
             MemberDAL.DOJ = dt.Rows[0]["DOJ"].ToString();
             MemberDAL.EmailId = dt.Rows[0]["EmailId"].ToString();
@@ -247,7 +247,7 @@ namespace BMMSDAL
             MemberDAL.PhotoPath = dt.Rows[0]["PhotoPath"].ToString();
             MemberDAL.ResumePath = dt.Rows[0]["ResumePath"].ToString();
             MemberDAL.RelievingDate = dt.Rows[0]["RelievingDate"].ToString();
-            MemberDAL.StatusId = Convert.ToInt16(dt.Rows[0]["StatusId"].ToString());
+            MemberDAL.StatusId = Convert.ToInt32(dt.Rows[0]["StatusId"].ToString());
 
             return MemberDAL;
         }

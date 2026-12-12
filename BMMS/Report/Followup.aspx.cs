@@ -545,9 +545,9 @@ namespace BMMS.Report
                         htmlTxt += HTML_Report.HTML_PageBreak();
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
             finally
             {
@@ -662,9 +662,9 @@ namespace BMMS.Report
                         htmlTxt += HTML_Report.HTML_PageBreak();
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
             finally
             {
@@ -814,9 +814,9 @@ namespace BMMS.Report
 
 
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
-                    throw ex;
+                    throw;
                 }
                 finally
                 {

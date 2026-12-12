@@ -94,16 +94,6 @@ namespace BMMSDAL
     public class MeetingMemberDB
     {
 
-        #region GetNextMeetingMemberCode
-        public static string GetNextMeetingMemberCode()
-        {
-            DataTable dt = new DataTable();
-            dt = CommonDB.GetDataTable("spr_GetNextMeetingMemberCode", null);
-
-            return dt.Rows[0]["NextMeetingMemberCode"].ToString();
-        }
-        #endregion
-
         #region GetMeetingMemberByMeetingId
         public static DataTable GetMeetingMemberByMeetingId(int MeetingId)
         {
@@ -160,7 +150,7 @@ namespace BMMSDAL
         #endregion
 
         #region DeleteMeetingMemberByMeetingMemberId
-        // Step SP3b2: ActingUserId, the session user (BMMS-Fix-ActingUser-Step65.sql: an active Admin or Controller only)
+        // Step SP3b2: ActingUserId, the session user (BMMS-Fix-ActingUser-Step65.sql; Controller only since BMMS-Fix-ControllerMasters-Step67.sql)
         public static DataTable DeleteMeetingMemberByMeetingMemberId(int MeetingMemberId, int ActingUserId)
         {
             SqlParameter[] parameter = new SqlParameter[2];

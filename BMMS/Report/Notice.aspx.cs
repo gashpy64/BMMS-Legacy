@@ -279,9 +279,9 @@ namespace BMMS.Report
                     else
                         noticeKind = MessageKind.Success;
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
-                    throw ex;
+                    throw;
                 }
                 finally
                 {
@@ -457,9 +457,9 @@ namespace BMMS.Report
                         pdfDocument.NewPage();
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
-                    throw ex;
+                    throw;
                 }
                 finally
                 {

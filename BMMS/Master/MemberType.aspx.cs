@@ -185,6 +185,13 @@ namespace BMMS.Master
         {
             if (PageValidation())
             {
+                // Step SX5 (C1): the status read as a whole number before the save; a bad one saves nothing
+                if (!Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 MemberTypeMgr myMemberTypeMgr = new MemberTypeMgr();
                 MemberTypeBAL myMemberType = new MemberTypeBAL();
                 MeetingChangeResult result = null;
@@ -201,7 +208,7 @@ namespace BMMS.Master
                     myMemberType.MemberTypeName = txtMemberTypeName.Text.Trim();
                     myMemberType.MemberScope = ddlMemberScope.SelectedValue;
                     myMemberType.DisplayOrder = txtDisplayOrder.Text.Trim() == string.Empty ? 0 : Convert.ToInt32(txtDisplayOrder.Text.Trim());
-                    myMemberType.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    myMemberType.StatusId = postedStatusId;
                     myMemberType.CreatedOn = System.DateTime.Now;
                     myMemberType.CreatedBy = ActingUserId();
                     myMemberType.UpdatedOn = System.DateTime.Now;
@@ -214,6 +221,7 @@ namespace BMMS.Master
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {

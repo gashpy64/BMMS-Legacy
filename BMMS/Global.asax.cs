@@ -18,17 +18,15 @@ namespace BMMS
             // database cannot be read, no log file is deleted until a later read (LogRetention).
             BMMSBAL.LogRetention.Load();
 
-            // Step SP2: the mail server's secure connection (STARTTLS, SMTP Configuration) may use TLS 1.2. Web.config
-            // httpRuntime has no targetFramework, so .NET keeps the 4.0 defaults (SSL 3 and TLS 1.0 only, unless the
-            // server's registry says otherwise). TLS 1.2 is added to what is allowed and SSL 3 is taken away (TLS 1.0
-            // stays for older mail servers); when the setting already leaves the choice to Windows (SystemDefault) it
-            // is not touched. A failure is written to the error log; never throws.
+            // Step SX5 (C6, owner P2 and K1): mail (STARTTLS, SMTP Configuration) uses TLS 1.2 only, set once here at
+            // application start; SSL 3, TLS 1.0 and TLS 1.1 are no longer allowed (this replaces the step SP2 setting,
+            // which kept TLS 1.0). Web.config httpRuntime has no targetFramework, so without this line .NET keeps its 4.0
+            // defaults. TLS 1.3 is not added: that Tls12 | Tls13 still negotiates TLS 1.2 on Windows Server 2016 and
+            // Azure App Service could not be proved (owner K1). SMTP is the only TLS user of the site. A failure is
+            // written to the error log; never throws.
             try
             {
-                if (System.Net.ServicePointManager.SecurityProtocol != System.Net.SecurityProtocolType.SystemDefault)
-                    System.Net.ServicePointManager.SecurityProtocol =
-                        (System.Net.ServicePointManager.SecurityProtocol | System.Net.SecurityProtocolType.Tls12)
-                        & ~System.Net.SecurityProtocolType.Ssl3;
+                System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
             }
             catch (Exception ex)
             {
@@ -39,6 +37,21 @@ namespace BMMS
                 catch (Exception)
                 {
                 }
+            }
+
+            // Step SX5 (C7): a BackupFolder inside the site's folder is refused by Backup Database; one line for support.
+            // Owner G7: so is one that is not a full folder path (the value is not written to the log)
+            try
+            {
+                if (BMMSBAL.Sql_Backup_Mgr.IsBackupFolderNotFullPath())
+                    BMMSBAL.Utilities.WriteErrorLog("Global", "Application_Start",
+                        "The BackupFolder setting in Web.config is not a full folder path; Backup Database is turned off until it names a full folder path outside the site.");
+                else if (BMMSBAL.Sql_Backup_Mgr.IsBackupFolderInsideSite())
+                    BMMSBAL.Utilities.WriteErrorLog("Global", "Application_Start",
+                        "The BackupFolder setting in Web.config is inside the web site's folder; Backup Database is turned off until it names a folder outside the site.");
+            }
+            catch (Exception)
+            {
             }
         }
 

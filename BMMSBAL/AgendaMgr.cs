@@ -186,13 +186,6 @@ namespace BMMSBAL
     public class AgendaMgr
     {
 
-        #region GetAgenda
-        public static DataTable GetAgenda()
-        {
-            return AgendaDB.GetAgenda();
-        }
-        #endregion
-
         #region GetAgendaByMeetingId
         public static DataTable GetAgendaByMeetingId(int MeetingId)
         {

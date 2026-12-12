@@ -119,16 +119,6 @@ namespace BMMSDAL
         }
         #endregion
 
-        #region GetNextCommitteeMemberCode
-        public static string GetNextCommitteeMemberCode()
-        {
-            DataTable dt = new DataTable();
-            dt = CommonDB.GetDataTable("spr_GetNextCommitteeMemberCode", null);
-
-            return dt.Rows[0]["NextCommitteeMemberCode"].ToString();
-        }
-        #endregion
-
         #region GetCommitteeMemberByCommitteeId
         public static DataTable GetCommitteeMemberByCommitteeId(int CommitteeId, int MeetingId)
         {

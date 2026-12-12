@@ -322,6 +322,14 @@ namespace BMMS.Master
             BMMS.Security.PageAccessModule.RequireRole("controller");
             if (PageValidation())
             {
+                // Step SX5 (C1): the ids read as whole numbers (PageValidation has refused a bad one); nothing saved
+                if (!Common.TryParseId(hdnMeetingId.Value, out int postedMeetingId)
+                    || !Common.TryParseId(ddlCommittee.SelectedValue, out int postedCommitteeId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 MeetingBAL myMeeting = new MeetingBAL();
                 string sMsg = string.Empty;
                 bool keepOpen = false;   // step SX2 (M13)
@@ -333,9 +341,9 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myMeeting.Code = "Update";
 
-                    myMeeting.MeetingId = Convert.ToInt16(hdnMeetingId.Value);
+                    myMeeting.MeetingId = postedMeetingId;
                     myMeeting.MeetingNo = txtMeetingNo.Text.Trim();
-                    myMeeting.CommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
+                    myMeeting.CommitteeId = postedCommitteeId;
                     myMeeting.Place = txtPlace.Text.Trim();
                     myMeeting.Venue = txtVenue.Text.Trim();
                     myMeeting.MeetingDate = Convert.ToDateTime(txtMeetingDate.Text.Trim());
@@ -344,7 +352,7 @@ namespace BMMS.Master
                     myMeeting.MeetingColorCode = ""; // txtColor.Value.Trim();
 
                     myMeeting.CreatedOn = System.DateTime.Now;
-                    // Step SP3b2: the acting user, from the session (spr_AddEditMeeting checks an active Admin or Controller)
+                    // Step SP3b2: the acting user, from the session (spr_AddEditMeeting checks an active Controller; step 67)
                     myMeeting.CreatedBy = Common.SessionUserId();
                     myMeeting.UpdatedOn = System.DateTime.Now;
                     myMeeting.UpdatedBy = Common.SessionUserId();
@@ -398,6 +406,7 @@ namespace BMMS.Master
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -450,11 +459,24 @@ namespace BMMS.Master
             if (!LengthAllowed(txtPlace, "Place", PlaceMaxLength) || !LengthAllowed(txtVenue, "Venue", VenueMaxLength, true))
                 return false;
 
-            int CommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
+            // Step SX5 (C1): a committee value that is not a whole number gets the "nothing chosen" refusal
+            int CommitteeId;
+            if (!Common.TryParseId(ddlCommittee.SelectedValue, out CommitteeId))
+            {
+                MsgDisplay("Committee Name is required Field");
+                return false;
+            }
+
             DateTime MeetingDate = Convert.ToDateTime(txtMeetingDate.Text.Trim());
             DateTime AgendaSubmissionDate = Convert.ToDateTime(txtAgendaSubmissionDate.Text.Trim());
 
-            int @MeetingId = Convert.ToInt16(hdnMeetingId.Value);
+            // Step SX5 (C1): a meeting id that is not a whole number stops the save
+            int @MeetingId;
+            if (!Common.TryParseId(hdnMeetingId.Value, out @MeetingId))
+            {
+                MsgDisplay(Common.FormNotValidMessage);
+                return false;
+            }
 
             DataTable dtLastMeeting = MeetingMgr.GetLastMeetingByCommitteeId(CommitteeId, MeetingId);
 

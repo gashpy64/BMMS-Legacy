@@ -38,7 +38,10 @@
     { "role": "controller", "address": "DashBoard/DashBoard.aspx", "js": "JScript/bmms-menu-touch.js" },
     { "role": "anonymous", "address": "Default.aspx", "js": "JScript/Validation.js" },
     { "role": "controller", "address": "DashBoard/DashBoard.aspx", "js": "JScript/Validation.js" },
-    { "role": "controller", "address": "ChangePasswordFirst.aspx", "js": "JScript/Validation.js" }
+    { "role": "controller", "address": "ChangePasswordFirst.aspx", "js": "JScript/Validation.js" },
+    { "role": "anonymous", "address": "Default.aspx", "js": "JScript/AsyncPostBackError.js" },
+    { "role": "controller", "address": "DashBoard/DashBoard.aspx", "js": "JScript/AsyncPostBackError.js" },
+    { "role": "controller", "address": "ChangePasswordFirst.aspx", "js": "JScript/AsyncPostBackError.js" }
   ],
   "viewState": [
     { "role": "controller", "address": "DashBoard/DashBoard.aspx", "maxBytes": 12900 }

@@ -119,10 +119,10 @@ namespace BMMSDAL
             dt = CommonDB.GetDataTable("spr_GetDecisionTypeByDecisionTypeId", parameter);
 
             DecisionTypeDAL DecisionTypeDAL = new DecisionTypeDAL();
-            DecisionTypeDAL.DecisionTypeId = Convert.ToInt16(dt.Rows[0]["DecisionTypeId"].ToString());
+            DecisionTypeDAL.DecisionTypeId = Convert.ToInt32(dt.Rows[0]["DecisionTypeId"].ToString());
             DecisionTypeDAL.DecisionTypeCode = dt.Rows[0]["DecisionTypeCode"].ToString();
             DecisionTypeDAL.DecisionTypeName = dt.Rows[0]["DecisionTypeName"].ToString();
-            DecisionTypeDAL.StatusId = Convert.ToInt16(dt.Rows[0]["StatusId"].ToString());
+            DecisionTypeDAL.StatusId = Convert.ToInt32(dt.Rows[0]["StatusId"].ToString());
 
             return DecisionTypeDAL;
         }

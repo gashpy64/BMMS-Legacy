@@ -119,10 +119,10 @@ namespace BMMSDAL
             dt = CommonDB.GetDataTable("spr_GetDesignationByDesignationId", parameter);
 
             DesignationDAL DesignationDAL = new DesignationDAL();
-            DesignationDAL.DesignationId = Convert.ToInt16(dt.Rows[0]["DesignationId"].ToString());
+            DesignationDAL.DesignationId = Convert.ToInt32(dt.Rows[0]["DesignationId"].ToString());
             DesignationDAL.DesignationCode = dt.Rows[0]["DesignationCode"].ToString();
             DesignationDAL.DesignationName = dt.Rows[0]["DesignationName"].ToString();
-            DesignationDAL.StatusId = Convert.ToInt16(dt.Rows[0]["StatusId"].ToString());
+            DesignationDAL.StatusId = Convert.ToInt32(dt.Rows[0]["StatusId"].ToString());
 
             return DesignationDAL;
         }

@@ -196,6 +196,17 @@ namespace BMMS.Master
 
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and choices read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnMemberId.Value, out int postedMemberId)
+                    || !Common.TryParseId(ddlDesignation.SelectedValue, out int postedDesignationId)
+                    || !Common.TryParseId(ddlSex.SelectedValue, out int postedSexId)
+                    || !Common.TryParseId(ddlState.SelectedValue.Trim(), out int postedStateId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 MemberMgr myMemberMgr = new MemberMgr();
                 MemberBAL myMember = new MemberBAL();
                 string sMsg = string.Empty;
@@ -209,17 +220,17 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myMember.Code = "Update";
 
-                    myMember.MemberId = Convert.ToInt16(hdnMemberId.Value);
+                    myMember.MemberId = postedMemberId;
                     myMember.MemberCode = txtMemberCode.Text.Trim();
                     myMember.MemberName = txtMemberName.Text.Trim();
-                    myMember.DesignationId = Convert.ToInt16(ddlDesignation.SelectedValue);
-                    myMember.SexId = Convert.ToInt16(ddlSex.SelectedValue);
+                    myMember.DesignationId = postedDesignationId;
+                    myMember.SexId = postedSexId;
                     myMember.DOB = txtDOB.Text.Trim();
                     myMember.Address1 = txtAddress1.Text.Trim();
                     myMember.Address2 = txtAddress2.Text.Trim();
                     myMember.Address3 = txtAddress3.Text.Trim();
                     myMember.CityName = txtCityName.Text.Trim();
-                    myMember.State_Id = Convert.ToInt16(ddlState.SelectedValue.Trim());
+                    myMember.State_Id = postedStateId;
                     myMember.PinCode = txtPinCode.Text.Trim();
                     myMember.DOJ = txtDOJ.Text.Trim();
                     myMember.EmailId = txtEmailId.Text.Trim();
@@ -244,7 +255,7 @@ namespace BMMS.Master
                     myMember.ResumePath = resumePath;
 
                     myMember.RelievingDate = txtRelievingDate.Text.Trim();
-                    myMember.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    myMember.StatusId = postedStatusId;
                     myMember.CreatedOn = System.DateTime.Now;
                     myMember.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myMember.UpdatedOn = System.DateTime.Now;
@@ -301,6 +312,7 @@ namespace BMMS.Master
                     DiscardUpload(photoTemp);   // step SX2 (M14): no temporary file stays after an error
                     DiscardUpload(resumeTemp);
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {

@@ -70,13 +70,16 @@ namespace BMMS.Master
         // and, when showEmpty, the message says so. Not shown after a Finalize (R4: the success message stays).
         private void LoadMeetings(bool showEmpty)
         {
-            int _intCommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
+            // Step SX5 (C1): a committee value that is not a whole number is read as no committee chosen (0)
+            int _intCommitteeId;
+            if (!Common.TryParseId(ddlCommittee.SelectedValue, out _intCommitteeId))
+                _intCommitteeId = 0;
             DataTable dtMeeting = MeetingMgr.GetMeetingsToActOn(_intCommitteeId, MeetingAction.MinutesFinalize);
 
             ViewState["dtMeeting"] = dtMeeting;
             Common.LoadDropdownlist(ddlMeeting, dtMeeting, "MeetingNo", "MeetingId", true);
 
-            if (showEmpty && ddlCommittee.SelectedValue != "0" && dtMeeting.Rows.Count == 0)
+            if (showEmpty && _intCommitteeId > 0 && dtMeeting.Rows.Count == 0)
                 MsgDisplay(NoMeetingMessage);
         }
 

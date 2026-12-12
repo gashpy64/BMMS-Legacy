@@ -213,9 +213,9 @@ namespace BMMS.Report
                         pdfDocument.NewPage();
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
-                    throw ex;
+                    throw;
                 }
                 finally
                 {
