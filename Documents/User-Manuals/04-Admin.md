@@ -1025,8 +1025,11 @@ Messages and what to do:
   the same reason and the button is greyed. Ask your organisation's BMMS support.
 
 Notes: the backup file stays in the backup folder of the database server; your database administrator can copy it
-from there. Reset Database deletes the list but not the files: see "Reset Database". A backup holds all the data of
-BMMS: keep the backup files and any copies where only authorised people can read them.
+from there. Reset Database deletes the list but not the files: see "Reset Database". A backup holds the BMMS database
+only. It does not hold the files kept in the Files folder of the BMMS web site: the agenda attachments and agenda text
+files, the member photos and resumes, and the organisation logo. Ask your organisation's BMMS support to copy that
+folder separately each time a backup is made, and to keep the copy with the backup. Keep the backup files and any
+copies where only authorised people can read them.
 
 Regular backups: your organisation owns the regular backups of BMMS. Make one every day at a fixed time. Your
 organisation's BMMS support can set up a daily backup on the server that runs by itself; this screen is for a backup

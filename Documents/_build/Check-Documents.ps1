@@ -31,7 +31,11 @@
     installed Microsoft Edge, else the newest chrome-headless-shell cached by puppeteer, each
     probed with a tiny diagram first; the run prints "Mermaid browser: <name> <version> (<path>)".
     When the chosen browser fails during the run, the run is repeated once with the next one
-    (not with -Edge). When no browser works, that is one failure, not one per block.
+    (not with -Edge). When no browser works, that is one failure, not one per block. Step SX6:
+    each block gets at most -MermaidTimeoutSec seconds (default 60, 10 to 600); a block that takes
+    longer is stopped with its browser, reported as one failure ("<file>:<line>: Mermaid block did
+    not finish within <n> s; it was stopped and the check went on with the next block.") and the
+    check goes on with the next block.
 
   Exit code 0 when every check passes, 1 otherwise.
 
@@ -42,11 +46,13 @@
       a global npm shim <npm folder>\mmdc(.cmd|.ps1), or ...\@mermaid-js\mermaid-cli\src\cli.js; e.g.
     pwsh -File Documents/_build/Check-Documents.ps1 -Mmdc "$env:APPDATA\npm\node_modules\@mermaid-js\mermaid-cli"
     -Edge <browser .exe> only to force one browser (it is probed and never replaced).
+    -MermaidTimeoutSec <10 to 600> the time each Mermaid block may take (default 60).
 #>
 [CmdletBinding()]
 param(
     [string]$Mmdc,
-    [string]$Edge
+    [string]$Edge,
+    [ValidateRange(10, 600)][int]$MermaidTimeoutSec = 60
 )
 
 Set-StrictMode -Version Latest
@@ -214,9 +220,10 @@ if ($mermaidBlocks.Count -eq 0) {
                     $n++
                     $in = Join-Path $work ("m{0:D3}.mmd" -f $n)
                     [IO.File]::WriteAllText($in, $b.Text, [Text.Encoding]::ASCII)
-                    $jobs.Add([pscustomobject]@{ In = $in; Out = (Join-Path $work ("m{0:D3}.svg" -f $n)); Where = "$($b.File):$($b.Line): Mermaid block does not parse" })
+                    $jobs.Add([pscustomobject]@{ In = $in; Out = (Join-Path $work ("m{0:D3}.svg" -f $n)); Where = "$($b.File):$($b.Line): Mermaid block does not parse"
+                                                 Block = "$($b.File):$($b.Line): Mermaid block"; TimeoutNote = ' and the check went on with the next block' })
                 }
-                $run = Invoke-DocMermaidRun -Mermaid $mermaid -Selection $sel -Jobs $jobs.ToArray() -WorkDir $work
+                $run = Invoke-DocMermaidRun -Mermaid $mermaid -Selection $sel -Jobs $jobs.ToArray() -WorkDir $work -BlockTimeoutSec $MermaidTimeoutSec
                 $run.Lines | ForEach-Object { Write-Output $_ }
                 if ($run.Fatal) {
                     Add-Fail $run.Fatal

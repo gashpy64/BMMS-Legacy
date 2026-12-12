@@ -11,7 +11,10 @@
     built, and when the chosen browser fails during that run it is repeated once with the next
     browser (not with -Edge). No working browser is one refusal. The run prints "Mermaid browser:
     <name> <version> (<path>)"; a successful export writes what it printed to export-log.txt in
-    the export folder (paths under the user profile as %USERPROFILE%);
+    the export folder (paths under the user profile as %USERPROFILE%). Step SX6: each block gets
+    at most -MermaidTimeoutSec seconds (default 60, 10 to 600); a block that takes longer is
+    stopped with its browser and the export is refused, nothing written ("<file>: Mermaid block
+    <n> did not finish within <n> s; it was stopped.");
   - pandoc converts the Markdown to .docx with Documents/_build/gashpy-reference.docx;
   - Word (COM) fills in the title, version and date in the header and footer, builds the table of
     contents, saves the .docx and saves the PDF.
@@ -68,6 +71,7 @@
   also when the files have no Mermaid block). Accepted: the package folder
   ...\node_modules\@mermaid-js\mermaid-cli, a local shim ...\node_modules\.bin\mmdc(.cmd|.ps1), a global
   npm shim <npm folder>\mmdc(.cmd|.ps1), or ...\@mermaid-js\mermaid-cli\src\cli.js.
+  -MermaidTimeoutSec <10 to 600>: the time each Mermaid block may take (default 60).
 #>
 [CmdletBinding()]
 param(
@@ -84,7 +88,8 @@ param(
     [string]$Pandoc,
     [string]$Mmdc,
     [string]$Edge,
-    [string]$Poppler
+    [string]$Poppler,
+    [ValidateRange(10, 600)][int]$MermaidTimeoutSec = 60
 )
 
 Set-StrictMode -Version Latest
@@ -294,7 +299,8 @@ try {
                 $n++
                 $mmd = Join-Path $work ("img\{0}-{1:D3}.mmd" -f $name, $n)
                 [IO.File]::WriteAllText($mmd, $code.ToString(), [Text.Encoding]::ASCII)
-                $jobs.Add([pscustomobject]@{ In = $mmd; Out = (Join-Path $work ("img\{0}-{1:D3}.png" -f $name, $n)); Where = "$($it.Rel): Mermaid block $n did not render" })
+                $jobs.Add([pscustomobject]@{ In = $mmd; Out = (Join-Path $work ("img\{0}-{1:D3}.png" -f $name, $n)); Where = "$($it.Rel): Mermaid block $n did not render"
+                                                 Block = "$($it.Rel): Mermaid block $n"; TimeoutNote = '' })
                 $i = $j
             }
         }
@@ -307,7 +313,7 @@ try {
         }
         New-Item -ItemType Directory -Path $browserWork | Out-Null
         $works.Add($browserWork)
-        $run = Invoke-DocMermaidRun -Mermaid $mermaid -Selection $browserSel -Jobs $jobs.ToArray() -WorkDir $browserWork -Scale 2
+        $run = Invoke-DocMermaidRun -Mermaid $mermaid -Selection $browserSel -Jobs $jobs.ToArray() -WorkDir $browserWork -Scale 2 -BlockTimeoutSec $MermaidTimeoutSec
         $run.Lines | ForEach-Object { Write-ExportLine $_ }
         if ($run.Fatal) { throw "Export refused, nothing written: $($run.Fatal)" }
         if (@($run.Failures).Count -gt 0) { throw "Export refused, nothing written: $(@($run.Failures)[0])" }

@@ -115,7 +115,10 @@ function Find-DocSecret([string]$Line) {
         '\b(?:10|127)\.\d{1,3}\.\d{1,3}\.\d{1,3}\b',
         '\b192\.168\.\d{1,3}\.\d{1,3}\b',
         '\b172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b',
-        '(?i)[A-Za-z0-9._%+-]+@(?![A-Za-z0-9-]+\.example\b|example\.(?:com|org|net)\b)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+'
+        # A mail address, except the reserved example domains and (step SX6, D3) exactly
+        # support@bmms.co.in, the owner's support address; "support@bmms.co.in.other.com",
+        # "xsupport@bmms.co.in" and any other address at bmms.co.in are still found.
+        '(?i)(?<![A-Za-z0-9._%+-])(?!support@bmms\.co\.in(?!\.?[A-Za-z0-9-]))[A-Za-z0-9._%+-]+@(?![A-Za-z0-9-]+\.example\b|example\.(?:com|org|net)\b)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+'
     )
     foreach ($p in $patterns) {
         $m = [regex]::Match($Line, $p)
@@ -513,6 +516,11 @@ $script:DocDiagramErrorPattern = '(?i)Parse error|Lexical error|Syntax error|No 
 # diagram error. Then (not with -Edge) the next browser is probed and the whole run is repeated once.
 # Returns Browser (the one that rendered), Lines (to print and log), Failures ("<Where>: <message>"
 # for each block that failed in a working run) and Fatal (text, or "" when the run worked).
+# Step SX6 (D5): each block gets at most $BlockTimeoutSec seconds; a block that takes longer is
+# stopped (node and its browser) and counts as failed, and the run goes on with the next block.
+# A job may carry Block (e.g. "<file>:<line>: Mermaid block") and TimeoutNote (text added after
+# "it was stopped"); the failure text of a timeout is then "<Block> did not finish within <n> s;
+# it was stopped<TimeoutNote>.". A timeout never counts as a browser-start failure.
 function Invoke-DocMermaidRun {
     param(
         [Parameter(Mandatory)]$Mermaid,
@@ -520,7 +528,8 @@ function Invoke-DocMermaidRun {
         [Parameter(Mandatory)][object[]]$Jobs,
         [Parameter(Mandatory)][string]$WorkDir,
         [int]$Scale = 1,
-        [int]$ProbeTimeoutSec = 30
+        [int]$ProbeTimeoutSec = 30,
+        [ValidateRange(10, 600)][int]$BlockTimeoutSec = 60
     )
     Assert-DocMermaid $Mermaid   # step DT2
     $lines = [System.Collections.Generic.List[string]]::new()
@@ -537,10 +546,19 @@ function Invoke-DocMermaidRun {
         $fails = [System.Collections.Generic.List[object]]::new()
         $broken = $false
         foreach ($j in $Jobs) {
-            $r = Invoke-DocMmdc -Mermaid $Mermaid -InFile $j.In -OutFile $j.Out -PuppeteerConfig $pconf -Scale $Scale
+            $r = Invoke-DocMmdc -Mermaid $Mermaid -InFile $j.In -OutFile $j.Out -PuppeteerConfig $pconf -Scale $Scale -TimeoutSec $BlockTimeoutSec
             if (-not $r.Ok) {
-                $fails.Add([pscustomobject]@{ Where = $j.Where; Message = $r.Message })
-                if ($fails.Count -eq 1 -and $j -eq $Jobs[0] -and $r.Message -match $script:DocBrowserStartPattern) { $broken = $true; break }
+                if ($r.TimedOut) {
+                    $blockProp = $j.PSObject.Properties['Block']
+                    $noteProp = $j.PSObject.Properties['TimeoutNote']
+                    $note = if ($noteProp) { [string]$noteProp.Value } else { '' }
+                    $text = if ($blockProp) { "$($blockProp.Value) did not finish within $BlockTimeoutSec s; it was stopped$note." }
+                            else { "$($j.Where): did not finish within $BlockTimeoutSec s; it was stopped$note." }
+                } else {
+                    $text = "$($j.Where): $($r.Message)"
+                }
+                $fails.Add([pscustomobject]@{ Where = $j.Where; Message = $r.Message; TimedOut = [bool]$r.TimedOut; Text = $text })
+                if ($fails.Count -eq 1 -and $j -eq $Jobs[0] -and -not $r.TimedOut -and $r.Message -match $script:DocBrowserStartPattern) { $broken = $true; break }
             }
         }
         [void](Remove-DocWorkDir $profDir)
@@ -548,7 +566,7 @@ function Invoke-DocMermaidRun {
             -not ($fails | Where-Object { $_.Message -match $script:DocDiagramErrorPattern })) { $broken = $true }
         if (-not $broken) {
             $res.Browser = $browser
-            $res.Failures = @($fails | ForEach-Object { Protect-DocText "$($_.Where): $($_.Message)" })
+            $res.Failures = @($fails | ForEach-Object { Protect-DocText $_.Text })
             return $res
         }
         $reason = ConvertTo-DocPlainText $fails[0].Message
@@ -633,15 +651,43 @@ function New-DocMermaidConfig([string]$WorkDir) {
 # mermaid-cli is started through node with its own script (src/cli.js, resolved by
 # Resolve-DocMermaidCli, step DT2), never through an mmdc shim, so no path or argument is read by
 # cmd.exe or another shell.
-function Invoke-DocMmdc($Mermaid, [string]$InFile, [string]$OutFile, [string]$PuppeteerConfig, [int]$Scale = 1) {
+# Step SX6 (D5): node is started with each argument on its own (no shell), as in the probe. After
+# $TimeoutSec seconds node and every process it started (its browser) are stopped, then any browser
+# still using the profile folder next to $PuppeteerConfig; the block counts as failed (TimedOut).
+function Invoke-DocMmdc($Mermaid, [string]$InFile, [string]$OutFile, [string]$PuppeteerConfig, [int]$Scale = 1, [int]$TimeoutSec = 60) {
     $mm = $Mermaid
-    $mconf = New-DocMermaidConfig -WorkDir ([IO.Path]::GetDirectoryName($PuppeteerConfig))
+    $workDir = [IO.Path]::GetDirectoryName($PuppeteerConfig)
+    $mconf = New-DocMermaidConfig -WorkDir $workDir
     $mmArgs = @($mm.Cli, '-i', $InFile, '-o', $OutFile, '-p', $PuppeteerConfig, '-c', $mconf, '-b', 'white', '-q')
     if ($Scale -gt 1) { $mmArgs += @('-s', "$Scale") }
-    $out = & $mm.Node @mmArgs 2>&1 | Out-String
-    $ok = ($LASTEXITCODE -eq 0) -and (Test-Path -LiteralPath $OutFile)
-    $msg = ($out -split "`n" | Where-Object { $_.Trim() } | Select-Object -First 3) -join ' / '
-    [pscustomobject]@{ Ok = $ok; Message = $msg }
+    $psi = [Diagnostics.ProcessStartInfo]::new($mm.Node)
+    foreach ($a in $mmArgs) { $psi.ArgumentList.Add($a) }
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $p = $null
+    try {
+        $p = [Diagnostics.Process]::Start($psi)
+        $so = $p.StandardOutput.ReadToEndAsync()
+        $se = $p.StandardError.ReadToEndAsync()
+        if (-not $p.WaitForExit($TimeoutSec * 1000)) {
+            try { $p.Kill($true) } catch { }
+            [void]$p.WaitForExit(5000)
+            Stop-DocBrowserForProfile (Join-Path $workDir 'edge-profile')
+            return [pscustomobject]@{ Ok = $false; TimedOut = $true; Message = "did not finish within $TimeoutSec s; it was stopped" }
+        }
+        $p.WaitForExit()
+        $out = $so.Result + "`n" + $se.Result
+        $ok = ($p.ExitCode -eq 0) -and (Test-Path -LiteralPath $OutFile)
+        $msg = ($out -split "`n" | Where-Object { $_.Trim() } | Select-Object -First 3) -join ' / '
+        if (-not $ok -and -not $msg) { $msg = "exit code $($p.ExitCode), no diagram" }
+        [pscustomobject]@{ Ok = $ok; TimedOut = $false; Message = $msg }
+    } catch {
+        [pscustomobject]@{ Ok = $false; TimedOut = $false; Message = (ConvertTo-DocPlainText $_.Exception.Message) }
+    } finally {
+        if ($null -ne $p) { $p.Dispose() }
+    }
 }
 
 # The Markdown reading used everywhere: pandoc markdown without YAML metadata blocks, so a
