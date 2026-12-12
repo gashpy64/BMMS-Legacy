@@ -147,7 +147,7 @@ namespace BMMS.Report
                         htmlTxt += "<td>";
                         htmlTxt += "</td>";
                         htmlTxt += "<td>";
-                        htmlTxt += HttpUtility.HtmlEncode(dtFollowupFilter.Rows[j]["SubjectNo"].ToString());
+                        htmlTxt += HttpUtility.HtmlEncode(AgendaMgr.SubjectNoText(dtFollowupFilter.Rows[j]["SubjectNo"]));   // step SX4 (S0)
                         htmlTxt += "</td>";
                         htmlTxt += "<td style='word-wrap:break-word; overflow-wrap:break-word;'>";
                         htmlTxt += HttpUtility.HtmlEncode(dtFollowupFilter.Rows[j]["ShortText"].ToString());
@@ -330,6 +330,21 @@ namespace BMMS.Report
             DataView dv = new DataView(dtRows);
             dv.Sort = "SubjectNo";
             DataTable dtSubjects = dv.ToTable("dtSubjectNo", true, "SubjectNo");
+
+            // Step SX4 (S0, owner Q1): an item without a number (NULL, blank or an old 0, AgendaMgr.SubjectNoText) is
+            // not offered as a Subject No to choose
+            for (int i = dtSubjects.Rows.Count - 1; i >= 0; i--)
+            {
+                if (AgendaMgr.SubjectNoText(dtSubjects.Rows[i]["SubjectNo"]) == string.Empty)
+                    dtSubjects.Rows.RemoveAt(i);
+            }
+
+            if (dtSubjects.Rows.Count <= 0)
+            {
+                ddlSubjectNoFrom.Enabled = false;
+                ddlSubjectNoTo.Enabled = false;
+                return;
+            }
 
             ddlSubjectNoFrom.DataSource = dtSubjects;
             ddlSubjectNoFrom.DataBind();

@@ -55,7 +55,9 @@
                         <div class="wb-table-scroll">
                         <asp:GridView ID="grvSittingFeesApplicable" runat="server" SkinID="grvSkinNoPaging" AutoGenerateColumns="false" CssClass="wb-table wb-table-wrap-head" AllowSorting="true" DataKeyNames="CommitteeId" GridLines="None" OnSorting="grvRecord_Sorting">
                             <Columns>
-                                <asp:TemplateField HeaderText="S.No.">
+                                <asp:TemplateField>
+                                    <%-- Step SX4 (R9): the heading centred over its centred cells (wb-th-center) --%>
+                                    <HeaderTemplate><span class="wb-th-center">S.No.</span></HeaderTemplate>
                                     <ItemTemplate>
                                         <%# Container.DataItemIndex+1 + "."%>
                                     </ItemTemplate>
@@ -131,9 +133,10 @@
                                     </ItemTemplate>
                                 </asp:TemplateField>
                                 <asp:TemplateField SortExpression="SittingFees">
+                                    <%-- Step SX4 (R9): the heading right-aligned over its right-aligned amounts (wb-th-num) --%>
                                     <HeaderTemplate>
-                                        <asp:LinkButton runat="server" Text="Sitting Fees" CommandName="Sort"
-                                            CommandArgument="SittingFees"></asp:LinkButton>
+                                        <span class="wb-th-num"><asp:LinkButton runat="server" Text="Sitting Fees" CommandName="Sort"
+                                            CommandArgument="SittingFees"></asp:LinkButton></span>
                                     </HeaderTemplate>
                                     <ItemTemplate>
                                         <asp:Label ID="lblSittingFees" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("SittingFees")) %>'></asp:Label>

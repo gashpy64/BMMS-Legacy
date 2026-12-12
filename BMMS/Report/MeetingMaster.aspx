@@ -1,5 +1,5 @@
 <%@ Page Language="C#" MasterPageFile="~/MasterPage/Main.Master" AutoEventWireup="true"
-    Codebehind="MeetingMaster.aspx.cs" Inherits="BMMS.Report.MeetingMaster" Title="Untitled Page" %>
+    Codebehind="MeetingMaster.aspx.cs" Inherits="BMMS.Report.MeetingMaster" Title="Meeting Master" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:UpdatePanel ID="UpdatePanel1" runat="server">
@@ -39,7 +39,9 @@
                         <div class="wb-table-scroll">
                         <asp:GridView ID="grvMeeting" runat="server" SkinID="grvSkinNoPaging" AutoGenerateColumns="false" CssClass="wb-table wb-table-wrap-head" AllowSorting="true" DataKeyNames="MeetingId" GridLines="None" OnSorting="grvRecord_Sorting">
                             <Columns>
-                                <asp:TemplateField HeaderText="S.No.">
+                                <asp:TemplateField>
+                                    <%-- Step SX4 (R9): the heading centred over its centred cells (wb-th-center) --%>
+                                    <HeaderTemplate><span class="wb-th-center">S.No.</span></HeaderTemplate>
                                     <ItemTemplate>
                                         <%# Container.DataItemIndex+1 + "."%>
                                     </ItemTemplate>

@@ -236,6 +236,15 @@ namespace BMMS.Report
         {
             MsgHide();
             string sMsg = string.Empty;
+
+            // Step SX4 (A19): View needs a committee, as Generate ("Select committee name."); with "- Select -" the
+            // procedure listed every committee
+            if (!CheckValidataion())
+            {
+                pnlViewFollowup.Visible = false;
+                return;
+            }
+
             try
             {
                 GetReportDetails();
@@ -430,8 +439,7 @@ namespace BMMS.Report
 
             pnlViewFollowup.Visible = true;
 
-            DateTime FromMeetingDate = Convert.ToDateTime(txtFromDate.Text.Trim());
-            DateTime ToMeetingDate = Convert.ToDateTime(txtToDate.Text.Trim());
+            // Step SX4 (A22): the Meeting Date boxes are no longer read (hidden; the procedure takes no dates)
             int CommitteeId = int.Parse(ddlCommittee.SelectedValue.ToString().Trim());
             int MeetingNoSearch = int.Parse(rdoMeatingNoSearch.SelectedValue.ToString().Trim());
 
@@ -499,7 +507,7 @@ namespace BMMS.Report
                     for (int j = 0; j < dtFollowupFilter.Rows.Count; j++)
                     {
                         htmlTxt += "<div style='float:left; width:100%;'>";
-                        htmlTxt += "<b>" + HttpUtility.HtmlEncode(dtFollowupFilter.Rows[j]["SubjectNo"].ToString());
+                        htmlTxt += "<b>" + HttpUtility.HtmlEncode(AgendaMgr.SubjectNoText(dtFollowupFilter.Rows[j]["SubjectNo"]));   // step SX4 (S0)
                         htmlTxt += "   (" + Convert.ToDateTime(dtFollowupFilter.Rows[j]["MeetingDate"].ToString()).ToString("dd-MMM-yyyy") + ")";
                         htmlTxt += "</b><br /><br /></div>";
 
@@ -629,7 +637,7 @@ namespace BMMS.Report
                             PrevMeetingNo = currentMeetingNo;
                         }
                         
-                        htmlTxt += "<td style='text-align:center;'>" + HttpUtility.HtmlEncode(dtFollowupFilter.Rows[j]["SubjectNo"].ToString());
+                        htmlTxt += "<td style='text-align:center;'>" + HttpUtility.HtmlEncode(AgendaMgr.SubjectNoText(dtFollowupFilter.Rows[j]["SubjectNo"]));   // step SX4 (S0)
                         htmlTxt += "</td>";
                         htmlTxt += "<td style='text-align:left;'>" + HttpUtility.HtmlEncode(dtFollowupFilter.Rows[j]["ShortText"].ToString());
                         htmlTxt += "</td>";

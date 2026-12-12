@@ -22,7 +22,9 @@ namespace BMMS.Report
             // otherwise), so the page does not rely on PageAccess.xml alone
             BMMS.Security.PageAccessModule.RequireRole("controller");
 
-            Common.InitSetup(className);
+            // Step SX4 (R14): the report's own PageSettings entry (it used "CommitteeMember", the Master page's entry);
+            // className stays the name in the error log
+            Common.InitSetup("CommitteeMemberReport");
 
             if (!IsPostBack)
             {

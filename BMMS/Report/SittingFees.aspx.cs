@@ -16,6 +16,10 @@ namespace BMMS.Report
     {
         private string className = "SittingFees";
 
+        // Step SX4 (R8, owner Q4): the texts of the former alert() pop-ups, unchanged, now in the page's message block
+        private const string NoRecordMessage = "No such record found";
+        private const string SelectDesignationMessage = "Please select Designation Name.";
+
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -33,6 +37,7 @@ namespace BMMS.Report
 
             if (!IsPostBack)
             {
+                MsgHide();
 
                 if (System.DateTime.Now.Month <= 3)
                 {
@@ -57,6 +62,8 @@ namespace BMMS.Report
         #region btnGenerateReport_Click
         protected void btnGenerateReport_Click(object sender, EventArgs e)
         {
+            MsgHide();
+
             try
             {
                 // Built in memory and opened by ViewReport.aspx?pdf=1; nothing is written to ~/Files/PDF (step 26).
@@ -85,6 +92,8 @@ namespace BMMS.Report
                 {
                     Session["ReportPdf"] = pdf;
                     Session["ReportPdfName"] = name;
+                    // Step SX4 (R5): the report kind names only a Minutes or Followup report; this one is not
+                    Session.Remove("ViewReportKind");
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "r", "javascript:popup(825,500,'ViewReport.aspx?pdf=1','Report');", true);
                 }
             }
@@ -96,11 +105,45 @@ namespace BMMS.Report
         #endregion
 
         #region ShowIndicTextMessage
-        // Sitting Fees has no Word export or Print view; the PDF is not made (step U1b)
+        // Sitting Fees has no Word export or Print view; the PDF is not made (step U1b). Step SX4 (R8): in the message
+        // block, the same text
         private void ShowIndicTextMessage()
         {
-            ScriptManager.RegisterStartupScript(this, this.GetType(), "r",
-                "javascript:alert('" + HttpUtility.JavaScriptStringEncode(PdfFonts.IndicTextMessageFor("Sitting Fees has no Word export, so this report cannot be made")) + "');", true);
+            MsgDisplay(PdfFonts.IndicTextMessageFor("Sitting Fees has no Word export, so this report cannot be made"));
+        }
+        #endregion
+
+        #region TryReadDates (step SX4, R17)
+        // Step SX4 (R17): From Date and To Date read without an exception; a value that is not a date shows
+        // "[field] is not a valid date, so [outcome]. ..." in the message block and returns false (nothing is read)
+        private bool TryReadDates(string Outcome, out DateTime FromDate, out DateTime ToDate)
+        {
+            ToDate = DateTime.MinValue;
+            if (!Common.TryReadDate(txtFromDate.Text, out FromDate))
+            {
+                MsgDisplay(Common.DateNotValidMessage("From Date", Outcome));
+                return false;
+            }
+            if (!Common.TryReadDate(txtToDate.Text, out ToDate))
+            {
+                MsgDisplay(Common.DateNotValidMessage("To Date", Outcome));
+                return false;
+            }
+            return true;
+        }
+        #endregion
+
+        #region MsgDisplay, MsgHide (step SX4, R8)
+        // Plain text, HTML-encoded here (the texts are fixed, a member name may be part of one)
+        private void MsgDisplay(string Message, MessageKind Kind = MessageKind.Warning)
+        {
+            divErrLogin.Attributes.Add("class", Common.MessageCss(Kind));
+            spanErrLogin.InnerHtml = HttpUtility.HtmlEncode(Message);
+        }
+
+        private void MsgHide()
+        {
+            divErrLogin.Attributes.Add("class", "divErrorHide");
         }
         #endregion
 
@@ -112,8 +155,7 @@ namespace BMMS.Report
             if (PDF_Reports.IsWithinOneFinancialYear(FromDate, ToDate))
                 return false;
 
-            ScriptManager.RegisterStartupScript(this, this.GetType(), "r",
-                "javascript:alert('" + HttpUtility.JavaScriptStringEncode(PDF_Reports.FinancialYearSpanMessage) + "');", true);
+            MsgDisplay(PDF_Reports.FinancialYearSpanMessage);   // step SX4 (R8): the message block
             return true;
         }
         #endregion
@@ -122,9 +164,18 @@ namespace BMMS.Report
         public byte[] GenerateIndividualReport()
         {
 
-            int MemberId = int.Parse(ddlMember.SelectedValue.ToString());
-            DateTime FromDate = Convert.ToDateTime(txtFromDate.Text.ToString().Trim());
-            DateTime ToDate = Convert.ToDateTime(txtToDate.Text.ToString().Trim());
+            // Step SX4 (R17): the dates first; a list emptied by a date that is not a date gives the date message, not
+            // an error page
+            DateTime FromDate, ToDate;
+            if (!TryReadDates("no report was made", out FromDate, out ToDate))
+                return null;
+
+            int MemberId;
+            if (!int.TryParse(ddlMember.SelectedValue, out MemberId))
+            {
+                MsgDisplay(NoRecordMessage);
+                return null;
+            }
 
             if (RefusedTwoFinancialYears(FromDate, ToDate))
                 return null;
@@ -152,7 +203,7 @@ namespace BMMS.Report
             }
 
             if (pdf == null)
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "r", "javascript:alert('No such record found');", true);
+                MsgDisplay(NoRecordMessage);   // step SX4 (R8)
 
             return pdf;
         }
@@ -164,8 +215,9 @@ namespace BMMS.Report
         {
 
             int DesignationId = int.Parse(ddlDesignation.SelectedValue.ToString());
-            DateTime FromDate = Convert.ToDateTime(txtFromDate.Text.ToString().Trim());
-            DateTime ToDate = Convert.ToDateTime(txtToDate.Text.ToString().Trim());
+            DateTime FromDate, ToDate;
+            if (!TryReadDates("no report was made", out FromDate, out ToDate))   // step SX4 (R17)
+                return null;
 
             if (RefusedTwoFinancialYears(FromDate, ToDate))
                 return null;
@@ -173,7 +225,7 @@ namespace BMMS.Report
             DataTable dtDesignation = new DataTable();
 
             if (DesignationId == 0)
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "r", "javascript:alert('Please select Designation Name.');", true);
+                MsgDisplay(SelectDesignationMessage);   // step SX4 (R8)
             else
             {
                 dtDesignation = AttendanceMgr.GetAttendanceMembersByDesignId(DesignationId, FromDate, ToDate);
@@ -186,7 +238,7 @@ namespace BMMS.Report
                 else if (dtDesignation.Rows.Count > 0)
                     return PDF_Reports.GenerateSittingFeeDesignation(dtDesignation, FromDate, ToDate, txtAuthorizedPersionName.Text.Trim(), txtAuthorizedPersionDesign.Text.Trim());
                 else
-                    ScriptManager.RegisterStartupScript(this, this.GetType(), "r", "javascript:alert('No such record found');", true);
+                    MsgDisplay(NoRecordMessage);   // step SX4 (R8)
             }
 
             return null;
@@ -199,8 +251,9 @@ namespace BMMS.Report
         {
 
             int CommitteeId = int.Parse(ddlCommittee.SelectedValue.ToString());
-            DateTime FromDate = Convert.ToDateTime(txtFromDate.Text.ToString().Trim());
-            DateTime ToDate = Convert.ToDateTime(txtToDate.Text.ToString().Trim());
+            DateTime FromDate, ToDate;
+            if (!TryReadDates("no report was made", out FromDate, out ToDate))   // step SX4 (R17)
+                return null;
 
             DataTable dtMeeting = new DataTable();
             DataTable dtMember = new DataTable();
@@ -219,22 +272,53 @@ namespace BMMS.Report
             else if (dtMeeting.Rows.Count > 0)
                 return PDF_Reports.GenerateSittingFeeConsolidated(dtMeeting, dtMember, FromDate, ToDate, txtAuthorizedPersionName.Text.Trim(), txtAuthorizedPersionDesign.Text.Trim());
             else
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "r", "javascript:alert('No such record found');", true);
+                MsgDisplay(NoRecordMessage);   // step SX4 (R8)
 
             return null;
         }
         #endregion
 
         #region LoadMember
+        // The members with a sitting fee in the period of the date boxes. Step SX4 (R17): a date that is not a date
+        // leaves the list empty with the message (was an unhandled error). Step SX4 (R6): the member chosen before stays
+        // chosen when the new list still has him; otherwise "- All -" is chosen and the message says so.
         public void LoadMember()
         {
-            DateTime FromDate = Convert.ToDateTime(txtFromDate.Text.ToString().Trim());
-            DateTime ToDate = Convert.ToDateTime(txtToDate.Text.ToString().Trim());
+            string chosenValue = ddlMember.SelectedValue;
+            string chosenName = ddlMember.SelectedItem != null ? ddlMember.SelectedItem.Text : string.Empty;
+
+            DateTime FromDate, ToDate;
+            if (!TryReadDates("the Member list was not read", out FromDate, out ToDate))
+            {
+                ddlMember.Items.Clear();
+                return;
+            }
 
             DataTable dtMember = new DataTable();
             dtMember = AttendanceMgr.GetAttendanceMembersByDesignId(-1, FromDate, ToDate);
 
             Common.LoadDDLwithAllNew(ddlMember, dtMember, "MemberName", "MemberId", true);
+
+            if (chosenValue != string.Empty && chosenValue != "-1")
+            {
+                ListItem still = ddlMember.Items.FindByValue(chosenValue);
+                if (still != null)
+                    ddlMember.SelectedValue = chosenValue;
+                else
+                    MsgDisplay(chosenName + " has no sitting fee from " + FromDate.ToString("dd-MMM-yyyy") + " to "
+                        + ToDate.ToString("dd-MMM-yyyy") + ", so the Member list shows - All - instead.");
+            }
+        }
+        #endregion
+
+        #region txtDate_TextChanged (step SX4, R6)
+        // Step SX4 (R6): From Date or To Date changed (the calendar raises the change): with Individual, the Member list
+        // is read for the new period
+        protected void txtDate_TextChanged(object sender, EventArgs e)
+        {
+            MsgHide();
+            if (pnlIndividual.Visible)
+                LoadMember();
         }
         #endregion
 
@@ -263,6 +347,7 @@ namespace BMMS.Report
         #region rdoReportType_SelectedIndexChanged
         protected void rdoReportType_SelectedIndexChanged(object sender, EventArgs e)
         {
+            MsgHide();
             pnlIndividual.Visible = false;
             pnlDesignation.Visible = false;
             pnlConsolidated.Visible = false;

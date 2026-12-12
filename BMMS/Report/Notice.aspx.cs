@@ -34,6 +34,17 @@ namespace BMMS.Report
         private const string NoticeNotCreatedDatePassedMessage =
             "The notice was not created: the meeting date ({0}) has passed. A notice can be created up to and on the meeting date.";
 
+        // Step SX4 (R3): the meeting is read again at each click; one that no longer exists makes and sends nothing
+        private const string MeetingGoneMessage =
+            "This meeting no longer exists, so no notice was made or sent. Choose the committee and the meeting again.";
+
+        // Step SX4 (R1): Send Mail sends one mail per member (Mail_Mgr.SendWebEmail in the member loop, step ML2c). The
+        // members with an address and the mails sent so far, so a failure can say what went out before it. A failed
+        // mail itself is counted in CreateBodyText; this exception path is only for a failure outside SendWebEmail
+        // (the meeting, member or company-secretary read, the mail text), which comes before the first mail.
+        private int noticeMembersWithMail = 0;
+        private int noticeSent = 0;
+
         protected void Page_Load(object sender, EventArgs e)
         {
             // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
@@ -58,15 +69,23 @@ namespace BMMS.Report
             // show nothing and leave no log entry
             try
             {
-                // Step SP3b2: the meeting date, read again now
-                string datePassed = MeetingDatePassedText(NoticeNotSentDatePassedMessage);
+                // Step SX4 (R3): the meeting as saved now (Meeting Master), read once for the date rule and the notice
+                DataTable dtMeeting = ReadMeetingNow();
+                if (dtMeeting == null)
+                {
+                    MsgDisplay(MeetingGoneMessage);
+                    return;
+                }
+
+                // Step SP3b2: the meeting date, read again now (step SX4: from that same read, not from ViewState)
+                string datePassed = MeetingDatePassedText(dtMeeting, NoticeNotSentDatePassedMessage);
                 if (datePassed != string.Empty)
                 {
                     MsgDisplay(datePassed);
                     return;
                 }
 
-                string result = CreateBodyText();
+                string result = CreateBodyText(dtMeeting);
 
                 if (result != string.Empty)
                     MsgDisplay(result, noticeKind);
@@ -74,24 +93,23 @@ namespace BMMS.Report
             catch (Exception ex)
             {
                 BMMSBAL.Utilities.WriteErrorLog(className, "btnSendMail_Click", ex.ToString());
-                // Step SP2: fixed text only; the exception text stays in the error log (line above)
-                MsgDisplay(NoticeFailedMessage, MessageKind.Error);
+                // Step SP2: fixed text only; the exception text stays in the error log (line above). Step SX4 (R1): a
+                // first sentence says what was and was not sent; the SP2 text follows unchanged.
+                MsgDisplay(SentBeforeFailureText() + " " + NoticeFailedMessage, MessageKind.Error);
             }
         }
         #endregion
 
         #region CreateBodyText
         // Sends the notice to each member with an e-mail address and returns the outcome for the page;
-        // string.Empty when the meeting has no members (the alert says so) (step 28)
-        private string CreateBodyText()
+        // string.Empty when the meeting has no members (the alert says so) (step 28). Step SX4 (R3): dtMeeting is the
+        // meeting read at the click (ReadMeetingNow), not the copy kept when the meeting was chosen.
+        private string CreateBodyText(DataTable dtMeeting)
         {
             string result = string.Empty;
 
             int MeetingId = int.Parse(ddlMeeting.SelectedValue);
             int CommitteeId = int.Parse(ddlCommittee.SelectedValue);
-
-            DataTable dtMeeting = new DataTable();
-            dtMeeting = (DataTable)ViewState["dtMeeting"];
 
             // The same members as the printed notice (Create PDF): on the committee on the meeting date, or with
             // attendance (BMMS-Fix-MeetingLocks-Step16.sql), with address, city and state (View_Member) (step 28)
@@ -128,6 +146,13 @@ namespace BMMS.Report
                     int sent = 0;
                     int failed = 0;
                     System.Collections.Generic.List<string> noMail = new System.Collections.Generic.List<string>();
+
+                    // Step SX4 (R1): the members with an address, counted before the first mail
+                    for (int i = 0; i < dtCommitteeMember.Rows.Count; i++)
+                    {
+                        if (dtCommitteeMember.Rows[i]["EmailId"].ToString().Trim() != string.Empty)
+                            noticeMembersWithMail += 1;
+                    }
 
                     for (int i = 0; i < dtCommitteeMember.Rows.Count; i++)
                     {
@@ -216,20 +241,36 @@ namespace BMMS.Report
                             // "Success", or "Error: ..." already written to the error log by Mail_Mgr
                             // Step ML2c: ToRequired: one mail per member; without a valid To address it fails and is counted
                             if (Mail_Mgr.SendWebEmail(ToMailId, Subject, BodyText, null, null, true) == "Success")
+                            {
                                 sent += 1;
+                                noticeSent = sent;   // step SX4 (R1)
+                            }
                             else
                                 failed += 1;
                         }
                     }
 
-                    result = "Notice sent to " + sent + " of " + membersWithMail + " members.";
+                    // Step SX4 (R1): a mail that fails inside Mail_Mgr.SendWebEmail (SMTP settings, server, address;
+                    // it catches and logs every exception and returns "Error: ...") is counted here, so this is the
+                    // message of a mail failure. Nothing records who got the notice: Send Mail again mails every member
+                    // with an address again. A member address that is not valid also fails here (ToRequired, step ML2c).
+                    // SMTP Configuration is Admin only, hence "your BMMS Admin"; Member Master is the Controller's own.
+                    if (failed > 0 && sent == 0)
+                        result = "No notice was sent: " + failed + " mail(s) could not be sent. Ask your BMMS Admin to "
+                            + "check SMTP Configuration, or check the members' e-mail addresses in Member Master, then "
+                            + "press Send Mail again.";
+                    else
+                    {
+                        result = "Notice sent to " + sent + " of " + membersWithMail + " members.";
+                        if (failed > 0)
+                            result += " " + failed + " mail(s) could not be sent. Check those members' e-mail addresses "
+                                + "in Member Master, or ask your BMMS Admin to check SMTP Configuration, then press Send "
+                                + "Mail again; every member gets the notice again, including those who already have it.";
+                    }
 
                     if (noMail.Count > 0)
                         result += " " + noMail.Count + " member(s) have no e-mail address: "
                                 + HttpUtility.HtmlEncode(string.Join(", ", noMail.ToArray())) + ".";
-
-                    if (failed > 0)
-                        result += " " + failed + " mail(s) could not be sent; see the error log.";
 
                     if (failed > 0 && sent == 0)
                         noticeKind = MessageKind.Error;
@@ -259,22 +300,32 @@ namespace BMMS.Report
             // Built in memory and opened by ViewReport.aspx?pdf=1; nothing is written to ~/Files/PDF (step 26).
             // Two pop-ups of the same user at once: the last one built wins.
             MsgHide();
+            pnlNoticeDownload.Visible = false;
 
-            // Step SP3b2: the meeting date, read again now; no PDF is built
-            string datePassed = MeetingDatePassedText(NoticeNotCreatedDatePassedMessage);
+            // Step SX4 (R3): the meeting as saved now (Meeting Master), read once for the date rule and the letters
+            DataTable dtMeeting = ReadMeetingNow();
+            if (dtMeeting == null)
+            {
+                MsgDisplay(MeetingGoneMessage);
+                return;
+            }
+
+            // Step SP3b2: the meeting date, read again now; no PDF is built (step SX4: from that same read)
+            string datePassed = MeetingDatePassedText(dtMeeting, NoticeNotCreatedDatePassedMessage);
             if (datePassed != string.Empty)
             {
-                pnlNoticeDownload.Visible = false;
                 MsgDisplay(datePassed);
                 return;
             }
 
-            byte[] pdf = CreatePDF();
+            byte[] pdf = CreatePDF(dtMeeting);
 
             if (pdf != null)
             {
                 Session["ReportPdf"] = pdf;
                 Session["ReportPdfName"] = "Notice";
+                // Step SX4 (R5): the report kind names only a Minutes or Followup report; this one is not
+                Session.Remove("ViewReportKind");
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "r", "javascript:popup(825,500,'ViewReport.aspx?pdf=1','Notice');", true);
                 pnlNoticeDownload.Visible = true;
             }
@@ -282,8 +333,9 @@ namespace BMMS.Report
         #endregion
 
         #region CreatePDF
-        // The notice letters as PDF bytes; null when the meeting has no members (step 26)
-        private byte[] CreatePDF()
+        // The notice letters as PDF bytes; null when the meeting has no members (step 26). Step SX4 (R3): dtMeeting is
+        // the meeting read at the click (ReadMeetingNow): the venue, date and time as saved in Meeting Master.
+        private byte[] CreatePDF(DataTable dtMeeting)
         {
             int MeetingId = int.Parse(ddlMeeting.SelectedValue);
             int CommitteeId = int.Parse(ddlCommittee.SelectedValue);
@@ -291,9 +343,6 @@ namespace BMMS.Report
             Document pdfDocument = new Document();
             MemoryStream pdfStream = new MemoryStream();
             byte[] pdf = null;
-
-            DataTable dtMeeting = new DataTable();
-            dtMeeting = (DataTable)ViewState["dtMeeting"];
 
             DataTable dtCommitteeMember = new DataTable();
             dtCommitteeMember = CommitteeMemberMgr.GetCommitteeMemberByMeetingId(MeetingId); // MeetingMgr.GetMeetingFullMember(MeetingId, CommitteeId);
@@ -471,19 +520,60 @@ namespace BMMS.Report
             pnlNoticeDownload.Visible = false;
             if (ddlMeeting.SelectedIndex > 0)
             {
-                DataTable dtMeeting = new DataTable();
-                dtMeeting = MeetingMgr.GetMeetingByMeetingId(int.Parse(ddlMeeting.SelectedValue));
+                // Step SX4 (R3): shown for information; the clicks read the meeting again (ReadMeetingNow), so nothing
+                // is kept in ViewState
+                if (ReadMeetingNow() == null)
+                {
+                    MsgDisplay(MeetingGoneMessage);
+                    return;
+                }
 
                 pnlNoticeDetails.Visible = true;
                 pnlNoticeDownload.Visible = false;
-
-                ViewState["dtMeeting"] = dtMeeting;
-
-                txtMeetingVenue.Text = dtMeeting.Rows[0]["Venue"].ToString();
-                txtMeetingDate.Text = Convert.ToDateTime(dtMeeting.Rows[0]["MeetingDate"].ToString()).ToString("dd-MMM-yyyy");
-                txtMeetingTime.Text = dtMeeting.Rows[0]["MeetingTime"].ToString();
-
             }
+        }
+        #endregion
+
+        #region ReadMeetingNow, ShowMeeting (step SX4, R3)
+        // Step SX4 (R3, owner decision): the chosen meeting as saved in Meeting Master, read now; the three boxes are
+        // filled from it (they are read-only and never read back). Null when no meeting is chosen or it no longer exists.
+        private DataTable ReadMeetingNow()
+        {
+            int MeetingId;
+            if (!int.TryParse(ddlMeeting.SelectedValue, out MeetingId) || MeetingId <= 0)
+                return null;
+
+            DataTable dtMeeting = MeetingMgr.GetMeetingByMeetingId(MeetingId);
+            if (dtMeeting == null || dtMeeting.Rows.Count == 0)
+                return null;
+
+            ShowMeeting(dtMeeting);
+            return dtMeeting;
+        }
+
+        private void ShowMeeting(DataTable dtMeeting)
+        {
+            object meetingDate = dtMeeting.Rows[0]["MeetingDate"];
+            txtMeetingVenue.Text = dtMeeting.Rows[0]["Venue"].ToString();
+            txtMeetingDate.Text = meetingDate == DBNull.Value || meetingDate.ToString().Trim() == string.Empty
+                ? string.Empty : Convert.ToDateTime(meetingDate).ToString("dd-MMM-yyyy");
+            txtMeetingTime.Text = dtMeeting.Rows[0]["MeetingTime"].ToString();
+        }
+        #endregion
+
+        #region SentBeforeFailureText (step SX4, R1)
+        // Step SX4 (R1): what Send Mail sent before an unexpected failure, as the first sentence of the failure message
+        private string SentBeforeFailureText()
+        {
+            if (noticeSent <= 0)
+                return "No notice was sent.";
+
+            if (noticeSent >= noticeMembersWithMail)
+                return "The notice went to all " + noticeSent + " members with an e-mail address before the failure; "
+                    + "a new Send Mail sends it to every member again.";
+
+            return "The notice went to " + noticeSent + " of " + noticeMembersWithMail + " members with an e-mail address before "
+                + "the failure; the others were not sent it, and a new Send Mail sends it to every member again.";
         }
         #endregion
 
@@ -491,17 +581,10 @@ namespace BMMS.Report
         // Step SP3b2: the refusal text (Format holds {0} for the meeting date, dd-MMM-yyyy as on this page) when the
         // selected meeting's saved date is before the business date (Common.BusinessToday, the date of the procedures);
         // empty when the notice is allowed (on or before the meeting date, or a meeting with no date: the rule of
-        // MeetingMgr.IsMeetingOpenForChange). A meeting that no longer exists is left to the existing code.
-        private string MeetingDatePassedText(string Format)
+        // MeetingMgr.IsMeetingOpenForChange). Step SX4 (R3): dtMeeting is the meeting read at the click (ReadMeetingNow),
+        // the same read the notice then uses.
+        private string MeetingDatePassedText(DataTable dtMeeting, string Format)
         {
-            int MeetingId;
-            if (!int.TryParse(ddlMeeting.SelectedValue, out MeetingId) || MeetingId <= 0)
-                return string.Empty;
-
-            DataTable dtMeeting = MeetingMgr.GetMeetingByMeetingId(MeetingId);
-            if (dtMeeting.Rows.Count == 0)
-                return string.Empty;
-
             object meetingDate = dtMeeting.Rows[0]["MeetingDate"];
             if (MeetingMgr.IsMeetingOpenForChange(meetingDate, Common.BusinessToday()))
                 return string.Empty;

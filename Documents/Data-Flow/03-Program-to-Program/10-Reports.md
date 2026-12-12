@@ -3,11 +3,11 @@
 - Title: Program to Program: Reports
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: SX1 (Committee Master: every committee read, the filter built from whole numbers); AP2 (Agenda Approval: every item in the PDF in Agenda No order, the Print details boxes printed, the time rule, the refusals); UI3d (Meeting Calendar: the column name Meeting Time, as the page heading reads since step SF3); RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); SF2 (the four list pages: the header sort no longer reads the list again; Sitting Fees Applicable: the two Submit messages; Sitting Fees: the refusal of a period of two financial years); WF2e2 (the other report pages of the Reports menu: the new section "The other report pages (step WF2e2)" with Sitting Fees and Sitting Fees Applicable, the Tamil and Hindi PDF rule of ViewReport, the PageAccessModule sentence in "Tables read and written", "Scope", "Refusal paths", "Where each rule lives"); UD1c (step 54: Agenda Summary, Agenda Details, Minutes and Minutes Extract read procedures with the acting user; the new section "Agenda reports and Minutes by the acting user (step UD1c)", "Programs involved", "Refusal paths", "Where each rule lives", "Tables read and written"); FU2b (Followup and Followup Summary, Followup by Department: the procedures with the acting user and the Followup status; "Programs involved", the Management paragraph, "Followup by Department", "Refusal paths", "Where each rule lives", "Tables read and written"); UN6d (one pointer in "Scope" only); RA1c2
-- Commit: 7f10511
-- Last updated by: SX1, based on 7f10511 (one table row, one sentence); AP2, based on fb66a9a (the section Agenda Approval and three table rows); UI3d, based on 565e296 (one column name); RN1, based on 59d93af (the role name and code); SF2, based on 1e1495a (three passages of "The other report pages"); WF2e2, based on 8a1f3b7
+- Applies to: SX4 (Agenda Approval: the venue, date and time read-only and read again at the click, the AP2 time rule removed, a left-out agenda text; Agenda Details: a left-out file, Meeting No., dd-MMM-yyyy, Subject No 0 blank; Sitting Fees: the message block, the dates read safely, the Member list read again; Meeting Calendar: the dates read safely); SX1 (Committee Master: every committee read, the filter built from whole numbers); AP2 (Agenda Approval: every item in the PDF in Agenda No order, the Print details boxes printed, the time rule, the refusals); UI3d (Meeting Calendar: the column name Meeting Time, as the page heading reads since step SF3); RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); SF2 (the four list pages: the header sort no longer reads the list again; Sitting Fees Applicable: the two Submit messages; Sitting Fees: the refusal of a period of two financial years); WF2e2 (the other report pages of the Reports menu: the new section "The other report pages (step WF2e2)" with Sitting Fees and Sitting Fees Applicable, the Tamil and Hindi PDF rule of ViewReport, the PageAccessModule sentence in "Tables read and written", "Scope", "Refusal paths", "Where each rule lives"); UD1c (step 54: Agenda Summary, Agenda Details, Minutes and Minutes Extract read procedures with the acting user; the new section "Agenda reports and Minutes by the acting user (step UD1c)", "Programs involved", "Refusal paths", "Where each rule lives", "Tables read and written"); FU2b (Followup and Followup Summary, Followup by Department: the procedures with the acting user and the Followup status; "Programs involved", the Management paragraph, "Followup by Department", "Refusal paths", "Where each rule lives", "Tables read and written"); UN6d (one pointer in "Scope" only); RA1c2
+- Commit: db44202
+- Last updated by: SX4, based on db44202 (the sections Agenda Approval and Sitting Fees, one paragraph after the report codes, one note after the list-page table); SX1, based on 7f10511 (one table row, one sentence); AP2, based on fb66a9a (the section Agenda Approval and three table rows); UI3d, based on 565e296 (one column name); RN1, based on 59d93af (the role name and code); SF2, based on 1e1495a (three passages of "The other report pages"); WF2e2, based on 8a1f3b7
 - Status: Draft
-- Verified against: for SX1: git diff against 7f10511 of BMMS/Report/CommitteeMaster.aspx.cs (GetCommitteeList(-1), FilterCondition); for step AP2: the step's diff (git diff of fb66a9a against the working tree: BMMS/Report/AgendaApproval.aspx and .aspx.cs) and Database/README.md section Step AP2; for step UI3d: BMMS/Report/MeetingCalendar.aspx (the column headings); for step SF2: git diff of BMMS/Report/CommitteeMember.aspx.cs, MeetingCalendar.aspx.cs, MeetingMaster.aspx(.cs), SittingFees.aspx.cs, SittingFeesApplicable.aspx(.cs) and BMMSBAL/PDF_Reports.cs, and the owner's tests of 2026-12-02 as given; for step WF2e2: BMMS/Report/AgendaApproval.aspx(.cs), AttendanceDetails.aspx(.cs), CommitteeMaster.aspx(.cs), CommitteeMember.aspx(.cs), MeetingCalendar.aspx(.cs), MeetingMaster.aspx(.cs), SittingFees.aspx(.cs), SittingFeesApplicable.aspx(.cs), Reports.aspx.cs (GenReport, GetReportDetails), ViewReport.aspx.cs (Page_Load, btnExportToPdf_Click, btnExportToWord_Click), Notice.aspx.cs and SendMail.aspx.cs (header and send handlers only), BMMS/PageAccessModule.cs (OnPostAcquireRequestState, RequireRole, ReadDatabaseRole, ReadAccessState), BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMSBAL/PdfFonts.cs (header comment, HasIndicText, IndicTextMessageFor), BMMSBAL/PDF_Reports.cs (the three sitting-fee generators, BindSitFeeTable), BMMSBAL/AttendanceMgr, CommitteeMemberMgr, MeetingMgr, AgendaMgr, MemberMgr, CommitteeMgr, DesignationMgr and their DAL calls, BMMSBAL/Common.cs (LoadDDLwithAll, LoadDDLwithAllNew), BMMSBAL/Utilities.cs (GridViewDataTableSorting), the catalog of BMMS_Test at step 57 (modules of spr_GetSittingFeesApplicable, spr_GetAttendanceMembersByDesignId, spr_GetAttendanceByMeetingId, spr_GetAttendanceByMemberId, spr_GetTotAmtByMemberId, spr_GetMemberByMemberId, spr_GetCommitteeMember, spr_GetCommittee, spr_GetMeeting, spr_GetMeetingByCommitteeId, spr_GetMeetingByMeetingId, spr_GetMeetingByFromToDate, spr_GetAgendaByMeetingId, spr_GetDesignation, spr_UpdateAttendance, spr_GetUserAccessState, View_Attendance, View_Committee_Member; columns.txt), Database/README.md (Step SF1 rows of "Known items for later steps", sections SF1 and AD1), Documents/System-Manual/08-Security.md (section "Procedures that rely on page access only"), View_Meeting, View_Member, View_Agenda and spr_GetSysCodeSetting (read in full); for step UD1c: BMMS/Report/Reports.aspx.cs (diff: LoadDepartment, the subject number lists, GetReportDetails, reportReason), BMMSBAL/ReportsMgr.cs (the wrappers and ReportRefusedMessage), BMMSBAL/DepartmentMgr.cs (diff), Database/BMMS-Fix-ManagerScope-Step54.sql (fn_ManagerDepartments, spr_GetManagerDepartments, spr_GetAgendaReport, spr_GetMinutesReportByUser, spr_GetReportSubjectNos read in full), Database/README.md (section Step UD1c); the old SQL text of ReportsMgr.cs was seen only in the diff stat (138 lines changed), not read; for step FU2b: BMMS/Report/Followup.aspx(.cs) and FollowupActionTaken.aspx(.cs) (diff against c4300b5), BMMS/FollowupStatusText.cs (Word, Line), BMMSBAL/ReportsMgr.cs, ActionItemMgr.cs, BMMSDAL/ActionItemDB.cs (diff), Database/BMMS-Fix-FollowupReports-Step49.sql (read in full for the three new objects and spr_ReopenFollowup), Database/README.md (section Step FU2b); for step UN6d: BMMS/Master/Followup.aspx.cs (it is the Master page, not Report/Followup.aspx), Database/README.md (section Step UN6d); for step RA1c2: BMMS/Report/FollowupActionTaken.aspx(.cs) (git diff against 1db6ac6),
+- Verified against: for SX4: the step's diff (git diff of db44202 against the working tree: BMMS/Report/AgendaApproval.aspx(.cs), Reports.aspx.cs, SittingFees.aspx(.cs), MeetingCalendar.aspx(.cs), BMMSBAL/PDFUtilities.cs and Common.cs), Database/README.md section Step SX4 and the owner's tests of 2026-12-12; for SX1: git diff against 7f10511 of BMMS/Report/CommitteeMaster.aspx.cs (GetCommitteeList(-1), FilterCondition); for step AP2: the step's diff (git diff of fb66a9a against the working tree: BMMS/Report/AgendaApproval.aspx and .aspx.cs) and Database/README.md section Step AP2; for step UI3d: BMMS/Report/MeetingCalendar.aspx (the column headings); for step SF2: git diff of BMMS/Report/CommitteeMember.aspx.cs, MeetingCalendar.aspx.cs, MeetingMaster.aspx(.cs), SittingFees.aspx.cs, SittingFeesApplicable.aspx(.cs) and BMMSBAL/PDF_Reports.cs, and the owner's tests of 2026-12-02 as given; for step WF2e2: BMMS/Report/AgendaApproval.aspx(.cs), AttendanceDetails.aspx(.cs), CommitteeMaster.aspx(.cs), CommitteeMember.aspx(.cs), MeetingCalendar.aspx(.cs), MeetingMaster.aspx(.cs), SittingFees.aspx(.cs), SittingFeesApplicable.aspx(.cs), Reports.aspx.cs (GenReport, GetReportDetails), ViewReport.aspx.cs (Page_Load, btnExportToPdf_Click, btnExportToWord_Click), Notice.aspx.cs and SendMail.aspx.cs (header and send handlers only), BMMS/PageAccessModule.cs (OnPostAcquireRequestState, RequireRole, ReadDatabaseRole, ReadAccessState), BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMSBAL/PdfFonts.cs (header comment, HasIndicText, IndicTextMessageFor), BMMSBAL/PDF_Reports.cs (the three sitting-fee generators, BindSitFeeTable), BMMSBAL/AttendanceMgr, CommitteeMemberMgr, MeetingMgr, AgendaMgr, MemberMgr, CommitteeMgr, DesignationMgr and their DAL calls, BMMSBAL/Common.cs (LoadDDLwithAll, LoadDDLwithAllNew), BMMSBAL/Utilities.cs (GridViewDataTableSorting), the catalog of BMMS_Test at step 57 (modules of spr_GetSittingFeesApplicable, spr_GetAttendanceMembersByDesignId, spr_GetAttendanceByMeetingId, spr_GetAttendanceByMemberId, spr_GetTotAmtByMemberId, spr_GetMemberByMemberId, spr_GetCommitteeMember, spr_GetCommittee, spr_GetMeeting, spr_GetMeetingByCommitteeId, spr_GetMeetingByMeetingId, spr_GetMeetingByFromToDate, spr_GetAgendaByMeetingId, spr_GetDesignation, spr_UpdateAttendance, spr_GetUserAccessState, View_Attendance, View_Committee_Member; columns.txt), Database/README.md (Step SF1 rows of "Known items for later steps", sections SF1 and AD1), Documents/System-Manual/08-Security.md (section "Procedures that rely on page access only"), View_Meeting, View_Member, View_Agenda and spr_GetSysCodeSetting (read in full); for step UD1c: BMMS/Report/Reports.aspx.cs (diff: LoadDepartment, the subject number lists, GetReportDetails, reportReason), BMMSBAL/ReportsMgr.cs (the wrappers and ReportRefusedMessage), BMMSBAL/DepartmentMgr.cs (diff), Database/BMMS-Fix-ManagerScope-Step54.sql (fn_ManagerDepartments, spr_GetManagerDepartments, spr_GetAgendaReport, spr_GetMinutesReportByUser, spr_GetReportSubjectNos read in full), Database/README.md (section Step UD1c); the old SQL text of ReportsMgr.cs was seen only in the diff stat (138 lines changed), not read; for step FU2b: BMMS/Report/Followup.aspx(.cs) and FollowupActionTaken.aspx(.cs) (diff against c4300b5), BMMS/FollowupStatusText.cs (Word, Line), BMMSBAL/ReportsMgr.cs, ActionItemMgr.cs, BMMSDAL/ActionItemDB.cs (diff), Database/BMMS-Fix-FollowupReports-Step49.sql (read in full for the three new objects and spr_ReopenFollowup), Database/README.md (section Step FU2b); for step UN6d: BMMS/Master/Followup.aspx.cs (it is the Master page, not Report/Followup.aspx), Database/README.md (section Step UN6d); for step RA1c2: BMMS/Report/FollowupActionTaken.aspx(.cs) (git diff against 1db6ac6),
   BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMSDAL/ActionItemDB.cs
   (GetActionItemByMeetingIdDeptId), Database/README.md (section Step RA1c2); for step RA1c1: BMMS/Report/ViewReport.aspx.cs (git diff against 4946500); and before:
   BMMS/Report/Reports.aspx.cs, Followup.aspx.cs, ViewReport.aspx.cs (diff of step RA1b),
@@ -282,6 +282,15 @@ ViewReport.aspx?pdf=1 sends inline (no Print or Word view); both agenda codes fi
 (Reports.aspx.cs, GenReport) and then show "Tamil or Hindi text cannot be printed correctly in a PDF; use View on this
 page." in the page's message area. No other report code exists.
 
+Step SX4: Agenda Details adds each agenda text and attachment PDF through PDFUtilities.TryAddAgendaText. A file that is
+missing or is not a readable PDF no longer stops the report: a page in its place reads "[The agenda text / Attachment
+n] of agenda [Agenda No] could not be added: the file is missing or is not a readable PDF.", one error-log line names
+the file and the exception, and after the PDF opens the page shows PDFUtilities.LeftOutFilesMessage ("The Agenda Details
+report was made without [n] files: [list]. ...", HTML-encoded) in its message area. An item without an Agenda No is
+named "with Subject No [n]". Agenda Summary prints "Meeting No." (was "Board No."), and both agenda PDFs print dates as
+dd-MMM-yyyy. A Subject No stored as 0 or empty is shown blank (AgendaMgr.SubjectNoText) in the grid and in the four
+report codes.
+
 ### Role scope of the eight pages
 
 PageAccess.xml gives Agenda Approval, Attendance Details, Committee Master, Committee Member, Meeting Calendar, Meeting
@@ -326,8 +335,10 @@ sequenceDiagram
 
 The page filters the rows itself, from the value of the drop-down (Committee Master, Committee Member,
 Meeting Master; since step SX1 Committee Master builds its filter only from whole numbers: a value that is not a number
-lists no row) or from the two date boxes (Meeting Calendar); the dates are read with Convert.ToDateTime, and the page has no
-error handling around these conversions. Each of the four pages reads the list when it opens and on Submit and keeps it
+lists no row) or from the two date boxes (Meeting Calendar); since step SX4 Meeting Calendar reads the dates with
+Common.TryReadDate: a box without a valid date hides the grid, keeps no rows and shows "[From Date / To Date] is not a
+valid date, so nothing was listed. Pick the date with the calendar button." in the page's message block (before: the
+error page). Each of the four pages reads the list when it opens and on Submit and keeps it
 in ViewState; a header click sorts and binds the stored table, nothing is read again (Committee Master since step A1b-1;
 Committee Member, Meeting Master and Meeting Calendar since step SF2, which also gave the Meeting Master column Agenda
 Submission Date its own sort key).
@@ -370,8 +381,9 @@ committee name."; meeting not chosen: "Select meeting no." No Print, Word or PDF
 
 ### Agenda Approval
 
-Controller only. Choose a Committee and a Meeting; the meeting's Venue, Meeting Date and Meeting Time are shown; View
-Format View shows the grid of every agenda item of the meeting, Print shows the Print details and Create PDF.
+Controller only. Choose a Committee and a Meeting; the meeting's Venue, Meeting Date and Meeting Time are shown read-only,
+as saved on Meeting Master (step SX4; step AP2 let them be changed for the print); View Format View shows the grid of
+every agenda item of the meeting, Print shows the Print details and Create PDF.
 
 ```mermaid
 sequenceDiagram
@@ -389,27 +401,34 @@ sequenceDiagram
     BL->>SQ: spr_GetAgendaByMeetingId
     SQ->>Pg: Every item of the meeting with EnteredByName
     Br->>Pg: Print, then Create PDF
-    Pg->>Pg: Time check, Tamil and Hindi check, sort by Agenda No
+    Pg->>BL: GetMeetingByMeetingId, read again at the click
+    BL->>SQ: spr_GetMeetingByMeetingId
+    SQ->>Pg: Venue, date, time as saved
+    Pg->>Pg: Tamil and Hindi check, sort by Agenda No
     Pg->>VR: PDF bytes in the session, ViewReport.aspx with pdf=1
     VR->>Br: PDF shown inline
 ```
 
 | From | To | Data | Notes |
 |---|---|---|---|
-| AgendaApproval.aspx | MeetingMgr, spr_GetMeetingByCommitteeId and spr_GetMeetingByMeetingId | CommitteeId, MeetingId | Meeting drop-down; venue, date and time boxes |
+| AgendaApproval.aspx | MeetingMgr, spr_GetMeetingByCommitteeId and spr_GetMeetingByMeetingId | CommitteeId, MeetingId | Meeting drop-down; venue, date and time boxes (read-only since step SX4) |
 | AgendaApproval.aspx | AgendaMgr.GetAgendaByMeetingId, spr_GetAgendaByMeetingId | MeetingId | View_Agenda of the meeting, every item, ordered by agenda status then subject number; the creator's user name with " (inactive)" or "(unknown user)" (Users read) |
-| AgendaApproval.aspx (CreatePDF) | in memory | Every row of the meeting, sorted by the number after the last "-" of the Agenda No; the venue, date and time boxes as they stand | Step AP2 (AP1 printed the approved items only): the grid keeps the order of the procedure; one page per item (committee, agenda no, subject no if any, meeting date, time with "Hrs.", venue (an empty box leaves its cell blank), meeting no, department, status, short text, agenda text, Proposed Resolution); the time is written as HH:MM |
+| AgendaApproval.aspx (CreatePDF) | in memory | Every row of the meeting, sorted by the number after the last "-" of the Agenda No; the meeting as saved, read again at the click (step SX4; a posted box value is ignored) | Step AP2 (AP1 printed the approved items only): the grid keeps the order of the procedure; one page per item (committee, agenda no, subject no if any, meeting date as dd-MMM-yyyy, time with "Hrs.", venue (a value the meeting does not have leaves its cell blank), meeting no, department, status, short text, agenda text, Proposed Resolution); the time and the venue as saved (step SX4; AP2 wrote the time as HH:MM); an agenda text file that is missing or not a readable PDF gives a page "The agenda text of agenda [no] could not be added: ..." and the PDF is still made (PDFUtilities.TryAddAgendaText, step SX4) |
 | AgendaApproval.aspx | ViewReport.aspx | Session["ReportPdf"], Session["ReportPdfName"] | Pop-up of ViewReport.aspx with pdf=1; the last PDF built by the session wins; nothing is written to disk |
 
-Refusals (alerts), in this order: a Meeting Time that is not empty and not a time of day (3 or 4 digits are read as
-HHMM, H:MM is accepted; every accepted time is written as HH:MM): "Meeting Time must be HH:MM, for example 10:00. No PDF
-was made."; no item: "This meeting has no agenda items."; Tamil or Hindi text in the Print details boxes, the heading
+Refusals (alerts), in this order: the meeting no longer exists: "This meeting no longer exists, so no PDF was made.
+Choose the committee and the meeting again." (step SX4); no item: "This meeting has no agenda items."; Tamil or Hindi
+text in the saved venue, date or time, the heading
 fields (with the status name), short text, typed agenda text, Proposed Resolution or the organisation details: "Tamil or Hindi text cannot be
 printed correctly in a PDF; choose View on this page." (an uploaded agenda text is a PDF file whose pages are copied and
 is not checked). An uploaded agenda text file name that is not a plain name is left out of the PDF and written to the
-error log (SafeFileName). No Print view or Word export; the PDF is the only export.
+error log (SafeFileName). After a PDF with a left-out agenda text the alert "The agenda notes PDF was made without [n]
+files: [list]. ..." (PDFUtilities.LeftOutFilesMessage, JavaScriptStringEncode) follows the pop-up (step SX4). The
+Meeting Time rule of step AP2 (TryNormaliseTime and its alert) was removed with the editable boxes. A Subject No stored
+as 0 or empty is shown blank in the grid and the PDF (AgendaMgr.SubjectNoText). Session["ViewReportKind"] is removed
+when the PDF is stored. No Print view or Word export; the PDF is the only export.
 
-Drawn from: BMMS/Report/AgendaApproval.aspx(.cs) (CreatePDF, TryNormaliseTime, SortByAgendaNo, HasIndicText, btnCreatePDF_Click), BMMSBAL/AgendaMgr.cs,
+Drawn from: BMMS/Report/AgendaApproval.aspx(.cs) (CreatePDF, ReadMeetingNow, SortByAgendaNo, HasIndicText, btnCreatePDF_Click), BMMSBAL/AgendaMgr.cs, BMMSBAL/PDFUtilities.cs (TryAddAgendaText, LeftOutFilesMessage),
 the catalog modules of spr_GetAgendaByMeetingId and spr_GetMeetingByMeetingId.
 
 ### Sitting Fees Applicable
@@ -487,14 +506,19 @@ sequenceDiagram
 | PDF_Reports.GenerateSittingFeeConsolidated | spr_GetAttendanceByMeetingId | MeetingId, the committee-member group | One row per meeting, one column per member; the cell is the SittingFees of the member's attendance row for that meeting, or "-" when the member has none; A4 landscape |
 | SittingFees.aspx | ViewReport.aspx | Session["ReportPdf"], Session["ReportPdfName"] | Pop-up with pdf=1; the PDF is built in memory; two pop-ups of one session at once: the last built wins |
 
-Refusals (JavaScript alerts, nothing stored): Designation not chosen: "Please select Designation Name."; a period of two
+Refusals (since step SX4 in the page's message block, HTML-encoded, with the same texts; before: JavaScript alerts;
+nothing stored): Designation not chosen: "Please select Designation Name."; a period of two
 financial years, Individual and Designation only, checked before anything is read (step SF2): "Choose From Date and To
 Date within one financial year (1 April to 31 March). Nothing was generated."; no member, no meeting or no fee in the
 period: "No such record found"; Tamil or Hindi text in a member, designation, committee, place,
 meeting number, signatory or organisation detail that the PDF would print: "Tamil or Hindi text cannot be printed
 correctly in a PDF; Sitting Fees has no Word export, so this report cannot be made." (Individual:
 PDF_Reports.SittingFeeIndividualHasIndicText, which reads the same members, committees and places as the certificate).
-Any other exception goes to the error page. The two dates are read with Convert.ToDateTime, as on the four list pages (see the note after their table).
+Any other exception goes to the error page. Since step SX4 the two dates are read with Common.TryReadDate: a date that is
+not a date gives "[From Date / To Date] is not a valid date, so no report was made. Pick the date with the calendar
+button." (for the Member list: "..., so the Member list was not read. ..."). With Individual the Member list is read
+again when a date changes (AutoPostBack); a chosen member who is no longer listed gives "[name] has no sitting fee from
+[date] to [date], so the Member list shows - All - instead.". Session["ViewReportKind"] is removed when the PDF is stored.
 
 #### Where the fee amounts live
 

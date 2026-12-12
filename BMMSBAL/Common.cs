@@ -837,6 +837,32 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region TryReadDate / DateNotValidMessage (step SX4, R17)
+        // Step SX4 (R17): a report date box read without an exception. The calendar writes dd-MMM-yyyy; any value the
+        // earlier Convert.ToDateTime accepted (the server culture) is still accepted, so no valid choice is refused.
+        // False for an empty or unreadable value; the page then shows DateNotValidMessage and reads nothing.
+        public static bool TryReadDate(string Text, out DateTime Value)
+        {
+            string text = (Text ?? string.Empty).Trim();
+            if (text == string.Empty)
+            {
+                Value = DateTime.MinValue;
+                return false;
+            }
+            if (DateTime.TryParseExact(text, new[] { "dd-MMM-yyyy", "d-MMM-yyyy" }, System.Globalization.CultureInfo.InvariantCulture,
+                                       System.Globalization.DateTimeStyles.None, out Value))
+                return true;
+            return DateTime.TryParse(text, out Value);
+        }
+
+        // Step SX4 (R17): "[field] is not a valid date, so [outcome]. Pick the date with the calendar button." Plain text
+        // (the field names are fixed words of the pages); the caller shows it in the page's message block.
+        public static string DateNotValidMessage(string FieldName, string Outcome)
+        {
+            return FieldName + " is not a valid date, so " + Outcome + ". Pick the date with the calendar button.";
+        }
+        #endregion
+
         #region ProtectSecret / UnprotectSecret
         // For secrets that must stay recoverable (e.g. the SMTP password).
         // Windows DPAPI, machine scope: no key in code or config. The stored value

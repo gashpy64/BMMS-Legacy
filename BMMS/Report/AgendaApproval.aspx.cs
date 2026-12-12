@@ -21,6 +21,13 @@ namespace BMMS.Report
     {
         private string className = "AgendaApproval";
 
+        // Step SX4 (R4): the meeting is read again at Create PDF; one that no longer exists makes no PDF
+        private const string MeetingGoneMessage =
+            "This meeting no longer exists, so no PDF was made. Choose the committee and the meeting again.";
+
+        // Step SX4 (R11): the files CreatePDF had to leave out ("agenda [no] ([what])"), for the pop-up after the PDF
+        private System.Collections.Generic.List<string> leftOutFiles = new System.Collections.Generic.List<string>();
+
         protected void Page_Load(object sender, EventArgs e)
         {
             // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
@@ -39,28 +46,28 @@ namespace BMMS.Report
         // The agenda notes as PDF bytes; null when there is no agenda. Built in memory: nothing is written
         // to ~/Files/PDF (step 26; it used to overwrite AgendaDetails.pdf behind a link to AgendaApproval.pdf)
         // Step AP2: every agenda item of the meeting, whatever its status, in Agenda No order (the grid keeps the
-        // order of the procedure); each page shows the item's status and the meeting date, time and venue as they
-        // stand in the Print details boxes
+        // order of the procedure); each page shows the item's status and the meeting date, time and venue.
+        // Step SX4 (R4, owner decision; reverses AP2's boxes): the date, time and venue are the meeting's as saved in
+        // Meeting Master, read again now; the Print details boxes are read-only, refilled from that read and never
+        // read back. An empty saved value leaves its label out (the AP2 rule).
         private byte[] CreatePDF()
         {
             byte[] pdf = null;
 
-            // Step AP2: the meeting time is printed as HH:MM; any other value refuses the PDF and builds nothing
-            string meetingTime;
-            if (!TryNormaliseTime(txtMeetingTime.Text, out meetingTime))
+            DataTable dtMeeting = ReadMeetingNow();
+            if (dtMeeting == null)
             {
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "msg",
-                    "alert('Meeting Time must be HH:MM, for example 10:00. No PDF was made.');", true);
-                ScriptManager.GetCurrent(this).SetFocus(txtMeetingTime.ClientID);
+                    "alert('" + HttpUtility.JavaScriptStringEncode(MeetingGoneMessage) + "');", true);
                 return null;
             }
-            txtMeetingTime.Text = meetingTime;
 
             DataTable dtAgenda = GetAgendaDetails();
 
-            // Plain text from the Print details boxes, as they stand now (CreateCell prints plain text: no encoding)
-            string meetingDate = txtMeetingDate.Text.Trim();
-            string meetingVenue = txtMeetingVenue.Text.Trim();
+            // Plain text as saved (CreateCell prints plain text: no encoding)
+            string meetingDate = FormatDate(dtMeeting.Rows[0]["MeetingDate"]);
+            string meetingTime = dtMeeting.Rows[0]["MeetingTime"].ToString().Trim();
+            string meetingVenue = dtMeeting.Rows[0]["Venue"].ToString().Trim();
 
             if (dtAgenda.Rows.Count <= 0)
             {
@@ -122,8 +129,9 @@ namespace BMMS.Report
                         // Step AP2: an empty box leaves its cell blank, with no label
                         table.AddCell(PDFUtilities.CreateCell(meetingDate == string.Empty ? EmptyString : "Meeting Date : " + meetingDate, 0, 0, 1));
 
-                        // Subject No is given at the Controller's approval; an item without one has no label
-                        string subjectNo = dtAgenda.Rows[j]["SubjectNo"].ToString().Trim();
+                        // Subject No is given at the Controller's approval; an item without one has no label. Step SX4
+                        // (S0): an old 0 counts as none (AgendaMgr.SubjectNoText)
+                        string subjectNo = AgendaMgr.SubjectNoText(dtAgenda.Rows[j]["SubjectNo"]);
                         table.AddCell(PDFUtilities.CreateCell(subjectNo == string.Empty ? EmptyString : "Subject No : " + subjectNo, 0, 0, 1));
 
                         table.AddCell(PDFUtilities.CreateCell(meetingTime == string.Empty ? EmptyString : "Meeting Time : " + meetingTime + " Hrs.", 0, 0, 1));
@@ -164,8 +172,15 @@ namespace BMMS.Report
                             string storedName = dtAgenda.Rows[j]["AgendaTextPath"].ToString();
                             htmlText = string.Empty;
 
+                            // Step SX4 (R11): a missing or unreadable file is left out with a line in its place; the
+                            // other items are still printed
                             if (SafeFileName.IsPlainName(storedName))
-                                PDFUtilities.AddAgendaText(pdfDocument, writer, MapPath("~/Files/AgendaText/") + storedName);
+                            {
+                                string agendaNo = dtAgenda.Rows[j]["AgendaNo"].ToString();
+                                if (!PDFUtilities.TryAddAgendaText(pdfDocument, writer, MapPath("~/Files/AgendaText/") + storedName,
+                                        "The agenda text", agendaNo, className, "CreatePDF"))
+                                    leftOutFiles.Add("agenda " + agendaNo + " (agenda text)");
+                            }
                             else
                             {
                                 Utilities.WriteErrorLog(className, "CreatePDF",
@@ -214,47 +229,6 @@ namespace BMMS.Report
         }
         #endregion
 
-        #region TryNormaliseTime
-        // Step AP2: the meeting time as HH:MM with a two-digit hour (00:00 to 23:59). Empty stays empty (no label in
-        // the PDF). Without a colon, 3 or 4 digits are read as H MM or HH MM (930 -> 09:30, 1000 -> 10:00); with a
-        // colon, only H:MM or HH:MM. False for any other value.
-        private static bool TryNormaliseTime(string value, out string time)
-        {
-            time = string.Empty;
-            string text = (value ?? string.Empty).Trim();
-
-            if (text == string.Empty)
-                return true;
-
-            string hourText, minuteText;
-            int colon = text.IndexOf(':');
-
-            if (colon < 0)
-            {
-                if (text.Length < 3 || text.Length > 4)
-                    return false;
-                hourText = text.Substring(0, text.Length - 2);
-                minuteText = text.Substring(text.Length - 2);
-            }
-            else
-            {
-                hourText = text.Substring(0, colon);
-                minuteText = text.Substring(colon + 1);
-                if (hourText.Length < 1 || hourText.Length > 2 || minuteText.Length != 2)
-                    return false;
-            }
-
-            int hour, minute;
-            if (!int.TryParse(hourText, NumberStyles.None, CultureInfo.InvariantCulture, out hour)
-                || !int.TryParse(minuteText, NumberStyles.None, CultureInfo.InvariantCulture, out minute)
-                || hour > 23 || minute > 59)
-                return false;
-
-            time = hour.ToString("00", CultureInfo.InvariantCulture) + ":" + minute.ToString("00", CultureInfo.InvariantCulture);
-            return true;
-        }
-        #endregion
-
         #region SortByAgendaNo
         // Step AP2: the PDF's order, by the number after the last "-" of the Agenda No; the Agenda No itself
         // (ordinal) breaks a tie; an Agenda No without that number comes last
@@ -288,8 +262,8 @@ namespace BMMS.Report
         #region HasIndicText
         // True when the agenda notes would print Tamil or Hindi text (step U1b): the heading of each item, its
         // short text, typed agenda text and proposed resolution, the organisation details and (step AP2) the
-        // meeting date, time and venue of the Print details boxes. An uploaded agenda text file is a PDF; its
-        // bytes are not text and are not checked.
+        // meeting date, time and venue (step SX4: as saved in Meeting Master). An uploaded agenda text file is a PDF;
+        // its bytes are not text and are not checked.
         private bool HasIndicText(DataTable dtAgenda, string meetingDate, string meetingTime, string meetingVenue)
         {
             if (PdfFonts.OrganisationHasIndicText()
@@ -317,12 +291,20 @@ namespace BMMS.Report
             {
                 Session["ReportPdf"] = pdf;
                 Session["ReportPdfName"] = "AgendaApproval";
+                // Step SX4 (R5): the report kind names only a Minutes or Followup report; this one is not
+                Session.Remove("ViewReportKind");
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "r", "javascript:popup(1000,600,'ViewReport.aspx?pdf=1','Agenda Approval');", true);
                 pnlAgendaDetailsDownload.Visible = true;
+
+                // Step SX4 (R11): the files left out, after the PDF window is opened (this page has no message block)
+                if (leftOutFiles.Count > 0)
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "leftout",
+                        "alert('" + HttpUtility.JavaScriptStringEncode(PDFUtilities.LeftOutFilesMessage("agenda notes PDF", leftOutFiles)) + "');", true);
             }
             else
             {
-                // Step AP2: a refusal (Meeting Time, no item, Tamil or Hindi text) never keeps the line of an earlier PDF
+                // Step AP2: a refusal (no item, Tamil or Hindi text; step SX4: a meeting that no longer exists) never
+                // keeps the line of an earlier PDF
                 pnlAgendaDetailsDownload.Visible = false;
             }
         }
@@ -383,17 +365,38 @@ namespace BMMS.Report
                 pnlViewReport.Visible = false;
                 pnlAgendaDetailsDownload.Visible = false;
 
-                DataTable dtMeeting = new DataTable();
-                dtMeeting = MeetingMgr.GetMeetingByMeetingId(int.Parse(ddlMeeting.SelectedValue));
-
-                ViewState["dtMeeting"] = dtMeeting;
-
-                txtMeetingVenue.Text = dtMeeting.Rows[0]["Venue"].ToString();
-                txtMeetingDate.Text = FormatDate(dtMeeting.Rows[0]["MeetingDate"]);   // a meeting with no date opens (step AP2)
-                txtMeetingTime.Text = dtMeeting.Rows[0]["MeetingTime"].ToString();
+                // Step SX4 (R4): shown for information; Create PDF reads the meeting again, so nothing is kept in
+                // ViewState. A meeting with no date opens (step AP2).
+                if (ReadMeetingNow() == null)
+                {
+                    pnlPrintReport.Visible = false;
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "msg",
+                        "alert('" + HttpUtility.JavaScriptStringEncode(MeetingGoneMessage) + "');", true);
+                    return;
+                }
 
                 rdoViewFormat_SelectedIndexChanged(this, e);
             }
+        }
+        #endregion
+
+        #region ReadMeetingNow (step SX4, R4)
+        // Step SX4 (R4, owner decision): the chosen meeting as saved in Meeting Master, read now; the three read-only
+        // boxes are filled from it. Null when no meeting is chosen or it no longer exists.
+        private DataTable ReadMeetingNow()
+        {
+            int MeetingId;
+            if (!int.TryParse(ddlMeeting.SelectedValue, out MeetingId) || MeetingId <= 0)
+                return null;
+
+            DataTable dtMeeting = MeetingMgr.GetMeetingByMeetingId(MeetingId);
+            if (dtMeeting == null || dtMeeting.Rows.Count == 0)
+                return null;
+
+            txtMeetingVenue.Text = dtMeeting.Rows[0]["Venue"].ToString();
+            txtMeetingDate.Text = FormatDate(dtMeeting.Rows[0]["MeetingDate"]);
+            txtMeetingTime.Text = dtMeeting.Rows[0]["MeetingTime"].ToString();
+            return dtMeeting;
         }
         #endregion
 

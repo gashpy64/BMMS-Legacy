@@ -1,5 +1,5 @@
 <%@ Page Language="C#" MasterPageFile="~/MasterPage/Main.Master" AutoEventWireup="true"
-    Codebehind="SendMail.aspx.cs" Inherits="BMMS.Report.SendMail" Title="Untitled Page"
+    Codebehind="SendMail.aspx.cs" Inherits="BMMS.Report.SendMail" Title="Send Mail"
     MaintainScrollPositionOnPostback="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">

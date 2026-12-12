@@ -1,5 +1,5 @@
 <%@ Page Language="C#" MasterPageFile="~/MasterPage/Main.Master" AutoEventWireup="true"
-    Codebehind="Notice.aspx.cs" Inherits="BMMS.Report.Notice" Title="Untitled Page" %>
+    Codebehind="Notice.aspx.cs" Inherits="BMMS.Report.Notice" Title="Notice" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:UpdatePanel ID="UpdatePanel1" runat="server">
@@ -57,26 +57,33 @@
                             <div class="wb-card-header">
                                 Notice details</div>
                             <div class="wb-card-body">
+                                <%-- Step SX4 (R3, owner decision): Meeting Venue, Date and Time are shown for information only,
+                                     greyed and read-only, filled from Meeting Master; the notice uses the meeting as saved,
+                                     read again at each click, never a posted box value. --%>
                                 <div class="wb-row">
                                     <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtMeetingVenue">
                                         Meeting Venue</label>
                                     <div class="wb-field">
-                                        <asp:TextBox ID="txtMeetingVenue" runat="server" TextMode="MultiLine"></asp:TextBox>
+                                        <asp:TextBox ID="txtMeetingVenue" runat="server" TextMode="MultiLine" ReadOnly="true" CssClass="wb-locked"
+                                            ToolTip="Change the date, time or venue in Meeting Master." aria-describedby="hintNoticeMeeting"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="wb-row">
                                     <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtMeetingDate">
                                         Meeting Date</label>
                                     <div class="wb-field">
-                                        <asp:TextBox ID="txtMeetingDate" runat="server"></asp:TextBox>
+                                        <asp:TextBox ID="txtMeetingDate" runat="server" ReadOnly="true"
+                                            ToolTip="Change the date, time or venue in Meeting Master." aria-describedby="hintNoticeMeeting"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="wb-row">
                                     <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtMeetingTime">
                                         Meeting Time</label>
                                     <div class="wb-field">
-                                        <asp:TextBox ID="txtMeetingTime" CssClass="txtTimeFormat" runat="server"></asp:TextBox>
+                                        <asp:TextBox ID="txtMeetingTime" CssClass="txtTimeFormat" runat="server" ReadOnly="true"
+                                            ToolTip="Change the date, time or venue in Meeting Master." aria-describedby="hintNoticeMeeting"></asp:TextBox>
                                         <span class="wb-unit">Hrs.</span>
+                                        <span class="wb-hint" id="hintNoticeMeeting">As saved in Meeting Master. Change the date, time or venue in Meeting Master.</span>
                                     </div>
                                 </div>
                                 <div class="wb-actions">
@@ -85,7 +92,8 @@
                                     <asp:Button ID="btnSendMail" runat="server" Text="Send Mail" OnClick="btnSendMail_Click"
                                         CssClass="wb-btn wb-btn-secondary" />
                                 </div>
-                                <asp:Panel ID="pnlNoticeDownload" runat="server" Visible="false">
+                                <%-- Step SX4 (R2): the note in the shared hint style (wb-hint), as on Agenda Approval --%>
+                                <asp:Panel ID="pnlNoticeDownload" runat="server" Visible="false" CssClass="wb-hint">
                                     The notice opened in a new window; allow pop-ups if it did not.
                                 </asp:Panel>
                             </div>

@@ -16,6 +16,12 @@
                         Reports<span class="wb-breadcrumb-sep">/</span>Meeting Calendar</div>
                     <h1 class="wb-h1">
                         Meeting Calendar</h1>
+                    <%-- Step SX4 (R17): the standard message block, for a date box that holds no valid date --%>
+                    <div aria-live="polite">
+                        <div id="divErrLogin" runat="server" class="divErrorHide">
+                            <span id="spanErrLogin" runat="server" class="lblError"></span>
+                        </div>
+                    </div>
                     <div class="wb-card">
                         <div class="wb-card-header">
                             Filter</div>
@@ -68,7 +74,9 @@
                         <div class="wb-table-scroll">
                         <asp:GridView ID="grvMeetingCalendar" runat="server" AutoGenerateColumns="false" CssClass="wb-table wb-table-wrap-head" AllowSorting="true" DataKeyNames="MeetingId" GridLines="None" OnSorting="grvRecord_Sorting">
                             <Columns>
-                                <asp:TemplateField HeaderText="S.No.">
+                                <asp:TemplateField>
+                                    <%-- Step SX4 (R9): the heading centred over its centred cells (wb-th-center) --%>
+                                    <HeaderTemplate><span class="wb-th-center">S.No.</span></HeaderTemplate>
                                     <ItemTemplate>
                                         <%# Container.DataItemIndex+1 + "."%>
                                     </ItemTemplate>

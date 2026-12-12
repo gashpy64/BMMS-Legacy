@@ -1,5 +1,5 @@
 <%@ Page Language="C#" MasterPageFile="~/MasterPage/Main.Master" AutoEventWireup="true"
-    Codebehind="Reports.aspx.cs" Inherits="BMMS.Report.Reports" Title="Untitled Page" %>
+    Codebehind="Reports.aspx.cs" Inherits="BMMS.Report.Reports" Title="Reports" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:UpdatePanel ID="UpdatePanel1" runat="server">
@@ -125,7 +125,9 @@
                         <div class="wb-table-scroll">
                                 <asp:GridView ID="grvMinutes" runat="server" AutoGenerateColumns="false" CssClass="wb-table wb-table-wrap-head" AllowSorting="true" DataKeyNames="MeetingId" GridLines="None" OnSorting="grvRecord_Sorting">
                                     <Columns>
-                                        <asp:TemplateField HeaderText="S.No.">
+                                        <asp:TemplateField>
+                                            <%-- Step SX4 (R9): the heading centred over its centred cells (wb-th-center) --%>
+                                            <HeaderTemplate><span class="wb-th-center">S.No.</span></HeaderTemplate>
                                             <ItemTemplate>
                                                 <%# Container.DataItemIndex+1 + "."%>
                                             </ItemTemplate>
@@ -164,7 +166,7 @@
                                                 <asp:LinkButton ID="LinkButton4" runat="server" Text="Sub.No." CommandName="Sort" CommandArgument="SubjectNo"></asp:LinkButton>
                                             </HeaderTemplate>
                                             <ItemTemplate>
-                                                <asp:Label ID="lblSubjectNo" runat="server" SkinID="lblskingen" Text='<%#Eval("SubjectNo")%>'></asp:Label>
+                                                <asp:Label ID="lblSubjectNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(BMMSBAL.AgendaMgr.SubjectNoText(Eval("SubjectNo"))) %>'></asp:Label>
                                             </ItemTemplate>
                                         </asp:TemplateField>
                                         <asp:TemplateField SortExpression="DepartmentName">

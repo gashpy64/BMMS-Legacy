@@ -14,6 +14,12 @@
                         Admin<span class="wb-breadcrumb-sep">/</span>Audit Trail</div>
                     <h1 class="wb-h1">
                         Audit Trail</h1>
+                    <%-- Step SX4 (R17): the standard message block, for a date box that holds no valid date --%>
+                    <div aria-live="polite">
+                        <div id="divErrLogin" runat="server" class="divErrorHide">
+                            <span id="spanErrLogin" runat="server" class="lblError"></span>
+                        </div>
+                    </div>
                     <div class="wb-card">
                         <div class="wb-card-header">
                             Find changes</div>

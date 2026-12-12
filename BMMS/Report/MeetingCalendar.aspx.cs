@@ -46,11 +46,22 @@ namespace BMMS.Report
         // BindGridView shows it
         private void LoadMeetings()
         {
+            MsgHide();
+
             try
             {
-
-                DateTime FromDate = Convert.ToDateTime(txtFromDate.Text);
-                DateTime ToDate = Convert.ToDateTime(txtToDate.Text);
+                // Step SX4 (R17): a date box without a valid date lists nothing and says which one (was the error page)
+                DateTime FromDate, ToDate;
+                if (!Common.TryReadDate(txtFromDate.Text, out FromDate))
+                {
+                    NoList(Common.DateNotValidMessage("From Date", "nothing was listed"));
+                    return;
+                }
+                if (!Common.TryReadDate(txtToDate.Text, out ToDate))
+                {
+                    NoList(Common.DateNotValidMessage("To Date", "nothing was listed"));
+                    return;
+                }
                 string SortOption = rdoSortOption.Text.Trim();
                 string strSortOption = string.Empty;
                 string strWhereCond = string.Empty;
@@ -82,6 +93,27 @@ namespace BMMS.Report
             {
 
             }
+        }
+        #endregion
+
+        #region NoList, MsgDisplay, MsgHide (step SX4, R17)
+        // Step SX4 (R17): no list (the grid hidden, no rows kept) and the message
+        private void NoList(string Message)
+        {
+            ViewState["dtMeeting"] = null;
+            grvMeetingCalendar.Visible = false;
+            MsgDisplay(Message);
+        }
+
+        private void MsgDisplay(string Message, MessageKind Kind = MessageKind.Warning)
+        {
+            divErrLogin.Attributes.Add("class", Common.MessageCss(Kind));
+            spanErrLogin.InnerHtml = HttpUtility.HtmlEncode(Message);
+        }
+
+        private void MsgHide()
+        {
+            divErrLogin.Attributes.Add("class", "divErrorHide");
         }
         #endregion
 

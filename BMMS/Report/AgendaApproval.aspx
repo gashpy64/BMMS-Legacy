@@ -1,6 +1,5 @@
 <%@ Page Language="C#" MasterPageFile="~/MasterPage/Main.Master" AutoEventWireup="true"
     Codebehind="AgendaApproval.aspx.cs" Inherits="BMMS.Report.AgendaApproval" Title="Agenda Approval" %>
-<%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="cc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:UpdatePanel ID="UpdatePanel1" runat="server">
@@ -56,30 +55,33 @@
                             <div class="wb-card-header">
                                 Print details</div>
                             <div class="wb-card-body">
+                                <%-- Step SX4 (R4, owner decision; reverses AP2's editable boxes): Meeting Venue, Date and Time
+                                     are shown for information only, greyed and read-only, filled from Meeting Master; the PDF
+                                     uses the meeting as saved, read again at Create PDF, never a posted box value. --%>
                                 <div class="wb-row">
                                     <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtMeetingVenue">
                                         Meeting Venue</label>
                                     <div class="wb-field">
-                                        <asp:TextBox ID="txtMeetingVenue" runat="server" TextMode="MultiLine"></asp:TextBox>
+                                        <asp:TextBox ID="txtMeetingVenue" runat="server" TextMode="MultiLine" ReadOnly="true" CssClass="wb-locked"
+                                            ToolTip="Change the date, time or venue in Meeting Master." aria-describedby="hintAgendaApprovalMeeting"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="wb-row">
                                     <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtMeetingDate">
                                         Meeting Date</label>
                                     <div class="wb-field">
-                                        <asp:TextBox ID="txtMeetingDate" runat="server"></asp:TextBox>
+                                        <asp:TextBox ID="txtMeetingDate" runat="server" ReadOnly="true"
+                                            ToolTip="Change the date, time or venue in Meeting Master." aria-describedby="hintAgendaApprovalMeeting"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="wb-row">
                                     <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtMeetingTime">
                                         Meeting Time</label>
                                     <div class="wb-field">
-                                        <asp:TextBox ID="txtMeetingTime" CssClass="txtTimeFormat" runat="server"></asp:TextBox>
+                                        <asp:TextBox ID="txtMeetingTime" CssClass="txtTimeFormat" runat="server" ReadOnly="true"
+                                            ToolTip="Change the date, time or venue in Meeting Master." aria-describedby="hintAgendaApprovalMeeting"></asp:TextBox>
                                         <span class="wb-unit">Hrs.</span>
-                                        <%-- Step AP2: the time is printed in the PDF; the same mask as Meeting Master --%>
-                                        <cc1:MaskedEditExtender ID="MaskedEditExtender1" runat="server" TargetControlID="txtMeetingTime"
-                                            Mask="99:99" MaskType="Time" AcceptAMPM="false">
-                                        </cc1:MaskedEditExtender>
+                                        <span class="wb-hint" id="hintAgendaApprovalMeeting">As saved in Meeting Master. Change the date, time or venue in Meeting Master.</span>
                                     </div>
                                 </div>
                                 <div class="wb-actions">
@@ -101,7 +103,9 @@
                         <div class="wb-table-scroll">
                             <asp:GridView ID="grvAgendaDetails" runat="server" AutoGenerateColumns="false" CssClass="wb-table wb-table-wrap-head" AllowSorting="true" DataKeyNames="MeetingId" GridLines="None" OnSorting="grvRecord_Sorting">
                                 <Columns>
-                                    <asp:TemplateField HeaderText="S.No.">
+                                    <asp:TemplateField>
+                                        <%-- Step SX4 (R9): the heading centred over its centred cells (wb-th-center) --%>
+                                        <HeaderTemplate><span class="wb-th-center">S.No.</span></HeaderTemplate>
                                         <ItemTemplate>
                                             <%# Container.DataItemIndex+1 + "."%>
                                         </ItemTemplate>
@@ -140,7 +144,8 @@
                                                 CommandArgument="SubjectNo"></asp:LinkButton>
                                         </HeaderTemplate>
                                         <ItemTemplate>
-                                            <asp:Label ID="lblSubjectNo" runat="server" SkinID="lblskingen" Text='<%#Eval("SubjectNo")%>'></asp:Label>
+                                            <%-- Step SX4 (S0): an old 0 shows blank (AgendaMgr.SubjectNoText), encoded --%>
+                                            <asp:Label ID="lblSubjectNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(BMMSBAL.AgendaMgr.SubjectNoText(Eval("SubjectNo"))) %>'></asp:Label>
                                         </ItemTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField SortExpression="DepartmentName">

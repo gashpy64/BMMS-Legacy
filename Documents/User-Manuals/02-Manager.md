@@ -561,6 +561,14 @@ Messages and what to do:
   finalises the minutes.
 - "Tamil or Hindi text cannot be printed correctly in a PDF; use View on this page.": Generate cannot make the PDF of
   Agenda Summary or Agenda Details when it holds Tamil or Hindi text. Press View instead.
+- "The Agenda Details report was made without [n] files: [list]. Their places in the PDF say so. The rest of the report
+  is complete. Have the files attached again on Agenda Entry, or ask your BMMS support to put them back.": an agenda
+  text or an attachment of an item could not be added to Agenda Details, because the file is missing or is not a
+  readable PDF. The PDF is still made: in place of each such file a page reads, for example, "The agenda text of agenda
+  [Agenda No] could not be added: the file is missing or is not a readable PDF." The message stands above the filter
+  and names each file as "agenda [Agenda No] (agenda text)" or "agenda [Agenda No] (attachment [n])"; an item without
+  an Agenda No is named "agenda with Subject No [n]". For a single file the message reads "without 1 file" and "Its
+  place in the PDF says so." Attach the file again on Agenda Entry, or ask your organisation's BMMS support.
 
 - "You are not allowed to see this report.": the department you asked for is not one of your departments (for example the
   page was open while the Admin changed your departments). Reload the page and choose again.

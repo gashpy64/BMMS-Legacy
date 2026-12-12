@@ -51,10 +51,9 @@ and Followup Summary show no minutes status for you, but they show the followup 
 - The Followup and Followup Summary pages open from the Reports menu. The breadcrumb reads "Reports / Followup" or
   "Reports / Followup Summary", the page title is the same, and the browser tab ends with the name of the menu item. The
   filter is in a box headed "Filter", one row for each choice, with labels that have no colon. The red * marks the
-  required fields inside the label: Meeting Date From / To * (the from date, the word "to", and the to date) and
-  Committee Name. Under the rows are the buttons View (the main button), Generate and Cancel. They work as before.
-- The two date boxes take no typing. The Tab key reaches them; press the small calendar picture beside each box and
-  choose the date. The line "Pick the dates with the calendar buttons." stands under the boxes.
+  required field inside the label: Committee Name. Under the rows are the buttons View (the main button), Generate and
+  Cancel. View and Generate both ask for the committee first: without one you see "Select committee name." and no
+  list or report is made. The filter has no meeting dates; choose the meetings with the other rows.
 - After View the list stands in a second box, headed "Followups", under the box "Filter". Click a column heading to
   sort the list.
 - If you are not allowed to see a report you see "You are not allowed to see this report.", and if your session has
@@ -1479,8 +1478,10 @@ Fields and buttons:
 - The card "Filter" has the drop-downs "Committee" and "Meeting No", each with "- Select -" first. Meeting No lists the
   meetings of the committee you chose.
 - When you choose a meeting, the card "Notice details" opens. It shows Meeting Venue, Meeting Date and Meeting Time
-  (followed by "Hrs."), filled in from the meeting. The notice uses the venue, the date and the time of the meeting as
-  they are saved on Meeting Master.
+  (followed by "Hrs.") as they are saved on Meeting Master. The three boxes are grey and cannot be changed here; the
+  line "As saved in Meeting Master. Change the date, time or venue in Meeting Master." stands under them. BMMS reads
+  the meeting again when you press Create PDF or Send Mail, so a change saved on Meeting Master in the meantime is
+  used in the letters and the mails.
 - The buttons Create PDF (the main button) and Send Mail.
 - After Create PDF, a line under the buttons reads "The notice opened in a new window; allow pop-ups if it did not."
 
@@ -1492,20 +1493,33 @@ Steps:
    secretary where BMMS knows one, otherwise with "Authorized Signatory".
 3. To mail the notice, press Send Mail. BMMS mails the same notice to each member who has a mail address.
 
-You can create and send the notice up to and on the meeting date. For a meeting whose date has passed BMMS refuses
-both. A meeting saved without a date is not refused.
+You can create and send the notice up to and on the meeting date, as saved on Meeting Master when you press the
+button. For a meeting whose date has passed BMMS refuses both. A meeting saved without a date is not refused.
 
 The notice changes no status.
 
 Messages and what to do:
 
 - "Notice sent to [n] of [m] members.": the mail went to [n] of the [m] members who have a mail address. The message is
-  green when every mail went out. It can be followed by " [k] member(s) have no e-mail address: [names]." and by " [f]
-  mail(s) could not be sent; see the error log." In those cases the message is a warning, and it is red when mails failed
-  and none went out. The details are kept in the error log, which your organisation's BMMS support can read.
-- "The notice could not be sent. The error is in the error log. Try again; if it fails again, ask your BMMS support to
-  check the mail settings.": red. Nothing was sent. Try once more; if it fails again, tell your organisation's BMMS
-  support.
+  green when every mail went out. When members have no address it is followed by " [k] member(s) have no e-mail
+  address: [names]." and is a warning. "Notice sent to 0 of 0 members." followed by that sentence means no member of
+  the meeting has an address, so nothing was sent: add the addresses on Member Master and press Send Mail again.
+- "Notice sent to [s] of [m] members. [f] mail(s) could not be sent. Check those members' e-mail addresses in Member
+  Master, or ask your BMMS Admin to check SMTP Configuration, then press Send Mail again; every member gets the notice
+  again, including those who already have it.": a warning. [s] mails went out and [f] did not: the mail server refused
+  them or could not be reached, or a member's e-mail address is not valid. Correct the addresses on Member Master, or
+  ask the Admin to check SMTP Configuration, then press Send Mail again. BMMS keeps no list of who already has the
+  notice, so every member with an address gets it again.
+- "No notice was sent: [f] mail(s) could not be sent. Ask your BMMS Admin to check SMTP Configuration, or check the
+  members' e-mail addresses in Member Master, then press Send Mail again.": red. No mail went out, for the same causes
+  as above. Do the same.
+- "No notice was sent. The notice could not be sent. The error is in the error log. Try again; if it fails again, ask
+  your BMMS support to check the mail settings.": red. BMMS could not prepare the notice (for example, it could not read
+  the meeting or its members), so no mail went out. Try once more; if it fails again, tell your organisation's BMMS
+  support. Should such a failure ever come after some mails went out, the first sentence says instead how many members
+  with an e-mail address already have the notice, and that a new Send Mail sends it to every member again.
+- "This meeting no longer exists, so no notice was made or sent. Choose the committee and the meeting again.": the
+  meeting was deleted after you chose it. Choose the committee and the meeting again.
 - The pop-up "No Committee-Member or Meeting-Members Available": the meeting has no member, so no letter was made and no
   mail was sent. Tag the members first (see "Committee Member Tag / UnTag" and "Meeting - Member Tag / UnTag").
 - "Tamil or Hindi text cannot be printed correctly in a PDF; use Send Mail.": the letters hold Tamil or Hindi text, so
@@ -1573,6 +1587,14 @@ Messages and what to do:
   generating the minutes or the minutes extract.": in Minutes Extract, the meeting you chose has no finalised minutes yet.
 - "Tamil or Hindi text cannot be printed correctly in a PDF; use View on this page.": Generate cannot make the PDF of
   Agenda Summary or Agenda Details when it holds Tamil or Hindi text. Press View instead.
+- "The Agenda Details report was made without [n] files: [list]. Their places in the PDF say so. The rest of the report
+  is complete. Have the files attached again on Agenda Entry, or ask your BMMS support to put them back.": an agenda
+  text or an attachment of an item could not be added to Agenda Details, because the file is missing or is not a
+  readable PDF. The PDF is still made: in place of each such file a page reads, for example, "The agenda text of agenda
+  [Agenda No] could not be added: the file is missing or is not a readable PDF." The message stands above the filter
+  and names each file as "agenda [Agenda No] (agenda text)" or "agenda [Agenda No] (attachment [n])"; an item without
+  an Agenda No is named "agenda with Subject No [n]". For a single file the message reads "without 1 file" and "Its
+  place in the PDF says so." Attach the file again on Agenda Entry, or ask your organisation's BMMS support.
 - "You are not allowed to see this report." and "Your session is no longer valid. Please log in again.": as described in
   "What you can and cannot do". Sign in again if your session has ended.
 
@@ -1660,6 +1682,11 @@ Fields and buttons:
 
 Steps: choose the dates and the Sort Option, then press Submit.
 
+Messages and what to do (they stand above the filter):
+
+- "From Date is not a valid date, so nothing was listed. Pick the date with the calendar button." (or "To Date ..."):
+  the box holds something that is not a date, so no list is shown. Pick the date with the calendar button and press Submit again.
+
 The page has no Print, Word or PDF version.
 
 ### Sitting Fees Applicable
@@ -1699,7 +1726,8 @@ Fields and buttons:
   from 01-Apr to 31-Mar.
 - Report Type: Individual (chosen when the page opens), Designation or Consolidated. Each type has its own row:
   - Individual: "Member", a drop-down with "- All -" first, then the members who have attendance in the period. BMMS reads
-    this list when the page opens and when you choose Individual, for the dates shown at that moment.
+    this list when the page opens, when you choose Individual and when you pick another From Date or To Date. A member
+    you had chosen stays chosen while the member is in the list.
   - Designation: "Designation", a drop-down with "- Select -" first, then the active designations. The button Generate
     Report appears when you have chosen a designation.
   - Consolidated: "Committee", a drop-down with "- All -" first, then the active committees.
@@ -1727,7 +1755,7 @@ What each Report Type makes:
   with the columns Name of the Committee, Meeting No., Date and Place, and then one column for each member, with the
   sitting fee of that member at each meeting, or "-".
 
-Messages and what to do (the first three are pop-ups):
+Messages and what to do (they stand in the message bar above the filter):
 
 - "No such record found": the period holds nothing to print: no member with a sitting fee (Individual), no member of the
   designation (Designation) or no meeting (Consolidated). Choose another period or choice.
@@ -1735,6 +1763,13 @@ Messages and what to do (the first three are pop-ups):
   Designation need a period inside one financial year. Choose dates from 1 April to 31 March of the same year.
 - "Tamil or Hindi text cannot be printed correctly in a PDF; Sitting Fees has no Word export, so this report cannot be
   made.": what the PDF would print holds Tamil or Hindi text, so no PDF is made.
+- "[name] has no sitting fee from [date] to [date], so the Member list shows - All - instead.": with Individual, you
+  picked dates in which the member you had chosen has no sitting fee. Choose a member again, or keep "- All -".
+- "Please select Designation Name.": with Designation, no designation is chosen. Choose the designation.
+- "From Date is not a valid date, so no report was made. Pick the date with the calendar button." (or "To Date ..."):
+  the box holds something that is not a date, so no PDF was made. Pick the date with the calendar button and press Generate Report again.
+  When this happens while BMMS reads the Member list, the message says "so the Member list was not read." in place of
+  "so no report was made.", and the list is empty until you pick a date.
 
 ![Sitting Fees, the Individual certificate of a member of the Board of Directors](images/controller-report-sitting-fees.png)
 
@@ -1779,13 +1814,13 @@ Fields and buttons:
   Meeting No, Meeting Date / Time (the date, then the time followed by "Hrs."), Agenda No, Subject No, Department,
   Agenda Status and Agenda Short Text. Click a column heading to sort the list. When nothing fits, the list says
   "No such records found".
-- With Print, the card "Print details" opens. It shows Meeting Venue, Meeting Date and Meeting Time (followed by "Hrs."),
-  filled in from the meeting, and the button Create PDF. The agenda notes print these three boxes as they stand when you
-  press Create PDF, so you can change them for the print; choosing the meeting again fills them in from the meeting. A box
-  you leave empty is left out of the notes. Meeting Date and Meeting Venue are printed as they are typed. Meeting Time
-  takes hours and minutes from 00:00 to 23:59: type 1000 and the box shows 10:00. The notes print the time as hours and
-  minutes with two digits each (for example 09:30). After a PDF was made, a line under the button reads "The agenda
-  details opened in a new window; allow pop-ups if it did not." The line is not shown when no PDF was made.
+- With Print, the card "Print details" opens. It shows Meeting Venue, Meeting Date and Meeting Time (followed by "Hrs.")
+  as they are saved on Meeting Master, and the button Create PDF. The three boxes are grey and cannot be changed here;
+  the line "As saved in Meeting Master. Change the date, time or venue in Meeting Master." stands under them. The agenda
+  notes print the meeting as saved when you press Create PDF, so a change saved on Meeting Master in the meantime is
+  used. The date is printed as, for example, 05-Dec-2026; a value the meeting does not have is left out of the notes.
+  After a PDF was made, a line under the button reads "The agenda details opened in a new window; allow pop-ups if it
+  did not." The line is not shown when no PDF was made.
 
 Steps:
 
@@ -1795,17 +1830,24 @@ Steps:
    order. A page is headed "Note to the [committee name]" and gives the Agenda No, the Subject No (only for an item that
    has one), the Meeting Date, the Meeting Time, the Meeting Venue, the Meeting No, the Department and the Status (the
    same words as the Agenda Status column). Then come the Short Text, the Agenda Text (an agenda text uploaded as a PDF
-   is added page by page) and the "Proposed Resolution :".
+   is added page by page) and the "Proposed Resolution :". When an agenda text file is missing or is not a readable PDF,
+   a page in its place reads "The agenda text of agenda [Agenda No] could not be added: the file is missing or is not a
+   readable PDF." and the rest of the PDF is made.
 
 Messages and what to do:
 
 - The pop-up "This meeting has no agenda items.": the meeting has no item yet, so no PDF was made. Choose another
   meeting.
-- The pop-up "Meeting Time must be HH:MM, for example 10:00. No PDF was made.": the time in Meeting Time is not a time of
-  day from 00:00 to 23:59 in hours and minutes. Correct it, or empty the box, and press Create PDF again.
+- The pop-up "The agenda notes PDF was made without [n] files: [list]. Their places in the PDF say so. The rest of the
+  report is complete. Have the files attached again on Agenda Entry, or ask your BMMS support to put them back.": the
+  agenda text of one or more items could not be added (see the steps above); the list names each as "agenda [Agenda No]
+  (agenda text)". For a single file it reads "without 1 file" and "Its place in the PDF says so." Attach the file again
+  on Agenda Entry, or ask your organisation's BMMS support.
+- The pop-up "This meeting no longer exists, so no PDF was made. Choose the committee and the meeting again.": the
+  meeting was deleted after you chose it.
 - "Tamil or Hindi text cannot be printed correctly in a PDF; choose View on this page.": the notes or the three Print
-  details boxes hold Tamil or Hindi text, so no PDF is made. If the text is in a box, remove it there. If it is in an
-  item, correct the item on Agenda Entry. Or choose View.
+  details boxes hold Tamil or Hindi text, so no PDF is made. If the text is in the venue, change it on Meeting Master.
+  If it is in an item, correct the item on Agenda Entry. Or choose View.
 
 ![Agenda Approval, the View list of a meeting with the Agenda Status column](images/controller-report-agenda-approval.png)
 

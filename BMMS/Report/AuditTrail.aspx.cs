@@ -71,10 +71,24 @@ namespace BMMS.Report
         // BindGridView, so a header sort no longer reads the rows again and loses its order.
         private void LoadAuditTrail()
         {
+            MsgHide();
+
             try
             {
-                DateTime FromDate = Convert.ToDateTime(txtFromDate.Text);
-                DateTime ToDate = Convert.ToDateTime(txtToDate.Text);
+                // Step SX4 (R17): a date box without a valid date lists nothing and says which one (was the error page)
+                DateTime FromDate, ToDate;
+                if (!Common.TryReadDate(txtFromDate.Text, out FromDate))
+                {
+                    grvAuditTrail.Visible = false;
+                    MsgDisplay(Common.DateNotValidMessage("From Date", "nothing was listed"));
+                    return;
+                }
+                if (!Common.TryReadDate(txtToDate.Text, out ToDate))
+                {
+                    grvAuditTrail.Visible = false;
+                    MsgDisplay(Common.DateNotValidMessage("To Date", "nothing was listed"));
+                    return;
+                }
                 // Step SP1: the chosen user parsed safely (was Convert.ToInt16); a value that is not a whole number
                 // shows nothing rather than all users
                 int UserId;
@@ -83,8 +97,9 @@ namespace BMMS.Report
                     grvAuditTrail.Visible = false;
                     return;
                 }
-                DateTime From_Date = Convert.ToDateTime(Convert.ToDateTime(txtFromDate.Text.Trim()).ToString("dd-MMM-yyyy"));
-                DateTime To_Date = Convert.ToDateTime(Convert.ToDateTime(txtToDate.Text.Trim()).ToString("dd-MMM-yyyy"));
+                // The dates without a time of day (was a round trip through the text dd-MMM-yyyy)
+                DateTime From_Date = FromDate.Date;
+                DateTime To_Date = ToDate.Date;
 
                 DataTable dtAuditTrail = new DataTable();
                 // Step PS1 (BMMS-Fix-ProcedureSweep-Step69.sql): no rows unless the session user is an active Admin
@@ -104,6 +119,19 @@ namespace BMMS.Report
             {
 
             }
+        }
+        #endregion
+
+        #region MsgDisplay, MsgHide (step SX4, R17)
+        private void MsgDisplay(string Message, MessageKind Kind = MessageKind.Warning)
+        {
+            divErrLogin.Attributes.Add("class", Common.MessageCss(Kind));
+            spanErrLogin.InnerHtml = HttpUtility.HtmlEncode(Message);
+        }
+
+        private void MsgHide()
+        {
+            divErrLogin.Attributes.Add("class", "divErrorHide");
         }
         #endregion
 

@@ -28,6 +28,9 @@ namespace BMMS.Report
         // report reads one with the acting user now); 0 when allowed, 8 or 4 when refused (then no rows)
         private int reportReason = 0;
 
+        // Step SX4 (R11): the files the Agenda Details PDF had to leave out ("agenda [no] ([what])"), for the message
+        private System.Collections.Generic.List<string> leftOutFiles = new System.Collections.Generic.List<string>();
+
         #region Page_Load
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -649,6 +652,10 @@ namespace BMMS.Report
                     Session["ReportPdf"] = CreateAgendaDetailsPDF(dtReportsDetails);
                     Session["ReportPdfName"] = "AgendaDetails";
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "r", "javascript:popup(1000,600,'ViewReport.aspx?pdf=1','Agenda Details Report');", true);
+
+                    // Step SX4 (R11): the report was made; the files left out are named in the message block
+                    if (leftOutFiles.Count > 0)
+                        MsgDisplay(HttpUtility.HtmlEncode(PDFUtilities.LeftOutFilesMessage("Agenda Details report", leftOutFiles)));
                     break;
             }
 
@@ -915,7 +922,7 @@ namespace BMMS.Report
                             htmlTxt += "<table style='float:left; width:100%;'>";
                             htmlTxt += "<tr>";
                             htmlTxt += "<td valign='top' style='width:5%;'>";
-                            htmlTxt += HttpUtility.HtmlEncode(dtMinutesFilter.Rows[k]["SubjectNo"].ToString());
+                            htmlTxt += HttpUtility.HtmlEncode(AgendaMgr.SubjectNoText(dtMinutesFilter.Rows[k]["SubjectNo"]));   // step SX4 (S0)
                             htmlTxt += "</td>";
                             htmlTxt += "<td style='width:95%; text-align: justify;'><b>";
                             htmlTxt += HttpUtility.HtmlEncode(dtMinutesFilter.Rows[k]["ShortText"].ToString());
@@ -1140,7 +1147,7 @@ namespace BMMS.Report
                         htmlTxt += "<table style='float:left; width:100%;'>";
                         htmlTxt += "<tr>";
                         htmlTxt += "<td valign='top' style='width:5%;'>";
-                        htmlTxt += HttpUtility.HtmlEncode(dtMinutes.Rows[i]["SubjectNo"].ToString());
+                        htmlTxt += HttpUtility.HtmlEncode(AgendaMgr.SubjectNoText(dtMinutes.Rows[i]["SubjectNo"]));   // step SX4 (S0)
                         htmlTxt += "</td>";
                         htmlTxt += "<td style='width:95%; text-align: justify;'><b>";
                         htmlTxt += HttpUtility.HtmlEncode(dtMinutes.Rows[i]["ShortText"].ToString());
@@ -1216,7 +1223,7 @@ namespace BMMS.Report
 
                 PDFUtilities.AddParagraph(pdfDocument, htmlTxt, fnt12Bold, Element.ALIGN_CENTER);
 
-                htmlTxt = " held on " + Convert.ToDateTime(dtAgenda.Rows[0]["MeetingDate"].ToString()).ToString("dd-MM-yyyy") +
+                htmlTxt = " held on " + Convert.ToDateTime(dtAgenda.Rows[0]["MeetingDate"].ToString()).ToString("dd-MMM-yyyy") +   // step SX4 (R20)
                         " at " + dtAgenda.Rows[0]["MeetingTime"].ToString() + " Hrs." +
                         " at " + dtAgenda.Rows[0]["Place"].ToString() + ".";
 
@@ -1263,7 +1270,7 @@ namespace BMMS.Report
                     cell.FixedHeight = 10.0f;
                     table.AddCell(cell);
 
-                    string AgendaNo = dtAgenda.Rows[j]["SubjectNo"].ToString();
+                    string AgendaNo = AgendaMgr.SubjectNoText(dtAgenda.Rows[j]["SubjectNo"]);   // step SX4 (S0)
                     table.AddCell(PDFUtilities.CreateDesignCell(AgendaNo, 0.0f, 1, 1, fnt12Normal));
 
                     string DeptName = dtAgenda.Rows[j]["DepartmentName"].ToString().ToUpper();
@@ -1311,7 +1318,7 @@ namespace BMMS.Report
                     pdfDocument.Add(paragraph);
                 }
 
-                paragraph = PdfFonts.Paragraph(System.DateTime.Now.ToString("dd-MM-yyyy"), fnt12Normal);
+                paragraph = PdfFonts.Paragraph(System.DateTime.Now.ToString("dd-MMM-yyyy"), fnt12Normal);   // step SX4 (R20)
                 pdfDocument.Add(paragraph);
 
                 PDFUtilities.AddParagraph(pdfDocument, "Company Secretary", fnt12Normal, Element.ALIGN_RIGHT);
@@ -1372,10 +1379,11 @@ namespace BMMS.Report
                     htmlTxt = "<div style='float:left; width:100%; text-align:center'>";
                     htmlTxt += "Subject wise report for the Department : " + HttpUtility.HtmlEncode(dtDepartment.Rows[i]["DepartmentName"].ToString());
 
+                    // Step SX4 (R19): "Meeting No." for every committee (was "Board No."; the values are meeting numbers)
                     if (fromMNO == toMNO)
-                        htmlTxt += "<br />Board No. :  " + HttpUtility.HtmlEncode(fromMNO);   // step SP2: HTMLWorker
+                        htmlTxt += "<br />Meeting No. :  " + HttpUtility.HtmlEncode(fromMNO);   // step SP2: HTMLWorker
                     else
-                        htmlTxt += "<br />Board No. from  " + HttpUtility.HtmlEncode(fromMNO) + "  to  " + HttpUtility.HtmlEncode(toMNO);
+                        htmlTxt += "<br />Meeting No. from  " + HttpUtility.HtmlEncode(fromMNO) + "  to  " + HttpUtility.HtmlEncode(toMNO);
 
                     htmlTxt += "</div>";
 
@@ -1430,12 +1438,12 @@ namespace BMMS.Report
                                 table.AddCell(PDFUtilities.CreateDesignCell(" ", 0.5f, 1, 1, fnt12Normal));
                             }
                             table.AddCell(PDFUtilities.CreateDesignCell(dtAgendaFilter.Rows[j]["MeetingNo"].ToString(), 0.5f, 1, 1, fnt12Normal));
-                            table.AddCell(PDFUtilities.CreateDesignCell(Convert.ToDateTime(dtAgendaFilter.Rows[j]["MeetingDate"].ToString()).ToString("dd-MM-yyyy"), 0.5f, 1, 1, fnt12Normal));
+                            table.AddCell(PDFUtilities.CreateDesignCell(Convert.ToDateTime(dtAgendaFilter.Rows[j]["MeetingDate"].ToString()).ToString("dd-MMM-yyyy"), 0.5f, 1, 1, fnt12Normal));   // step SX4 (R20)
 
                             PrevMeetingNo = currentMeetingNo;
                         }
 
-                        table.AddCell(PDFUtilities.CreateDesignCell(dtAgendaFilter.Rows[j]["SubjectNo"].ToString(), 0.5f, 1, 1, fnt12Normal));
+                        table.AddCell(PDFUtilities.CreateDesignCell(AgendaMgr.SubjectNoText(dtAgendaFilter.Rows[j]["SubjectNo"]), 0.5f, 1, 1, fnt12Normal));   // step SX4 (S0)
                         table.AddCell(PDFUtilities.CreateDesignCell(dtAgendaFilter.Rows[j]["ShortText"].ToString(), 0.5f, 0, 1, fnt12Normal));
 
                     }
@@ -1487,6 +1495,15 @@ namespace BMMS.Report
                 + (storedName.Length > 300 ? storedName.Substring(0, 300) + "..." : storedName));
         }
 
+        // Step SX4 (R11): the item as the report and the message name it: its Agenda No, or its Subject No when the
+        // rows carry no Agenda No
+        private static string AgendaName(DataRow agenda)
+        {
+            if (agenda.Table.Columns.Contains("AgendaNo") && agenda["AgendaNo"].ToString().Trim() != string.Empty)
+                return agenda["AgendaNo"].ToString().Trim();
+            return "with Subject No " + AgendaMgr.SubjectNoText(agenda["SubjectNo"]);
+        }
+
         private byte[] CreateAgendaDetailsPDF(DataTable dtAgenda)
         {
             Document pdfDocument = new Document(PageSize.A4, 45f, 45f, 30f, 30f);
@@ -1536,7 +1553,7 @@ namespace BMMS.Report
 
                     table.AddCell(PDFUtilities.CreateDesignCell("Subject No.", 1, 0, 1, fnt12Bold));
 
-                    string SubjectNo = dtAgenda.Rows[j]["SubjectNo"].ToString(); // .Split('-').GetValue(2).ToString();
+                    string SubjectNo = AgendaMgr.SubjectNoText(dtAgenda.Rows[j]["SubjectNo"]);   // step SX4 (S0)
                     table.AddCell(PDFUtilities.CreateCell(SubjectNo, 1, 0, 1));
 
                     string SubjectType = "(" + dtAgenda.Rows[j]["SubjectTypeName"].ToString() + ")";
@@ -1544,7 +1561,7 @@ namespace BMMS.Report
 
                     table.AddCell(PDFUtilities.CreateDesignCell("Meeting Date", 1, 0, 1, fnt12Bold));
 
-                    string MeetingNo = Convert.ToDateTime(dtAgenda.Rows[j]["MeetingDate"].ToString()).ToString("dd-MM-yyyy");
+                    string MeetingNo = Convert.ToDateTime(dtAgenda.Rows[j]["MeetingDate"].ToString()).ToString("dd-MMM-yyyy");   // step SX4 (R20)
                     table.AddCell(PDFUtilities.CreateCell(MeetingNo, 1, 0, 1));
 
                     string EmptyString = "";
@@ -1585,9 +1602,14 @@ namespace BMMS.Report
                         string fPath = MapPath("~/Files/AgendaText/");
                         string storedName = dtAgenda.Rows[j]["AgendaTextPath"].ToString();
 
-                        // Step N2: only a plain file name inside the folder; any other is left out and logged
+                        // Step N2: only a plain file name inside the folder; any other is left out and logged. Step SX4
+                        // (R11): a missing or unreadable file is left out with a line in its place; the report goes on
                         if (SafeFileName.IsPlainName(storedName))
-                            PDFUtilities.AddAgendaText(pdfDocument, writer, fPath + storedName);
+                        {
+                            if (!PDFUtilities.TryAddAgendaText(pdfDocument, writer, fPath + storedName, "The agenda text",
+                                    AgendaName(dtAgenda.Rows[j]), reportCode, "CreateAgendaDetailsPDF"))
+                                leftOutFiles.Add("agenda " + AgendaName(dtAgenda.Rows[j]) + " (agenda text)");
+                        }
                         else
                             LogRefusedFileName(dtAgenda.Rows[j], "AgendaTextPath", storedName);
                     }
@@ -1603,9 +1625,15 @@ namespace BMMS.Report
                         {
                             string fPath = MapPath("~/Files/AgendaAttach/");
 
-                            // Step N2: only a plain file name inside the folder; any other is left out and logged
+                            // Step N2: only a plain file name inside the folder; any other is left out and logged. Step
+                            // SX4 (R11): a missing or unreadable file is left out with a line in its place
                             if (SafeFileName.IsPlainName(attFiles[i]))
-                                PDFUtilities.AddAgendaText(pdfDocument, writer, fPath + attFiles[i]);
+                            {
+                                string what = "Attachment " + (i + 1);
+                                if (!PDFUtilities.TryAddAgendaText(pdfDocument, writer, fPath + attFiles[i], what,
+                                        AgendaName(dtAgenda.Rows[j]), reportCode, "CreateAgendaDetailsPDF"))
+                                    leftOutFiles.Add("agenda " + AgendaName(dtAgenda.Rows[j]) + " (attachment " + (i + 1) + ")");
+                            }
                             else
                                 LogRefusedFileName(dtAgenda.Rows[j], "FilePath", attFiles[i]);
                         }

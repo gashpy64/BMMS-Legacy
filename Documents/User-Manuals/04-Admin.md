@@ -1100,6 +1100,11 @@ Steps:
 1. When you open the screen, the list shows the records of today for all users.
 2. To look at another period or one user, choose the dates and the user and press Submit.
 
+Messages and what to do (they stand above the boxes):
+
+- "From Date is not a valid date, so nothing was listed. Pick the date with the calendar button." (or "To Date ..."):
+  the box holds something that is not a date, so no list is shown. Pick the date with the calendar button and press Submit again.
+
 Notes: a change of the setting "Department without an active Manager" is written to the audit trail (see System
 Settings). If To Date is earlier than From Date, the list is empty.
 

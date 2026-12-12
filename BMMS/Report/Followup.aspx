@@ -1,5 +1,5 @@
 <%@ Page Language="C#" MasterPageFile="~/MasterPage/Main.Master" AutoEventWireup="true"
-    Codebehind="Followup.aspx.cs" Inherits="BMMS.Report.Followup" Title="Untitled Page" %>
+    Codebehind="Followup.aspx.cs" Inherits="BMMS.Report.Followup" Title="Followup" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="cc1" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -37,8 +37,12 @@
                             <div class="wb-card-header">
                                 Filter</div>
                             <div class="wb-card-body">
-                                <%-- Step UI3d: the date boxes take the focus and stay closed to typing (the HTML attribute readonly,
+                                <%-- Step SX4 (A22, owner Q5): the Meeting Date From / To row is hidden: spr_GetFollowupReport takes no
+                                     dates, so the boxes filtered nothing (a real date filter is a backlog item for v1.2.0). The
+                                     controls stay on the page, not rendered.
+                                     Step UI3d: the date boxes take the focus and stay closed to typing (the HTML attribute readonly,
                                      set in Page_Load; class wb-date-picker keeps the look of a date box), as Minutes > Followup (UI3a) --%>
+                                <asp:Panel ID="pnlMeetingDates" runat="server" Visible="false">
                                 <div class="wb-row">
                                     <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtFromDate">
                                         Meeting Date From / To <span class="wb-req">*</span></label>
@@ -59,6 +63,7 @@
                                         <span class="wb-hint" id="hintFollowupReportDates">Pick the dates with the calendar buttons.</span>
                                     </div>
                                 </div>
+                                </asp:Panel>
                                 <div class="wb-row">
                                     <label class="wb-label" for="ctl00_ContentPlaceHolder1_ddlCommittee">
                                         Committee Name <span class="wb-req">*</span></label>
@@ -138,7 +143,9 @@
                         <div class="wb-table-scroll">
                                     <asp:GridView ID="grvFollowup" runat="server" AutoGenerateColumns="false" CssClass="wb-table wb-table-wrap-head" AllowSorting="true" DataKeyNames="MeetingId" GridLines="None" OnSorting="grvRecord_Sorting">
                                         <Columns>
-                                            <asp:TemplateField HeaderText="S.No.">
+                                            <asp:TemplateField>
+                                                <%-- Step SX4 (R9): the heading centred over its centred cells (wb-th-center) --%>
+                                                <HeaderTemplate><span class="wb-th-center">S.No.</span></HeaderTemplate>
                                                 <ItemTemplate>
                                                     <%# Container.DataItemIndex+1 + "."%>
                                                 </ItemTemplate>
@@ -185,7 +192,7 @@
                                                     <asp:LinkButton ID="LinkButton4" runat="server" Text="Sub.No." CommandName="Sort" CommandArgument="SubjectNo"></asp:LinkButton>
                                                 </HeaderTemplate>
                                                 <ItemTemplate>
-                                                    <asp:Label ID="lblSubjectNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("SubjectNo")) %>'></asp:Label>
+                                                    <asp:Label ID="lblSubjectNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(BMMSBAL.AgendaMgr.SubjectNoText(Eval("SubjectNo"))) %>'></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:TemplateField SortExpression="DepartmentName">

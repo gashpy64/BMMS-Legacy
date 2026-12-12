@@ -93,11 +93,13 @@
                                 <label class="wb-label" for="ctl00_ContentPlaceHolder1_ddlSubjectNoFrom">
                                     Subject No.</label>
                                 <div class="wb-field">
-                                    <asp:DropDownList ID="ddlSubjectNoFrom" runat="server" CssClass="wb-filter-select wb-filter-short" AutoPostBack="true"
+                                    <%-- Step SX4 (A21): no AutoPostBack on the two Subject No lists (no handler; Generate checks
+                                         the range) --%>
+                                    <asp:DropDownList ID="ddlSubjectNoFrom" runat="server" CssClass="wb-filter-select wb-filter-short"
                                         DataTextField="SubjectNo" DataValueField="SubjectNo">
                                     </asp:DropDownList>
                                     <span class="wb-unit">To</span>
-                                    <asp:DropDownList ID="ddlSubjectNoTo" runat="server" CssClass="wb-filter-select wb-filter-short" AutoPostBack="true"
+                                    <asp:DropDownList ID="ddlSubjectNoTo" runat="server" CssClass="wb-filter-select wb-filter-short"
                                         DataTextField="SubjectNo" DataValueField="SubjectNo">
                                     </asp:DropDownList>
                                 </div>
@@ -140,7 +142,9 @@
                         <div class="wb-table-scroll">
                                     <asp:GridView ID="grvFollowup" runat="server" AutoGenerateColumns="false" CssClass="wb-table wb-table-wrap-head" AllowSorting="true" DataKeyNames="MeetingId" GridLines="None" OnSorting="grvRecord_Sorting">
                                         <Columns>
-                                            <asp:TemplateField HeaderText="S.No.">
+                                            <asp:TemplateField>
+                                                <%-- Step SX4 (R9): the heading centred over its centred cells (wb-th-center) --%>
+                                                <HeaderTemplate><span class="wb-th-center">S.No.</span></HeaderTemplate>
                                                 <ItemTemplate>
                                                     <%# Container.DataItemIndex+1 + "."%>
                                                 </ItemTemplate>
@@ -179,7 +183,7 @@
                                                     <asp:LinkButton ID="LinkButton4" runat="server" Text="Subject No" CommandName="Sort" CommandArgument="SubjectNo"></asp:LinkButton>
                                                 </HeaderTemplate>
                                                 <ItemTemplate>
-                                                    <asp:Label ID="lblSubjectNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("SubjectNo")) %>'></asp:Label>
+                                                    <asp:Label ID="lblSubjectNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(BMMSBAL.AgendaMgr.SubjectNoText(Eval("SubjectNo"))) %>'></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:TemplateField SortExpression="DepartmentName">

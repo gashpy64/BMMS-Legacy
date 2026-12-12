@@ -1,5 +1,5 @@
 <%@ Page Language="C#" MasterPageFile="~/MasterPage/Main.Master" AutoEventWireup="true"
-    Codebehind="SittingFees.aspx.cs" Inherits="BMMS.Report.SittingFees" Title="Sitting Fees Applicable" %>
+    Codebehind="SittingFees.aspx.cs" Inherits="BMMS.Report.SittingFees" Title="Sitting Fees" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="cc1" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -16,6 +16,13 @@
                         Reports<span class="wb-breadcrumb-sep">/</span>Sitting Fees</div>
                     <h1 class="wb-h1">
                         Sitting Fees</h1>
+                    <%-- Step SX4 (R8, owner Q4): the page's message block (as Notice); every message of the page is shown
+                         here, with the same texts (they were alert() pop-ups) --%>
+                    <div aria-live="polite">
+                        <div id="divErrLogin" runat="server" class="divErrorHide">
+                            <span id="spanErrLogin" runat="server" class="lblError"></span>
+                        </div>
+                    </div>
                     <div class="wb-card">
                         <div class="wb-card-header">
                             Filter</div>
@@ -25,7 +32,9 @@
                                     <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtFromDate">
                                         From Date <span class="wb-req">*</span></label>
                                     <div class="wb-field">
-                                        <asp:TextBox ID="txtFromDate" runat="server" CssClass="wb-date-picker" aria-describedby="hintSittingFeesDates"></asp:TextBox>
+                                        <%-- Step SX4 (R6): a date change posts back, so the Member list is read for the new period --%>
+                                        <asp:TextBox ID="txtFromDate" runat="server" CssClass="wb-date-picker" aria-describedby="hintSittingFeesDates"
+                                            AutoPostBack="true" OnTextChanged="txtDate_TextChanged"></asp:TextBox>
                                         <asp:ImageButton runat="Server" ID="imgFromDate" Width="18px" ImageUrl="~/Images/Common/calendar.png" AlternateText="Open the calendar for From Date" ToolTip="Open the calendar" />
                                         <cc1:CalendarExtender CssClass="cal_Theme1" ID="CalendarExtender2" runat="server"
                                             TargetControlID="txtFromDate" Animated="true" Format="dd-MMM-yyyy" PopupPosition="Right"
@@ -37,7 +46,8 @@
                                     <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtToDate">
                                         To Date <span class="wb-req">*</span></label>
                                     <div class="wb-field">
-                                        <asp:TextBox ID="txtToDate" runat="server" CssClass="wb-date-picker" aria-describedby="hintSittingFeesDates"></asp:TextBox>
+                                        <asp:TextBox ID="txtToDate" runat="server" CssClass="wb-date-picker" aria-describedby="hintSittingFeesDates"
+                                            AutoPostBack="true" OnTextChanged="txtDate_TextChanged"></asp:TextBox>
                                         <asp:ImageButton runat="Server" ID="imgToDate" Width="18px" ImageUrl="~/Images/Common/calendar.png" AlternateText="Open the calendar for To Date" ToolTip="Open the calendar" />
                                         <cc1:CalendarExtender CssClass="cal_Theme1" ID="CalendarExtender1" runat="server"
                                             TargetControlID="txtToDate" Animated="true" Format="dd-MMM-yyyy" PopupPosition="Right"
@@ -46,12 +56,14 @@
                                         <span class="wb-hint" id="hintSittingFeesDates">Pick the dates with the calendar buttons.</span>
                                     </div>
                                 </div>
+                                <%-- Step SX4 (R10): the radio list is named by its label (role and aria-labelledby; a plain HTML id), as
+                                     the report pages of step UI3d --%>
                                 <div class="wb-row">
-                                    <div class="wb-label">
+                                    <div class="wb-label" id="lblReportTypeGroup">
                                         Report Type</div>
                                     <div class="wb-field">
                                         <asp:RadioButtonList ID="rdoReportType" runat="server" AutoPostBack="True" OnSelectedIndexChanged="rdoReportType_SelectedIndexChanged"
-                                            RepeatDirection="Horizontal" CssClass="wb-radio-list">
+                                            RepeatDirection="Horizontal" CssClass="wb-radio-list" role="radiogroup" aria-labelledby="lblReportTypeGroup">
                                             <asp:ListItem Text="Individual" Value="Individual" Selected="True"></asp:ListItem>
                                             <asp:ListItem Text="Designation" Value="Designation"></asp:ListItem>
                                             <asp:ListItem Text="Consolidated" Value="Consolidated"></asp:ListItem>

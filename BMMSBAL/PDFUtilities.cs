@@ -190,6 +190,78 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region TryAddAgendaText (step SX4, R11)
+        /// <summary>
+        /// Step SX4 (R11): adds the pages of an agenda text or attachment PDF like AddAgendaText, but a file that is
+        /// missing or cannot be read as a PDF does not stop the report: a line in its place says so
+        /// ("[What] of agenda [AgendaNo] could not be added: the file is missing or is not a readable PDF."), one
+        /// error-log line gives the file and the reason, and false is returned so the page can name the agenda.
+        /// The file is opened, and each page imported, before a page is started, so a failure leaves no empty page;
+        /// pages already copied before a later page fails stay in the report.
+        /// </summary>
+        public static bool TryAddAgendaText(Document pdfDocument, PdfWriter writer, string fileName, string What, string AgendaNo,
+                                            string ClassName, string MethodName)
+        {
+            PdfReader reader;
+            try
+            {
+                if (!File.Exists(fileName))
+                    throw new FileNotFoundException("The file does not exist.");
+
+                reader = new PdfReader(fileName);
+                PdfContentByte cb = writer.DirectContent;
+                int n = reader.NumberOfPages;
+
+                for (int i = 1; i <= n; i++)
+                {
+                    PdfImportedPage page = writer.GetImportedPage(reader, i);
+                    int rotation = reader.GetPageRotation(i);
+
+                    pdfDocument.SetPageSize(reader.GetPageSizeWithRotation(i));
+                    pdfDocument.NewPage();
+
+                    if (rotation == 90 || rotation == 270)
+                        cb.AddTemplate(page, 0, -1f, 1f, 0, 0, reader.GetPageSizeWithRotation(i).Height);
+                    else
+                        cb.AddTemplate(page, 1f, 0, 0, 1f, 0, 0);
+                }
+
+                pdfDocument.NewPage();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Utilities.WriteErrorLog(ClassName, MethodName, What + " of agenda " + AgendaNo + " left out of the PDF ("
+                    + Path.GetFileName(fileName) + "): " + ex.GetType().Name + ": " + ex.Message);
+
+                pdfDocument.SetPageSize(PageSize.A4);
+                pdfDocument.NewPage();
+                pdfDocument.Add(PdfFonts.Paragraph(What + " of agenda " + AgendaNo
+                    + " could not be added: the file is missing or is not a readable PDF."));
+                pdfDocument.NewPage();
+                return false;
+            }
+            // The reader is not closed here (as AddAgendaText): the writer copies the imported pages when the document
+            // is closed.
+        }
+
+        /// <summary>
+        /// Step SX4 (R11): the page's message after a report was made without some files. LeftOut holds one entry per
+        /// file, "agenda [no] ([what])". Plain text: the caller HTML-encodes it for a message block or
+        /// JavaScriptStringEncodes it for a pop-up.
+        /// </summary>
+        public static string LeftOutFilesMessage(string ReportName, List<string> LeftOut)
+        {
+            bool one = LeftOut.Count == 1;
+            return "The " + ReportName + " was made without " + (one ? "1 file" : LeftOut.Count + " files") + ": "
+                + string.Join("; ", LeftOut.ToArray()) + ". "
+                + (one ? "Its place in the PDF says so." : "Their places in the PDF say so.")
+                + " The rest of the report is complete. Have the file" + (one ? "" : "s")
+                + " attached again on Agenda Entry, or ask your BMMS support to put "
+                + (one ? "it" : "them") + " back.";
+        }
+        #endregion
+
         #region AddParagraph
         public static void AddParagraph(Document pdfDocument, string strMessage, Font fntFormat, int intAlign)
         {
