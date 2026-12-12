@@ -543,7 +543,10 @@ SELECT @N = @N - COUNT(*) FROM Users u CROSS APPLY dbo.fn_ZZ48_ActionItemsOld(u.
     INSERT INTO #AI EXEC spr_OpenDashboardActionItem @ActingUserId = @Ctl, @ActionItemId = -1, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
     SET @Txt = @Txt + ', unknown: ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ' ' + CAST((SELECT COUNT(*) FROM #AI) AS VARCHAR(12));
     INSERT INTO @T SELECT 'Open refused, nothing returned or written (Reason, rows, own rows): confirmed outside the scope (another department, open minutes), the other roles, inactive, unknown',
-           'usr 5: 4 0 0, usr 6: 4 0 0, mgr 5: 4 0 0, md 2: 4 0 0, admin 2: 4 0 0, system 2: 4 0 0, inactive 2: 8 0 0, unknown: 4 0', @Txt;
+           -- step 71: outside the scope Reason 42, a role without the card Reason 38 (before: Reason 4 for both)
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_OpenDashboardActionItem')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'usr 5: 42 0 0, usr 6: 42 0 0, mgr 5: 42 0 0, md 2: 38 0 0, admin 2: 38 0 0, system 2: 38 0 0, inactive 2: 8 0 0, unknown: 4 0'
+                ELSE 'usr 5: 4 0 0, usr 6: 4 0 0, mgr 5: 4 0 0, md 2: 4 0 0, admin 2: 4 0 0, system 2: 4 0 0, inactive 2: 8 0 0, unknown: 4 0' END, @Txt;
 
     DELETE FROM #AI; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO #AI EXEC spr_OpenDashboardActionItem @ActingUserId = @Ctl, @ActionItemId = @I5, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
@@ -611,7 +614,10 @@ SELECT @N = @N - COUNT(*) FROM Users u CROSS APPLY dbo.fn_ZZ48_ActionItemsOld(u.
     EXEC spr_SaveDashboardActionText @ActingUserId = NULL, @ActionItemId = @I2, @ActionText = N'ZZ48 by nobody', @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
     SET @Txt = @Txt + ', none 2: ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ' ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-');
     INSERT INTO @T SELECT 'Save refused before the confirmed check: Management (confirmed 2 and Pending 1), Executive, Admin, the system account Reason 4; outside the scope and unknown Reason 4; inactive and no user Reason 8',
-           'mgmt 2: 0 4, mgmt 1: 0 4, md 2: 0 4, admin 2: 0 4, system 2: 0 4, usr 5: 0 4, usr 6: 0 4, unknown: 0 4, inactive 2: 0 8, none 2: 0 8', @Txt;
+           -- step 71: the roles Reason 38, outside the scope Reason 42 (before: Reason 4 for both)
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_SaveDashboardActionText')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'mgmt 2: 0 38, mgmt 1: 0 38, md 2: 0 38, admin 2: 0 38, system 2: 0 38, usr 5: 0 42, usr 6: 0 42, unknown: 0 4, inactive 2: 0 8, none 2: 0 8'
+                ELSE 'mgmt 2: 0 4, mgmt 1: 0 4, md 2: 0 4, admin 2: 0 4, system 2: 0 4, usr 5: 0 4, usr 6: 0 4, unknown: 0 4, inactive 2: 0 8, none 2: 0 8' END, @Txt;
 
     INSERT INTO @T SELECT 'Nothing of the refused saves was written (texts of 1, 2, 4, 5 and 6 as made)',
            '1 pending; 2 confirmed; 4 confirmed before history; 5 confirmed, department B; 6 confirmed, open minutes',

@@ -388,7 +388,10 @@ BEGIN TRY
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMinutes @Code = 'ActualResolution', @MinutesId = @MinA, @DecisionTypeId = @DecisionOther,
         @Directions = @E, @ActualResolution = @Long, @ShortText = @E, @CreatedBy = @Ctl, @UpdatedBy = @Ctl;
-    INSERT INTO @T SELECT 'Update Minutes, Actual Resolution of about 50,000 characters: result; kept whole in the minute and copied to the agenda', 'Result 1, Reason 0; same same',
+    INSERT INTO @T SELECT 'Update Minutes, Actual Resolution of about 50,000 characters: result; kept whole in the minute and copied to the agenda (with step 71 installed: not copied, the proposed resolution is kept)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateMinutes')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 1, Reason 0; same different'
+                ELSE 'Result 1, Reason 0; same same' END,
            ISNULL((SELECT TOP 1 Txt FROM @R), 'none') + '; '
          + ISNULL((SELECT CASE WHEN ActualResolution COLLATE Latin1_General_BIN2 = @Long THEN 'same' ELSE 'different' END FROM Minutes WHERE MinutesId = @MinA), 'none') + ' '
          + ISNULL((SELECT CASE WHEN ProposedResolution COLLATE Latin1_General_BIN2 = @Long THEN 'same' ELSE 'different' END FROM Agenda WHERE AgendaId = @AgA), 'none');
@@ -421,7 +424,10 @@ BEGIN TRY
                              + CASE WHEN v.ProposedResolution COLLATE Latin1_General_BIN2 = a.ProposedResolution THEN 1 ELSE 0 END AS VARCHAR(4))
                    FROM View_Minute v JOIN Minutes m ON m.MinutesId = v.MinutesId JOIN Agenda a ON a.AgendaId = v.AgendaId
                    WHERE v.MinutesId = @MinA), 'none');
-    INSERT INTO @T SELECT 'View_Action_Item returns the action text, directions, actual resolution, short text and proposed resolution', '5',
+    INSERT INTO @T SELECT 'View_Action_Item returns the action text, directions, actual resolution, short text and proposed resolution (with step 71 installed: 4, the proposed resolution is not the long text of Update Minutes)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateMinutes')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN '4'
+                ELSE '5' END,
            ISNULL((SELECT CAST(CASE WHEN v.ActionText COLLATE Latin1_General_BIN2 = @U3 THEN 1 ELSE 0 END
                              + CASE WHEN v.Directions COLLATE Latin1_General_BIN2 = @U THEN 1 ELSE 0 END
                              + CASE WHEN v.ActualResolution COLLATE Latin1_General_BIN2 = @U2 THEN 1 ELSE 0 END

@@ -936,22 +936,28 @@ BEGIN TRY
          + ' (read ' + CAST(ISNULL((SELECT SUM(ReadStatus) FROM ActionItem_User_Map WHERE ActionItemId = @I3 AND UserId = @Usr), 0) AS VARCHAR(12)) + ')';
     DELETE FROM #AI; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO #AI EXEC spr_OpenDashboardActionItem @ActingUserId = @Mg1, @ActionItemId = @I1, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Open: the manager of B opens item 1 (department A): refused, nothing returned, no row',
-           'Result 0, Reason 4, returned 0 (read 0), own rows 0 (read 0)',
+    INSERT INTO @T SELECT 'Open: the manager of B opens item 1 (department A): refused, nothing returned, no row (with step 71 installed: Reason 42)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_OpenDashboardActionItem')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 0, Reason 42, returned 0 (read 0), own rows 0 (read 0)'
+                ELSE 'Result 0, Reason 4, returned 0 (read 0), own rows 0 (read 0)' END,
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', returned ' + CAST((SELECT COUNT(*) FROM #AI) AS VARCHAR(12)) + ' (read ' + CAST(ISNULL((SELECT SUM(ReadStatus) FROM #AI), 0) AS VARCHAR(12)) + ')'
          + ', own rows ' + CAST((SELECT COUNT(*) FROM ActionItem_User_Map WHERE ActionItemId = @I1 AND UserId = @Mg1) AS VARCHAR(12))
          + ' (read ' + CAST(ISNULL((SELECT SUM(ReadStatus) FROM ActionItem_User_Map WHERE ActionItemId = @I1 AND UserId = @Mg1), 0) AS VARCHAR(12)) + ')';
     DELETE FROM #AI; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO #AI EXEC spr_OpenDashboardActionItem @ActingUserId = @Usr, @ActionItemId = @I9, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Open: the user opens item 9 (his department, open minutes): refused, no row',
-           'Result 0, Reason 4, returned 0 (read 0), own rows 0 (read 0)',
+    INSERT INTO @T SELECT 'Open: the user opens item 9 (his department, open minutes): refused, no row (with step 71 installed: Reason 42)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_OpenDashboardActionItem')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 0, Reason 42, returned 0 (read 0), own rows 0 (read 0)'
+                ELSE 'Result 0, Reason 4, returned 0 (read 0), own rows 0 (read 0)' END,
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', returned ' + CAST((SELECT COUNT(*) FROM #AI) AS VARCHAR(12)) + ' (read ' + CAST(ISNULL((SELECT SUM(ReadStatus) FROM #AI), 0) AS VARCHAR(12)) + ')'
          + ', own rows ' + CAST((SELECT COUNT(*) FROM ActionItem_User_Map WHERE ActionItemId = @I9 AND UserId = @Usr) AS VARCHAR(12))
          + ' (read ' + CAST(ISNULL((SELECT SUM(ReadStatus) FROM ActionItem_User_Map WHERE ActionItemId = @I9 AND UserId = @Usr), 0) AS VARCHAR(12)) + ')';
     DELETE FROM #AI; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO #AI EXEC spr_OpenDashboardActionItem @ActingUserId = @UsD, @ActionItemId = @I1, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Open: the user of department D opens item 1 (his stale row): refused, the row stays unread',
-           'Result 0, Reason 4, returned 0 (read 0), own rows 1 (read 0)',
+    INSERT INTO @T SELECT 'Open: the user of department D opens item 1 (his stale row): refused, the row stays unread (with step 71 installed: Reason 42)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_OpenDashboardActionItem')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 0, Reason 42, returned 0 (read 0), own rows 1 (read 0)'
+                ELSE 'Result 0, Reason 4, returned 0 (read 0), own rows 1 (read 0)' END,
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', returned ' + CAST((SELECT COUNT(*) FROM #AI) AS VARCHAR(12)) + ' (read ' + CAST(ISNULL((SELECT SUM(ReadStatus) FROM #AI), 0) AS VARCHAR(12)) + ')'
          + ', own rows ' + CAST((SELECT COUNT(*) FROM ActionItem_User_Map WHERE ActionItemId = @I1 AND UserId = @UsD) AS VARCHAR(12))
          + ' (read ' + CAST(ISNULL((SELECT SUM(ReadStatus) FROM ActionItem_User_Map WHERE ActionItemId = @I1 AND UserId = @UsD), 0) AS VARCHAR(12)) + ')';
@@ -985,15 +991,19 @@ BEGIN TRY
                  + '|' + CONVERT(VARCHAR(30), UpdatedOn, 126) + '|' + CAST(UpdatedBy AS VARCHAR(12)) FROM Action_Item WHERE ActionItemId = @I8);
     DELETE FROM #AI; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO #AI EXEC spr_OpenDashboardActionItem @ActingUserId = @Mds, @ActionItemId = @I1, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Open: Executive: refused, no row',
-           'Result 0, Reason 4, returned 0 (read 0), own rows 0 (read 0)',
+    INSERT INTO @T SELECT 'Open: Executive: refused, no row (with step 71 installed: Reason 38)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_OpenDashboardActionItem')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 0, Reason 38, returned 0 (read 0), own rows 0 (read 0)'
+                ELSE 'Result 0, Reason 4, returned 0 (read 0), own rows 0 (read 0)' END,
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', returned ' + CAST((SELECT COUNT(*) FROM #AI) AS VARCHAR(12)) + ' (read ' + CAST(ISNULL((SELECT SUM(ReadStatus) FROM #AI), 0) AS VARCHAR(12)) + ')'
          + ', own rows ' + CAST((SELECT COUNT(*) FROM ActionItem_User_Map WHERE ActionItemId = @I1 AND UserId = @Mds) AS VARCHAR(12))
          + ' (read ' + CAST(ISNULL((SELECT SUM(ReadStatus) FROM ActionItem_User_Map WHERE ActionItemId = @I1 AND UserId = @Mds), 0) AS VARCHAR(12)) + ')';
     DELETE FROM #AI; SET @Res = NULL; SET @Rsn = NULL;
     INSERT INTO #AI EXEC spr_OpenDashboardActionItem @ActingUserId = @Adm, @ActionItemId = @I1, @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Open: Admin: refused, no row',
-           'Result 0, Reason 4, returned 0 (read 0), own rows 0 (read 0)',
+    INSERT INTO @T SELECT 'Open: Admin: refused, no row (with step 71 installed: Reason 38)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_OpenDashboardActionItem')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 0, Reason 38, returned 0 (read 0), own rows 0 (read 0)'
+                ELSE 'Result 0, Reason 4, returned 0 (read 0), own rows 0 (read 0)' END,
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', returned ' + CAST((SELECT COUNT(*) FROM #AI) AS VARCHAR(12)) + ' (read ' + CAST(ISNULL((SELECT SUM(ReadStatus) FROM #AI), 0) AS VARCHAR(12)) + ')'
          + ', own rows ' + CAST((SELECT COUNT(*) FROM ActionItem_User_Map WHERE ActionItemId = @I1 AND UserId = @Adm) AS VARCHAR(12))
          + ' (read ' + CAST(ISNULL((SELECT SUM(ReadStatus) FROM ActionItem_User_Map WHERE ActionItemId = @I1 AND UserId = @Adm), 0) AS VARCHAR(12)) + ')';
@@ -1027,33 +1037,45 @@ BEGIN TRY
     -- Saving the action text (the Submit of the details panel)
     SET @Res = NULL; SET @Rsn = NULL;
     EXEC spr_SaveDashboardActionText @ActingUserId = @Gmt, @ActionItemId = @I1, @ActionText = N'ZZ43 by management', @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Save: Management, an item it sees: refused, text unchanged',
-           'Result 0, Reason 4, text: 1 due yesterday',
+    INSERT INTO @T SELECT 'Save: Management, an item it sees: refused, text unchanged (with step 71 installed: Reason 38)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_SaveDashboardActionText')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 0, Reason 38, text: 1 due yesterday'
+                ELSE 'Result 0, Reason 4, text: 1 due yesterday' END,
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', text: ' + ISNULL((SELECT CAST(ActionText AS VARCHAR(100)) FROM Action_Item WHERE ActionItemId = @I1), 'no item');
     SET @Res = NULL; SET @Rsn = NULL;
     EXEC spr_SaveDashboardActionText @ActingUserId = @Mds, @ActionItemId = @I1, @ActionText = N'ZZ43 by md', @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Save: Executive: refused',
-           'Result 0, Reason 4, text: 1 due yesterday',
+    INSERT INTO @T SELECT 'Save: Executive: refused (with step 71 installed: Reason 38)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_SaveDashboardActionText')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 0, Reason 38, text: 1 due yesterday'
+                ELSE 'Result 0, Reason 4, text: 1 due yesterday' END,
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', text: ' + ISNULL((SELECT CAST(ActionText AS VARCHAR(100)) FROM Action_Item WHERE ActionItemId = @I1), 'no item');
     SET @Res = NULL; SET @Rsn = NULL;
     EXEC spr_SaveDashboardActionText @ActingUserId = @Adm, @ActionItemId = @I1, @ActionText = N'ZZ43 by admin', @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Save: Admin: refused',
-           'Result 0, Reason 4, text: 1 due yesterday',
+    INSERT INTO @T SELECT 'Save: Admin: refused (with step 71 installed: Reason 38)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_SaveDashboardActionText')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 0, Reason 38, text: 1 due yesterday'
+                ELSE 'Result 0, Reason 4, text: 1 due yesterday' END,
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', text: ' + ISNULL((SELECT CAST(ActionText AS VARCHAR(100)) FROM Action_Item WHERE ActionItemId = @I1), 'no item');
     SET @Res = NULL; SET @Rsn = NULL;
     EXEC spr_SaveDashboardActionText @ActingUserId = @Mg1, @ActionItemId = @I1, @ActionText = N'ZZ43 by other manager', @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Save: the manager of B, an item of department A: refused',
-           'Result 0, Reason 4, text: 1 due yesterday',
+    INSERT INTO @T SELECT 'Save: the manager of B, an item of department A: refused (with step 71 installed: Reason 42)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_SaveDashboardActionText')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 0, Reason 42, text: 1 due yesterday'
+                ELSE 'Result 0, Reason 4, text: 1 due yesterday' END,
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', text: ' + ISNULL((SELECT CAST(ActionText AS VARCHAR(100)) FROM Action_Item WHERE ActionItemId = @I1), 'no item');
     SET @Res = NULL; SET @Rsn = NULL;
     EXEC spr_SaveDashboardActionText @ActingUserId = @Mgr, @ActionItemId = @I8, @ActionText = N'ZZ43 by manager', @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Save: the manager (A and B), the item of department C: refused',
-           'Result 0, Reason 4, text: 8 department C',
+    INSERT INTO @T SELECT 'Save: the manager (A and B), the item of department C: refused (with step 71 installed: Reason 42)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_SaveDashboardActionText')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 0, Reason 42, text: 8 department C'
+                ELSE 'Result 0, Reason 4, text: 8 department C' END,
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', text: ' + ISNULL((SELECT CAST(ActionText AS VARCHAR(100)) FROM Action_Item WHERE ActionItemId = @I8), 'no item');
     SET @Res = NULL; SET @Rsn = NULL;
     EXEC spr_SaveDashboardActionText @ActingUserId = @Usr, @ActionItemId = @I9, @ActionText = N'ZZ43 by user', @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;
-    INSERT INTO @T SELECT 'Save: the user, the item of his department with open minutes: refused',
-           'Result 0, Reason 4, text: 9 open minutes, past',
+    INSERT INTO @T SELECT 'Save: the user, the item of his department with open minutes: refused (with step 71 installed: Reason 42)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_SaveDashboardActionText')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 0, Reason 42, text: 9 open minutes, past'
+                ELSE 'Result 0, Reason 4, text: 9 open minutes, past' END,
            'Result ' + ISNULL(CAST(@Res AS VARCHAR(2)), '-') + ', Reason ' + ISNULL(CAST(@Rsn AS VARCHAR(3)), '-') + ', text: ' + ISNULL((SELECT CAST(ActionText AS VARCHAR(100)) FROM Action_Item WHERE ActionItemId = @I9), 'no item');
     SET @Res = NULL; SET @Rsn = NULL;
     EXEC spr_SaveDashboardActionText @ActingUserId = @Ctl, @ActionItemId = @I6, @ActionText = N'ZZ43 by controller', @Result = @Res OUTPUT, @Reason = @Rsn OUTPUT;

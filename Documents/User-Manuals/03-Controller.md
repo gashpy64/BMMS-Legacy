@@ -44,8 +44,8 @@ and Followup Summary show no minutes status for you, but they show the followup 
   marked, and a user who cannot be found shows as "an unknown user". A Pending item that was never reopened
   shows the word only.
 - In Followup Summary the column shows the word only.
-- The generated Followup report has a "FOLLOWUP STATUS" block under the action taken of each item: the word in
-  bold and, under it, the line. The printed Followup Summary has a "Followup status" column with the word only.
+- The generated Followup report prints the Actual Resolution of each item (the resolution as recorded in the minutes)
+  and has a "FOLLOWUP STATUS" block under the action taken of each item: the word in bold and, under it, the line. The printed Followup Summary has a "Followup status" column with the word only.
 - The rows, their filters and their order are as before; items that tie on every other key are listed by agenda
   number, then by action item.
 - The Followup and Followup Summary pages open from the Reports menu. The breadcrumb reads "Reports / Followup" or
@@ -363,6 +363,7 @@ stays open with your text and says so on a line above the buttons: "The action t
 saved. Try again." or "The server is busy and the action text could not be saved. Nothing was saved. Wait a
 moment, then try again.", or "The text is too long. Shorten it or attach the document as a file." Press Submit
 again. If your account is not active BMMS says "Your account is not active. Nothing was saved. Sign in again."
+If the item was removed in the meantime, BMMS says "This action item no longer exists. Nothing was saved."
 
 The card never lists a confirmed followup. A pending item that you reopened on the Followup page has an orange
 "Reopened" label in the Due date column, after "Overdue" when its date has also passed. Under the action text the
@@ -594,6 +595,8 @@ after Show, the browser may ask whether to send the form again; a fresh visit st
 
 Purpose: to close the agenda of a meeting, so that the items you approved go to the minutes. The items that are still
 waiting for approval are rejected. Before you press Finalize you can read, in a list, the items that will be rejected.
+Finalize is all or nothing: the waiting items are rejected and the agenda is finalized together, or BMMS changes nothing
+and tells you why.
 
 Open it from the Agenda menu, item Agenda Finalize. The breadcrumb reads "Agenda / Agenda Finalize" and the page title is
 "Agenda Finalize". Only the Controller can open this screen; any other role gets "Access denied".
@@ -614,7 +617,9 @@ Fields and buttons:
   you set Committee Name or Meeting No back to "- Select -" or choose another committee or meeting.
 - After a successful Finalize the meeting drops out of the Meeting No list, Meeting No goes back to "- Select -", the
   Pending Agenda Details list disappears and the message stays above the boxes. If this was the last meeting of the
-  committee to finalize, only the message shows. If BMMS refuses, the meeting stays chosen.
+  committee to finalize, only the message shows. If BMMS refuses, the meeting stays chosen, except when the agenda was
+  already finalized or the meeting no longer exists: then the meeting list is read again, Meeting No goes back to
+  "- Select -" and the Pending Agenda Details list disappears.
 
 Steps:
 
@@ -626,7 +631,8 @@ Steps:
    Dashboard; if it is still waiting when you finalize the agenda, Finalize rejects it with the other pending items.
 3. Press Finalize. BMMS asks whether you want to go on (see the texts below). Press OK to go on, or Cancel in the
    question to stay.
-4. After OK, BMMS says "Agenda Finalized", or tells you why it cannot.
+4. After OK, BMMS says "Agenda Finalized", or tells you why it cannot. When it cannot, nothing was rejected and the
+   agenda was not finalized.
 
 The question after Finalize. When you have chosen a committee and a meeting, it tells you what is going to happen. The
 numbers are counted when you choose the meeting; BMMS decides again when you press OK. The numbers can be out of date:
@@ -650,41 +656,41 @@ What happens when you press OK:
 
 - The items you approved go to the minutes, where you can update them (Minutes, Update Minutes). After this the items of
   the meeting can no longer be added, changed or deleted.
-- Each item that is not yet approved is rejected, one by one. The item keeps its Short Text and Proposed Resolution and
-  gets the Controller comment "Agenda rejected by Controller on agenda finalized." BMMS then sends a mail for that item,
-  only when its rejection was saved. The mail is sent to you, and by blind copy to the active people who follow the item
+- Each item that is not yet approved is rejected. The item keeps its Short Text and Proposed Resolution and
+  gets the Controller comment "Agenda rejected by Controller on agenda finalized." The rejections and the finalized
+  agenda are saved together. Only after that BMMS sends a mail for each rejected item; a mail that cannot be sent
+  undoes nothing. The mail is sent to you, and by blind copy to the active people who follow the item
   (those who still have an open alert of it); the Admin gets none. The subject is "Agenda ([agenda number]) has been
   rejected by Controller on agenda finalized".
 - A meeting with no items is finalized as well. It has no minutes, and Finalize Minutes tells you so.
 
 Messages and what to do:
 
-- "Agenda Finalized": done. The agenda is closed, the approved items are in the minutes and the rejected items have their
-  mails.
+- "Agenda Finalized": done. The agenda is closed and the approved items are in the minutes. No item was waiting, so
+  none was rejected.
 - "Agenda Finalized (no agenda items).": done; the meeting had no items and has no minutes.
-- "Agenda Finalized." followed by one or two notes, in the warning colour: the agenda is finalized, but something about the
-  rejections needs a look.
-  - " [n] item(s) could not be rejected.": BMMS left that item as it was and sent no mail for it.
-  - " [n] rejection mail(s) could not be sent. The error is in the error log.": those items are rejected; only the mail
-    was not sent. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read.
+- "Agenda Finalized. [n] items not yet approved were rejected." (for one item: "Agenda Finalized. 1 item not yet approved
+  was rejected."): done. The agenda is closed, the approved items are in the minutes and the rejected items have their
+  mails.
+- The same message followed by " The agenda and the rejections are saved. The rejection mail could not be sent for:
+  [agenda numbers]. Tell the people concerned, or ask your BMMS Admin to check SMTP Configuration.", in the warning
+  colour: the agenda is finalized and the items are rejected; only the mail of the items named was not sent. Tell the
+  people who entered those items, or ask your Admin to check SMTP Configuration.
 - "The items waiting for a decision changed since you chose the meeting. Nothing was rejected and the agenda was not
   finalized. Check the list, then press Finalize again.": an item was approved, rejected or added after you chose the
   meeting. Nothing was changed. Pending Agenda Details now shows the items as they are; read it and press Finalize again.
-- "[n] items were rejected and the rejections are saved. The agenda was not finalized." (for one item: "1 item was
-  rejected and the rejection is saved. The agenda was not finalized."), followed by the reason, in the warning colour:
-  BMMS rejected those items, each with its mail, and then could not finalize the agenda (for example another window
-  finalized it first). The rejections stay saved. Reload the page and check the meeting. The notes above can follow.
+- "Nothing was rejected and the agenda was not finalized. Press Finalize again.": BMMS was busy with another change at
+  that moment and could not do the Finalize. Nothing was changed. Press Finalize again. If this keeps coming back, tell
+  your BMMS Admin.
+- "Nothing was rejected and the agenda was not finalized." followed by a reason (for example that your role does not
+  allow the change): nothing was changed. Do what the reason says.
+- "Nothing was rejected or changed: this agenda was already finalized.": the agenda of this meeting is not open any more
+  (for example another Controller, or you in another window, finalized it a moment ago). Nothing was changed by this
+  press. Meeting No goes back to "- Select -" and the meeting is no longer in the list. Choose another meeting.
+- "Nothing was rejected or changed: this meeting no longer exists.": the meeting was deleted after you chose it. Nothing
+  was changed. Meeting No goes back to "- Select -". Choose another meeting.
 - "Please Select Committee Name": you pressed Finalize without a committee; choose one.
 - "Please Select Meeting No": you pressed Finalize without a meeting; choose one.
-- "Agenda already finalized": the agenda of this meeting is not open any more (for example another Controller finalized it
-  a moment ago). Nothing was changed. Choose another meeting.
-- "This step has already been done for this meeting (status: [status]). Reload the page to see the current state.": [status] is the current state of the
-  meeting's agenda (for example Close, which is how BMMS shows a finalized agenda, when the agenda is already finalized). Another window finalized the meeting first. You did not finalize it, but the items shown in Pending Agenda Details may already
-  have been rejected by you, each with its mail, before BMMS found this out. Reload the page and check the meeting. The
-  message can be followed by the notes above.
-- "The meeting or member no longer exists. Reload the page.": the meeting was not finalized by you, but the items shown in
-  Pending Agenda Details may already have been rejected, each with its mail. Reload the page and check the meeting. The
-  message can be followed by the notes above.
 - "This committee has no meeting with its agenda still to finalize.": every meeting of the committee has its agenda
   finalized already. Choose another committee.
 
@@ -754,6 +760,9 @@ Notes:
 
 - The Short Text, Directions and Actual Resolution panels of a row save that one item at a time; a refusal there is
   shown as before.
+- Edit in the Actual Resolution column opens "Edit Actual Resolution". Saving it changes the Actual Resolution of the
+  minutes only; the panel says "The Proposed Resolution of this item stays as approved." The Followup report prints
+  the Actual Resolution.
 - When Save minutes succeeds, the alerts about the agenda items of the meeting leave the Alerts card of every person
   (see "Alerts and mails you receive").
 
@@ -848,6 +857,15 @@ Steps:
    Meeting No list, Meeting No shows "- Select -", the Minutes Items list disappears and the message stays; if this was the
    last meeting waiting for confirmation, only the message shows. If BMMS cannot confirm, the meeting stays chosen and the
    list shows it again.
+
+Messages and what to do:
+
+- "Nothing was confirmed. Attendance has not been entered for this meeting. Enter the attendance (at least one member
+  present) and the chairman (Master, Attendance) first.": the meeting has no chairman, or no member is saved as present
+  (the attendance can still be changed after the minutes are finalized). The minutes stay finalized. Open Attendance,
+  choose the chairman, tick at least one member, press Update, then come back and press Confirm again.
+- "The minutes of this meeting are not finalized yet. Finalize them (Minutes, Finalize Minutes) first.": finalize the
+  minutes first.
 
 ![Minutes Confirmation as the Controller, a meeting chosen with the Minutes Items list](images/controller-minutes-confirmation-items.png)
 
@@ -1019,8 +1037,7 @@ Fields and buttons:
     type)" after its name.
   - Appointment Date *: press the small calendar picture and choose the date (dd-MMM-yyyy).
   - Cessation Date: the same calendar picture. It is greyed when you add a row and open when you edit one.
-  - Applicable Sitting Fees: Yes or No. It is No when you add a row.
-  - Applicable Fee: the amount (digits and a point). Choosing Yes opens the box (it shows 0); choosing No greys the box
+  - Applicable Sitting Fees: Yes or No. It is No when you add a row.  - Applicable Fee: the amount in whole rupees. Choosing Yes opens the box (it shows 0); choosing No greys the box
     and sets it to 0. When you edit a row, the box is open only if Applicable Sitting Fees is Yes.
 - The form has the buttons Save and Cancel. When you edit a row, the first button reads Update.
 
@@ -1047,6 +1064,10 @@ Messages and what to do:
   one.": the Appointment Date is before the Incorporation Date of the committee, shown in the message. Choose that date
   or a later one. When the committee has no Incorporation Date, the message reads "Appointment Date must be on or after
   the committee's Incorporation Date. Choose a later date."
+- "Applicable Fee must be a whole number of rupees.": you typed an amount with paise (for example 2500.50). Type whole
+  rupees. Nothing was saved.
+- "Applicable Fee must be a number, 0 or more.": the amount is not a number, or is below 0. Correct it. Nothing was
+  saved.
 - "Successfully Saved": the row was saved. The list is shown again.
 - When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 - "The member type [member type] cannot be used here: it is inactive or belongs to the other tagging page. Reload the
@@ -1203,7 +1224,7 @@ Messages and what to do:
   stays open.
 - "Successfully Saved": the row was saved. The list is shown again.
 - When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
-- "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.": BMMS shows
+- "The minutes of this meeting are finalized. The members and agenda items of the meeting can no longer be changed.": BMMS shows
   it when you choose such a meeting. Add is greyed, and Edit and Delete are greyed on every row. Nothing can be changed.
 - "This member's attendance is recorded for the meeting, so they cannot be removed.": the attendance of this member was
   recorded after the list was shown. Nothing was deleted.
@@ -1250,7 +1271,21 @@ Steps:
 
 Attendance is saved only for a meeting that is dated today or earlier. It is also tied to the other stages of the
 meeting. BMMS keeps the order: agenda finalized first, then attendance, then minutes. Until the agenda of the meeting
-is finalized, the chairman, the ticks and Update are greyed. Once the minutes are finalized, they are greyed again.
+is finalized, the chairman, the ticks and Update are greyed. You can still change the attendance and the chairman
+after the minutes are finalized, until the minutes are confirmed; once they are confirmed, the chairman, the ticks and
+Update are greyed again. (The members tagged to the meeting can no longer be changed once the minutes are finalized.)
+Until the minutes are confirmed, the Minutes and Sitting Fees prints of the meeting can therefore differ from an
+earlier print, because the attendance and the chairman can still change.
+
+The sitting fee of a member is stored with the attendance:
+
+- A member saved as present for the first time gets the Applicable Fee of the member's tagging to the committee as it
+  is at that moment, and only when Applicable Sitting Fees is Yes there; otherwise the fee is 0.
+- A member who is already saved as present keeps the stored fee when you press Update again, even if the Applicable
+  Fee was changed in the meantime.
+- A member saved as absent has no fee.
+- To take a changed Applicable Fee for a member who is already present: untick the member and press Update, then tick
+  the member and press Update again. This works until the minutes are confirmed.
 
 Messages and what to do:
 
@@ -1260,8 +1295,10 @@ Messages and what to do:
   back on the day of the meeting.
 - "The agenda of this meeting is not finalized yet. Finalize the agenda (Agenda, Agenda Finalize) first.": BMMS shows it
   when you choose the meeting. Finalize the agenda, then record the attendance.
-- "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.": BMMS shows
-  it when you choose the meeting. Nothing can be changed.
+- "The minutes of this meeting are confirmed. Attendance and chairman can no longer be changed.": BMMS shows it
+  when you choose a meeting whose minutes are confirmed. The chairman, the ticks and Update are greyed. Nothing can be
+  changed. If the minutes were confirmed after you chose the meeting, Update answers with the same message followed by
+  "Nothing was saved."
 - "[name] is not a member of this committee on the meeting date.": the chairman you chose was not on the committee on
   the date of the meeting. Choose another chairman. Nothing was saved.
 - "Some members are not on the committee on the meeting date, so their attendance was not saved. Reload the meeting to
@@ -1376,7 +1413,7 @@ Messages and what to do:
 - "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted. Controller
   changes after finalization are switched off in System Settings.": the Admin has switched off the setting named above
   (System Settings is an Admin screen). Nothing was changed.
-- "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.": the minutes of
+- "The minutes of this meeting are finalized. The members and agenda items of the meeting can no longer be changed.": the minutes of
   the meeting are finalised, so its agenda is closed. Nothing was changed.
 - "The meeting or member no longer exists. Reload the page.": the meeting is no longer there. Reload the page and
   choose again.
@@ -2107,10 +2144,12 @@ exists."
 
 | Message or symptom | Cause | What to do |
 |---|---|---|
-| "Agenda Finalized." followed by " [n] item(s) could not be rejected." | The agenda is finalized, but BMMS left that item as it was and sent no mail for it. | The agenda is finalized all the same. See "Agenda Finalize" under "Screens". |
-| "Agenda Finalized." followed by " [n] rejection mail(s) could not be sent. The error is in the error log." | Those items are rejected. Only the mail was not sent. | Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
+| "Agenda Finalized. [n] items not yet approved were rejected. The agenda and the rejections are saved. The rejection mail could not be sent for: [agenda numbers]. Tell the people concerned, or ask your BMMS Admin to check SMTP Configuration." | The agenda is finalized and the items are rejected. Only the mail of the items named was not sent. | Tell the people who entered those items, or ask your Admin to check SMTP Configuration. |
 | "The items waiting for a decision changed since you chose the meeting. Nothing was rejected and the agenda was not finalized. Check the list, then press Finalize again." | An item was approved, rejected or added after you chose the meeting. Nothing was changed. | Read Pending Agenda Details again and press Finalize again. See "Agenda Finalize" under "Screens". |
-| "[n] items were rejected and the rejections are saved. The agenda was not finalized." followed by the reason | The rejections were saved, each with its mail, and then the agenda could not be finalized, for example because another window finalized it first. | Reload the page and check the meeting. See "Agenda Finalize" under "Screens". |
+| "Nothing was rejected or changed: this agenda was already finalized." | The agenda was finalized a moment ago, by another Controller or in another window. Nothing was changed by this press. | Choose another meeting. See "Agenda Finalize" under "Screens". |
+| "Nothing was rejected or changed: this meeting no longer exists." | The meeting was deleted after you chose it. Nothing was changed. | Choose another meeting. |
+| "Nothing was confirmed. Attendance has not been entered for this meeting. Enter the attendance (at least one member present) and the chairman (Master, Attendance) first." | Minutes Confirmation found no chairman, or no member saved as present, for the meeting. The minutes stay finalized. | On Attendance choose the chairman, tick at least one member and press Update; then press Confirm again. See "Minutes Confirmation" under "Screens". |
+| "The minutes of this meeting are confirmed. Attendance and chairman can no longer be changed." (after Update: followed by "Nothing was saved.") | The minutes of the meeting are confirmed. Attendance is read-only from then on. | Nothing can be changed. See "Attendance" under "Screens". |
 | "Nothing was saved." followed by one line per row ("Agenda [no]: the due date ..." or "The followup of agenda [no] is confirmed. ...") | Update Minutes found problems in those rows before it saved. Nothing in the list was saved. | Correct the rows named and press Save minutes again. See "Update Minutes" under "Screens". |
 | "Nothing was saved: the followup of agenda [no] is confirmed. Reopen it on the Followup page first, then change the decision." (for several items: "the followups of agenda [no], [no] are confirmed. Reopen them ...") | You changed the decision of an item whose followup was confirmed, for example because another Controller confirmed it after you opened the list. Nothing in the list was saved. | Reopen the followup on the Followup page, then change the decision and press Save minutes again. See "Update Minutes" under "Screens". |
 | "The meeting date should be greater than the previous meeting date for the same committee" | The Meeting Date you chose is not later than the date of the previous meeting of the committee. | Choose a later Meeting Date on Meeting Master. |

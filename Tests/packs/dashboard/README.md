@@ -82,8 +82,9 @@ the run):
    action item. Your role cannot change it." (`readOnlyLine`; step UN6d; before, its Submit was shown and the server
    refused it; that refusal is still proven by the step 43 Test script, since a button the page does not render
    cannot be clicked); Close closes the panel without a message. With the id of QA1-00005-002 (Credit) put into the
-   page of qa_manager2 (HRD and Secretarial), Submit is refused with "You cannot change this action item: your role
-   can only read it, or it is not an item of your department. Nothing was saved.", the panel closes and the list is
+   page of qa_manager2 (HRD and Secretarial), Submit is refused with "You cannot change this action item: it is
+   not an item of your departments, or its minutes are not finalized. Nothing was saved." (step SX7, database step 71,
+   Reason 42; before: one text for every refusal), the panel closes and the list is
    read again; his Submit for his own QA2-00003-1 with Read chosen saves with "The action text was saved." as a
    success (`savedMessage`; step UN6d; before: no message), the panel closes and the list is read again with Read
    still chosen and the item in it.

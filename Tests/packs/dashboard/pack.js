@@ -611,7 +611,7 @@ async function actionScopeChecks(t, data) {
   await m2.evaluate(([sel, value]) => { document.querySelector(sel).value = value; }, [hidden, foreignId]);
   await postBack(m2, () => m2.locator(submit).click());
   rec(a.account, 'Submit by ' + a.account + ' with the id of ' + a.otherItem + ' (another department) put in the page: refused with a message, the panel closes, the list read again',
-    { foreignIdUsed: true, message: 'You cannot change this action item: your role can only read it, or it is not an item of your department. Nothing was saved.', panel: false, listed: true },
+    { foreignIdUsed: true, message: 'You cannot change this action item: it is not an item of your departments, or its minutes are not finalized. Nothing was saved.', panel: false, listed: true },
     { foreignIdUsed: /^\d+$/.test(foreignId) && foreignId !== ownId, message: await pageMessage(m2), panel: await panelOpen(m2),
       listed: Object.keys((await readActionItems(m2) || { rows: {} }).rows).includes(a.ownItem) });
   // Step UN6d: a Submit inside the scope saves with a success message; the panel closes and the list is read again

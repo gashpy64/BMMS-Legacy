@@ -3,11 +3,11 @@
 - Title: Workflow: Minutes Life Cycle
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); FU3 (step 58: Update Minutes saves the whole Submit or nothing; a confirmed Followup keeps its decision and its action item (Reason 35); workflow diagram 1 and its table, workflow diagram 2 paragraph, the status table, the locks, the audit rows, the decision points); WF2e2 (the whole workflow: lanes, update, finalised, confirmed with the locks, the Followup, the audit rows, the status table, the decision points); user-ud1a
-- Commit: ae9fbb8
-- Last updated by: RN1, based on 59d93af (the role name and code); FU3, based on ae9fbb8 (earlier: WF2e2, based on 8a1f3b7)
+- Applies to: SX7 (database step 71 and code: attendance and Chairman stay open at F and are locked at C (Reason 43); Minutes Confirmation asks for the attendance again (Reason 18); Save minutes audits a Short Text change; the Actual Resolution save leaves the Proposed Resolution: two status rows, two nodes and one arrow of diagram 1, three rows of its table, the locks table, the audit table, one decision row); RN1 (the role MD Secretariat is named Executive, role code executive, database step 62: the role name and code in the text; history kept); FU3 (step 58: Update Minutes saves the whole Submit or nothing; a confirmed Followup keeps its decision and its action item (Reason 35); workflow diagram 1 and its table, workflow diagram 2 paragraph, the status table, the locks, the audit rows, the decision points); WF2e2 (the whole workflow: lanes, update, finalised, confirmed with the locks, the Followup, the audit rows, the status table, the decision points); user-ud1a
+- Commit: 264c608
+- Last updated by: SX7, based on 264c608 (the parts named under Applies to); RN1, based on 59d93af (the role name and code); FU3, based on ae9fbb8 (earlier: WF2e2, based on 8a1f3b7)
 - Status: Draft
-- Verified against: for FU3: the step's diff (BMMS/Master/MinutesUpdate.aspx and .aspx.cs, BMMSBAL/MinutesMgr.cs and MeetingMgr.cs, BMMSDAL/MinutesDB.cs), Database/BMMS-Fix-ConfirmedDecision-Step58.sql (spr_UpdateMinutes, spr_GetConfirmedFollowupMinutes), Database/README.md (section Step FU3), the test result as given by the owner, 03-Program-to-Program/08-Minutes.md; for WF2e2: BMMS/XML/PageAccess.xml, BMMS/Master/MinutesUpdate.aspx.cs, MinutesFinalization.aspx.cs, MinutesConfirmation.aspx.cs, Followup.aspx.cs (CanSave, BindFollowup, btnSubmit_Click, btnActionTextSave_Click, btnReopenSave_Click, the messages), BMMSBAL/MeetingMgr.cs (MeetingChangeResult.RefusalMessage, MeetingChangeReason), BMMSBAL/ActionItemMgr.cs (signatures), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_UpdateMinutes, spr_UpdateAgendaShortText, spr_MinutesFinalizeByMeetingId, spr_MinutesConfirmByMeetingId, spr_SaveFollowupActionText, spr_SaveFollowupConfirmed, spr_ReopenFollowup, spr_GetFollowupList, fn_WorkflowState, fn_FunctionalUsers, fn_AgendaChangeRefusal, fn_MeetingDashboardState, fn_DashboardActionItemScope, spr_UpdateAttendance, spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman, columns.txt, constraints.txt, foreign-keys.txt), Database/README.md (sections Step 15, 16, 22, 23, UN6a, FU1, IU1), 03-Program-to-Program/08-Minutes.md
+- Verified against: for SX7: Database/BMMS-Fix-ProcedureFixes-Step71.sql (spr_UpdateMinutes, spr_MinutesConfirmByMeetingId, spr_UpdateAttendance, spr_UpdateMeetingChairman), git diff against 264c608 of BMMS/Master/MinutesConfirmation.aspx.cs and BMMS/Master/MinutesUpdate.aspx, Database/README.md section Step SX7; for FU3: the step's diff (BMMS/Master/MinutesUpdate.aspx and .aspx.cs, BMMSBAL/MinutesMgr.cs and MeetingMgr.cs, BMMSDAL/MinutesDB.cs), Database/BMMS-Fix-ConfirmedDecision-Step58.sql (spr_UpdateMinutes, spr_GetConfirmedFollowupMinutes), Database/README.md (section Step FU3), the test result as given by the owner, 03-Program-to-Program/08-Minutes.md; for WF2e2: BMMS/XML/PageAccess.xml, BMMS/Master/MinutesUpdate.aspx.cs, MinutesFinalization.aspx.cs, MinutesConfirmation.aspx.cs, Followup.aspx.cs (CanSave, BindFollowup, btnSubmit_Click, btnActionTextSave_Click, btnReopenSave_Click, the messages), BMMSBAL/MeetingMgr.cs (MeetingChangeResult.RefusalMessage, MeetingChangeReason), BMMSBAL/ActionItemMgr.cs (signatures), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_UpdateMinutes, spr_UpdateAgendaShortText, spr_MinutesFinalizeByMeetingId, spr_MinutesConfirmByMeetingId, spr_SaveFollowupActionText, spr_SaveFollowupConfirmed, spr_ReopenFollowup, spr_GetFollowupList, fn_WorkflowState, fn_FunctionalUsers, fn_AgendaChangeRefusal, fn_MeetingDashboardState, fn_DashboardActionItemScope, spr_UpdateAttendance, spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman, columns.txt, constraints.txt, foreign-keys.txt), Database/README.md (sections Step 15, 16, 22, 23, UN6a, FU1, IU1), 03-Program-to-Program/08-Minutes.md
 - To confirm: (1) a Directions or Actual Resolution save counts a minute as updated (08-Minutes.md, "Refusal paths", the Differs line): owner decision pending (WF2e2)
 - Change record (FU3): the FU1 point is closed: the pointer to the FU1 owner decision after diagram 2 and the first To confirm point are removed, because a confirmed Followup now keeps its action item through Update Minutes. Changed: the "Minute saved on Update Minutes" and action item rows of the status table; diagram 1 (the Reason 35 refusal and the whole-Submit rule) and its table; the Followup paragraph after diagram 2 (what removes an item); the locks section (one sentence); the decision row "What happens to the Followup item on Save minutes" and three new decision rows. The rest is unchanged.
 - Change record (WF2e2): the skeleton is written in full; nothing earlier was wrong. The CONFIRM lines of Lanes, Workflow diagram, Decision points and Drawn from, and the old To confirm text, are closed. WF2e2 consistency pass: the To confirm point on a Directions or Actual Resolution save now reads "owner decision pending" and points to the Differs line in 08-Minutes.md (this file has no CONFIRM line for it); status names, Reason numbers and cross-references checked against 08-Minutes.md and the code, no other change. WF2e2 security review: the FU1 paragraph and its Differs line are replaced by a pointer to 08-Minutes.md; the status table, diagram labels and decision rows no longer give column values (StatusId, IsConfirmed, ActionStatus) and state their meanings; the decision row for the missing acting-user check points to "Lanes", which has the one statement with the link.
@@ -39,8 +39,8 @@ active Controller that is not the system account.
 | Minute not yet saved on Update Minutes | Each minute | The minute is as Agenda Finalize made it (Decision Sanctioned, the Proposed Resolution as Actual Resolution); the Minutes Items list shows "Not yet recorded" | spr_AgendaFinalizeByMeetingId (06-Finalisation-and-Mail) |
 | Minute saved on Update Minutes | Each minute | The minute was saved on Update Minutes: Save minutes, or a Directions or Actual Resolution save | spr_UpdateMinutes (the Controller) |
 | MinutesStatus Open (NULL counts as Open) | Meeting | Minutes may be updated and finalized | The column default |
-| MinutesStatus F | Meeting | Finalized: members, attendance, chairman and agenda items locked; Update Minutes still allowed | spr_MinutesFinalizeByMeetingId (the Controller, Finalize) |
-| MinutesStatus C | Meeting | Confirmed: Update Minutes and the Short Text save also locked | spr_MinutesConfirmByMeetingId (the Controller, Confirm) |
+| MinutesStatus F | Meeting | Finalized: members and agenda items locked; Update Minutes still allowed, and since step 71 also the attendance and the chairman | spr_MinutesFinalizeByMeetingId (the Controller, Finalize) |
+| MinutesStatus C | Meeting | Confirmed: Update Minutes and the Short Text save also locked, and since step 71 the attendance and the chairman (Reason 43) | spr_MinutesConfirmByMeetingId (the Controller, Confirm) |
 | Action status not yet set | Action_Item | An item made by Update Minutes for a Followup decision, before finalisation | spr_UpdateMinutes |
 | Followup confirmed | Minute on Update Minutes | The minute's action item is confirmed: its Decision cannot leave Followup; the Decision drop-down is greyed with the hint "Followup confirmed". Directions, Actual Resolution, due date and Short Text still save. A Reopen makes the item Pending again and the Decision free | spr_SaveFollowupConfirmed, spr_ReopenFollowup; the refusal in spr_UpdateMinutes (since step 58) |
 | Action status Pending | Action_Item | An item made at finalisation. The procedures read for this document do not change it later | spr_MinutesFinalizeByMeetingId |
@@ -61,8 +61,8 @@ flowchart TB
     end
     subgraph Database
         d1["Whole Submit saved or nothing: decision, due date, saved state, Followup action item made, updated or removed; a confirmed item is kept"]
-        d2["MinutesStatus F: members, attendance, chairman and agenda items locked. Action items made, user rows written"]
-        d3["MinutesStatus C: Update Minutes and Short Text also locked"]
+        d2["MinutesStatus F: members and agenda items locked. Action items made, user rows written"]
+        d3["MinutesStatus C: Update Minutes, Short Text, attendance and chairman also locked"]
     end
     subgraph Users["Manager, User, Management"]
         u1(["Action item shows on the Dashboard: Manager and User from F, Management always"])
@@ -77,19 +77,19 @@ flowchart TB
     d2 -->|"user rows for the functional users"| u1
     d2 -->|"Update Minutes still allowed"| c1
     c3 --> d3
-    c3 -.->|"Reason 3: not finalized"| c4
+    c3 -.->|"Reason 3: not finalized. Reason 18: attendance not entered"| c4
 ```
 
 | From | To | Data | Notes |
 |---|---|---|---|
-| Controller | Database | Each row's Decision, Due Date, Short Text; Directions; Actual Resolution | spr_UpdateMinutes (and spr_UpdateAgendaShortText for the Short Text panel). A meeting created after step 23 needs the agenda finalized and attendance entered first. The audit row is written only when the due date changes (or, from the Short Text panel, when the text changes) |
+| Controller | Database | Each row's Decision, Due Date, Short Text; Directions; Actual Resolution | spr_UpdateMinutes (and spr_UpdateAgendaShortText for the Short Text panel). A meeting created after step 23 needs the agenda finalized and attendance entered first. An audit row is written when the due date changes and when the Short Text changes (from the panel; since step 71 also through Save minutes). Since step 71 the Actual Resolution save writes the minute only: the Proposed Resolution of the agenda item stays as approved |
 | Database | Controller | Refusal Reason 7, 17, 18, 22, 35 | Texts in 08-Minutes, "Refusal paths"; the page's own checks (confirmed, older meetings) come first. Since step FU3 a refusal of any row saves nothing of the Submit, the typed values stay on screen and the Controller corrects and submits again. For Reason 35 the Controller reopens the followup on the Followup page first |
 | Database | Controller | The minutes whose followup is confirmed | When Update Minutes opens the minutes, the page reads them (spr_GetConfirmedFollowupMinutes) and greys their Decision drop-down; a role other than Controller or an inactive user gets no list (Reason 4, 8) |
 | Controller | Database | Finalize | spr_MinutesFinalizeByMeetingId from Open only; for a meeting created after step 23 every minute must be saved (Reason 19) |
 | Database | Database | Status F, action items, user rows | Followup minutes without an item get one; every item of the meeting is mapped to the active users who are not the system account and not of the Admin role |
 | Database | Manager, User, Management | Action item visible | fn_DashboardActionItemScope: Manager and User need the meeting F or C and a department of theirs; the Controller and Management see every item |
-| Controller | Database | Confirm | spr_MinutesConfirmByMeetingId from F only |
-| Database | Controller | Reason 3, 4 | Texts in 08-Minutes; a second tab gets Reason 3 after the first has acted, and the page's own "already finalized" or "already confirmed" first |
+| Controller | Database | Confirm | spr_MinutesConfirmByMeetingId from F only; since step 71 a meeting created after step 23 must still have its attendance entered (the chairman set and one member present), because both can change until Confirmation |
+| Database | Controller | Reason 3, 4, 18 | Texts in 08-Minutes (Reason 18 on Minutes Confirmation after "Nothing was confirmed. "); a second tab gets Reason 3 after the first has acted, and the page's own "already finalized" or "already confirmed" first |
 
 Drawn from: BMMS/Master/MinutesUpdate.aspx.cs, MinutesFinalization.aspx.cs, MinutesConfirmation.aspx.cs; catalog spr_UpdateMinutes,
 spr_UpdateAgendaShortText, spr_MinutesFinalizeByMeetingId, spr_MinutesConfirmByMeetingId, fn_WorkflowState, fn_DashboardActionItemScope.
@@ -99,8 +99,8 @@ spr_UpdateAgendaShortText, spr_MinutesFinalizeByMeetingId, spr_MinutesConfirmByM
 | Status | Refused | Rule lives in |
 |---|---|---|
 | Open | Confirm (Reason 3, detail Open) | spr_MinutesConfirmByMeetingId |
-| F | Meeting member add, edit, delete and the chairman (Reason 1); attendance (no change); agenda add, edit, delete and approve (Reason 1, the Controller included); Finalize again (Reason 3) | spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman, spr_UpdateAttendance, fn_AgendaChangeRefusal, spr_MinutesFinalizeByMeetingId |
-| C | All of F; Update Minutes and the Short Text save (Reason 7); Confirm again (Reason 3) | spr_UpdateMinutes, spr_UpdateAgendaShortText, spr_MinutesConfirmByMeetingId |
+| F | Meeting member add, edit, delete (Reason 1; the chairman and the attendance stay open since step 71); agenda add, edit, delete and approve (Reason 1, the Controller included); Finalize again (Reason 3) | spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, fn_AgendaChangeRefusal, spr_MinutesFinalizeByMeetingId |
+| C | All of F; Update Minutes and the Short Text save (Reason 7); the chairman and the attendance (Reason 43, step 71); Confirm again (Reason 3) | spr_UpdateMinutes, spr_UpdateAgendaShortText, spr_UpdateMeetingChairman, spr_UpdateAttendance, spr_MinutesConfirmByMeetingId |
 
 There is no procedure that sets F or C back. A confirmed Followup is final until the Controller reopens it (below); since step FU3 that holds on Update Minutes too: the decision of such a minute cannot be changed, and its action item is not written by a Save minutes.
 
@@ -162,8 +162,8 @@ spr_ReopenFollowup, foreign-keys.txt; Database/README.md (step FU1).
 | Event | Audit_Trail_Master |
 |---|---|
 | Save minutes, the stored due date changed | One row (the agenda item's AgendaNo, field DueDate, old and new date) |
-| Short Text saved from the panel, text changed | One row (field ShortText) |
-| Decision, Directions, Actual Resolution, Short Text through Save minutes | None |
+| Short Text saved from the panel, or since step 71 through Save minutes, text changed | One row (field ShortText) |
+| Decision, Directions, Actual Resolution | None |
 | Finalize Minutes, Minutes Confirmation | None |
 | Followup Submit, Action Text, Reopen | None; Confirm and Reopen are in Action_Item_Status_History with who, when and the reopen reason |
 
@@ -182,7 +182,7 @@ spr_ReopenFollowup, foreign-keys.txt; Database/README.md (step FU1).
 | Whether a minute counts as updated | Database | The minute is marked saved, by every save of the minute, including a Directions or Actual Resolution save | spr_UpdateMinutes, fn_WorkflowState |
 | Whether Finalize runs | Page, Database | Only from Open (Reason 3); a new meeting: agenda finalized, attendance entered, every minute saved and at least one minute (17, 18, 19); an older meeting: Minutes rows and chairman (page) | spr_MinutesFinalizeByMeetingId, MinutesFinalization.aspx.cs |
 | Who gets an action item row | Database | The active users who are not the system account and not of the Admin role, for every item of the meeting that they have no row for; none for a user made active later | fn_FunctionalUsers, spr_MinutesFinalizeByMeetingId |
-| Whether Confirm runs | Page, Database | Only from F (Reason 3, detail Open when the minutes are not finalized); Minutes rows must exist (page) | spr_MinutesConfirmByMeetingId, MinutesConfirmation.aspx.cs |
+| Whether Confirm runs | Page, Database | Only from F (Reason 3, detail Open when the minutes are not finalized); since step 71 a new meeting needs its attendance entered (Reason 18); Minutes rows must exist (page) | spr_MinutesConfirmByMeetingId, MinutesConfirmation.aspx.cs |
 | What F and C lock | Database | See "The locks at each status" | the procedures named there |
 | Which meetings a Finalize or Confirm page offers | Page | Finalize: MinutesStatus other than F and C; Confirm: F | MeetingMgr.GetMeetingsToActOn |
 | Who may Confirm, Reopen or save the Action Text of a Followup | Database | An active Controller that is not the system account (Reason 12, 8, 4); an item that is confirmed cannot have its text saved (26); only a confirmed item can be reopened (27); the Executive reads only | spr_SaveFollowupConfirmed, spr_SaveFollowupActionText, spr_ReopenFollowup, Followup.aspx.cs (CanSave shows or hides the buttons only) |

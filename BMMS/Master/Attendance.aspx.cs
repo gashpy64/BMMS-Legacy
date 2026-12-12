@@ -178,13 +178,14 @@ namespace BMMS.Master
                                 }
                     }
 
-                    // Read only once the minutes are finalized (BMMS-Fix-MeetingLocks.sql), and, for a meeting created
-                    // after step 23, until its agenda is finalized (BMMS-Fix-WorkflowOrder-Step23.sql)
-                    bool finalized = MeetingMgr.IsMinutesFinalized(MeetingId);
-                    bool agendaOpen = !finalized && MeetingMgr.GetMeetingWorkflowState(MeetingId).AttendanceBlocked;
-                    SetAttendanceLocked(finalized || agendaOpen);
-                    if (finalized)
-                        MsgDisplay(MeetingChangeReason.MinutesFinalizedMessage);
+                    // Read only once the minutes are confirmed (BMMS-Fix-ProcedureFixes-Step71.sql, owner rule 2026-12-12;
+                    // before step 71: once they were finalized), and, for a meeting created after step 23, until its
+                    // agenda is finalized (BMMS-Fix-WorkflowOrder-Step23.sql)
+                    bool confirmed = MeetingMgr.IsMinutesConfirmed(MeetingId);
+                    bool agendaOpen = !confirmed && MeetingMgr.GetMeetingWorkflowState(MeetingId).AttendanceBlocked;
+                    SetAttendanceLocked(confirmed || agendaOpen);
+                    if (confirmed)
+                        MsgDisplay(MeetingChangeReason.AttendanceAfterConfirmationMessage);
                     else if (agendaOpen)
                         MsgDisplay(MeetingChangeReason.AgendaNotFinalizedMessage);
                 }
@@ -291,10 +292,11 @@ namespace BMMS.Master
                     int CommitteeId = int.Parse(ddlCommittee.SelectedValue.ToString());
                     int ChairmanNameId = int.Parse(ddlChairmanName.SelectedValue.ToString());
 
-                    // Not once the minutes are finalized (BMMS-Fix-MeetingLocks.sql)
-                    if (MeetingMgr.IsMinutesFinalized(MeetingId))
+                    // Not once the minutes are confirmed (BMMS-Fix-ProcedureFixes-Step71.sql; the procedures check
+                    // again under a lock, Reason 43)
+                    if (MeetingMgr.IsMinutesConfirmed(MeetingId))
                     {
-                        MsgDisplay(MeetingChangeReason.MinutesFinalizedMessage);
+                        MsgDisplay(MeetingChangeReason.AttendanceAfterConfirmationSaveMessage);
                         return;
                     }
 
@@ -322,8 +324,9 @@ namespace BMMS.Master
                     else if (actingUserRefusal != null)
                         // Step SP3b2: the procedure refused the acting user (Reason 8 or 38); the chairman is normally refused first
                         sMsg = actingUserRefusal.RefusalMessage();
-                    else if (MeetingMgr.IsMinutesFinalized(MeetingId))
-                        sMsg = MeetingChangeReason.MinutesFinalizedMessage;
+                    else if (MeetingMgr.IsMinutesConfirmed(MeetingId))
+                        // confirmed between the chairman's save and the rows (Reason 43 from spr_UpdateAttendance)
+                        sMsg = MeetingChangeReason.AttendanceAfterConfirmationMessage + " The chairman and some attendance rows may have been saved before the minutes were confirmed. Reload the meeting to see what is stored.";
                     else if (MeetingMgr.GetMeetingWorkflowState(MeetingId).AttendanceBlocked)
                         // BMMS-Fix-WorkflowOrder-Step23.sql (the chairman is normally refused first, Reason 17)
                         sMsg = MeetingChangeReason.AgendaNotFinalizedMessage;

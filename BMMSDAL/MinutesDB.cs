@@ -344,22 +344,23 @@ namespace BMMSDAL
         {
             // Step UN6a1: @DueDate only when the caller asks for it and the procedure has it (HasDueDateParameter);
             // without it the procedure keeps the stored due date, and without step 38 the call still works
-            SqlParameter[] parameter = new SqlParameter[myMinutesDAL.SendDueDate ? 9 : 8];
+            // Step SX7 (A11): @CreatedBy is no longer sent; the procedure never read it (optional and ignored since
+            // BMMS-Fix-ProcedureFixes-Step71.sql, which is installed before this build). The acting user is @UpdatedBy.
+            SqlParameter[] parameter = new SqlParameter[myMinutesDAL.SendDueDate ? 8 : 7];
             parameter[0] = new SqlParameter("@Code", myMinutesDAL.Code);
             parameter[1] = new SqlParameter("@MinutesId", myMinutesDAL.MinutesId);
             parameter[2] = new SqlParameter("@DecisionTypeId", myMinutesDAL.DecisionTypeId);
             parameter[3] = new SqlParameter("@Directions", myMinutesDAL.Directions);
             parameter[4] = new SqlParameter("@ActualResolution", myMinutesDAL.ActualResolution);
             parameter[5] = new SqlParameter("@ShortText", myMinutesDAL.ShortText);
-            parameter[6] = new SqlParameter("@CreatedBy", myMinutesDAL.CreatedBy);
-            parameter[7] = new SqlParameter("@UpdatedBy", myMinutesDAL.UpdatedBy);
+            parameter[6] = new SqlParameter("@UpdatedBy", myMinutesDAL.UpdatedBy);
 
             // Step UN6a (BMMS-Fix-MinutesDueDate-Step38.sql): the due date as datetime, NULL for none; the procedure
             // keeps it only for Code 'All' and a Followup decision, and refuses a date before the meeting date (Reason 22)
             if (myMinutesDAL.SendDueDate)
             {
-                parameter[8] = new SqlParameter("@DueDate", SqlDbType.DateTime);
-                parameter[8].Value = myMinutesDAL.DueDate.HasValue ? (object)myMinutesDAL.DueDate.Value.Date : DBNull.Value;
+                parameter[7] = new SqlParameter("@DueDate", SqlDbType.DateTime);
+                parameter[7].Value = myMinutesDAL.DueDate.HasValue ? (object)myMinutesDAL.DueDate.Value.Date : DBNull.Value;
             }
 
             return parameter;

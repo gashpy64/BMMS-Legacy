@@ -226,7 +226,9 @@ BEGIN TRY
 
     DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @CommitteeId, @MeetingId = @MF, @MemberOf = 'C',
          @MemberId = @Member1, @Attendance = 'P', @UpdatedBy = @UserId;
-    INSERT INTO @T SELECT 'Attendance, minutes finalized (F)', 'Result 0, rows 0',
+    -- With step 71 installed (owner rule 2026-12-12): attendance is saved until the minutes are confirmed
+    INSERT INTO @T SELECT 'Attendance, minutes finalized (F) (with step 71: saved)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateAttendance')), '') LIKE '%ProcedureFixes-Step71%' THEN 'Result 1, rows 1' ELSE 'Result 0, rows 0' END,
            'Result ' + CAST(Result AS VARCHAR(2)) + ', rows '
            + CAST((SELECT COUNT(*) FROM Attendance WHERE MeetingId = @MF) AS VARCHAR(12)) FROM @R1;
 
@@ -255,12 +257,15 @@ BEGIN TRY
            + CASE WHEN (SELECT ChairmanNameId FROM Meeting WHERE MeetingId = @MOpen) = @Member1 THEN ', set' ELSE ', not set' END FROM @R;
 
     DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @MF, @CommitteeId = @CommitteeId, @ChairmanNameId = @Member1, @ActingUserId = @UserId;
-    INSERT INTO @T SELECT 'Chairman, minutes finalized (F)', 'Result 0, Reason 1, unchanged',
+    -- With step 71 installed: the chairman is saved until the minutes are confirmed; then Reason 43 (was 1)
+    INSERT INTO @T SELECT 'Chairman, minutes finalized (F) (with step 71: saved)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateMeetingChairman')), '') LIKE '%ProcedureFixes-Step71%' THEN 'Result 1, Reason 0, CHANGED' ELSE 'Result 0, Reason 1, unchanged' END,
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2))
            + CASE WHEN (SELECT ChairmanNameId FROM Meeting WHERE MeetingId = @MF) IS NULL THEN ', unchanged' ELSE ', CHANGED' END FROM @R;
 
     DELETE FROM @R; INSERT INTO @R EXEC spr_UpdateMeetingChairman @MeetingId = @MC, @CommitteeId = @CommitteeId, @ChairmanNameId = @Member1, @ActingUserId = @UserId;
-    INSERT INTO @T SELECT 'Chairman, minutes confirmed (C)', 'Result 0, Reason 1, unchanged',
+    INSERT INTO @T SELECT 'Chairman, minutes confirmed (C) (with step 71: Reason 43)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateMeetingChairman')), '') LIKE '%ProcedureFixes-Step71%' THEN 'Result 0, Reason 43, unchanged' ELSE 'Result 0, Reason 1, unchanged' END,
            'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(2))
            + CASE WHEN (SELECT ChairmanNameId FROM Meeting WHERE MeetingId = @MC) IS NULL THEN ', unchanged' ELSE ', CHANGED' END FROM @R;
 

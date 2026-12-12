@@ -254,6 +254,12 @@ Who sees which action items is decided from your own sign-in:
 | Executive | No Action Items card | - |
 | Admin | No Action Items card | - |
 
+When BMMS cannot open or save an action item, it says which case it is: "This action item is not in your list: it is
+not an item of your departments, or its minutes are not finalized. Nothing was changed." (when you open it), "You
+cannot change this action item: it is not an item of your departments, or its minutes are not finalized. Nothing was
+saved." or "You can read this action item. Your role cannot change it. Nothing was saved." (when you press Submit), and
+"This action item no longer exists. Nothing was saved." when the item was removed in the meantime.
+
 The action items given when the minutes are finalised: see stage 9 of "From meeting to minutes".
 
 The Controller, the Manager and the User see Submit and Cancel in the Action Item Details panel. After Submit the
@@ -340,7 +346,7 @@ and under it a line that says who confirmed or reopened the item: "Confirmed by 
 Followup page. An item confirmed before BMMS kept this history shows "Confirmed (before history)"; the
 name of a user whose account is no longer active is marked, and a user who cannot be found shows as
 "an unknown user". In the Followup Summary the column shows the word only. The generated Followup report
-has a "FOLLOWUP STATUS" block under each item's action taken, and the printed Followup Summary has a
+prints the Actual Resolution of each item and has a "FOLLOWUP STATUS" block under each item's action taken, and the printed Followup Summary has a
 "Followup status" column with the word only. Your "Minutes status" column stays beside the Followup
 status column. If you are not allowed to see a report you see "You are not allowed to see this report.",
 and if your session has ended "Your session is no longer valid. Please log in again."; no rows are
@@ -465,11 +471,11 @@ flowchart TB
    The item then shows "Controller Approved" or "Controller Rejected".
 5. Finalize the agenda. The Controller presses Finalize on Agenda Finalize. BMMS says "Agenda Finalized". The approved
    items go to the minutes. The items still waiting are rejected and show "Controller Rejected". Until the meeting date
-   has passed, the Dashboard shows the meeting as "Agenda finalised". When BMMS could not reject an item or could not send
-   a rejection mail, it shows a warning: "Agenda Finalized." followed by "[n] item(s) could not be rejected." or "[n]
-   rejection mail(s) could not be sent. The error is in the error log." The agenda is finalized all the same. An item
-   that could not be rejected was left as it was, with no mail. For a mail that could not be sent, the item is rejected
-   and only the mail is missing: tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read.
+   has passed, the Dashboard shows the meeting as "Agenda finalised". Finalize is all or nothing: the waiting items are
+   rejected and the agenda is finalized together, or nothing is changed. When items were rejected, BMMS says "Agenda
+   Finalized. [n] items not yet approved were rejected." When a rejection mail could not be sent, it adds, as a
+   warning, that the agenda and the rejections are saved and names the agenda numbers whose mail was not sent: tell the
+   people concerned, or ask your Admin to check SMTP Configuration.
    If the items waiting for a decision changed after the Controller chose the meeting, BMMS rejects nothing, does not
    finalize the agenda and says so; the Controller checks the list and presses Finalize again.
 6. Send the notice. This is a separate stage: it does not wait for the agenda and can be done any time after the meeting
@@ -479,12 +485,14 @@ flowchart TB
    has "Send Mail": a screen to write a mail of your own to the members of a meeting or to other addresses. The notice
    changes no status.
 7. Hold the meeting and record who attended. The Controller enters the attendance on Attendance
-   (Master menu). BMMS wants the agenda finalized and the attendance recorded before the minutes can be finalized, and
-   it tells you when one is missing. When the meeting date has passed and the minutes are not finalised, the Dashboard
-   shows the meeting as "Minutes pending".
+   (Master menu). BMMS wants the agenda finalized and the attendance recorded (a chairman and at least one member
+   present) before the minutes can be finalized, and it tells you when one is missing. The attendance and the chairman
+   can still be changed after the minutes are finalized, until they are confirmed. When the meeting date has passed
+   and the minutes are not finalised, the Dashboard shows the meeting as "Minutes pending".
 8. Update the minutes. On Update Minutes (Minutes menu) the Controller chooses Committee Name and Meeting No and presses
    the button "Update Minutes". For each item the Controller sets the Decision, the Due Date (for a Followup decision),
-   the Agenda Short Text and the Actual Resolution, then presses Save minutes. BMMS says "Successfully Saved". The minutes are
+   the Agenda Short Text and the Actual Resolution (the Proposed Resolution of the item stays as approved), then
+   presses Save minutes. BMMS says "Successfully Saved". The minutes are
    still "Draft (not finalised)". A saved Update Minutes is what removes the agenda alerts of the meeting from the Alerts
    card.
 9. Finalize the minutes. The Controller presses Finalize on Finalize Minutes. BMMS says "Minutes Finalized". The minutes
@@ -497,7 +505,9 @@ flowchart TB
    shows them.
 
 10. Confirm the minutes. The Controller presses Confirm on Minutes Confirmation. BMMS says "Minutes confirmed." The minutes
-    status is "Confirmed" and the Dashboard shows "Minutes confirmed".
+    status is "Confirmed" and the Dashboard shows "Minutes confirmed". BMMS confirms only when the meeting still has a
+    chairman and at least one member present; otherwise it confirms nothing and says so. After the confirmation the
+    attendance and the chairman can no longer be changed.
 11. Follow up. The action items show in the Action Items card of the Dashboard. On the Followup page (Minutes menu) the
     Controller sets the Status of a followup to Confirmed and presses Submit. To change a confirmed followup, the
     Controller presses Reopen, types the reason for reopening in the panel "Reopen Followup" and presses Save. A followup is "Pending"

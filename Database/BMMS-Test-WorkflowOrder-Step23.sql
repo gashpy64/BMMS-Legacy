@@ -118,8 +118,12 @@ INSERT INTO @T SELECT 'spr_MinutesFinalizeByMeetingId keeps the step 8 check, Me
              AND OBJECT_DEFINITION(OBJECT_ID('dbo.spr_MinutesFinalizeByMeetingId')) LIKE '%MeetingLocks-Step15%'
              AND OBJECT_DEFINITION(OBJECT_ID('dbo.spr_MinutesFinalizeByMeetingId')) LIKE '%UserStatus2b-Step17%'
              AND OBJECT_DEFINITION(OBJECT_ID('dbo.spr_MinutesFinalizeByMeetingId')) LIKE '%SystemAccount3-Step18%' THEN 'yes' ELSE 'no' END;
-INSERT INTO @T SELECT 'spr_MinutesConfirmByMeetingId unchanged (step 15 text, no step 23 text)', 'yes',
-       CASE WHEN OBJECT_DEFINITION(OBJECT_ID('dbo.spr_MinutesConfirmByMeetingId')) LIKE '%MeetingLocks-Step15%'
+-- Step 71 (ProcedureFixes-Step71) gives spr_MinutesConfirmByMeetingId the attendance rule of Minutes Finalisation; its
+-- comment names WorkflowOrder-Step23. The expected text follows the step 71 marker; without it, the step 15 text as before.
+INSERT INTO @T SELECT 'spr_MinutesConfirmByMeetingId keeps MeetingLocks-Step15; no step 23 text until step 71, with step 71 its marker (the attendance rule)', 'yes',
+       CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_MinutesConfirmByMeetingId')), '') LIKE '%ProcedureFixes-Step71%'
+            THEN CASE WHEN OBJECT_DEFINITION(OBJECT_ID('dbo.spr_MinutesConfirmByMeetingId')) LIKE '%MeetingLocks-Step15%' THEN 'yes' ELSE 'no' END
+            WHEN OBJECT_DEFINITION(OBJECT_ID('dbo.spr_MinutesConfirmByMeetingId')) LIKE '%MeetingLocks-Step15%'
              AND OBJECT_DEFINITION(OBJECT_ID('dbo.spr_MinutesConfirmByMeetingId')) NOT LIKE '%WorkflowOrder-Step23%' THEN 'yes' ELSE 'no' END;
 SET @From = (SELECT SettingValue FROM App_Setting WHERE SettingCode = 'WorkflowOrderFrom');
 INSERT INTO @T SELECT 'Setting WorkflowOrderFrom: present, a date, not in the future', 'yes',
@@ -286,10 +290,13 @@ BEGIN TRY
     INSERT INTO @T SELECT 'Finalise again: Reason 3 as before', 'Result 0, Reason 3, F', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMeetingChairman @MeetingId = @MN, @CommitteeId = @C, @ChairmanNameId = @M2, @ActingUserId = @AttActor;
-    INSERT INTO @T SELECT 'Chairman after Finalise: Reason 1 as before', 'Result 0, Reason 1', ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
+    -- With step 71 installed (owner rule 2026-12-12): chairman and attendance are saved until the minutes are confirmed
+    INSERT INTO @T SELECT 'Chairman after Finalise: Reason 1 as before (with step 71: saved)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateMeetingChairman')), '') LIKE '%ProcedureFixes-Step71%' THEN 'Result 1, Reason 0' ELSE 'Result 0, Reason 1' END, ISNULL((SELECT TOP 1 Txt FROM @R), 'none');
 
     DELETE FROM @R1; INSERT INTO @R1 EXEC spr_UpdateAttendance @CommitteeId = @C, @MeetingId = @MN, @MemberOf = 'C', @MemberId = @M1, @Attendance = 'P', @UpdatedBy = @AttActor;
-    INSERT INTO @T SELECT 'Attendance after Finalise: refused as before', 'Result 0', 'Result ' + ISNULL((SELECT TOP 1 CAST(Result AS VARCHAR(2)) FROM @R1), 'none');
+    INSERT INTO @T SELECT 'Attendance after Finalise: refused as before (with step 71: saved)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateAttendance')), '') LIKE '%ProcedureFixes-Step71%' THEN 'Result 1' ELSE 'Result 0' END, 'Result ' + ISNULL((SELECT TOP 1 CAST(Result AS VARCHAR(2)) FROM @R1), 'none');
 
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMinutes @Code = 'Directions', @MinutesId = @Min2, @DecisionTypeId = @DecisionOther,
         @Directions = 'ZZ late directions', @ActualResolution = '', @ShortText = '', @CreatedBy = @Sys, @UpdatedBy = @Ctl65;

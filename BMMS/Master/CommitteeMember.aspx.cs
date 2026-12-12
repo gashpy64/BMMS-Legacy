@@ -399,10 +399,28 @@ namespace BMMS.Master
                 }
             }
 
-
+            // Step SX7 (F2): the sitting fee is whole rupees, checked on the server whatever the browser sent (the
+            // box's filter lets a decimal point through). Only when the fee applies; otherwise the fee saved is 0.
+            if (rdoIsFeeApplicable.SelectedValue == "1" && txtApplicableFee.Text.Trim() != string.Empty)
+            {
+                decimal fee;
+                // Not a number, or below 0: its own text (before SX7 the page had none: a text that is not a number
+                // went to the error page and a negative fee was saved). The whole-rupee text only for a number with paise.
+                bool isNumber = decimal.TryParse(txtApplicableFee.Text.Trim(), out fee);
+                if (!isNumber || fee < 0 || fee != Math.Truncate(fee))
+                {
+                    MsgDisplay(!isNumber || fee < 0 ? SittingFeeNotANumberMessage : SittingFeeWholeRupeesMessage);
+                    ScriptManager.GetCurrent(this).SetFocus(txtApplicableFee.ClientID);
+                    return false;
+                }
+            }
 
             return true;
         }
+
+        // Step SX7 (F2)
+        private const string SittingFeeWholeRupeesMessage = "Applicable Fee must be a whole number of rupees.";
+        private const string SittingFeeNotANumberMessage = "Applicable Fee must be a number, 0 or more.";
         #endregion
 
         #region btnCancel_Click

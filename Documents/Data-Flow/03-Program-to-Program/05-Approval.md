@@ -3,11 +3,11 @@
 - Title: Program to Program: Approval
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: SX6 (documents only: the decision mail with no Bcc rows keeps the SMTP Configuration Bcc); PS1 (database step 69: the subject number rule (the lock of the meeting row, only an item without a subject number, no acting-user check: covered by the approval), the diagram line and the two table rows of spr_GenerateSubjectNoByMeetingId; spr_GetAlertMailId with the acting user; the change record); WF2e1 (the Controller's approve and reject at AMA and his reject at AC, the Reason order, the exact messages, the subject number, the Controller's own new item; two corrections, see the change record); UD1b (step 53: who may approve or reject an item at AC, the first decision wins, the other Managers' alert rows, the mail); user-ud1a
-- Commit: 25bfb66
-- Last updated by: SX6, based on 25bfb66 (one table cell); PS1, based on c3a45bb (the parts named under Applies to); WF2e1, based on 31c81ab (earlier: UD1b, based on db1d641)
+- Applies to: SX7 (database step 71 and code: the Controller's reject at finalisation is made inside spr_AgendaFinalizeByMeetingId, no longer by the page with spr_UpdateAgendaByAgendaId (the program row, "The Controller decides", the reject at AC, one rule row, Drawn from); the Controllers who get the alert row after the Manager's approval and the AMA mail are read by the role code controller); SX6 (documents only: the decision mail with no Bcc rows keeps the SMTP Configuration Bcc); PS1 (database step 69: the subject number rule (the lock of the meeting row, only an item without a subject number, no acting-user check: covered by the approval), the diagram line and the two table rows of spr_GenerateSubjectNoByMeetingId; spr_GetAlertMailId with the acting user; the change record); WF2e1 (the Controller's approve and reject at AMA and his reject at AC, the Reason order, the exact messages, the subject number, the Controller's own new item; two corrections, see the change record); UD1b (step 53: who may approve or reject an item at AC, the first decision wins, the other Managers' alert rows, the mail); user-ud1a
+- Commit: 264c608
+- Last updated by: SX7, based on 264c608 (the parts named under Applies to); SX6, based on 25bfb66 (one table cell); PS1, based on c3a45bb (the parts named under Applies to); WF2e1, based on 31c81ab (earlier: UD1b, based on db1d641)
 - Status: Draft
-- Verified against: for SX6: BMMS/DashBoard/DashBoard.aspx.cs (the decision mail), BMMSBAL/Mail_Mgr.cs (SendWebEmail, step ML2a); for PS1: Database/BMMS-Fix-ProcedureSweep-Step69.sql (spr_GenerateSubjectNoByMeetingId, spr_GetAlertMailId), BMMS/DashBoard/DashBoard.aspx.cs (unchanged approve block, git diff against c3a45bb), Database/README.md (section Step PS1); for WF2e1: BMMS/DashBoard/DashBoard.aspx.cs (btnApprove_Click, btnReject_Click, TryGetAgenda, GenerateMail, BindAgendaDetails, ShowAlert, ShowItemGone), BMMS/DashBoard/DashBoard.aspx (Agenda Alert panel buttons), BMMS/Master/Agenda.aspx.cs (the Controller's Save and Update call AddEditAgendaByController), BMMS/Master/AgendaFinalization.aspx.cs (RejectAgenda), BMMSBAL/AgendaMgr.cs (UpdateAgendaByAgendaId, GetAgendaApprovalState, GenerateSubjectNoByMeetingId, AddEditAgendaByController), BMMSBAL/MeetingMgr.cs (MeetingChangeResult.RefusalMessage, MeetingChangeReason, IsAgendaOpen), BMMSBAL/AlertMgr.cs and BMMSDAL/AlertDB.cs (GetAlertMailId), BMMSDAL/AgendaDB.cs (GetAgendaApprovalState), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_UpdateAgendaByAgendaId, fn_AgendaWaitingFor, spr_GetAgendaApprovalState, spr_GetAlertMailId, spr_GenerateSubjectNoByMeetingId, spr_AddEditAgendaByController, spr_GetMeetingStatusByMeetingId); the Test script of step 53 was not read; for UD1b: BMMS/DashBoard/DashBoard.aspx.cs (the calls of the approval; the diff of the alert panel), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_AgendaWaitingFor, fn_DepartmentManagers, fn_ManagerReleaseRefusal, spr_GetAlertMailId read; the comment block of spr_UpdateAgendaByAgendaId and its alert statements read), Database/README.md (section Step UD1b)
+- Verified against: for SX7: Database/BMMS-Fix-ProcedureFixes-Step71.sql (spr_AgendaFinalizeByMeetingId, spr_UpdateAgendaByAgendaId, spr_GetAlertMailId), git diff against 264c608 of BMMS/Master/AgendaFinalization.aspx.cs, Database/README.md section Step SX7; for SX6: BMMS/DashBoard/DashBoard.aspx.cs (the decision mail), BMMSBAL/Mail_Mgr.cs (SendWebEmail, step ML2a); for PS1: Database/BMMS-Fix-ProcedureSweep-Step69.sql (spr_GenerateSubjectNoByMeetingId, spr_GetAlertMailId), BMMS/DashBoard/DashBoard.aspx.cs (unchanged approve block, git diff against c3a45bb), Database/README.md (section Step PS1); for WF2e1: BMMS/DashBoard/DashBoard.aspx.cs (btnApprove_Click, btnReject_Click, TryGetAgenda, GenerateMail, BindAgendaDetails, ShowAlert, ShowItemGone), BMMS/DashBoard/DashBoard.aspx (Agenda Alert panel buttons), BMMS/Master/Agenda.aspx.cs (the Controller's Save and Update call AddEditAgendaByController), BMMS/Master/AgendaFinalization.aspx.cs (RejectAgenda), BMMSBAL/AgendaMgr.cs (UpdateAgendaByAgendaId, GetAgendaApprovalState, GenerateSubjectNoByMeetingId, AddEditAgendaByController), BMMSBAL/MeetingMgr.cs (MeetingChangeResult.RefusalMessage, MeetingChangeReason, IsAgendaOpen), BMMSBAL/AlertMgr.cs and BMMSDAL/AlertDB.cs (GetAlertMailId), BMMSDAL/AgendaDB.cs (GetAgendaApprovalState), the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_UpdateAgendaByAgendaId, fn_AgendaWaitingFor, spr_GetAgendaApprovalState, spr_GetAlertMailId, spr_GenerateSubjectNoByMeetingId, spr_AddEditAgendaByController, spr_GetMeetingStatusByMeetingId); the Test script of step 53 was not read; for UD1b: BMMS/DashBoard/DashBoard.aspx.cs (the calls of the approval; the diff of the alert panel), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_AgendaWaitingFor, fn_DepartmentManagers, fn_ManagerReleaseRefusal, spr_GetAlertMailId read; the comment block of spr_UpdateAgendaByAgendaId and its alert statements read), Database/README.md (section Step UD1b)
 - To confirm:
 - Change record (PS1): the subject number rule in "Subject numbers" (the meeting row locked, only an item without a subject number, covered by the approval), the diagram line and the Programs row of spr_GenerateSubjectNoByMeetingId, the Programs row of spr_GetAlertMailId. The rest is unchanged.
 - Change record (WF2e1): (1) the Controller's decisions, the Reason order with the exact messages and the subject number are new; the open CONFIRM point and the To confirm line for them are closed. (2) Corrected: the table "Tables read and written" listed no Agenda_Status for spr_UpdateAgendaByAgendaId, which reads it for the status name of Reason 14; added. (3) Corrected: the table of refusals gave one column "Message the page shows" for all Reasons; the page shows the refusal messages of the procedure in a browser alert box, and the item-not-found and the page's own checks in the page's message box; both are now said. The rest of the text is unchanged.
@@ -63,7 +63,7 @@ Controller only at AC and AMA), so a call gives Reason 14.
 | MeetingChangeResult.RefusalMessage | BAL | The text of a refusal by Reason |
 | AgendaMgr.GenerateSubjectNoByMeetingId | BAL | After an approval with Result 1, gives the item its subject number (spr_GenerateSubjectNoByMeetingId) |
 | AlertMgr.GetAlertMailId, Mail_Mgr.SendWebEmail | BAL | The recipients of the mail (spr_GetAlertMailId), the mail |
-| Master/AgendaFinalization.aspx(.cs) | Page | `RejectAgenda`: the Controller's reject of every item still at AC or AMA, by the same procedure (06-Finalisation-and-Mail) |
+| Master/AgendaFinalization.aspx(.cs) | Page | Finalize: since step SX7 (database step 71) spr_AgendaFinalizeByMeetingId rejects every item still at AC or AMA itself, in the transaction of the finalize, writing what the Controller's reject of spr_UpdateAgendaByAgendaId writes (06-Finalisation-and-Mail). Before SX7: the page's `RejectAgenda`, one call of spr_UpdateAgendaByAgendaId for each item |
 | Master/Agenda.aspx(.cs) and AgendaMgr.AddEditAgendaByController | Page, BAL | The Controller's own new item: spr_AddEditAgendaByController |
 | spr_UpdateAgendaByAgendaId | Procedure | The checks, the decision, the alert rows, the audit rows |
 | fn_AgendaWaitingFor, fn_DepartmentManagers | Inline table functions | Who may decide: the one rule |
@@ -108,13 +108,15 @@ sequenceDiagram
 | spr_UpdateAgendaByAgendaId | Agenda | Status AMA or AMR, comments, who decided and when | The item was locked first, so the first decision wins |
 | spr_UpdateAgendaByAgendaId | Alert_User_Map | The other Managers' unmarked rows: HandledReason 'H', HandledBy, HandledOn, read; the unmarked rows of the alert unread again; the creator's row | A marked row ('H', 'N', 'M') is never made unread again; no row for the Admin role |
 | DashBoard.aspx | spr_GetAlertMailId | AMA or AMR, the acting user, the item | After Result 1 only |
-| spr_GetAlertMailId | DashBoard.aspx | The e-mail addresses | AMA: the Controllers and the creator; AMR: the creator; both also every other active Manager of the item's department (the one who decided is left out); the Admin role never |
+| spr_GetAlertMailId | DashBoard.aspx | The e-mail addresses | AMA: the Controllers (since step 71 read by the role code controller, before by RoleId 2) and the creator; AMR: the creator; both also every other active Manager of the item's department (the one who decided is left out); the Admin role never |
 
 ## The Controller's decisions
 
 The Controller decides an item in two places: the Agenda Alert panel of the Dashboard (Approve and Reject, only at AMA) and Agenda
-Finalization (Reject, every item still at AC or AMA). Both call spr_UpdateAgendaByAgendaId with ControllerApprovedStatus Approved or
-Rejected and a MgrApprovedStatus that is empty, so the procedure takes its Controller branch.
+Finalization (Reject, every item still at AC or AMA). The Dashboard calls spr_UpdateAgendaByAgendaId with ControllerApprovedStatus
+Approved or Rejected and a MgrApprovedStatus that is empty, so the procedure takes its Controller branch. Since step SX7 (database
+step 71) Agenda Finalization no longer calls it: spr_AgendaFinalizeByMeetingId makes the same writes for every pending item in its
+own transaction (06-Finalisation-and-Mail).
 
 ```mermaid
 sequenceDiagram
@@ -169,14 +171,16 @@ both or neither set gets Reason 14.
 ## Reject at AC and the reject rules
 
 The Controller's reject of an item at AC is not offered on the Dashboard (no button at AC). It is made in Agenda Finalization:
-`RejectAgenda` rereads the item, sends its Short Text and Proposed Resolution unchanged, MgrApprovedStatus empty,
-ControllerApprovedStatus Rejected, and the Controller's comment "Agenda rejected by Controller on agenda finalized." (this text
-replaces the saved Controller's comment of the item; the procedure writes the parameter as it is). The rules:
+since step 71 spr_AgendaFinalizeByMeetingId sets ControllerApprovedStatus Rejected with who and when and the Controller's comment
+"Agenda rejected by Controller on agenda finalized." (this text replaces the saved Controller's comment of the item), the item and
+its alert to ACR, the creator's alert row and the read states, and writes two audit rows; Short Text and Proposed Resolution are not
+touched. It does so for every item at AC or AMA, for an active Controller (Reasons 8 and 38), while the agenda is Open, and only
+when the items are the ones the page showed (Reason 41). The rules of the Dashboard's reject (spr_UpdateAgendaByAgendaId):
 
 | Rule | Where it lives |
 |---|---|
 | Reject by the Controller: allowed for an item at AC or AMA, for an active user of role controller who is not the system account; no other status | fn_AgendaWaitingFor (CanReject; the function has a row for a Controller only at AC and AMA), spr_UpdateAgendaByAgendaId (Reason 14 otherwise) |
-| The meeting date is not checked by the procedure for the Controller (it is for a Manager, Reason 28). On the Dashboard the page checks it for every role (DateOpen 0 stops Approve and Reject, also for the Controller). The finalisation does not read the date, so it rejects items after the meeting date too | spr_UpdateAgendaByAgendaId (the Reason 28 test applies when MgrApprovedStatus is set), DashBoard.aspx.cs (`stateDateOpen`), AgendaFinalization.aspx.cs |
+| The meeting date is not checked by the procedure for the Controller (it is for a Manager, Reason 28). On the Dashboard the page checks it for every role (DateOpen 0 stops Approve and Reject, also for the Controller). The finalisation does not read the date, so it rejects items after the meeting date too | spr_UpdateAgendaByAgendaId (the Reason 28 test applies when MgrApprovedStatus is set), DashBoard.aspx.cs (`stateDateOpen`), spr_AgendaFinalizeByMeetingId (no date test) |
 | The meeting's agenda must be Open | spr_UpdateAgendaByAgendaId (Reason 5), MeetingMgr.IsAgendaOpen (page check on the Dashboard) |
 | An item at AMR, ACA or ACR is not rejected again | fn_AgendaWaitingFor (no row), Reason 14 |
 | The Controller may approve or reject an item he entered himself | The header comment of spr_UpdateAgendaByAgendaId says a Controller may approve an item he created; the function has no creator test for the Controller branch |
@@ -265,7 +269,8 @@ reject of someone else's item:
 ## Drawn from
 
 BMMS/DashBoard/DashBoard.aspx.cs (btnApprove_Click, btnReject_Click, TryGetAgenda, GenerateMail, BindAgendaDetails and the calls named
-above), BMMS/Master/AgendaFinalization.aspx.cs (RejectAgenda), BMMS/Master/Agenda.aspx.cs (the call of AddEditAgendaByController),
+above), BMMS/Master/AgendaFinalization.aspx.cs (btnFinalize_Click) and Database/BMMS-Fix-ProcedureFixes-Step71.sql (the reject inside
+spr_AgendaFinalizeByMeetingId; the role code in spr_UpdateAgendaByAgendaId and spr_GetAlertMailId), BMMS/Master/Agenda.aspx.cs (the call of AddEditAgendaByController),
 BMMSBAL/AgendaMgr.cs, BMMSBAL/MeetingMgr.cs (MeetingChangeResult, MeetingChangeReason, IsAgendaOpen), the catalog of BMMS_Test at step
 57 (spr_UpdateAgendaByAgendaId, fn_AgendaWaitingFor, spr_GetAgendaApprovalState, spr_GetAlertMailId, spr_GenerateSubjectNoByMeetingId,
 spr_AddEditAgendaByController, spr_GetMeetingStatusByMeetingId), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_AgendaWaitingFor,

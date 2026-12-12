@@ -349,6 +349,12 @@ namespace BMMS.DashBoard
         // with the person's own read state and IsOverdue. For a role without the card (Executive, Admin) it
         // answers Reason 4 and the card is hidden. A failed load shows a message instead of the list.
         private const string ActionItemNotSavedMessage = "You cannot change this action item: your role can only read it, or it is not an item of your department. Nothing was saved.";
+        // Step SX7 (R4, database step 71): one text per refusal of spr_OpenDashboardActionItem and spr_SaveDashboardActionText
+        private const string ActionItemOutOfScopeOpenMessage = "This action item is not in your list: it is not an item of your departments, or its minutes are not finalized. Nothing was changed.";   // open, Reason 42
+        private const string ActionItemNoRoleOpenMessage = "Your role has no action items.";   // open, Reason 38
+        private const string ActionItemGoneSaveMessage = "This action item no longer exists. Nothing was saved.";   // save, Reason 4
+        private const string ActionItemOutOfScopeSaveMessage = "You cannot change this action item: it is not an item of your departments, or its minutes are not finalized. Nothing was saved.";   // save, Reason 42
+        private const string ActionItemReadOnlySaveMessage = "You can read this action item. Your role cannot change it. Nothing was saved.";   // save, Reason 38
         private const string ActionItemInactiveMessage = "Your account is not active. Nothing was saved. Sign in again.";
         private const string ActionItemSaveFailedMessage = "The action text could not be saved. Nothing was saved. Try again.";
         private const string ActionItemSaveBusyMessage = "The server is busy and the action text could not be saved. Nothing was saved. Wait a moment, then try again.";
@@ -660,6 +666,18 @@ namespace BMMS.DashBoard
                         // Step FU2a (R18): a confirmed item is read-only for every role, with its line
                         SetActionItemPanelMode(canSave, FollowupStatusText.IsSet(dtOpened.Rows[0]["IsConfirmed"]), null);
                         pnlActionItemDetails.Visible = true;
+                    }
+                    // Step SX7 (R4, database step 71): one text per refusal. 42 = the item exists but is outside the
+                    // person's scope; 38 = a role without the card; 4 (and anything else) = the item no longer exists
+                    else if (reason == 42)
+                    {
+                        ShowItemGone(false);   // the panels closed, as for an item that is gone; the message is this one
+                        MsgDisplay(ActionItemOutOfScopeOpenMessage);
+                    }
+                    else if (reason == 38)
+                    {
+                        ShowItemGone(false);
+                        MsgDisplay(ActionItemNoRoleOpenMessage);
                     }
                     else
                         ShowItemGone();
@@ -1471,6 +1489,13 @@ namespace BMMS.DashBoard
                 MsgDisplay(ActionItemSavedMessage, MessageKind.Success);
             else if (reason == 8)
                 MsgDisplay(ActionItemInactiveMessage);
+            // Step SX7 (R4, database step 71): one text per refusal
+            else if (reason == 4)
+                MsgDisplay(ActionItemGoneSaveMessage);
+            else if (reason == 42)
+                MsgDisplay(ActionItemOutOfScopeSaveMessage);
+            else if (reason == 38)
+                MsgDisplay(ActionItemReadOnlySaveMessage);
             else
                 MsgDisplay(ActionItemNotSavedMessage);
         }

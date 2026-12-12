@@ -3,11 +3,11 @@
 - Title: Program to Program: Meeting Create, Update and Notice
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: SX6 (documents only: the notice mail keeps the SMTP Configuration Bcc); SX4 (the notice: the meeting read again at the click, the read-only boxes, the mail failure texts and which failures reach them); SX2 (code only: the delete confirmations naming the row, the form kept open on a refused save); SX1 (code only: the Place and Venue length limits and their messages, the delete success text of Meeting and Meeting Member, the Meeting Color Code no longer checked); AT1 (code only: Attendance shows the meeting date, read with spr_GetMeetingByMeetingId; the Attendance paragraph); MD1 (database step 68 and code: the greyed Delete on Meeting Master ("Delete") and on Meeting Member ("Members and Chairman")); RA2 (database step 67 and code: Meeting, Meeting Member and Attendance for the Controller only (the scope, the actor of every flow, the rule table); the meeting mail list Controller only; the limit "No acting-user check" brought up to date); UI3c (the Delete confirmation "Delete this meeting? This cannot be undone." in the diagram); WF2f (Tables read and written: the Reads of spr_DeleteMeetingByMeetingId); WF2e2 (the whole meeting flow: create, update, delete, the date rules, the locks, members and Chairman, the notice by mail and print, the refusal paths of the save, Attendance as far as the Meeting pages touch it); IU1 (step 55: the Created and Updated mail goes to the same users as the alert rows; one shared rule; no recipients, no mail); UD1b (step 53: no alert row for the Admin role on a meeting save); user-ud1a
-- Commit: 25bfb66
-- Last updated by: SX6, based on 25bfb66 (one table cell); SX4, based on db44202 (the section "The notice by mail and print"); SX2, based on 06dc583 (the parts named under Applies to); SX1, based on 7f10511 (the parts named under Applies to); AT1, based on cbeae5a (one sentence); MD1, based on a8d8ab4 (the parts named under Applies to); RA2, based on 24dfa31 (the parts named under Applies to); UI3c, based on 26471a2 (the Delete confirmation); WF2f, based on 3cd5e12 (one table row); WF2e2, based on 8a1f3b7
+- Applies to: SX7 (database step 71 and code: the Chairman and the attendance can be saved until the minutes are confirmed (Reason 43; before: until they were finalized), the invitees stay locked from Minutes Finalisation (Reason 1, new text); the sitting fee rule of spr_UpdateAttendance: the locks paragraph, "Members and Chairman", the Attendance section, the diagram label, the rule and limit rows); SX6 (documents only: the notice mail keeps the SMTP Configuration Bcc); SX4 (the notice: the meeting read again at the click, the read-only boxes, the mail failure texts and which failures reach them); SX2 (code only: the delete confirmations naming the row, the form kept open on a refused save); SX1 (code only: the Place and Venue length limits and their messages, the delete success text of Meeting and Meeting Member, the Meeting Color Code no longer checked); AT1 (code only: Attendance shows the meeting date, read with spr_GetMeetingByMeetingId; the Attendance paragraph); MD1 (database step 68 and code: the greyed Delete on Meeting Master ("Delete") and on Meeting Member ("Members and Chairman")); RA2 (database step 67 and code: Meeting, Meeting Member and Attendance for the Controller only (the scope, the actor of every flow, the rule table); the meeting mail list Controller only; the limit "No acting-user check" brought up to date); UI3c (the Delete confirmation "Delete this meeting? This cannot be undone." in the diagram); WF2f (Tables read and written: the Reads of spr_DeleteMeetingByMeetingId); WF2e2 (the whole meeting flow: create, update, delete, the date rules, the locks, members and Chairman, the notice by mail and print, the refusal paths of the save, Attendance as far as the Meeting pages touch it); IU1 (step 55: the Created and Updated mail goes to the same users as the alert rows; one shared rule; no recipients, no mail); UD1b (step 53: no alert row for the Admin role on a meeting save); user-ud1a
+- Commit: 264c608
+- Last updated by: SX7, based on 264c608 (the parts named under Applies to); SX6, based on 25bfb66 (one table cell); SX4, based on db44202 (the section "The notice by mail and print"); SX2, based on 06dc583 (the parts named under Applies to); SX1, based on 7f10511 (the parts named under Applies to); AT1, based on cbeae5a (one sentence); MD1, based on a8d8ab4 (the parts named under Applies to); RA2, based on 24dfa31 (the parts named under Applies to); UI3c, based on 26471a2 (the Delete confirmation); WF2f, based on 3cd5e12 (one table row); WF2e2, based on 8a1f3b7
 - Status: Draft
-- Verified against: for SX6: BMMS/Report/Notice.aspx.cs (SendWebEmail without a Bcc of its own), BMMSBAL/Mail_Mgr.cs (step ML2a); for SX4: the step's diff (git diff of db44202 against the working tree: BMMS/Report/Notice.aspx(.cs)), BMMSBAL/Mail_Mgr.cs (SendWebEmail, AddRecipients), BMMS/XML/PageAccess.xml, Database/README.md section Step SX4 and the owner's tests of 2026-12-12 (test 8); for SX2: git diff against 06dc583 of BMMS/Master/Meeting.aspx(.cs), MeetingMember.aspx(.cs) and BMMSBAL/Common.cs (GridDelete); owner tests of 2026-12-12 (M11, M13 passed); for SX1: git diff against 7f10511 of BMMS/Master/Meeting.aspx.cs, MeetingMember.aspx.cs and BMMS/JScript/Validation.js; the Meeting columns read on BMMS_Test (Place varchar(50), Venue varchar(255)); owner tests of 2026-12-11; for AT1: git diff against cbeae5a of BMMS/Master/Attendance.aspx and .aspx.cs, BMMSBAL/MeetingMgr.cs and BMMSDAL/MeetingDB.cs (GetMeetingByMeetingId, unchanged), spr_GetMeetingByMeetingId read on BMMS_Test (SELECT * FROM View_Meeting); for MD1: git diff against a8d8ab4 of BMMS/Master/Meeting.aspx.cs and MeetingMember.aspx.cs, BMMSBAL/Common.cs (GridDelete), Database/BMMS-Fix-MastersInUse-Step68.sql; for RA2: git diff against 24dfa31 of BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMS/Master/Meeting.aspx.cs, MeetingMember.aspx.cs and Attendance.aspx.cs (the RequireRole lines); Database/BMMS-Fix-ControllerMasters-Step67.sql (the role lines); Database/README.md (sections Step SP3b2 and Step RA2); for UI3c: the step's diff (git diff of 26471a2 against the working tree) and Database/README.md section Step UI3c; for WF2f: the module text of spr_DeleteMeetingByMeetingId and spr_GetCommitteeMemberByMeetingId in the catalog export of BMMS_Test of 2026-11-29 at 3cd5e12 (the notice recipients in this file, lines 367 and 477, agree with the procedure); for WF2e2: BMMS/Master/Meeting.aspx(.cs) (read in full), BMMS/Master/MeetingMember.aspx.cs, BMMS/Master/Attendance.aspx.cs, BMMS/Report/Notice.aspx.cs, BMMS/Report/SendMail.aspx.cs (read in full), BMMS/JScript/Validation.js (MeetingValidation, MeetingMemberValidation, MeetingMemberEditValidation), BMMS/XML/PageAccess.xml, BMMS/XML/AppSettings.xml (delete_reference), BMMSBAL/MeetingMgr.cs (MeetingChangeReason, MeetingChangeResult, IsMeetingOpenForChange, HasAttendance, IsMinutesFinalized, GetMeetingWorkflowState), BMMSBAL/AttendanceMgr.cs, BMMSBAL/Common.cs (GetCommitteeMemberMailId), BMMSDAL/MeetingDB.cs, MeetingMemberDB.cs, AttendanceDB.cs, MemberDB.cs, CommitteeMemberDB.cs; catalog of BMMS_Test at step 57 (spr_AddEditMeeting, spr_DeleteMeetingByMeetingId, spr_GetNextMeetingNo, spr_GetLastMeetingByCommitteeId, spr_GetMeetingByMeetingId, spr_GetMeetingByCommitteeId, spr_GetMeetingEditLockByMeetingId, spr_GetMeetingWorkflowState, fn_WorkflowState, spr_CheckMeetingHeldByMeetingId, spr_GetMeetingStatusByMeetingId, spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman, spr_GetMeetingChairman, spr_UpdateAttendance, spr_GetAttendanceByMeetingId, spr_GetCommitteeMemberByMeetingId, spr_GetCommitteeMemberByCommitteeId, spr_GetCompanySecretary, spr_GetMeetingCommitteeMailId, fn_FunctionalUsers, columns.txt, indexes.txt), Database/BMMS-Fix-WorkflowOrder-Step23.sql (WorkflowOrderFrom), Database/README.md (sections Step 16, Step 23, Step 24 table, Step 28, Step M1, Step D1), System-Manual/07-Mail.md (send and address rules), System-Manual/08-Security.md ("Procedures that rely on page access only"); for IU1: the step's diff (BMMS/Master/Meeting.aspx.cs, BMMSBAL/AlertMgr.cs, BMMSDAL/AlertDB.cs), Database/BMMS-Fix-InactiveUsers-Step55.sql, BMMS-Test-InactiveUsers-Step55.sql, Database/README.md (section Step IU1); for UD1b: Database/BMMS-Fix-DepartmentApprovers-Step53.sql (the alert insert of spr_AddEditMeeting, MC branch, and the comment), Database/README.md (section Step UD1b)
+- Verified against: for SX7: Database/BMMS-Fix-ProcedureFixes-Step71.sql (spr_UpdateAttendance and spr_UpdateMeetingChairman read in full), git diff against 264c608 of BMMS/Master/Attendance.aspx.cs and BMMSBAL/MeetingMgr.cs (IsMinutesConfirmed, the Reason 1 and Reason 43 texts), Database/README.md section Step SX7 and the owner's tests of 2026-12-12 on BMMS_Test; for SX6: BMMS/Report/Notice.aspx.cs (SendWebEmail without a Bcc of its own), BMMSBAL/Mail_Mgr.cs (step ML2a); for SX4: the step's diff (git diff of db44202 against the working tree: BMMS/Report/Notice.aspx(.cs)), BMMSBAL/Mail_Mgr.cs (SendWebEmail, AddRecipients), BMMS/XML/PageAccess.xml, Database/README.md section Step SX4 and the owner's tests of 2026-12-12 (test 8); for SX2: git diff against 06dc583 of BMMS/Master/Meeting.aspx(.cs), MeetingMember.aspx(.cs) and BMMSBAL/Common.cs (GridDelete); owner tests of 2026-12-12 (M11, M13 passed); for SX1: git diff against 7f10511 of BMMS/Master/Meeting.aspx.cs, MeetingMember.aspx.cs and BMMS/JScript/Validation.js; the Meeting columns read on BMMS_Test (Place varchar(50), Venue varchar(255)); owner tests of 2026-12-11; for AT1: git diff against cbeae5a of BMMS/Master/Attendance.aspx and .aspx.cs, BMMSBAL/MeetingMgr.cs and BMMSDAL/MeetingDB.cs (GetMeetingByMeetingId, unchanged), spr_GetMeetingByMeetingId read on BMMS_Test (SELECT * FROM View_Meeting); for MD1: git diff against a8d8ab4 of BMMS/Master/Meeting.aspx.cs and MeetingMember.aspx.cs, BMMSBAL/Common.cs (GridDelete), Database/BMMS-Fix-MastersInUse-Step68.sql; for RA2: git diff against 24dfa31 of BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, BMMS/Master/Meeting.aspx.cs, MeetingMember.aspx.cs and Attendance.aspx.cs (the RequireRole lines); Database/BMMS-Fix-ControllerMasters-Step67.sql (the role lines); Database/README.md (sections Step SP3b2 and Step RA2); for UI3c: the step's diff (git diff of 26471a2 against the working tree) and Database/README.md section Step UI3c; for WF2f: the module text of spr_DeleteMeetingByMeetingId and spr_GetCommitteeMemberByMeetingId in the catalog export of BMMS_Test of 2026-11-29 at 3cd5e12 (the notice recipients in this file, lines 367 and 477, agree with the procedure); for WF2e2: BMMS/Master/Meeting.aspx(.cs) (read in full), BMMS/Master/MeetingMember.aspx.cs, BMMS/Master/Attendance.aspx.cs, BMMS/Report/Notice.aspx.cs, BMMS/Report/SendMail.aspx.cs (read in full), BMMS/JScript/Validation.js (MeetingValidation, MeetingMemberValidation, MeetingMemberEditValidation), BMMS/XML/PageAccess.xml, BMMS/XML/AppSettings.xml (delete_reference), BMMSBAL/MeetingMgr.cs (MeetingChangeReason, MeetingChangeResult, IsMeetingOpenForChange, HasAttendance, IsMinutesFinalized, GetMeetingWorkflowState), BMMSBAL/AttendanceMgr.cs, BMMSBAL/Common.cs (GetCommitteeMemberMailId), BMMSDAL/MeetingDB.cs, MeetingMemberDB.cs, AttendanceDB.cs, MemberDB.cs, CommitteeMemberDB.cs; catalog of BMMS_Test at step 57 (spr_AddEditMeeting, spr_DeleteMeetingByMeetingId, spr_GetNextMeetingNo, spr_GetLastMeetingByCommitteeId, spr_GetMeetingByMeetingId, spr_GetMeetingByCommitteeId, spr_GetMeetingEditLockByMeetingId, spr_GetMeetingWorkflowState, fn_WorkflowState, spr_CheckMeetingHeldByMeetingId, spr_GetMeetingStatusByMeetingId, spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman, spr_GetMeetingChairman, spr_UpdateAttendance, spr_GetAttendanceByMeetingId, spr_GetCommitteeMemberByMeetingId, spr_GetCommitteeMemberByCommitteeId, spr_GetCompanySecretary, spr_GetMeetingCommitteeMailId, fn_FunctionalUsers, columns.txt, indexes.txt), Database/BMMS-Fix-WorkflowOrder-Step23.sql (WorkflowOrderFrom), Database/README.md (sections Step 16, Step 23, Step 24 table, Step 28, Step M1, Step D1), System-Manual/07-Mail.md (send and address rules), System-Manual/08-Security.md ("Procedures that rely on page access only"); for IU1: the step's diff (BMMS/Master/Meeting.aspx.cs, BMMSBAL/AlertMgr.cs, BMMSDAL/AlertDB.cs), Database/BMMS-Fix-InactiveUsers-Step55.sql, BMMS-Test-InactiveUsers-Step55.sql, Database/README.md (section Step IU1); for UD1b: Database/BMMS-Fix-DepartmentApprovers-Step53.sql (the alert insert of spr_AddEditMeeting, MC branch, and the comment), Database/README.md (section Step UD1b)
 - To confirm: (1) editing a meeting date on or after its day: owner decision open (WF2e2; see "Date rules")
 
 ## Scope
@@ -90,7 +90,7 @@ flowchart TB
     sSave -.->|"Reason 4, 6, 10, 16"| pMeeting
     sDel -.->|"Reason 4, 20, 21"| pMeeting
     sMember -.->|"Reason 1, 2, 4, 13"| pMember
-    sChair -.->|"Reason 1, 4, 9, 17"| pAtt
+    sChair -.->|"Reason 4, 9, 17, 43"| pAtt
 ```
 
 | From | To | Data | Notes |
@@ -101,7 +101,7 @@ flowchart TB
 | MeetingMgr | spr_DeleteMeetingByMeetingId | MeetingId | Same result row |
 | MeetingMemberMgr | spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId | The invitee row | Same result row |
 | MeetingMgr | spr_UpdateMeetingChairman | MeetingId, CommitteeId, ChairmanNameId | Called by Attendance, before the attendance rows |
-| AttendanceMgr | spr_UpdateAttendance | Committee, meeting, committee member or meeting member, member, present or absent, acting user | One call for each member row; answers Result only |
+| AttendanceMgr | spr_UpdateAttendance | Committee, meeting, committee member or meeting member, member, present or absent, acting user | One call for each member row; answers Result, Reason, ReasonDetail (Reason 8 or 38 for the acting user, 43 once the minutes are confirmed, 0 for every other refusal) |
 | spr_AddEditMeeting | Meeting | The meeting row | Insert on Save, update on Update |
 | spr_AddEditMeeting | Alert_Master, Alert_User_Map | The alert MC or MU and one unread row per user of fn_FunctionalUsers except the person who saved | The mail is in "Main flow" |
 | spr_DeleteMeetingByMeetingId | Alert_User_Map, Alert_Master, Meeting | Rows removed | One transaction |
@@ -308,7 +308,7 @@ After every delete the grid is read again.
 | What the page reads | Procedure | Answer | Used by |
 |---|---|---|---|
 | Is attendance recorded | spr_GetMeetingEditLockByMeetingId (also returns HasAgenda) | HasAttendance | Meeting.aspx.cs (Edit, Update): greys the Meeting Date box and shows the lock message. The page does not read HasAgenda; the procedure checks agenda items itself (Reason 10) |
-| Agenda status, minutes status, held, minutes finalized | spr_GetMeetingStatusByMeetingId | AgendaStatus and MinutesStatus (Open when empty), IsHeld (meeting date on or before today, database server date), IsMinutesFinalized (status F or C) | MeetingMember.aspx.cs and Attendance.aspx.cs (IsMinutesFinalized), MeetingMgr.IsMeetingHeld, MeetingMgr.IsAgendaOpen |
+| Agenda status, minutes status, held, minutes finalized | spr_GetMeetingStatusByMeetingId | AgendaStatus and MinutesStatus (Open when empty), IsHeld (meeting date on or before today, database server date), IsMinutesFinalized (status F or C) | MeetingMember.aspx.cs (IsMinutesFinalized), Attendance.aspx.cs (since step SX7 MeetingMgr.IsMinutesConfirmed: MinutesStatus C), MeetingMgr.IsMeetingHeld, MeetingMgr.IsAgendaOpen |
 | Has the meeting taken place | spr_CheckMeetingHeldByMeetingId | 1 when the meeting has a date on or before today | Attendance.aspx.cs (AttendanceMgr.IsMeetingHeld) |
 | Workflow order | spr_GetMeetingWorkflowState, from fn_WorkflowState | IsNew, AgendaFinalized, AttendanceRecorded (Chairman set and at least one member present), MinutesTotal, MinutesUpdated | Attendance.aspx.cs: attendance is read-only until the agenda is finalized, for a new meeting |
 
@@ -317,9 +317,11 @@ wrote once, on its first run, as the date and time of that run (a re-run keeps i
 fn_WorkflowState. A meeting without CreatedOn, or an installation without the row, counts as old and keeps the earlier behaviour.
 
 Where each lock is refused: attendance locks the date and committee in spr_AddEditMeeting (Reason 6); agenda items lock the committee in
-spr_AddEditMeeting (Reason 10); finalized or confirmed minutes (MinutesStatus F or C) lock the invitees, the Chairman and the attendance
-(Reason 1); the agenda order locks Chairman and attendance for a new meeting (Reason 17). The pages also grey the controls, which is visual
-only: the procedures refuse anyway.
+spr_AddEditMeeting (Reason 10); finalized or confirmed minutes (MinutesStatus F or C) lock the invitees (Reason 1); since step 71
+(owner rule of 2026-12-12) the Chairman and the attendance stay open while the minutes are finalized and are locked only by confirmed
+minutes (MinutesStatus C, Reason 43; before step 71 they were locked from F, the Chairman with Reason 1); the agenda order locks
+Chairman and attendance for a new meeting (Reason 17). The pages also grey the controls, which is visual only: the procedures refuse
+anyway.
 
 ## Members and Chairman
 
@@ -330,7 +332,7 @@ meeting list is spr_GetMeetingByCommitteeId), then Add.
 |---|---|---|
 | Browser check on Add | Committee and Meeting No must be chosen | "Committee Name is required field", "Meeting No is required field" |
 | Add, no meeting | Checked on the server too | "Please Select Meeting No" |
-| Add, minutes finalized or confirmed | MeetingMgr.IsMinutesFinalized | "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed." |
+| Add, minutes finalized or confirmed | MeetingMgr.IsMinutesFinalized | "The minutes of this meeting are finalized. The members and agenda items of the meeting can no longer be changed." (the Reason 1 text since step SX7; it is also the refusal of an agenda item change after the minutes are finalized) |
 | Add, no member to tag | The list of members not yet tagged (MemberMgr.GetUnTagMemberByMeetingId, spr_GetUnTagMemberByMeetingId) has no row | "No UnTagged Members Available for this Meeting" |
 | Save, browser check | Member Name and Member Type chosen | "Member Name is required field", "Member Type is required field" |
 | Save | spr_AddEditMeetingMember (Code Save or Update) | "Successfully Saved" (green) or the refusal message |
@@ -346,7 +348,8 @@ are finalized or confirmed), and the page greys Delete on such a row with the to
 be deleted" (the counts above 0); the minutes lock keeps its own text and comes first.
 
 The Chairman is not set on Meeting Member but on the Attendance page (Chairman Name list), by spr_UpdateMeetingChairman, which refuses in this
-order: meeting or committee not matching (Reason 4), minutes finalized or confirmed (1), a new meeting whose agenda is not finalized (17),
+order: the acting user (Reason 8 or 38), meeting or committee not matching (Reason 4), minutes confirmed (43, since step 71; before it
+finalized or confirmed minutes, Reason 1), a new meeting whose agenda is not finalized (17),
 the member does not exist (4), a changed Chairman who was not on the committee on the meeting date (9). spr_GetMeetingChairman reads the
 Chairman name, id and designation back from View_Meeting.
 
@@ -413,14 +416,31 @@ Chairman Name list. Since step AT1 it also shows the date of the chosen meeting,
 | Check | Where | Message |
 |---|---|---|
 | A Chairman is chosen | Page | "Please select Chairman Name" |
-| Minutes finalized or confirmed | MeetingMgr.IsMinutesFinalized | "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed." |
+| Minutes confirmed (since step SX7; finalized minutes no longer stop the save) | MeetingMgr.IsMinutesConfirmed | "The minutes of this meeting are confirmed. Attendance and chairman can no longer be changed. Nothing was saved." The page also opens read-only for such a meeting, with the same text without "Nothing was saved." |
 | The meeting has taken place (date on or before today, database server date) | AttendanceMgr.IsMeetingHeld (spr_CheckMeetingHeldByMeetingId) | "Attendance cannot be marked for a meeting that has not yet taken place." |
-| The Chairman | spr_UpdateMeetingChairman | The refusal message of Reason 1, 4, 9 or 17 (texts below); when refused no attendance is saved |
-| Attendance of each member | spr_UpdateAttendance, one call for each committee member and each invitee, present when ticked, absent otherwise | "Attendance Successfully Updated" (green) when every call answered Result 1; otherwise the first applicable of: the minutes message, the agenda message, "Some members are not on the committee on the meeting date, so their attendance was not saved. Reload the meeting to see the current list.", the not-yet-taken-place message |
+| The Chairman | spr_UpdateMeetingChairman | The refusal message of Reason 4, 9, 17 or 43 (and 8 or 38 for the acting user); when refused no attendance is saved |
+| Attendance of each member | spr_UpdateAttendance, one call for each committee member and each invitee, present when ticked, absent otherwise | "Attendance Successfully Updated" (green) when every call answered Result 1; otherwise the first applicable of: the acting-user refusal (Reason 8 or 38), the minutes-confirmed message when the minutes were confirmed between the Chairman's save and the rows ("The minutes of this meeting are confirmed. Attendance and chairman can no longer be changed. The chairman and some attendance rows may have been saved before the minutes were confirmed. Reload the meeting to see what is stored."), the agenda message, "Some members are not on the committee on the meeting date, so their attendance was not saved. Reload the meeting to see the current list.", the not-yet-taken-place message |
 
-spr_UpdateAttendance answers Result only. It saves a row for a meeting dated today or earlier, with minutes not finalized or confirmed, and for a
-new meeting only after its agenda is finalized; a new row for a committee member needs the member to be on the committee on the meeting date; an
-existing row can always be edited. The sitting fee of a present member is taken from the committee member's applicable fee. For a new meeting the
+spr_UpdateAttendance answers Result, Reason and ReasonDetail. It saves a row for a meeting dated today or earlier, with minutes not confirmed
+(since step 71; before it: not finalized or confirmed), and for a new meeting only after its agenda is finalized; a new row for a committee
+member needs the member to be on the committee on the meeting date; an existing row can be edited until the minutes are confirmed. The stored
+row is found by committee, meeting and member, so a member in both lists has one row.
+
+The sitting fee (Attendance.SittingFees), since step 71:
+
+| Stored row | Saved as | Fee stored |
+|---|---|---|
+| none | Present | the tagging fee (below) |
+| none | Absent | 0 |
+| Present | Present | the stored fee is kept |
+| Absent | Present | the tagging fee, taken now |
+| Present or Absent | Absent | 0 |
+
+The tagging fee is Committee_Member.ApplicableFee of one row of the committee and the member, and only when its IsFeeApplicable is 1
+(otherwise 0): a row valid on the meeting date first (AppointmentDate and CessationDate, fn_CommitteeMemberDateCheck), of two such rows
+the highest CommitteeMemberId; when none is valid, the highest CommitteeMemberId; no row: 0. There is no fee history: a first save as
+present, or a save as present after absent, takes the fee the tagging holds then. Before step 71 every save as present took the fee
+again, IsFeeApplicable was not read, and two tagging rows failed the save. For a new meeting the
 page opens read-only, with "The agenda of this meeting is not finalized yet. Finalize the agenda (Agenda, Agenda Finalize) first.", until the agenda is
 finalized. Attendance entered means that the Chairman is set and at least one member is present; Finalize Minutes asks for it for a new meeting.
 
@@ -479,7 +499,9 @@ A message that starts with "Error: " would be shown in red; every other refusal 
 | Previous-meeting rule | Meeting.aspx.cs PageValidation | none (spr_GetLastMeetingByCommitteeId only reads) |
 | Edit and Delete closed from the day after the meeting date | MeetingMgr.IsMeetingOpenForChange; grvMeeting_RowCommand; btnSave_Click | spr_DeleteMeetingByMeetingId (Reason 20); for Update see "Limits seen in the code" |
 | Attendance locks date and committee; agenda locks committee | Meeting.aspx.cs (message before the call) | spr_AddEditMeeting (Reasons 6, 10) |
-| Minutes finalized lock on invitees, Chairman, attendance | MeetingMember, Attendance (greyed controls) | spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman, spr_UpdateAttendance |
+| Minutes finalized lock on the invitees | MeetingMember (greyed controls) | spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId (Reason 1) |
+| Minutes confirmed lock on Chairman and attendance (step 71; open while the minutes are finalized) | Attendance.aspx.cs (read-only, MeetingMgr.IsMinutesConfirmed) | spr_UpdateMeetingChairman, spr_UpdateAttendance (Reason 43) |
+| The sitting fee of an attendance row | none | spr_UpdateAttendance (the table above) |
 | Workflow order for Chairman and attendance | Attendance.aspx.cs (read-only, message) | spr_UpdateMeetingChairman (Reason 17), spr_UpdateAttendance (Result 0) |
 | Who may open the pages | PageAccess.xml: controller for Meeting, Meeting Member, Attendance (since step RA2), Notice and Send Mail; RequireRole controller in the three Meeting pages | The six procedures check the acting user and the role since step 65; Controller only since step 67 |
 
@@ -510,9 +532,17 @@ These are facts of the code at 8a1f3b7, not requirements. The step 16, 23, 24, M
 - Date conversion: PageValidation converts the Meeting Date and Agenda Submission Date texts before any other check, outside the error handling of the save. The page has no error handling around these conversions; the browser check is the guard on the page. The procedure also refuses a missing date (Reason 16, detail Missing).
 - Meeting date on an Update: spr_AddEditMeeting does not test whether the meeting date has passed on an Update; only the page does (see "Date rules").
 - No acting-user check (closed by step 65, SP3b2): spr_AddEditMeeting, spr_DeleteMeetingByMeetingId, spr_AddEditMeetingMember, spr_DeleteMeetingMemberByMeetingMemberId, spr_UpdateMeetingChairman and spr_UpdateAttendance check the acting user and the role (Reasons 8 and 38); since step 67 (RA2) they allow the Controller only. See [System-Manual/08-Security.md](../../System-Manual/08-Security.md), "Step 65 (SP3b2)" and "Step 67 (RA2)".
-- Chairman and attendance: Attendance.aspx.cs saves the Chairman (spr_UpdateMeetingChairman) and then each attendance row (spr_UpdateAttendance) in separate calls, not in one transaction. A refusal part way leaves the rows already saved.
+- Chairman and attendance: Attendance.aspx.cs saves the Chairman (spr_UpdateMeetingChairman) and then each attendance row (spr_UpdateAttendance) in separate calls, not in one transaction. A refusal part way leaves the rows already saved (since step SX7 the page says so when the minutes were confirmed in between).
 - Notice recipients: the notice goes to the committee members of the meeting that spr_GetCommitteeMemberByMeetingId returns; the invitees tagged on Meeting Member are not in that list. For an empty list the page's alert reads "No Committee-Member or Meeting-Members Available".
 - Ids: the Meeting and Meeting Member pages convert ids with Convert.ToInt16 (Meeting.aspx.cs btnSave_Click and PageValidation; MeetingMember.aspx.cs), under the same missing error handling as the date conversion above.
+
+## Change record (SX7)
+
+- Chairman and attendance are open until the minutes are confirmed (Reason 43); the invitees stay locked from Minutes Finalisation
+  (Reason 1, with its new text): the locks paragraph, "Members and Chairman", the Attendance checks and the rule rows.
+- The sitting fee rule of spr_UpdateAttendance (step 71) replaces the sentence "The sitting fee of a present member is taken from
+  the committee member's applicable fee."
+- spr_UpdateAttendance answers Result, Reason and ReasonDetail (since step 65; the text said "Result only").
 
 ## Change record (RA2)
 

@@ -475,9 +475,13 @@ namespace BMMSBAL
 
         #region AgendaFinalizeByMeetingId
         // Step SP3b2: ActingUserId, the session user (an active Controller only; Reason 8 or 38 otherwise)
-        public static MeetingChangeResult AgendaFinalizeByMeetingId(int MeetingId, int ActingUserId)
+        // Step SX7 (database step 71): all or nothing, with the items the page showed; RejectedIds are the items rejected
+        // with the finalize (ids with commas, "" when none or refused: Reason 41 when the items changed, nothing written)
+        public static MeetingChangeResult AgendaFinalizeByMeetingId(int MeetingId, int ActingUserId, string ShownPendingIds, string ShownApprovedIds, out string RejectedIds)
         {
-            return MeetingChangeResult.FromTable(AgendaDB.AgendaFinalizeByMeetingId(MeetingId, ActingUserId));
+            return MeetingChangeResult.FromTable(
+                AgendaDB.AgendaFinalizeByMeetingId(MeetingId, ActingUserId, ShownPendingIds, ShownApprovedIds, out RejectedIds),
+                "spr_AgendaFinalizeByMeetingId", "BMMS-Fix-ProcedureFixes-Step71.sql");
         }
         #endregion
 

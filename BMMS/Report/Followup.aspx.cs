@@ -526,7 +526,13 @@ namespace BMMS.Report
                         htmlTxt += "<br /><br /></div>";
 
                         htmlTxt += "<div style='float:left; width:100%;text-aligh:justify;'>";
-                        htmlTxt += HTML_Report.ReplaceRichTextFont(HtmlCleaner.Clean(dtFollowupFilter.Rows[j]["ProposedResolution"].ToString()));
+                        // Step SX7 (A12): the resolution as decided, the minute's Actual Resolution (Update Minutes no
+                        // longer copies it over the agenda item's Proposed Resolution); the Proposed Resolution only
+                        // when the Actual Resolution is blank
+                        string resolution = HtmlCleaner.Clean(dtFollowupFilter.Rows[j]["ActualResolution"].ToString());
+                        if (HtmlCleaner.IsBlank(resolution))
+                            resolution = HtmlCleaner.Clean(dtFollowupFilter.Rows[j]["ProposedResolution"].ToString());
+                        htmlTxt += HTML_Report.ReplaceRichTextFont(resolution);
                         htmlTxt += "<br /><br /></div>";
 
                         htmlTxt += "<div style='float:left; width:100%;text-aligh:justify;font-weight:bold;'>";

@@ -289,8 +289,10 @@ BEGIN TRY
                 THEN 'unchanged' ELSE 'changed' END;
     DELETE FROM @R; INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_UpdateMinutes @Code = 'ActualResolution', @MinutesId = @Mi1, @DecisionTypeId = @Followup,
          @Directions = N'', @ActualResolution = N'ZZ58 new actual', @ShortText = N'', @CreatedBy = @Ctl, @UpdatedBy = @Ctl;
-    INSERT INTO @T SELECT 'Confirmed minute 1, Actual Resolution saved: as before (Minutes and the agenda''s proposed resolution); the item untouched',
-           'Result 1, Reason 0; ZZ58 new actual ZZ58 new actual; unchanged',
+    INSERT INTO @T SELECT 'Confirmed minute 1, Actual Resolution saved: as before (Minutes and the agenda''s proposed resolution); the item untouched (with step 71 installed: the proposed resolution is kept)',
+           CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_UpdateMinutes')), '') LIKE '%ProcedureFixes-Step71%'
+                THEN 'Result 1, Reason 0; ZZ58 new actual ZZ58 resolution; unchanged'
+                ELSE 'Result 1, Reason 0; ZZ58 new actual ZZ58 new actual; unchanged' END,
            ISNULL((SELECT TOP 1 Txt FROM @R), 'none') + '; ' + CAST((SELECT ActualResolution FROM Minutes WHERE MinutesId = @Mi1) AS VARCHAR(200)) + ' '
          + CAST((SELECT a.ProposedResolution FROM Agenda a JOIN Minutes mi ON mi.AgendaId = a.AgendaId WHERE mi.MinutesId = @Mi1) AS VARCHAR(200)) + '; '
          + CASE WHEN (SELECT CAST(Directions AS VARCHAR(200)) + ' ' + CONVERT(VARCHAR(23), UpdatedOn, 121) FROM Action_Item WHERE ActionItemId = @I1) = @S1

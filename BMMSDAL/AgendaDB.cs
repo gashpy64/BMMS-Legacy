@@ -637,14 +637,26 @@ namespace BMMSDAL
 
         #region AgendaFinalizeByMeetingId
         // Step SP3b2: ActingUserId, the session user (BMMS-Fix-ActingUser-Step65.sql: an active Controller only)
-        public static DataTable AgendaFinalizeByMeetingId(int MeetingId, int ActingUserId)
+        // Step SX7 (BMMS-Fix-ProcedureFixes-Step71.sql): all or nothing. ShownPendingIds and ShownApprovedIds are the
+        // item ids the page showed (digits and commas; "" = none shown, null = not passed); RejectedIds the items the
+        // procedure rejected in the same transaction ("" when none or refused).
+        public static DataTable AgendaFinalizeByMeetingId(int MeetingId, int ActingUserId, string ShownPendingIds, string ShownApprovedIds, out string RejectedIds)
         {
-            SqlParameter[] parameter = new SqlParameter[2];
+            SqlParameter[] parameter = new SqlParameter[5];
             parameter[0] = new SqlParameter("@MeetingId", MeetingId);
             parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
+            parameter[2] = new SqlParameter("@ShownPendingIds", SqlDbType.VarChar, -1);
+            parameter[2].Value = ShownPendingIds == null ? (object)DBNull.Value : ShownPendingIds;
+            parameter[3] = new SqlParameter("@ShownApprovedIds", SqlDbType.VarChar, -1);
+            parameter[3].Value = ShownApprovedIds == null ? (object)DBNull.Value : ShownApprovedIds;
+            parameter[4] = new SqlParameter("@RejectedIds", SqlDbType.VarChar, -1);
+            parameter[4].Direction = ParameterDirection.Output;
 
             // One row: Result, Reason, ReasonDetail (BMMS-Fix-MeetingLocks.sql)
-            return CommonDB.GetDataTable("spr_AgendaFinalizeByMeetingId", parameter);
+            DataTable dt = CommonDB.GetDataTable("spr_AgendaFinalizeByMeetingId", parameter);
+
+            RejectedIds = parameter[4].Value == null || parameter[4].Value == DBNull.Value ? string.Empty : parameter[4].Value.ToString();
+            return dt;
         }
         #endregion
 

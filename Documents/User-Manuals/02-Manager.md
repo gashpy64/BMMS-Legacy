@@ -314,8 +314,9 @@ page.", or "The action items are not available: your account is not active. Sign
 To change the action text, open the item: the Action Item Details panel shows Submit and Cancel. Press Submit to
 save. The panel closes, the list is read again (the link you chose, Show All, Read or Unread, and your Committee
 and Department choices stay) and BMMS says "The action text was saved." If the item is not one of your
-departments, BMMS says "You cannot change this action item: your role can only read it, or it is not an item of
-your department. Nothing was saved." If the text could not be saved, the panel stays open with your text and says
+departments, or its minutes are no longer finalized, BMMS says "You cannot change this action item: it is not an item
+of your departments, or its minutes are not finalized. Nothing was saved." If the item was removed in the meantime,
+BMMS says "This action item no longer exists. Nothing was saved." If the text could not be saved, the panel stays open with your text and says
 so on a line above the buttons: "The action text could not be saved. Nothing was saved. Try again." or "The server
 is busy and the action text could not be saved. Nothing was saved. Wait a moment, then try again.", or "The text
 is too long. Shorten it or attach the document as a file." Press Submit again. If your account is not active BMMS
@@ -467,7 +468,7 @@ Messages and what to do:
   of a meeting whose date has passed.
 - "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted.": the Controller
   has finalised the agenda. Nothing was changed.
-- "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.": the minutes of
+- "The minutes of this meeting are finalized. The members and agenda items of the meeting can no longer be changed.": the minutes of
   the meeting are finalised, so its agenda is closed. Nothing was changed.
 - "The meeting or member no longer exists. Reload the page.": the meeting is no longer there. Reload the page and
   choose again.

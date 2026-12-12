@@ -209,7 +209,14 @@ namespace BMMS.Master
                         // Refused if another tab confirmed it first (BMMS-Fix-MeetingLocks.sql)
                         MeetingChangeResult result = AgendaMgr.MinutesConfirmByMeetingId(MeetingId, Common.SessionUserId());   // step SP3b2: the acting user
 
-                        sMsg = result.Result == 1 ? "Minutes confirmed." : result.RefusalMessage();
+                        // Step SX7 (database step 71): Reason 18, the attendance rule of Minutes Finalisation checked again (attendance
+                        // can change until Confirmation); the text says first that nothing was confirmed
+                        if (result.Result == 1)
+                            sMsg = "Minutes confirmed.";
+                        else if (result.Reason == MeetingChangeReason.AttendanceNotRecorded)
+                            sMsg = "Nothing was confirmed. " + result.RefusalMessage();
+                        else
+                            sMsg = result.RefusalMessage();
 
                         MsgDisplay(sMsg, sMsg == "Minutes confirmed." ? MessageKind.Success : MessageKind.Warning);
 

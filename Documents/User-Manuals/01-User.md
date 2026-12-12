@@ -219,8 +219,9 @@ page.", or "The action items are not available: your account is not active. Sign
 
 To change the action text, open the item: the Action Item Details panel shows Submit and Cancel. Press Submit to
 save. The panel closes, the list is read again (the link you chose, Show All, Read or Unread, stays chosen) and
-BMMS says "The action text was saved." If the item is not one of your department, BMMS says "You cannot change
-this action item: your role can only read it, or it is not an item of your department. Nothing was saved." If the
+BMMS says "The action text was saved." If the item is not one of your department, or its minutes are no longer finalized, BMMS says "You cannot change this
+action item: it is not an item of your departments, or its minutes are not finalized. Nothing was saved." If the item
+was removed in the meantime, BMMS says "This action item no longer exists. Nothing was saved." If the
 text could not be saved, the panel stays open with your text and says so on a line above the buttons: "The action
 text could not be saved. Nothing was saved. Try again." or "The server is busy and the action text could not be
 saved. Nothing was saved. Wait a moment, then try again.", or "The text is too long. Shorten it or attach the
@@ -340,7 +341,7 @@ are green):
 | "The meeting date has passed, so agenda items can no longer be added to this meeting." | You cannot add an item after the meeting date. |
 | "The meeting date has passed, so agenda items can no longer be edited or deleted." | You cannot open or update an item of a meeting whose date has passed. |
 | "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted." | The Controller has finalised the agenda. Nothing was changed. Ask the Controller if an item is still needed. |
-| "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed." | The minutes of the meeting are finalised, so its agenda is closed. Nothing was changed. |
+| "The minutes of this meeting are finalized. The members and agenda items of the meeting can no longer be changed." | The minutes of the meeting are finalised, so its agenda is closed. Nothing was changed. |
 | "The meeting or member no longer exists. Reload the page." | The meeting is no longer there. Reload the page and choose again. |
 | "Your session is no longer valid. Please log in again." | Sign in again. |
 | "You can open only the agenda items you entered." | The item is not yours. Nothing was opened. |

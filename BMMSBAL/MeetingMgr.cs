@@ -89,6 +89,8 @@ namespace BMMSBAL
                     return MeetingChangeReason.AttendanceLocksMeetingMessage;
                 case MeetingChangeReason.MinutesConfirmed:
                     return MeetingChangeReason.MinutesConfirmedMessage;
+                case MeetingChangeReason.AttendanceAfterConfirmation:
+                    return MeetingChangeReason.AttendanceAfterConfirmationSaveMessage;
                 case MeetingChangeReason.ActingUserInvalid:
                     return "Your session is no longer valid. Please log in again.";
                 case MeetingChangeReason.NotOnCommittee:
@@ -127,6 +129,8 @@ namespace BMMSBAL
                     return MeetingChangeReason.AgendaDecidedMessage(ReasonDetail);   // step SP3b2
                 case MeetingChangeReason.NotOwnItem:
                     return MeetingChangeReason.NotOwnItemMessage;   // step SP3b2
+                case MeetingChangeReason.AgendaItemsChanged:
+                    return MeetingChangeReason.AgendaItemsChangedMessage;   // step SX7
                 default:
                     return "Record Not Saved";
             }
@@ -146,7 +150,7 @@ namespace BMMSBAL
     public static class MeetingChangeReason
     {
         public const int None = 0;
-        public const int MinutesFinalized = 1;     // MinutesStatus 'F' or 'C'
+        public const int MinutesFinalized = 1;     // MinutesStatus 'F' or 'C': the meeting's members (tag, untag) and its agenda items (fn_AgendaChangeRefusal); until step 71 also attendance and chairman
         public const int AttendanceRecorded = 2;   // meeting member delete
         public const int WrongState = 3;           // agenda / minutes finalize, minutes confirm
         public const int NotFound = 4;
@@ -175,6 +179,9 @@ namespace BMMSBAL
         public const int RoleNotAllowed = 38;  // step 65 (SP3b2): the acting user's role is not one the page allows (fn_ActingUserRefusal)
         public const int AgendaDecided = 39;   // step 65 (SP3b2): agenda Update after the Manager or Controller approved or rejected; ReasonDetail 'Manager:Rejected', 'Controller:Approved' ...
         public const int NotOwnItem = 40;      // step 65 (SP3b2): agenda Update by the User role of an item another user entered
+        public const int AgendaItemsChanged = 41;      // step 71 (SX7): Agenda Finalisation, the items differ from the lists the page showed (or no list was passed); nothing written
+        public const int ActionItemOutOfScope = 42;    // step 71 (SX7): Dashboard action item open or save, the item exists but is outside the acting user's scope (OUTPUT @Reason, read by DashBoard.aspx.cs)
+        public const int AttendanceAfterConfirmation = 43; // step 71 (SX7): attendance or chairman save once the minutes are confirmed; nothing written
 
         /// <summary>Step SP3b2 (BMMS-Fix-ActingUser-Step65.sql): the procedure refused the acting user's role.</summary>
         public const string RoleNotAllowedMessage =
@@ -186,6 +193,10 @@ namespace BMMSBAL
 
         /// <summary>Step SP3b2: an agenda Update of an item another user entered (the text of Agenda Entry's own check).</summary>
         public const string NotOwnItemMessage = "You can open only the agenda items you entered.";
+
+        /// <summary>Step SX7 (BMMS-Fix-ProcedureFixes-Step71.sql, Reason 41; the text of step SX3): the items of the
+        /// meeting are not the ones Agenda Finalisation showed. Nothing is written.</summary>
+        public const string AgendaItemsChangedMessage = "The items waiting for a decision changed since you chose the meeting. Nothing was rejected and the agenda was not finalized. Check the list, then press Finalize again.";
 
         /// <summary>Step SP3b2: an agenda Update after the item was approved or rejected; Detail 'Manager:Rejected',
         /// 'Controller:Approved' and so on. The text of Agenda Entry's own Edit check.</summary>
@@ -280,7 +291,7 @@ namespace BMMSBAL
             "The agenda of this meeting is not finalized yet. Finalize the agenda (Agenda, Agenda Finalize) first.";
 
         public const string AttendanceNotRecordedMessage =
-            "Attendance has not been entered for this meeting. Enter the attendance and the chairman (Master, Attendance) first.";
+            "Attendance has not been entered for this meeting. Enter the attendance (at least one member present) and the chairman (Master, Attendance) first.";
 
         public const string MinutesNotFinalizedForConfirmMessage =
             "The minutes of this meeting are not finalized yet. Finalize them (Minutes, Finalize Minutes) first.";
@@ -353,8 +364,17 @@ namespace BMMSBAL
             return who + " is inactive, so this agenda item cannot be sent for approval. Ask the administrator to assign you an active manager.";
         }
 
+        // Since step 71 (SX7, owner rule 2026-12-12) the members and the agenda items of the meeting are frozen from Minutes Finalisation;
+        // attendance and the chairman can be changed until Minutes Confirmation (AttendanceAfterConfirmationMessage)
         public const string MinutesFinalizedMessage =
-            "The minutes of this meeting are finalized. Members, attendance and chairman can no longer be changed.";
+            "The minutes of this meeting are finalized. The members and agenda items of the meeting can no longer be changed.";
+
+        // Step 71 (SX7), Attendance: read-only state of the page, and the refusal of a save (Reason 43)
+        public const string AttendanceAfterConfirmationMessage =
+            "The minutes of this meeting are confirmed. Attendance and chairman can no longer be changed.";
+
+        public const string AttendanceAfterConfirmationSaveMessage =
+            AttendanceAfterConfirmationMessage + " Nothing was saved.";
 
         public const string AgendaFinalizedMessage =
             "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted.";
@@ -770,9 +790,20 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region IsMinutesConfirmed
+        // True once the minutes are confirmed ('C'): attendance and the chairman can no longer change
+        // (BMMS-Fix-ProcedureFixes-Step71.sql; until then they can, also while the minutes are finalized)
+        public static bool IsMinutesConfirmed(int MeetingId)
+        {
+            DataTable dt = MeetingDB.GetMeetingStatusByMeetingId(MeetingId);
+
+            return dt.Rows.Count > 0 && dt.Rows[0]["MinutesStatus"].ToString() == "C";
+        }
+        #endregion
+
         #region IsMinutesFinalized
-        // True once the minutes are finalized ('F') or confirmed ('C'): members, attendance
-        // and chairman can no longer change (BMMS-Fix-MeetingLocks.sql)
+        // True once the minutes are finalized ('F') or confirmed ('C'): the members of the meeting can no longer
+        // change (BMMS-Fix-MeetingLocks.sql). Attendance and the chairman: IsMinutesConfirmed (step 71)
         public static bool IsMinutesFinalized(int MeetingId)
         {
             DataTable dt = MeetingDB.GetMeetingStatusByMeetingId(MeetingId);

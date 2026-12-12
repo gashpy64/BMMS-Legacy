@@ -238,7 +238,7 @@
                         <div class="wb-card-body">
                             <bmms:RichTextEditor ID="ftxtActualResolution" runat="server" Height="200px" Label="Actual Resolution" />
                             <p class="bmms-hint">
-                                Saving the Actual Resolution also replaces the Proposed Resolution of this item.</p>
+                                The Proposed Resolution of this item stays as approved.</p>
                             <div class="wb-actions bmms-modal-actions">
                                 <asp:Button ID="btnActualResolutionSave" runat="server" CssClass="wb-btn" Text="Save resolution"
                                     OnClick="btnActualResolutionSave_Click" />
