@@ -97,12 +97,8 @@ namespace BMMS.Report
 
             htmlTxt += "<div style='float:left; width: 650px;'>";
 
-            htmlTxt += OrganisationDetails.ReportBannerHtml();
-
-            if (OrganisationDetails.Current.HeaderLine != string.Empty)
-                htmlTxt += "<div style='float:left; width:100%; text-align:center; font-size:13pt; padding-top:10px;'>" + OrganisationDetails.Html(OrganisationDetails.Current.HeaderLine) + "</div>";
-
-            htmlTxt += "<div style='float:left; width:100%; text-align:center; font-size:11pt;'><br /></div>";
+            // Step SX12: the one print header (logo, name, address, rule line)
+            htmlTxt += ReportHeader.Html();
 
             // border='1', not '1px': the PDF export (HTMLWorker) reads the border as a number and fails on a unit
             htmlTxt += "<table cellpadding='0' cellspacing='0' border='1' style='float:left; width:100%;'>";

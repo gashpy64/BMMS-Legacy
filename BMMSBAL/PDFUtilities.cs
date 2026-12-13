@@ -65,38 +65,6 @@ namespace BMMSBAL
         }
         #endregion
 
-        #region AddCompanyLogo
-        // The organisation logo uploaded on System Settings; without one, the organisation name in
-        // its place; with neither, nothing (OrganisationDetails, BMMS-Fix-OrganisationSettings-Step19.sql)
-        public static void AddCompanyLogo(Document Pdf_Document)
-        {
-            if (OrganisationDetails.HasLogo)
-            {
-                iTextSharp.text.Image logo = iTextSharp.text.Image.GetInstance(OrganisationDetails.LogoFilePath);
-
-                logo.ScaleToFit(500f, 260f);
-
-                //Give space before image
-                logo.SpacingBefore = 30f;
-
-                //Give some space after the image
-                logo.SpacingAfter = 1f;
-                logo.Alignment = Element.ALIGN_CENTER;
-
-                Pdf_Document.Add(logo);
-            }
-            else if (OrganisationDetails.Current.Name != string.Empty)
-            {
-                Paragraph name = PdfFonts.Paragraph(OrganisationDetails.Current.NameUpper, PdfFonts.Get(14, Font.BOLD));
-                name.SpacingBefore = 30f;
-                name.SpacingAfter = 1f;
-                name.Alignment = Element.ALIGN_CENTER;
-
-                Pdf_Document.Add(name);
-            }
-        }
-        #endregion
-
         #region GenerateHTMLPdf
         public static void GenerateHTMLPdf(string fName, string fCSSName)
         {
@@ -272,29 +240,20 @@ namespace BMMSBAL
         #endregion
 
         #region HtmlReportToPdf
-        // An HTML report (Session["ViewReport"]: minutes, minutes extract, followup) as PDF bytes, built
-        // in memory; nothing is written to disk. HTMLWorker keeps the text and tables but not the page
-        // layout (widths, floats, borders); the browser's Print (Save as PDF) gives the faithful copy.
-        // The logo is read from its file; a missing or unreadable logo is left out. Each part between
-        // page breaks (HTML_Report.HTML_PageBreak) starts a new page, and a part that cannot be
-        // converted is replaced by a note without losing the others.
+        // An HTML report (Session["ViewReport"]: minutes, minutes extract, followup; the Governance Matrix
+        // exports) as PDF bytes, built in memory; nothing is written to disk. HTMLWorker keeps the text and
+        // tables but not the page layout (widths, floats, borders); the browser's Print (Save as PDF) gives
+        // the faithful copy. Each part between page breaks (HTML_Report.HTML_PageBreak) starts a new page,
+        // and a part that cannot be converted is replaced by a note without losing the others.
+        //
+        // Step SX12: the HTML is cut at each print header (ReportHeader.Html, between its markers) and the
+        // PDF header (ReportHeader.AddToPdf) is put at the cut. The tags still open at a cut are closed
+        // before it and opened again after it, so HTMLWorker gives back everything before the header
+        // before it, and everything after it after it (a header kept inside a <div> came out where that
+        // <div> ended). The HTML header and its logo link never reach HTMLWorker.
         public static byte[] HtmlReportToPdf(string HtmlText)
         {
-            return HtmlReportToPdf(HtmlText, OrganisationDetails.HasLogo ? OrganisationDetails.LogoFilePath : string.Empty);
-        }
-
-        public static byte[] HtmlReportToPdf(string HtmlText, string LogoFilePath)
-        {
             string html = HtmlText == null ? string.Empty : HtmlText;
-
-            string logoSrc = "src='" + OrganisationDetails.LogoReportSrc + "'";
-            if (html.Contains(logoSrc))
-            {
-                if (CanReadImage(LogoFilePath))
-                    html = html.Replace(logoSrc, "src='" + LogoFilePath + "'");
-                else
-                    html = html.Replace("<img " + logoSrc + " />", string.Empty);
-            }
 
             MemoryStream pdfStream = new MemoryStream();
             Document pdfDocument = new Document(PageSize.A4, 50f, 50f, 40f, 40f);
@@ -304,9 +263,7 @@ namespace BMMSBAL
                 PdfWriter.GetInstance(pdfDocument, pdfStream);
                 pdfDocument.Open();
 
-                // A document needs at least one element
-                pdfDocument.Add(PdfFonts.Paragraph(" "));
-
+                bool written = false;   // anything on any page
                 string[] parts = html.Split(new string[] { HTML_Report.HTML_PageBreak() }, StringSplitOptions.None);
 
                 for (int i = 0; i < parts.Length; i++)
@@ -314,13 +271,32 @@ namespace BMMSBAL
                     if (i > 0)
                         pdfDocument.NewPage();
 
-                    if (!AddHtmlPart(pdfDocument, parts[i])
-                        && !AddHtmlPart(pdfDocument, System.Text.RegularExpressions.Regex.Replace(parts[i], "<img[^>]*>", string.Empty,
-                                                         System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
+                    List<string> pieces = SplitAtHeaders(parts[i]);
+                    for (int k = 0; k < pieces.Count; k++)
                     {
-                        pdfDocument.Add(PdfFonts.Paragraph("[This part of the report could not be converted to PDF. Use Print instead.]"));
+                        if (k > 0)
+                        {
+                            if (ReportHeader.AddToPdf(pdfDocument))
+                                written = true;
+                        }
+
+                        if (pieces[k].Trim() == string.Empty)
+                            continue;
+
+                        if (!AddHtmlPart(pdfDocument, pieces[k], ref written)
+                            && !AddHtmlPart(pdfDocument, System.Text.RegularExpressions.Regex.Replace(pieces[k], "<img[^>]*>", string.Empty,
+                                                             System.Text.RegularExpressions.RegexOptions.IgnoreCase), ref written))
+                        {
+                            pdfDocument.Add(PdfFonts.Paragraph("[This part of the report could not be converted to PDF. Use Print instead.]"));
+                            written = true;
+                        }
                     }
                 }
+
+                // A document needs at least one element. Step SX12: added only when the report gave nothing; it
+                // used to come first and stood as an empty line above the print header.
+                if (!written)
+                    pdfDocument.Add(PdfFonts.Paragraph(" "));
             }
             finally
             {
@@ -331,7 +307,8 @@ namespace BMMSBAL
         }
 
         // False when the part cannot be parsed (for example an image that cannot be read). In Noto Serif (step U1b).
-        private static bool AddHtmlPart(Document Pdf_Document, string HTML_Text)
+        // Written becomes true when an element is added (step SX12).
+        private static bool AddHtmlPart(Document Pdf_Document, string HTML_Text, ref bool Written)
         {
             ArrayList lt;
 
@@ -349,6 +326,7 @@ namespace BMMSBAL
                 try
                 {
                     Pdf_Document.Add((IElement)lt[l]);
+                    Written = true;
                 }
                 catch
                 {
@@ -358,19 +336,80 @@ namespace BMMSBAL
             return true;
         }
 
-        private static bool CanReadImage(string FilePath)
-        {
-            if (string.IsNullOrEmpty(FilePath) || !File.Exists(FilePath))
-                return false;
+        private static readonly System.Text.RegularExpressions.Regex HeaderBlock = new System.Text.RegularExpressions.Regex(
+            System.Text.RegularExpressions.Regex.Escape(ReportHeader.StartMarker) + ".*?" + System.Text.RegularExpressions.Regex.Escape(ReportHeader.EndMarker),
+            System.Text.RegularExpressions.RegexOptions.Singleline);
 
-            try
+        private static readonly System.Text.RegularExpressions.Regex TagPattern = new System.Text.RegularExpressions.Regex(
+            "<!--.*?-->|<(/?)([A-Za-z][A-Za-z0-9]*)\\b[^>]*?(/?)>", System.Text.RegularExpressions.RegexOptions.Singleline);
+
+        private static readonly string[] VoidTags = { "area", "base", "br", "col", "hr", "img", "input", "link", "meta", "param", "wbr" };
+
+        // The HTML cut at each marked print header (the header itself left out). The tags open at a cut
+        // are closed at the end of the piece before it and opened again, as they were, at the start of the
+        // piece after it.
+        private static List<string> SplitAtHeaders(string Html)
+        {
+            List<string> pieces = new List<string>();
+            System.Text.RegularExpressions.MatchCollection headers = HeaderBlock.Matches(Html);
+            if (headers.Count == 0)
             {
-                iTextSharp.text.Image.GetInstance(FilePath);
-                return true;
+                pieces.Add(Html);
+                return pieces;
             }
-            catch
+
+            List<KeyValuePair<string, string>> open = new List<KeyValuePair<string, string>>();   // name, opening tag
+            string reopen = string.Empty;
+            int from = 0;
+
+            foreach (System.Text.RegularExpressions.Match header in headers)
             {
-                return false;
+                string piece = Html.Substring(from, header.Index - from);
+                TrackOpenTags(piece, open);
+
+                StringBuilder close = new StringBuilder();
+                StringBuilder again = new StringBuilder();
+                for (int i = open.Count - 1; i >= 0; i--)
+                    close.Append("</").Append(open[i].Key).Append(">");
+                for (int i = 0; i < open.Count; i++)
+                    again.Append(open[i].Value);
+
+                pieces.Add(reopen + piece + close.ToString());
+                reopen = again.ToString();
+                from = header.Index + header.Length;
+            }
+
+            pieces.Add(reopen + Html.Substring(from));
+            return pieces;
+        }
+
+        // The open tags after Html, given those open before it (a closing tag closes the last open tag of its name)
+        private static void TrackOpenTags(string Html, List<KeyValuePair<string, string>> Open)
+        {
+            foreach (System.Text.RegularExpressions.Match m in TagPattern.Matches(Html))
+            {
+                if (!m.Groups[2].Success || m.Groups[2].Value == string.Empty)
+                    continue;   // a comment
+
+                string name = m.Groups[2].Value.ToLowerInvariant();
+                if (Array.IndexOf(VoidTags, name) >= 0 || m.Groups[3].Value == "/")
+                    continue;
+
+                if (m.Groups[1].Value == "/")
+                {
+                    for (int i = Open.Count - 1; i >= 0; i--)
+                    {
+                        if (Open[i].Key == name)
+                        {
+                            Open.RemoveRange(i, Open.Count - i);
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    Open.Add(new KeyValuePair<string, string>(name, m.Value));
+                }
             }
         }
         #endregion

@@ -99,6 +99,10 @@ has ended "Your session is no longer valid. Please log in again."; no rows are s
 Export to Pdf cannot print Tamil or Hindi text. If the report holds such text, use Export to Word or
 Print instead.
 
+Every report, PDF and Word file starts with the same header: the organisation logo at the top left, the organisation
+name in bold and the address to its right, and a line under them. Without a logo the name and address stand in the
+same place. Followup and Followup Summary repeat the header at the start of each department. The Admin sets the logo and the address in System Settings.
+
 What each task of your role allows is in this table.
 
 In the table, "Can" means you use the screen and may change data on it, "Read only" means you may look but cannot
@@ -560,7 +564,8 @@ Change log rows saved before the role MD Secretariat was renamed Executive keep 
 afterwards.
 
 Print, Export to Excel (CSV) and Export to PDF work for the view you are in, with the rows you chose. Print uses a
-landscape page without the header, the menu, the filters and the buttons. In the Excel (CSV) file a cell that starts
+landscape page without the screen's header, the menu, the filters and the buttons; at the top of the printed page stand
+the organisation logo, name and address, as on every report. In the Excel (CSV) file a cell that starts
 with = + - @ or a tab gets a ' in front, so that Excel does not read it as a formula.
 
 Messages and what to do:
@@ -572,6 +577,8 @@ Messages and what to do:
 - "Enter valid From and To dates (dd-MMM-yyyy).": write both dates in that form.
 - "Choose a From date that is not after the To date, and a To date that is not after today.": change the dates.
 - "No rows for the chosen filters." and "No changes for the chosen filters.": nothing matches; change the filters.
+- "Tamil or Hindi text cannot be printed correctly in a PDF; use Print.": the rows or the organisation name or
+  address hold Tamil or Hindi text, so no PDF is made. Use Print instead.
 - "The governance matrix could not be loaded. Reload the page to try again." and "The change log could not be loaded.
   Reload the page to try again.": reload the screen.
 - "Your account is not active. Sign in again.": sign in again.
@@ -1818,7 +1825,7 @@ Steps:
 What each Report Type makes:
 
 - Individual: for each member who has a sitting fee in the period, a letter to the member with a certificate of the sitting
-  fees paid during the period and the total, then a page that lists the meetings of that member, the Board meetings and the
+  fees paid during the period and the total, on one page, then a page that lists the meetings of that member, the Board meetings and the
   committee meetings, with the fee of each and the totals "Board", "Committee" and "Total Sitting Fees paid". A member
   with no sitting fee in the period gets none.
 - Designation: a letter "To The Chief Manager, Accounts Department." The letter's subject names the designation. Then

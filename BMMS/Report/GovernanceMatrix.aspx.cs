@@ -61,6 +61,9 @@ namespace BMMS.Report
             if (Page.Header != null)
                 Page.Header.Controls.Add(new LiteralControl("<style type=\"text/css\" media=\"print\">@page { size: landscape; }</style>"));
 
+            // Step SX12 (D3): the one print header, shown in the printed page only (wb-print-only)
+            litPrintHeader.Text = ReportHeader.Html();
+
             if (!IsPostBack)
             {
                 // The breadcrumb names the menu the page is in for the role: Admin's "Admin" menu, the Controller's "Reports"
@@ -318,10 +321,11 @@ namespace BMMS.Report
             }
 
             byte[] pdf;
+            bool indic = false;
             try
             {
                 StringBuilder html = new StringBuilder();
-                html.Append(OrganisationDetails.ReportBannerHtml());
+                html.Append(ReportHeader.Html());   // step SX12
                 html.Append("<p><b>Governance Matrix</b></p><p>").Append(HttpUtility.HtmlEncode("As on "
                     + data.AsOn.ToString(GovernanceMgr.DateFormat, CultureInfo.InvariantCulture) + (data.IsLive ? " (today)" : ", end of the day"))).Append("</p>");
                 foreach (string n in data.Notes)
@@ -329,12 +333,22 @@ namespace BMMS.Report
                 html.Append(GovernanceMgr.HtmlTable("Settings", data.Settings, new[] { "Setting", "Value" }, new[] { "Setting", "Value" }));
                 html.Append(GovernanceMgr.HtmlTable("Who enters and who approves", data.Matrix, MatrixColumns, MatrixHeaders));
                 html.Append(GovernanceMgr.HtmlTable("Read-only access", data.ReadOnly, new[] { "Role", "People", "CanRead" }, new[] { "Role", "People", "Can read" }));
-                pdf = PDFUtilities.HtmlReportToPdf(html.ToString());
+
+                // Step SX12: Tamil or Hindi text (the organisation in the header, a name in the tables): no PDF, as
+                // for every other PDF export; Print shows it
+                indic = PdfFonts.HasIndicText(html.ToString());
+                pdf = indic ? null : PDFUtilities.HtmlReportToPdf(html.ToString());
             }
             catch (Exception ex)
             {
                 Utilities.WriteErrorLog(className, "btnPdfMatrix_Click", ex.ToString());
                 ShowMatrixFailure(LoadFailed);
+                return;
+            }
+
+            if (indic)
+            {
+                MsgDisplay(PdfFonts.IndicTextMessageFor("use Print"), MessageKind.Warning);
                 return;
             }
 
@@ -523,18 +537,28 @@ namespace BMMS.Report
             }
 
             byte[] pdf;
+            bool indic = false;
             try
             {
-                string html = OrganisationDetails.ReportBannerHtml() + "<p><b>Governance change log</b></p><p>"
+                string html = ReportHeader.Html() + "<p><b>Governance change log</b></p><p>"   // step SX12
                               + HttpUtility.HtmlEncode(LogTitle(from, to, rows.Rows.Count)) + "</p>"
                               + GovernanceMgr.HtmlTable(null, rows, LogColumns, LogHeaders);
-                pdf = PDFUtilities.HtmlReportToPdf(html);
+
+                // Step SX12: Tamil or Hindi text: no PDF, as for every other PDF export; Print shows it
+                indic = PdfFonts.HasIndicText(html);
+                pdf = indic ? null : PDFUtilities.HtmlReportToPdf(html);
             }
             catch (Exception ex)
             {
                 Utilities.WriteErrorLog(className, "btnPdfLog_Click", ex.ToString());
                 pnlLogResult.Visible = false;
                 MsgDisplay(LogLoadFailed, MessageKind.Error);
+                return;
+            }
+
+            if (indic)
+            {
+                MsgDisplay(PdfFonts.IndicTextMessageFor("use Print"), MessageKind.Warning);
                 return;
             }
 

@@ -13,6 +13,15 @@ namespace BMMS.Report {
     public partial class GovernanceMatrix {
         
         /// <summary>
+        /// litPrintHeader control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litPrintHeader;
+        
+        /// <summary>
         /// litMenuName control.
         /// </summary>
         /// <remarks>

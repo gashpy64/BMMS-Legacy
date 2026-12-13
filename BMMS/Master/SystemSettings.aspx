@@ -257,7 +257,7 @@
                         Current logo</div>
                     <div class="wb-field">
                         <asp:Image ID="imgLogo" runat="server" AlternateText="Organisation logo" Visible="false" />
-                        <asp:Literal ID="litNoLogo" runat="server" Text="No logo is set: printed output shows the organisation name in its place."></asp:Literal>
+                        <asp:Literal ID="litNoLogo" runat="server" Text="No logo is set: printed output shows the organisation name and address without a logo."></asp:Literal>
                     </div>
                 </div>
                 <div class="wb-row">
@@ -269,6 +269,11 @@
                 </div>
                 <p class="wb-help">
                     PNG, JPEG or GIF, at most 500 KB and 1000 x 300 pixels. It is stored as a PNG.</p>
+                <%-- Step SX12: the logo box of the print header (ReportHeader) --%>
+                <p class="wb-help">
+                    The logo prints at the top left of every report, at most 18 mm high and 50 mm wide, next to the
+                    organisation name and address. Best: a landscape logo about 3 times as wide as it is high, at least
+                    600 x 180 pixels, PNG with a transparent background. A smaller logo is enlarged and looks blurred.</p>
                 <%-- Step SX2 (LR1-2): the message of this card, next to its buttons --%>
                 <div id="divMsgLogo" runat="server" class="divErrorHide" role="status">
                     <span id="spanMsgLogo" runat="server" class="lblError"></span>

@@ -393,19 +393,12 @@ namespace BMMS.Report
 
                     for (int i = 0; i < dtCommitteeMember.Rows.Count; i++)
                     {
-                        Paragraph paragraph = PdfFonts.Paragraph(" ");
-                        pdfDocument.Add(paragraph);
-
-                        PDFUtilities.AddCompanyLogo(pdfDocument);
-
-                        Paragraph para = PdfFonts.Paragraph(OrganisationDetails.Current.OfficeLineUpper);
-                        para.Alignment = Element.ALIGN_CENTER;
-                        if (OrganisationDetails.Current.OfficeLineUpper != string.Empty)
-                            pdfDocument.Add(para);
+                        // Step SX12: the one print header (logo, name, address, rule line)
+                        ReportHeader.AddToPdf(pdfDocument);
 
                         pdfDocument.Add(PdfFonts.Paragraph(Environment.NewLine));
 
-                        para = PdfFonts.Paragraph("Date : " + System.DateTime.Now.ToString("dd-MMM-yyyy"));
+                        Paragraph para = PdfFonts.Paragraph("Date : " + System.DateTime.Now.ToString("dd-MMM-yyyy"));
                         para.Alignment = Element.ALIGN_RIGHT;
                         pdfDocument.Add(para);
 

@@ -603,9 +603,13 @@ Messages and what to do:
 Purpose: the logo that BMMS prints at the top of PDFs and reports.
 
 Fields and buttons: the card "Organisation logo (printed at the top of PDFs and reports)" shows "Current logo": the logo
-itself, or, when none is set, the text "No logo is set: printed output shows the organisation name in its place." Under
+itself, or, when none is set, the text "No logo is set: printed output shows the organisation name and address without a
+logo." Under
 "New logo" you choose an image file from your computer. A note says "PNG, JPEG or GIF, at most 500 KB and 1000 x 300
-pixels. It is stored as a PNG." The buttons are "Upload logo" and "Remove logo". "Remove logo" is greyed while no logo
+pixels. It is stored as a PNG." A second note says "The logo prints at the top left of every report, at most 18 mm high
+and 50 mm wide, next to the organisation name and address. Best: a landscape logo about 3 times as wide as it is high,
+at least 600 x 180 pixels, PNG with a transparent background. A smaller logo is enlarged and looks blurred." The buttons
+are "Upload logo" and "Remove logo". "Remove logo" is greyed while no logo
 is set.
 
 Steps:
@@ -627,6 +631,12 @@ Messages and what to do:
 - "Only an Admin can change system settings." and "Your session is no longer valid. Please log in again.": nothing was
   saved. Sign in again as an Admin.
 - "Record Not Saved": nothing was saved. Try again.
+
+Notes: every printed report, PDF and Word file of BMMS starts with the same header: the logo at the top left, at most
+18 mm high and 50 mm wide and never stretched, the organisation name in bold and the address to its right, and a line
+under them. Without a logo the name and address stand in the same place. A Word file holds the logo itself, so it shows
+the logo on another computer too. For a sharp print, upload a landscape logo about 3 times as wide as it is high, at
+least 600 x 180 pixels, PNG with a transparent background.
 
 ### Reset Password
 
@@ -855,7 +865,8 @@ Change log rows saved before the role MD Secretariat was renamed Executive keep 
 afterwards.
 
 Print, Export to Excel (CSV) and Export to PDF work for the view you are in, with the rows you chose. Print uses a
-landscape page without the header, the menu, the filters and the buttons. In the Excel (CSV) file a cell that starts
+landscape page without the screen's header, the menu, the filters and the buttons; at the top of the printed page stand
+the organisation logo, name and address, as on every report. In the Excel (CSV) file a cell that starts
 with = + - @ or a tab gets a ' in front, so that Excel does not read it as a formula.
 
 Messages and what to do:
@@ -867,6 +878,8 @@ Messages and what to do:
 - "Enter valid From and To dates (dd-MMM-yyyy).": write both dates in that form.
 - "Choose a From date that is not after the To date, and a To date that is not after today.": change the dates.
 - "No rows for the chosen filters." and "No changes for the chosen filters.": nothing matches; change the filters.
+- "Tamil or Hindi text cannot be printed correctly in a PDF; use Print.": the rows or the organisation name or
+  address hold Tamil or Hindi text, so no PDF is made. Use Print instead.
 - "The governance matrix could not be loaded. Reload the page to try again." and "The change log could not be loaded.
   Reload the page to try again.": reload the screen. If it happens again, tell your organisation's BMMS support; the details are kept in the error log, which they can read.
 - "Your account is not active. Sign in again.": sign in again.
@@ -1469,7 +1482,7 @@ See "Department without an active Manager" under "System Settings".
 ### Enter the organisation details and the logo
 
 1. Open "System Settings" in the Admin menu. In the card "Organisation details (printed on notices, minutes, reports and certificates)" fill in the boxes and press "Save organisation details". BMMS says "Organisation details saved."
-2. In the card "Organisation logo (printed at the top of PDFs and reports)", choose the image file under "New logo" and press "Upload logo". The file is a PNG, JPEG or GIF of at most 500 KB and 1000 x 300 pixels.
+2. In the card "Organisation logo (printed at the top of PDFs and reports)", choose the image file under "New logo" and press "Upload logo". The file is a PNG, JPEG or GIF of at most 500 KB and 1000 x 300 pixels. Best is a landscape logo about 3 times as wide as it is high, at least 600 x 180 pixels, PNG with a transparent background.
 3. To take the logo away, press "Remove logo" and answer OK to "Remove the organisation logo?".
 
 See "Organisation details" and "Organisation logo" under "System Settings".

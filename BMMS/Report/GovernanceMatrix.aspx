@@ -6,6 +6,10 @@
      Read only: no control on this page saves anything. Admin and Controller (PageAccess.xml and RequireRole). --%>
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="wb-page wb-gov">
+        <%-- Step SX12 (D3): the one print header (ReportHeader), in the printed page only --%>
+        <div class="wb-print-only">
+            <asp:Literal ID="litPrintHeader" runat="server" Mode="PassThrough"></asp:Literal>
+        </div>
         <div class="wb-breadcrumb wb-noprint">
             <asp:Literal ID="litMenuName" runat="server" Text="Reports"></asp:Literal><span class="wb-breadcrumb-sep">/</span>Governance Matrix</div>
         <h1 class="wb-h1">

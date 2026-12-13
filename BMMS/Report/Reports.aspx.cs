@@ -764,12 +764,8 @@ namespace BMMS.Report
 
                         htmlTxt += "<div style='font-size:12pt; font-family: Times New Roman; width: " + Common.GetReportSettings("MinutesReport_Width") + "px;'>";
 
-                        if (OrganisationDetails.Current.HeaderLine != string.Empty)
-                            htmlTxt += "<div style='float:left; width:100%; text-align:center; font-size:11pt; padding-top:10px;'>" + OrganisationDetails.Html(OrganisationDetails.Current.HeaderLine) + "</div>";
-
-                        htmlTxt += "<div style='float:left; width:100%; text-align:center; font-size:11pt;'><br /></div>";
-
-                        htmlTxt += "<div style='float:left; width:100%; border-bottom-style:dashed; border-bottom-width:thin'></div>";
+                        // Step SX12: the one print header (logo, name, address, rule line)
+                        htmlTxt += ReportHeader.Html();
 
                         string para = "Minutes of the  " + BMMSBAL.Utilities.ConvertOrdinalValue(int.Parse(dtMeeting.Rows[0]["MeetingNo"].ToString())) + " meeting of the " + HttpUtility.HtmlEncode(dtMeeting.Rows[0]["CommitteeName"].ToString());
 
@@ -1117,22 +1113,10 @@ namespace BMMS.Report
 
                     for (int i = 0; i < dtMinutes.Rows.Count; i++)
                     {
-                        htmlTxt += OrganisationDetails.ReportBannerHtml();
+                        // Step SX12: the one print header (logo, name, address, rule line)
+                        htmlTxt += ReportHeader.Html();
 
-                        if (OrganisationDetails.Current.Name != string.Empty)
-                            htmlTxt += "<div style='float:left; width:100%; text-align:center; font-size:13pt;'>" + OrganisationDetails.Html(OrganisationDetails.Current.NameUpper) + "</div>";
-
-                        if (OrganisationDetails.Current.OfficeLabel != string.Empty)
-                            htmlTxt += "<div style='float:left; width:100%; text-align:center; font-size:11pt;'>" + OrganisationDetails.Html(OrganisationDetails.Current.OfficeLabelUpper) + "</div>";
-
-                        if (OrganisationDetails.Current.Address != string.Empty)
-                            htmlTxt += "<div style='float:left; width:100%; text-align:center; font-size:11pt;'>" + OrganisationDetails.Html(OrganisationDetails.Current.AddressUpper) + "<br /></div>";
-
-                        htmlTxt += "<div style='float:left; width:100%; text-align:center; font-size:11pt;'><br /></div>";
-
-                        htmlTxt += "<div style='float:left; width:100%; border-bottom-style:dashed; border-bottom-width:thin'></div>";
-
-                        htmlTxt += "<div style='float:left; width:100%; text-align:center; font-size:13pt;'><br />CERTIFIED TRUE COPY OF THE RESOLUTION</div>";
+                        htmlTxt += "<div style='float:left; width:100%; text-align:center; font-size:13pt;'>CERTIFIED TRUE COPY OF THE RESOLUTION</div>";
 
                         para = "PASSED BY THE " + HttpUtility.HtmlEncode(dtMeeting.Rows[0]["CommitteeName"].ToString());
 
@@ -1222,10 +1206,10 @@ namespace BMMS.Report
                 PdfWriter writer = PdfWriter.GetInstance(pdfDocument, pdfStream);
                 pdfDocument.Open();
 
-                Paragraph paragraph = new Paragraph(" ");
-                pdfDocument.Add(paragraph);
+                // Step SX12: the one print header (logo, name, address, rule line)
+                ReportHeader.AddToPdf(pdfDocument);
 
-                PDFUtilities.AddCompanyLogo(pdfDocument);
+                Paragraph paragraph;
 
                 PDFUtilities.AddHeaderPageNo(pdfDocument);
 
@@ -1233,12 +1217,6 @@ namespace BMMS.Report
                 header.Border = Rectangle.NO_BORDER;
                 header.Alignment = Element.ALIGN_RIGHT;
                 pdfDocument.Header = header;
-
-                if (OrganisationDetails.Current.HeaderLine != string.Empty)
-                    PDFUtilities.AddParagraph(pdfDocument, OrganisationDetails.Current.HeaderLine, fnt12Normal, Element.ALIGN_CENTER);
-
-
-                PDFUtilities.AddParagraph(pdfDocument, "-".PadRight(150, '-'), fnt10Normal, Element.ALIGN_CENTER);
 
                 string htmlTxt = "Agenda of the  " + BMMSBAL.Utilities.ConvertOrdinalValue(int.Parse(dtAgenda.Rows[0]["MeetingNo"].ToString())) + " meeting of the " + dtAgenda.Rows[0]["CommitteeName"].ToString();
 
@@ -1382,9 +1360,6 @@ namespace BMMS.Report
 
                 pdfDocument.Open();
 
-                Paragraph paragraph = new Paragraph(" ");
-                pdfDocument.Add(paragraph);
-
                 for (int i = 0; i < dtDepartment.Rows.Count; i++)
                 {
                     DataTable dtAgendaFilter = new DataTable();
@@ -1392,12 +1367,8 @@ namespace BMMS.Report
                     dvAgenda.RowFilter = "DepartmentId = " + int.Parse(dtDepartment.Rows[i]["DepartmentId"].ToString());
                     dtAgendaFilter = dvAgenda.ToTable("dtAgenda");
 
-                    PDFUtilities.AddCompanyLogo(pdfDocument);
-
-                    Paragraph para = PdfFonts.Paragraph(OrganisationDetails.Current.OfficeLineUpper);
-                    para.Alignment = Element.ALIGN_CENTER;
-                    if (OrganisationDetails.Current.OfficeLineUpper != string.Empty)
-                        pdfDocument.Add(para);
+                    // Step SX12: the one print header (logo, name, address, rule line)
+                    ReportHeader.AddToPdf(pdfDocument);
 
                     htmlTxt = "<div style='float:left; width:100%; text-align:center'>";
                     htmlTxt += "Subject wise report for the Department : " + HttpUtility.HtmlEncode(dtDepartment.Rows[i]["DepartmentName"].ToString());
@@ -1541,15 +1512,8 @@ namespace BMMS.Report
 
                 for (int j = 0; j < dtAgenda.Rows.Count; j++)
                 {
-                    Paragraph paragraph = new Paragraph(" ");
-                    pdfDocument.Add(paragraph);
-
-                    PDFUtilities.AddCompanyLogo(pdfDocument);
-
-                    Paragraph para = PdfFonts.Paragraph(OrganisationDetails.Current.OfficeLineUpper);
-                    para.Alignment = Element.ALIGN_CENTER;
-                    if (OrganisationDetails.Current.OfficeLineUpper != string.Empty)
-                        pdfDocument.Add(para);
+                    // Step SX12: the one print header (logo, name, address, rule line)
+                    ReportHeader.AddToPdf(pdfDocument);
 
                     pdfDocument.Add(new Paragraph(Environment.NewLine));
                     pdfDocument.Add(new Paragraph(Environment.NewLine));

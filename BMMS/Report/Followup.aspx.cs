@@ -501,6 +501,9 @@ namespace BMMS.Report
 
                     htmlTxt += "<div style='font-size:12pt; font-family: Times New Roman; width: " + Common.GetReportSettings("FollowupReport_Width") + "px;'>";
 
+                    // Step SX12 (D2): the one print header at the top of each department
+                    htmlTxt += ReportHeader.Html();
+
                     htmlTxt += "<div style='float:left; width:100%; text-align:center; font-size:13pt; font-weight:bold'>";
                     htmlTxt += "DEPARTMENT : " + HttpUtility.HtmlEncode(dtDepartment.Rows[i]["DepartmentName"].ToString()) + "<br /><br /></div>";
 
@@ -590,6 +593,9 @@ namespace BMMS.Report
 
 
                     htmlTxt += "<div style='font-size:12pt; font-family: Times New Roman; width: " + Common.GetReportSettings("FollowupReport_Width") + "px;'>";
+
+                    // Step SX12 (D2): the one print header at the top of each department
+                    htmlTxt += ReportHeader.Html();
 
                     htmlTxt += "<div style='float:left; width:100%; text-align:center; font-size:12pt; font-weight:bold'>";
                     htmlTxt += "DEPARTMENT : " + HttpUtility.HtmlEncode(dtDepartment.Rows[i]["DepartmentName"].ToString()) + "<br /><br /></div>";

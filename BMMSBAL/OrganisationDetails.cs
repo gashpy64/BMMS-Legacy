@@ -13,7 +13,8 @@ namespace BMMSBAL
     /// <summary>
     /// The organisation details printed on notices, minutes, reports and certificates
     /// (App_Setting, BMMS-Fix-OrganisationSettings-Step19.sql) and the organisation logo
-    /// (~/Files/Branding/report-logo.png). This is the only place that formats them.
+    /// (~/Files/Branding/report-logo.png). This is the only place that formats them; the print header of
+    /// every output is ReportHeader (step SX12).
     ///
     /// An empty setting leaves its text out; nothing prints a placeholder. The ...Html members
     /// are HTML-encoded (mail bodies, HTML reports, HTML-to-PDF text); the others are plain text
@@ -30,7 +31,6 @@ namespace BMMSBAL
         public const string DefaultTerm = "Company";
 
         public const string LogoVirtualPath = "~/Files/Branding/report-logo.png";
-        public const string LogoReportSrc = "../Files/Branding/report-logo.png";   // HTML reports under ~/Report
         public const int LogoMaxBytes = 500 * 1024;
         public const int LogoMaxWidth = 1000;
         public const int LogoMaxHeight = 300;
@@ -114,13 +114,8 @@ namespace BMMSBAL
         #endregion
 
         #region Text pieces (plain)
-        public string NameUpper { get { return Upper(Name); } }
-        public string OfficeLabelUpper { get { return Upper(OfficeLabel); } }
+        /// <summary>CITY: the place line over the date of the Agenda Summary.</summary>
         public string CityUpper { get { return Upper(City); } }
-        public string AddressUpper { get { return Upper(Address); } }
-
-        /// <summary>LABEL, CITY: the line printed under the logo.</summary>
-        public string OfficeLineUpper { get { return Upper(OfficeLine); } }
 
         /// <summary>Mail headers: the short name, or the legal name.</summary>
         public string MailName { get { return ShortName != string.Empty ? ShortName : Name; } }
@@ -131,7 +126,7 @@ namespace BMMSBAL
         /// <summary>The text after "For": the sign-off, or the legal name.</summary>
         public string SignOffName { get { return SignOff != string.Empty ? SignOff : Name; } }
 
-        /// <summary>Label, City: the line printed under the logo and in mail headers.</summary>
+        /// <summary>Label, City: the line in mail headers.</summary>
         public string OfficeLine { get { return Join(", ", OfficeLabel, City); } }
 
         /// <summary>City - PIN</summary>
@@ -140,8 +135,11 @@ namespace BMMSBAL
         /// <summary>Line 1, Line 2, City - PIN</summary>
         public string Address { get { return Join(", ", Line1, Line2, CityPin); } }
 
-        /// <summary>One-line report header: NAME, LABEL, CITY - PIN</summary>
-        public string HeaderLine { get { return Upper(Join(", ", Name, OfficeLabel, CityPin)); } }
+        /// <summary>
+        /// The address line of the print header (ReportHeader, step SX12): "Label: Line 1, Line 2, City - PIN",
+        /// or the address alone; empty when no address part is set.
+        /// </summary>
+        public string HeaderAddressLine { get { return Address == string.Empty ? string.Empty : Join(": ", OfficeLabel, Address); } }
 
         /// <summary>Certificate heading: "Label: Address."</summary>
         public string CertificateOfficeLine { get { return EndWithStop(Join(": ", OfficeLabel, Address)); } }
@@ -201,14 +199,6 @@ namespace BMMSBAL
         public static bool HasLogo
         {
             get { return File.Exists(LogoFilePath); }
-        }
-
-        /// <summary>HTML reports: the centred logo, or nothing when no logo is set.</summary>
-        public static string ReportBannerHtml()
-        {
-            if (!HasLogo)
-                return string.Empty;
-            return "<div style='float:left; width:100%; text-align:center;'><img src='" + LogoReportSrc + "' /></div>";
         }
 
         /// <summary>

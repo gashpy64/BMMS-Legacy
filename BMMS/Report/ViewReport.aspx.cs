@@ -146,17 +146,11 @@ namespace BMMS.Report
         // The report HTML as a document Word opens as HTML (step 25). The report HTML is a fragment
         // (<div>, <style> ...); Word shows a fragment without a table as plain text, so it is wrapped in a
         // full HTML document with the Office namespaces and UTF-8. HTML that already starts with <html>
-        // (or a doctype) is not wrapped again. The logo is linked by its file path, as before; when that
-        // file is missing the image is left out.
-        public static string WordDocument(string ReportHtml, string LogoFilePath)
+        // (or a doctype) is not wrapped again. Step SX12: the print headers are written again by
+        // ReportHeader.WordMhtml, which also puts the logo inside the file.
+        public static string WordDocument(string ReportHtml)
         {
             string strHTML = ReportHtml == null ? string.Empty : ReportHtml;
-
-            string logoSrc = "src='" + OrganisationDetails.LogoReportSrc + "'";
-            if (!string.IsNullOrEmpty(LogoFilePath) && System.IO.File.Exists(LogoFilePath))
-                strHTML = strHTML.Replace(logoSrc, "src='" + LogoFilePath + "'");
-            else
-                strHTML = strHTML.Replace("<img " + logoSrc + " />", string.Empty);
 
             strHTML = strHTML.Replace("<o:p>", "");
             strHTML = strHTML.Replace("</o:p>", "");
@@ -185,16 +179,15 @@ namespace BMMS.Report
                 return;
             }
 
-            string strHTML = WordDocument(Session["ViewReport"].ToString(), OrganisationDetails.LogoFilePath);
+            // Step SX12 (D1): a single-file web page (MHTML) with the logo inside, saved as .doc; Word opens it as before
+            byte[] document = ReportHeader.WordMhtml(WordDocument(Session["ViewReport"].ToString()));
 
             string name = Session["ViewReportName"] as string;
 
             HttpContext.Current.Response.Clear();
             HttpContext.Current.Response.ContentType = "application/msword";
-            HttpContext.Current.Response.Charset = "utf-8";
-            HttpContext.Current.Response.ContentEncoding = System.Text.Encoding.UTF8;
             HttpContext.Current.Response.AddHeader("Content-Disposition", "attachment; filename=" + (string.IsNullOrEmpty(name) ? "Report" : name) + ".doc");
-            HttpContext.Current.Response.Write(strHTML);
+            HttpContext.Current.Response.BinaryWrite(document);
             //HttpContext.Current.Response.Write("<script>window.print();</script>");
             HttpContext.Current.Response.End();
 

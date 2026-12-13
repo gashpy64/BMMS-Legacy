@@ -126,7 +126,8 @@ namespace BMMSBAL
                     {
                         DataTable dtMember = MemberMgr.GetMemberDTbyMemberId(MemberId);
 
-                        PDFUtilities.AddCompanyLogo(document);
+                        // Step SX12: the one print header (logo, name, address, rule line)
+                        ReportHeader.AddToPdf(document);
 
                         string strCert = string.Empty;   // step SP2: every value from the database or a text box is HTML-encoded (HTMLWorker)
                         strCert += "<table style='width:100%; font-family:Times; font-size:12'>";
@@ -192,9 +193,8 @@ namespace BMMSBAL
                         strCert += "Encl.:  As above (in duplicate)";
                         strCert += "</td></tr>";
 
-                        strCert += "<tr><td style='text-align:justify;'>";
-                        strCert += "--------------------------------------------------------------------------------------------------------------------------";
-                        strCert += "</td></tr>";
+                        // Step SX12: no dashed-line row between the letter and the certificate (one A4 page per
+                        // certificate with the print header, logo or not)
 
                         strCert += "<tr><td style='text-align:center;'>";
                         if (org.Name != string.Empty)
@@ -209,7 +209,9 @@ namespace BMMSBAL
                         strCert += HttpUtility.HtmlEncode(dtMember.Rows[0]["DesignationName"].ToString()) + " of our " + OrganisationDetails.Html(org.TermText) + " sum of Rs." + TotalAmount.ToString("N0") + "/-";
                         strCert += " toward Sitting Fees during the financial year " + FinancialYear + DatePeriod;
                         strCert += " for attending the " + OrganisationDetails.Html(org.TermText) + "'s Board / Committee meeting(s).";
-                        strCert += "<br /><br />";
+                        // Step SX12: the signatory block in its own row (the row gap in place of an empty line)
+                        strCert += "</td></tr>";
+                        strCert += "<tr><td style='text-align:left;'>";
                         if (org.SignOffName != string.Empty)
                             strCert += "For " + OrganisationDetails.Html(org.SignOffName);
                         strCert += "<br />";
@@ -537,16 +539,15 @@ namespace BMMSBAL
                 PdfWriter writer = PdfWriter.GetInstance(document, pdfStream);
 
                 document.Open();
-                Paragraph paragraph = new Paragraph(" ");
-                document.Add(paragraph);
 
                 Font font11B = PdfFonts.Get(11, Font.BOLD);
                 Font font11N = PdfFonts.Get(11, Font.NORMAL);
                 Font font12U = PdfFonts.Get(12, Font.UNDERLINE);
 
-                PDFUtilities.AddCompanyLogo(document);
+                // Step SX12: the one print header (logo, name, address, rule line)
+                ReportHeader.AddToPdf(document);
 
-                paragraph = new Paragraph(PdfFonts.Phrase(DateTime.Now.ToString("MMMM dd, yyyy"), font11N));
+                Paragraph paragraph = new Paragraph(PdfFonts.Phrase(DateTime.Now.ToString("MMMM dd, yyyy"), font11N));
                 paragraph.Alignment = Element.ALIGN_RIGHT;
                 document.Add(paragraph);
 
@@ -717,16 +718,15 @@ namespace BMMSBAL
                 PdfWriter writer = PdfWriter.GetInstance(document, pdfStream);
 
                 document.Open();
-                Paragraph paragraph = new Paragraph(" ");
-                document.Add(paragraph);
 
                 Font font11B = PdfFonts.Get(11, Font.BOLD);
                 Font font11N = PdfFonts.Get(11, Font.NORMAL);
                 Font font12U = PdfFonts.Get(12, Font.UNDERLINE);
 
-                PDFUtilities.AddCompanyLogo(document);
+                // Step SX12: the one print header (logo, name, address, rule line)
+                ReportHeader.AddToPdf(document);
 
-                paragraph = new Paragraph(PdfFonts.Phrase(DateTime.Now.ToString("MMMM dd, yyyy"), font11N));
+                Paragraph paragraph = new Paragraph(PdfFonts.Phrase(DateTime.Now.ToString("MMMM dd, yyyy"), font11N));
                 paragraph.Alignment = Element.ALIGN_RIGHT;
                 document.Add(paragraph);
 

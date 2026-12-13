@@ -1940,9 +1940,19 @@ body.wb select.wb-filter-select.wb-filter-meetno
 	min-width: 0;
 }
 
+/* Step SX12 (D3): a block shown on paper only (the print header of the Governance Matrix) */
+.wb-print-only
+{
+	display: none;
+}
+
 /* Print: the page without the header, the menu, the filters, the buttons and the footer */
 @media print
 {
+	.wb-print-only
+	{
+		display: block !important;
+	}
 	.wb-header,
 	.wb-nav,
 	.wb-noprint,
