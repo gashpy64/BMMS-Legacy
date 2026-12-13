@@ -356,6 +356,15 @@
    back a text without the step: step 73 reads Partly; run step 73 again
    (after step 72). After BMMS-Rollback-ReportSort-Step73.sql it reads
    Missing.
+   Step 74 (step SX11) refuses to make a department or designation inactive
+   while users have it, and refuses a new or changed inactive designation
+   for a user: 5 markers (the marker InactiveInUse-Step74 in
+   spr_AddEditDepartment, spr_AddEditDesignation and spr_AddEditUser; the
+   indexes IX_Users_DepartmentId and IX_Users_DesignationId). Re-running
+   step 56, 63, 66 or 72 (or an older script that holds one of the three)
+   brings back a text without the step: step 74 reads Partly; run step 74
+   again (after step 73). After BMMS-Rollback-InactiveInUse-Step74.sql it
+   reads Missing.
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -962,6 +971,15 @@ INSERT INTO @M
 SELECT 73, o.Name + ' (ReportSort-Step73)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') LIKE '%ReportSort-Step73%' THEN 1 ELSE 0 END
 FROM (VALUES ('spr_GetAgendaReport'), ('spr_GetMinutesReportByUser'), ('spr_GetMinutesReportAllStatus')) o(Name);
 
+-- 74. BMMS-Fix-InactiveInUse-Step74.sql, installed after step 73 (an inactive department or designation that users have):
+--     3 procedures replaced, 2 indexes
+INSERT INTO @M
+SELECT 74, o.Name + ' (InactiveInUse-Step74)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') LIKE '%InactiveInUse-Step74%' THEN 1 ELSE 0 END
+FROM (VALUES ('spr_AddEditDepartment'), ('spr_AddEditDesignation'), ('spr_AddEditUser')) o(Name);
+INSERT INTO @M
+SELECT 74, 'index ' + x.Name + ' on Users', CASE WHEN EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.Users') AND name = x.Name) THEN 1 ELSE 0 END
+FROM (VALUES ('IX_Users_DepartmentId'), ('IX_Users_DesignationId')) x(Name);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -1036,6 +1054,7 @@ INSERT INTO @Steps VALUES
 (71, 'BMMS-Fix-ProcedureFixes-Step71.sql', 'step 48, 53, 62, 65, 67 or 69 (or an older script that holds one of its 11 procedures) was re-run after step 71 and put back an old text: run step 71 again (after step 70)'),
 (72, 'BMMS-Fix-MasterOrder-Step72.sql', 'step 21, 39, 40, 56, 57 or 66 (or an older script that holds one of its 8 replaced procedures) was re-run after step 72 and put back an old text: run step 72 again (after step 71)'),
 (73, 'BMMS-Fix-ReportSort-Step73.sql', 'an older script that holds spr_GetAgendaReport, spr_GetMinutesReportByUser or spr_GetMinutesReportAllStatus put back an old text: run step 73 again (after step 72)'),
+(74, 'BMMS-Fix-InactiveInUse-Step74.sql', 'step 56, 63, 66 or 72 (or an older script that holds spr_AddEditDepartment, spr_AddEditDesignation or spr_AddEditUser) put back an old text: run step 74 again (after step 73)'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

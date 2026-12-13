@@ -131,6 +131,8 @@ namespace BMMSBAL
                     return MeetingChangeReason.NotOwnItemMessage;   // step SP3b2
                 case MeetingChangeReason.AgendaItemsChanged:
                     return MeetingChangeReason.AgendaItemsChangedMessage;   // step SX7
+                case MeetingChangeReason.DesignationInUse:
+                    return MeetingChangeReason.InUseMessage(false, "", ReasonDetail);   // step SX11; the page passes the name
                 default:
                     return "Record Not Saved";
             }
@@ -185,6 +187,48 @@ namespace BMMSBAL
         public const int OrderAtEdge = 44;             // step 72 (SX8): Move Up of the first row or Move Down of the last row of a master list; nothing written
         public const int OrderNeighbourChanged = 45;   // step 72 (SX8): Move, the row next to it is not the one the page showed (the list changed); nothing written
         public const int OrderRowNotFound = 46;        // step 72 (SX8): Move of a row that no longer exists; nothing written
+        public const int DepartmentInUse = 48;         // step 74 (SX11): a department made inactive while users have it; ReasonDetail '<n>|<first five names>'
+        public const int DesignationInUse = 49;        // step 74 (SX11): a designation made inactive while users have it; ReasonDetail '<n>|<first five names>'
+
+        /// <summary>Step SX11 (BMMS-Fix-InactiveInUse-Step74.sql, Reasons 48 and 49): "Nothing was saved. Department X cannot
+        /// be made inactive: 2 users have it ...: A, B. Move them ...". Detail is '&lt;number of users&gt;|&lt;the first five user
+        /// names joined with ", "&gt;'; more than five gets "and N more". Name and names are encoded here.</summary>
+        public static string InUseMessage(bool IsDepartment, string Name, string Detail)
+        {
+            string kind = IsDepartment ? "Department" : "Designation";
+            string name = System.Web.HttpUtility.HtmlEncode((Name ?? string.Empty).Trim());
+            string detail = Detail ?? string.Empty;
+            int bar = detail.IndexOf('|');
+            int count;
+            string users;
+
+            if (bar > 0 && int.TryParse(detail.Substring(0, bar), out count) && count > 0)
+            {
+                users = (count == 1 ? "1 user has it" : count.ToString() + " users have it")
+                      + (IsDepartment ? (count == 1 ? " as their department or manages it" : " as their department or manage it") : string.Empty)
+                      + ": " + System.Web.HttpUtility.HtmlEncode(detail.Substring(bar + 1))
+                      + (count > 5 ? " and " + (count - 5).ToString() + " more" : string.Empty);
+            }
+            else
+                users = "users still have it";
+
+            // A caller with no name (RefusalMessage) gets "This designation" rather than an empty name
+            string subject = name.Length > 0 ? kind + " " + name : "This " + kind.ToLowerInvariant();
+            return "Nothing was saved. " + subject + " cannot be made inactive: " + users + ". "
+                 + (IsDepartment ? "In User Master, move them to another department, or take it off their departments managed, first."
+                                 : "Give them another designation in User Master first.");
+        }
+
+        /// <summary>Step SX11 (reviewers): the stored name of a row, for the Reason 48 and 49 texts (nothing was saved, so
+        /// a name typed in the same Update is not the one to name). Typed: the name to use when the row is not found.</summary>
+        public static string StoredName(DataTable All, string IdColumn, string NameColumn, int Id, string Typed)
+        {
+            if (All != null && All.Columns.Contains(IdColumn) && All.Columns.Contains(NameColumn))
+                foreach (DataRow row in All.Rows)
+                    if (row[IdColumn] != DBNull.Value && Convert.ToInt32(row[IdColumn]) == Id)
+                        return Convert.ToString(row[NameColumn]);
+            return Typed;
+        }
 
         /// <summary>Step SP3b2 (BMMS-Fix-ActingUser-Step65.sql): the procedure refused the acting user's role.</summary>
         public const string RoleNotAllowedMessage =

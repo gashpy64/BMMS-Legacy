@@ -49,6 +49,10 @@ INSERT INTO @A VALUES ('qa_executive', 'executive', 1, 1);
 INSERT INTO @A VALUES ('qa_inactive', 'user', 0, 0);
 INSERT INTO @A VALUES ('qa_mustchg', 'executive', 1, 1);   -- step SP1
 INSERT INTO @A VALUES ('qa_lock', 'executive', 1, 1);      -- step SP1
+INSERT INTO @A VALUES ('qa_closed1', 'user', 1, 1);   -- step SX11
+INSERT INTO @A VALUES ('qa_closed2', 'user', 0, 0);   -- step SX11
+INSERT INTO @A VALUES ('qa_closed3', 'user', 1, 1);   -- step SX11
+INSERT INTO @A VALUES ('qa_closed4', 'user', 0, 0);   -- step SX11
 
 INSERT INTO @T (Name, Expected, Actual)
 SELECT 'Account ' + a.LoginName + ': role, active, open role rows, open department rows',
@@ -60,18 +64,30 @@ SELECT 'Account ' + a.LoginName + ': role, active, open role rows, open departme
 FROM @A a;
 
 INSERT INTO @T (Name, Expected, Actual)
-SELECT 'Accounts with a password hash of the application (100000.salt.hash)', '13',
+SELECT 'Accounts with a password hash of the application (100000.salt.hash)', '17',
        CAST((SELECT COUNT(*) FROM Users WHERE LoginName LIKE 'qa[_]%' AND Password LIKE '100000._%._%' AND LEN(Password) > 60) AS VARCHAR(12));
 INSERT INTO @T (Name, Expected, Actual)
-SELECT 'qa_ accounts in all', '13', CAST((SELECT COUNT(*) FROM Users WHERE LoginName LIKE 'qa[_]%') AS VARCHAR(12));
+SELECT 'qa_ accounts in all', '17', CAST((SELECT COUNT(*) FROM Users WHERE LoginName LIKE 'qa[_]%') AS VARCHAR(12));
 INSERT INTO @T (Name, Expected, Actual)
-SELECT 'Users in all (six seeded of step 61 and thirteen qa_)', '19', CAST((SELECT COUNT(*) FROM Users) AS VARCHAR(12));
+SELECT 'Users in all (six seeded of step 61 and seventeen qa_)', '23', CAST((SELECT COUNT(*) FROM Users) AS VARCHAR(12));
 -- Step SP1 (database step 63): must change the password at the next sign-in: qa_mustchg and the six seeded users only;
 -- no account paused, no failed try counted
 INSERT INTO @T (Name, Expected, Actual)
 SELECT 'Accounts that must change the password (qa_mustchg and the six seeded)', 'qa_mustchg, 6 seeded',
        ISNULL(STUFF((SELECT ', ' + LoginName FROM Users WHERE MustChangePassword = 1 AND LoginName LIKE 'qa[_]%' ORDER BY LoginName FOR XML PATH('')), 1, 2, ''), 'none')
        + ', ' + CAST((SELECT COUNT(*) FROM Users WHERE MustChangePassword = 1 AND LoginName NOT LIKE 'qa[_]%') AS VARCHAR(12)) + ' seeded';
+-- Step SX11 (database step 74): D005 and DESIGN013 inactive, each with one active and one inactive user
+INSERT INTO @T (Name, Expected, Actual)
+SELECT 'D005 QA Closed Dept inactive; its users (home)', '0; qa_closed1 1, qa_closed2 0',
+       ISNULL((SELECT CAST(StatusId AS VARCHAR(2)) FROM Department WHERE DepartmentCode = 'D005' AND DepartmentName = 'QA Closed Dept'), 'missing') + '; '
+       + ISNULL(STUFF((SELECT ', ' + u.LoginName + ' ' + CAST(u.AccountStatus AS VARCHAR(2)) FROM Users u JOIN Department d ON d.DepartmentId = u.DepartmentId
+                       WHERE d.DepartmentCode = 'D005' ORDER BY u.LoginName FOR XML PATH('')), 1, 2, ''), 'none');
+INSERT INTO @T (Name, Expected, Actual)
+SELECT 'DESIGN013 QA Closed Designation inactive; its users (home department)', '0; qa_closed3 1 D004, qa_closed4 0 D004',
+       ISNULL((SELECT CAST(StatusId AS VARCHAR(2)) FROM Designation WHERE DesignationCode = 'DESIGN013' AND DesignationName = 'QA Closed Designation'), 'missing') + '; '
+       + ISNULL(STUFF((SELECT ', ' + u.LoginName + ' ' + CAST(u.AccountStatus AS VARCHAR(2)) + ' ' + d.DepartmentCode
+                       FROM Users u JOIN Designation g ON g.DesignationId = u.DesignationId JOIN Department d ON d.DepartmentId = u.DepartmentId
+                       WHERE g.DesignationCode = 'DESIGN013' ORDER BY u.LoginName FOR XML PATH('')), 1, 2, ''), 'none');
 INSERT INTO @T (Name, Expected, Actual)
 SELECT 'Accounts paused or with failed tries counted', '0',
        CAST((SELECT COUNT(*) FROM Users WHERE LockedUntil IS NOT NULL OR FailedSignInCount <> 0) AS VARCHAR(12));

@@ -123,6 +123,9 @@ namespace BMMSBAL
                 case UserChangeReason.LoginNameTaken:
                     // BMMS-Fix-SignIn-Step63.sql (step SP1)
                     return UserChangeReason.LoginNameTakenMessage;
+                case UserChangeReason.DesignationInactive:
+                    // BMMS-Fix-InactiveInUse-Step74.sql (step SX11)
+                    return UserChangeReason.DesignationInactiveMessage;
                 case UserChangeReason.Other:
                     Utilities.WriteErrorLog(ClassName, "UserChange", "Refused by the database: " + ReasonDetail);
                     return "Nothing was deleted. Other data still refers to this user. Deactivate the user instead.";   // step SX10 (W2, D2): no word of the error log
@@ -274,6 +277,11 @@ namespace BMMSBAL
         public const int ReportingPersonNotAllowed = 31; // the Reporting Person is not a Manager of the department or a Controller (step 54)
         public const int LoginNameNotValid = 36;   // the User ID breaks the rule of the User page (step 63, SP1)
         public const int LoginNameTaken = 37;      // another user has the User ID, whatever the capitals (step 63, SP1)
+        public const int DesignationInactive = 50; // a new user, or a changed designation, with an inactive designation (step 74, SX11)
+
+        // Step SX11: Reason 50 (the page checks it first; this text is for a designation made inactive meanwhile)
+        public const string DesignationInactiveMessage =
+            "Nothing was saved. The designation chosen is inactive. Choose an active designation.";
 
         // Step SP1: Reasons 36 and 37
         public const string LoginNameNotValidMessage =

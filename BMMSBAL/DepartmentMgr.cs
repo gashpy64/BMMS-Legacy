@@ -191,7 +191,8 @@ namespace BMMSBAL
             deptDAL.UpdatedBy = deptBAL.UpdatedBy;
 
             int reason;
-            int result = DepartmentDB.AddEditDepartment(deptDAL, ActingUserId, out reason);
+            string detail;
+            int result = DepartmentDB.AddEditDepartment(deptDAL, ActingUserId, out reason, out detail);
 
             if (result == 1)
                 Message = null;
@@ -199,6 +200,10 @@ namespace BMMSBAL
                 Message = "Not saved: your account is not active. Sign in again. Nothing was changed.";
             else if (reason == 4)
                 Message = "Not saved: only an Admin can change departments. Nothing was changed.";
+            else if (reason == MeetingChangeReason.DepartmentInUse)
+                // Step SX11 (BMMS-Fix-InactiveInUse-Step74.sql): made inactive while users have it
+                Message = MeetingChangeReason.InUseMessage(true, MeetingChangeReason.StoredName(GetDepartmentList(-1), "DepartmentId",
+                    "DepartmentName", deptBAL.DepartmentId, deptBAL.DepartmentName), detail);
             else
                 Message = "Record Not Saved";
             return result;

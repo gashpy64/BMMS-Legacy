@@ -205,7 +205,11 @@ namespace BMMS.Master
                     }
                     else
                     {
-                        sMsg = result.RefusalMessage(false);
+                        // Step SX11 (BMMS-Fix-InactiveInUse-Step74.sql): made inactive while users have it (Reason 49)
+                        sMsg = result.Reason == MeetingChangeReason.DesignationInUse
+                            ? MeetingChangeReason.InUseMessage(false, MeetingChangeReason.StoredName(DesignationMgr.GetDesignationList(-1),
+                                "DesignationId", "DesignationName", myDesignation.DesignationId, txtDesignationName.Text), result.ReasonDetail)
+                            : result.RefusalMessage(false);
                         keepOpen = result.Reason != MeetingChangeReason.NotFound;
                     }
                 }

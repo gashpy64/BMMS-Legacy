@@ -600,6 +600,14 @@ namespace BMMS.Master
                 return false;
             }
 
+            // Step SX11 (R2, R3, R5): the department and designation chosen, from a fresh read (never from the list text)
+            string inactiveRefusal = InactiveChoiceRefusal();
+            if (inactiveRefusal != null)
+            {
+                MsgDisplay(inactiveRefusal, MessageKind.Error);   // a refused save: red
+                return false;
+            }
+
             // Step UD1c: not saved while a Reporting Person "(not allowed now)" is chosen; the form stays open
             // (spr_AddEditUser refuses it too, Reason 31)
             if (NotAllowedManagerChosen())
@@ -612,6 +620,110 @@ namespace BMMS.Master
 
 
             return true;
+        }
+        #endregion
+
+        #region Inactive department or designation (step SX11)
+        // Step SX11 (R1): "(inactive)" after the name of the user's own entry that is inactive now
+        private const string InactiveSuffix = " (inactive)";
+
+        // Step SX11 (R1): adds the stored entry to its list when it is not there (it is inactive now): "<name> (inactive)".
+        // Nothing else inactive is offered. The DropDownList encodes the text itself. All: every row with its status.
+        private static void AddStoredInactive(DropDownList List, DataTable All, string IdColumn, string NameColumn, int StoredId)
+        {
+            if (StoredId <= 0 || List.Items.FindByValue(StoredId.ToString()) != null)
+                return;
+
+            DataRow row = FindRow(All, IdColumn, StoredId);
+            if (row != null)
+                List.Items.Add(new ListItem(Convert.ToString(row[NameColumn]).Trim() + InactiveSuffix, StoredId.ToString()));
+        }
+
+        private static DataRow FindRow(DataTable All, string IdColumn, int Id)
+        {
+            if (All == null || Id <= 0)
+                return null;
+            foreach (DataRow row in All.Rows)
+                if (row[IdColumn] != DBNull.Value && Convert.ToInt32(row[IdColumn]) == Id)
+                    return row;
+            return null;
+        }
+
+        private static bool IsActiveRow(DataRow Row)
+        {
+            return Row.Table.Columns.Contains("StatusId") && Row["StatusId"] != DBNull.Value && Convert.ToInt32(Row["StatusId"]) == 1;
+        }
+
+        // Step SX11 (R2, R3, R5): null when the department and designation chosen may be saved, else the red message.
+        // Read fresh at Save, never from the "(inactive)" text: the edited user's status and stored values, and the status
+        // of every department and designation. On Add (no user yet) and on Update:
+        //   an active entry: allowed;
+        //   the user's own stored entry, inactive now: refused while the user is active (R2), kept for an inactive user (R3);
+        //   any other inactive entry: refused; an id that is no entry (or "- Select -" that is not stored): the form is not valid.
+        private string InactiveChoiceRefusal()
+        {
+            int storedDepartment = -1, storedDesignation = -1;   // Add: nothing is stored, so "- Select -" is not valid
+            bool userActive = false;
+
+            if (postedUserId > 0)
+            {
+                UserAccessState state = UserMgr.GetUserAccessState(postedUserId);
+                if (state == null)
+                    return null;   // the user no longer exists: spr_AddEditUser refuses the save
+                userActive = state.IsActive;
+                UserBAL stored = UserMgr.GetUserByUserId(postedUserId);
+                storedDepartment = stored.DepartmentId;
+                storedDesignation = stored.DesignationId;
+            }
+
+            string refusal = ChoiceRefusal("Department", "department", DepartmentMgr.GetDepartmentList(-1), "DepartmentId", "DepartmentName",
+                                           postedDepartmentId, storedDepartment, userActive);
+            if (refusal != null)
+            {
+                ScriptManager.GetCurrent(this).SetFocus(ddlDepartment.ClientID);
+                return refusal;
+            }
+
+            refusal = ChoiceRefusal("Designation", "designation", DesignationMgr.GetDesignationList(-1), "DesignationId", "DesignationName",
+                                    postedDesignationId, storedDesignation, userActive);
+            if (refusal != null)
+                ScriptManager.GetCurrent(this).SetFocus(ddlDesignation.ClientID);
+            return refusal;
+        }
+
+        private static string ChoiceRefusal(string Kind, string KindLower, DataTable All, string IdColumn, string NameColumn,
+                                            int Posted, int Stored, bool UserActive)
+        {
+            DataRow row = FindRow(All, IdColumn, Posted);
+            bool isStored = Posted == Stored;
+
+            if (row == null)
+                return isStored ? null : Common.FormNotValidMessage;   // a stored empty or old value is kept as before
+            if (IsActiveRow(row))
+                return null;
+
+            string name = HttpUtility.HtmlEncode(Convert.ToString(row[NameColumn]).Trim());
+            if (!isStored)
+                return "Nothing was saved. " + Kind + " " + name + " is inactive. Choose an active " + KindLower + ".";
+            if (UserActive)
+                return "Nothing was saved. " + Kind + " " + name + " is inactive. Choose an active " + KindLower
+                     + ", or Deactivate the user first.";
+            return null;   // R3: an inactive user keeps the stored entry
+        }
+
+        // Step SX11 (R4): Activate is refused while the user's designation is inactive (spr_SetUserStatusByUserId checks the
+        // home department itself). Null when allowed, or when the user no longer exists (the procedure refuses then).
+        private static string ActivateDesignationRefusal(int UserId)
+        {
+            if (UserMgr.GetUserAccessState(UserId) == null)
+                return null;
+
+            DataRow row = FindRow(DesignationMgr.GetDesignationList(-1), "DesignationId", UserMgr.GetUserByUserId(UserId).DesignationId);
+            if (row == null || IsActiveRow(row))
+                return null;
+
+            return "Not activated: designation " + HttpUtility.HtmlEncode(Convert.ToString(row["DesignationName"]).Trim())
+                 + " is inactive. Reactivate it or change the user's designation first.";
         }
         #endregion
 
@@ -648,6 +760,10 @@ namespace BMMS.Master
 
                     hdnUserId.Value = myUser.UserId.ToString();
                     txtUserName.Text = myUser.UserName;
+                    // Step SX11 (R1): the lists hold active entries only; the user's own department or designation that is
+                    // inactive now is added as "<name> (inactive)" and chosen (it threw here before: a value not in the list)
+                    AddStoredInactive(ddlDepartment, DepartmentMgr.GetDepartmentList(-1), "DepartmentId", "DepartmentName", myUser.DepartmentId);
+                    AddStoredInactive(ddlDesignation, DesignationMgr.GetDesignationList(-1), "DesignationId", "DesignationName", myUser.DesignationId);
                     ddlDepartment.Text = myUser.DepartmentId.ToString();
 
                     // Step UD1a: the departments managed; an inactive user's are shown but not changed
@@ -700,6 +816,15 @@ namespace BMMS.Master
                     int UserId = Convert.ToInt32(e.CommandArgument);
                     bool activate = e.CommandName == "ActivateRec";
 
+                    // Step SX11 (R4): not activated while the user's designation is inactive (red: a refusal)
+                    string designationRefusal = activate ? ActivateDesignationRefusal(UserId) : null;
+                    if (designationRefusal != null)
+                    {
+                        MsgDisplay(designationRefusal, MessageKind.Error);
+                        LoadUser();
+                        return;
+                    }
+
                     // spr_SetUserStatusByUserId checks the rules again under its lock
                     UserChangeResult result = UserMgr.SetUserStatusByUserId(UserId, activate ? 1 : 0, ActingUserId());
 
@@ -713,7 +838,9 @@ namespace BMMS.Master
                     else if (result.Result == 1)
                         MsgDisplay(activate ? "User activated" : "User deactivated", MessageKind.Success);
                     else
-                        MsgDisplay(result.RefusalMessage(activate ? "activate this user" : "deactivate this user", className));
+                        // Step SX11 (owner D): an Activate refusal is red; a Deactivate refusal as before
+                        MsgDisplay(result.RefusalMessage(activate ? "activate this user" : "deactivate this user", className),
+                                   activate ? MessageKind.Error : MessageKind.Warning);
 
                     LoadUser();
                 }

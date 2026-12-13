@@ -184,7 +184,9 @@ namespace BMMSDAL
         #region AddEditDepartment
         // Step GM1a (BMMS-Fix-GovernanceLog-Step56.sql): the acting user is passed and checked by the procedure (Reason 8
         // missing or inactive, 4 not an Admin; nothing saved); Result 1 when saved. Reason 0 when saved.
-        public static int AddEditDepartment(DepartmentDAL deptDAL, int ActingUserId, out int Reason)
+        // Step SX11 (BMMS-Fix-InactiveInUse-Step74.sql): ReasonDetail from the row the procedure returns (Reason 48:
+        // '<number of users>|<the first five user names>'); "" when there is none.
+        public static int AddEditDepartment(DepartmentDAL deptDAL, int ActingUserId, out int Reason, out string ReasonDetail)
         {
             SqlParameter result = new SqlParameter("@Result", SqlDbType.Int);
             result.Direction = ParameterDirection.Output;
@@ -206,8 +208,10 @@ namespace BMMSDAL
             parameter[11] = result;
             parameter[12] = reason;
 
-            CommonDB.GetDataTable("spr_AddEditDepartment", parameter);
+            DataTable dt = CommonDB.GetDataTable("spr_AddEditDepartment", parameter);
             Reason = MinutesDB.RefusalReason(result, reason);
+            ReasonDetail = (dt != null && dt.Rows.Count > 0 && dt.Columns.Contains("ReasonDetail") && dt.Rows[0]["ReasonDetail"] != DBNull.Value)
+                ? dt.Rows[0]["ReasonDetail"].ToString() : string.Empty;
             return Reason == 0 ? 1 : 0;
         }
         #endregion

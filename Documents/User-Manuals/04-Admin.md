@@ -244,6 +244,10 @@ Fields and buttons:
   Department, the earlier home department stays ticked until you untick it. A department the Manager has that is
   inactive now is added to the list with " (inactive)" after its name. For an inactive user the note reads "This user is
   inactive: the departments managed can be changed after Activate."
+- The Department and Designation lists offer the active entries. When you edit a user whose department or designation
+  is inactive now, it is added at the end of its list with " (inactive)" after its name, and it is chosen. An active
+  user cannot be saved with it (see the messages below): choose an active department or designation, or deactivate the
+  user first. An inactive user can be saved with it; it is kept.
 - The form has the buttons Save and Cancel. When you edit a user, the first button reads Update.
 
 Steps:
@@ -290,6 +294,17 @@ Messages and what to do:
   inactive, so it was not given back.
 - "Not activated: [department] is inactive. Reactivate it or change the user's department first.": the user stays
   inactive. Make the department active on Department Master, or choose another Department for the user.
+- "Not activated: designation [name] is inactive. Reactivate it or change the user's designation first.": the user
+  stays inactive. Make the designation active on Designation Master, or choose another Designation for the user.
+- "Nothing was saved. Department [name] is inactive. Choose an active department, or Deactivate the user first." and
+  "Nothing was saved. Designation [name] is inactive. Choose an active designation, or Deactivate the user first.": the
+  user is active and the entry marked "(inactive)" is still chosen. The form stays open. Choose an active entry and
+  press Update, or press Cancel, press Deactivate on the user's row, then Edit and Update again.
+- "Nothing was saved. Department [name] is inactive. Choose an active department." and "Nothing was saved. Designation
+  [name] is inactive. Choose an active designation.": the entry chosen became inactive after the form was opened. The
+  form stays open. Choose an active entry.
+- "Nothing was saved. The designation chosen is inactive. Choose an active designation.": another Admin made the
+  designation inactive while you saved. Choose an active designation.
 - "User [name] was deleted.": the user was deleted.
 - "You cannot delete, deactivate or change the role of your own account.": use another Admin account.
 - "This is the last active Admin. It cannot be deleted, deactivated or given another role." and "This is the last
@@ -690,7 +705,9 @@ Steps:
    to its page.
 4. To delete a department, press Delete on its row and answer OK to "Delete the department [name]? This cannot be undone.".
    Delete is greyed on the row of a department that is in use. Hold the pointer on it to see why, for example
-   "In use on 3 agenda item rows and 1 user row: it cannot be deleted". Make such a department inactive instead. The
+   "In use on 3 agenda item rows and 1 user row: it cannot be deleted". Make such a department inactive instead; while
+   users have it as their department or among their departments managed, move them to another department in User
+   Master first (see "Saving a department"). The
    departments after it move up one place, so the order has no gap.
 5. Cancel closes the form without saving.
 
@@ -717,17 +734,19 @@ Messages and what to do:
   another name.
 - "Department [name] was deleted.": the department was deleted.
 - "This department cannot be deleted: it is mapped to [names]. Remove it from them in User Master first, or make it
-  inactive.": a user was given the department after the list was shown. Remove it from them in User Master, or change
-  the Status of the department to InActive.
+  inactive.": a user was given the department after the list was shown. Remove it from them in User Master; then you
+  can delete the department or change its Status to InActive.
 - "This department cannot be deleted: it is used in the department history of users. Make it inactive instead.": the department went
   into the history of a user after the list was shown. Change the Status of the department to InActive.
-- "You cannot delete this record, because it has references.": nothing was deleted; the department became in use after the list was shown, so BMMS still refused the delete. Make it inactive instead.
+- "You cannot delete this record, because it has references.": nothing was deleted; the department became in use after the list was shown, so BMMS still refused the delete. Make it inactive instead (once no user has it as their department or among their departments managed).
 - "Nothing was deleted. The department could not be deleted because of an error. Try again. If it happens again,
   contact BMMS support.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
   your organisation's BMMS support; the details are recorded for them.
 - The messages of a save are in "Saving a department" below.
 
-Notes: the other screens offer only the active departments.
+Notes: the other screens offer only the active departments (User Master also shows a user's own inactive department
+when you edit that user). A department can be made inactive only when no user has it as their department or among
+their departments managed.
 
 ![Department Master, the list of the departments](images/admin-department-master-list.png)
 
@@ -747,6 +766,13 @@ Messages and what to do:
 - "Not saved: your account is not active. Sign in again. Nothing was changed.": sign in again.
 - "Not saved: only an Admin can change departments. Nothing was changed.": only an Admin can save a department.
 - "Record Not Saved": the department was not saved; try again.
+- "Nothing was saved. Department [name] cannot be made inactive: [n] users have it as their department or manage it:
+  [names]. In User Master, move them to another department, or take it off their departments managed, first.": you
+  changed the Status to InActive, but users, active or inactive, still have the department as their department or
+  among their departments managed. For one user the text reads "1 user has it as their department or manages it:
+  [name]." Up to five names are shown, then "and [n] more". The form stays open. Press Cancel,
+  change those users in User Master, then make the department inactive. The check is made only when you change the
+  Status from Active to InActive.
 
 Making a department active or inactive is recorded in the change log of the Governance Matrix (below).
 
@@ -900,14 +926,21 @@ Messages and what to do:
 - "Designation Name is required field": type the Designation Name. The form stays open.
 - "Duplicate Designation not allowed": another designation has this name (capital letters make no difference). Choose
   another name.
+- "Nothing was saved. Designation [name] cannot be made inactive: [n] users have it: [names]. Give them another
+  designation in User Master first.": you changed the Status to InActive, but users, active or inactive, still have
+  the designation. For one user the text reads "1 user has it: [name]." Up to five names are shown, then "and [n]
+  more". The form stays open. Press Cancel, give those users
+  another designation in User Master, then make the designation inactive. The check is made only when you change the
+  Status from Active to InActive.
 - "Designation [name] was deleted.": the designation was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
 - "Nothing was deleted. The designation could not be deleted because of an error. Try again. If it happens again,
   contact BMMS support.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
   your organisation's BMMS support; the details are recorded for them.
 
-Notes: Member Master and User Master offer only the active designations. To stop offering a designation, change its
-Status to InActive.
+Notes: Member Master and User Master offer only the active designations (User Master also shows a user's own inactive
+designation when you edit that user). To stop offering a designation, change its Status to InActive; no user may have
+it then.
 
 ![Designation Master, the list of the designations](images/admin-designation-master-list.png)
 
@@ -1390,6 +1423,9 @@ See "Managers and their departments" under "User Master".
 3. BMMS asks "Deactivate [login]? They will no longer be able to log in. Their history is kept." (for Activate: "Activate [login]? They will be able to log in again."). Press OK.
 4. BMMS says "User deactivated" or "User activated".
 
+A user whose department or designation is inactive cannot be activated: BMMS says "Not activated: ..." in red. Edit the
+user, choose an active department and designation, press Update, then press Activate.
+
 A user with history cannot be deleted: deactivate the user instead. See "User Master" under "Screens".
 
 ### Reset a password
@@ -1418,7 +1454,9 @@ When you change the Department, the Reporting Person is set to "- Select -" and 
 On Department Master, Member Type and Subject Type a new row goes to the end of the list. To change the order, press Up
 or Down on its row while the list is in Display Order. On Member Type, BMMS gives the code when you save.
 
-A department, designation, member type, subject type or decision type that is in use cannot be deleted: Delete is greyed on its row (hold the pointer on it to see why). Change its Status to InActive instead. See "Department Master", "Designation Master", "Member Type", "Subject Type" and "Decision Type" under "Screens".
+A department, designation, member type, subject type or decision type that is in use cannot be deleted: Delete is greyed on its row (hold the pointer on it to see why). Change its Status to InActive instead. A department or
+designation that users still have cannot be made inactive either: BMMS names the users; change them in User Master
+first, then change the Status. See "Department Master", "Designation Master", "Member Type", "Subject Type" and "Decision Type" under "Screens".
 
 ### Set "Department without an active Manager"
 
@@ -1517,7 +1555,7 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
 | "Not saved: the User ID must have 1 to 12 characters, with no spaces, full stops or semicolons. Nothing was changed." | The User ID is empty, too long, or has a space, a full stop or a semicolon. | Correct the User ID and save again. |
 | A user cannot sign in: "The user ID or password is not correct. After 5 failed tries in a row, sign-in is paused for 15 minutes." | The user typed a wrong User ID or password, or sign-in to the account is paused after 5 failed tries in a row. Reset Password shows the line "Sign-in : Paused ..." while it lasts. | The user waits 15 minutes, or you reset the password on Reset Password: that ends the pause, and the user chooses a new password at the next sign-in. |
 | "This user cannot be deleted: these users have them as reporting person, or were created or last updated by them: [names]." or "This user cannot be deleted because they have history: [history]." or "You cannot delete this record, because it has references." | The user is still named for other users, or has history, or is in use. | Deactivate the user instead. See "Deactivate or activate a user" under "Tasks by goal". |
-| "This department cannot be deleted: it is mapped to [names]. Remove it from them in User Master first, or make it inactive." or "This department cannot be deleted: it is used in the department history of users. Make it inactive instead." | A user was given the department, or it went into the department history of users, after the list was shown. While users have the department or it is in their history, Delete is greyed on its row (hold the pointer on it to see why). | Remove the department from those users in User Master, or change the Status of the department to InActive. |
+| "This department cannot be deleted: it is mapped to [names]. Remove it from them in User Master first, or make it inactive." or "This department cannot be deleted: it is used in the department history of users. Make it inactive instead." | A user was given the department, or it went into the department history of users, after the list was shown. While users have the department or it is in their history, Delete is greyed on its row (hold the pointer on it to see why). | Remove the department from those users in User Master. Then change the Status of the department to InActive (a department that users still have cannot be made inactive). |
 | "The password was reset to the default password, but the mail could not be sent. Check SMTP Configuration, or tell the user that the password was reset. The user chooses a new password at the next sign-in." | The password was reset, but the mail did not go out. | Check the mail settings on SMTP Configuration. Tell the user the default password (see "Reset Password" under "Screens"). If mails keep failing, tell your organisation's BMMS support. |
 | "The password was not reset: this user has no valid e-mail address, so the new password could not be mailed. Nothing was changed. Correct the address in User Master and reset again." | The user is active but has no valid mail address. Nothing was changed. | Correct the address in User Master, then reset the password again. |
 | "User Name and Password go together: fill both, or leave both empty for a mail server without login" (SMTP Configuration) | Only one of the two boxes is filled in. | Fill in both boxes, or empty both. |

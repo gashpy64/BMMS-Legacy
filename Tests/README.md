@@ -35,13 +35,13 @@ pwsh -NoProfile -File Tests/_runner/Run-Tests.ps1 -Pack access-matrix
 - `-Pack <name>` runs the self-test and then the pack. Several packs: `-Pack a,b`, in any order: since step SX5
   (owner P1) the runner always runs them in one fixed order (`$QaPackOrder`, Tests\_runner\Tester.Common.ps1):
   access-matrix, page-assets, dashboard, two-approvers, followup, followup-reports, manager-scope, manager-new-item,
-  sign-in, session-check. The packs that only read come first; dashboard runs before the packs that write the action
+  user-master-inactive, sign-in, session-check. The packs that only read come first; dashboard runs before the packs that write the action
   items it reads (followup, followup-reports; two runs in the other order were VOID, steps UI2a and SX3); sign-in and
   session-check, which change fixture users, run last. A pack that is not in the list is refused. A pack that needs
   data only another pack writes would be refused with "Run the <pack> pack first." before anything is restored
   (`$QaPackNeeds`); no pack needs one today, because the baseline is restored at the start of every run. The runner
   proves this guard on a planted need at every run (results.md, "Pack order"). The full run:
-  `-Pack access-matrix,page-assets,dashboard,two-approvers,followup,followup-reports,manager-scope,manager-new-item,sign-in,session-check`.
+  `-Pack access-matrix,page-assets,dashboard,two-approvers,followup,followup-reports,manager-scope,manager-new-item,user-master-inactive,sign-in,session-check`.
 - `-Pack access-matrix` (step WF3a2): what each role can open, against your rules. Its rules,
   files and cells: `Tests\packs\access-matrix\README.md`. It starts with its standing proof and, since step SP3a, its broken-policy proof (PageAccess.xml of the site copy made unreadable: the site must fail closed; see the pack README) (below)
   and takes about three minutes in all (measured on this laptop: 2 min 40 s to 3 min 40 s; most of
@@ -87,6 +87,13 @@ pwsh -NoProfile -File Tests/_runner/Run-Tests.ps1 -Pack access-matrix
   by another Manager" alert and opens the item read-only (no Approve, no Reject); qa_manager2, the creator, gets none.
   In a finally block qa_ctrl deletes the item (its alert rows go with it), so later packs and runs see the fixture
   unchanged. One declared error-log entry (the item's mail). Its rules and checks: `Tests\packs\manager-new-item\README.md`.
+- `-Pack user-master-inactive` (step SX11, database step 74): as qa_admin, User Master's Edit of a user whose
+  department or designation is inactive (qa_closed1 to qa_closed4 of the fixture): the entry shown "(inactive)" and
+  chosen, Update refused in red for an active user and saved for an inactive one, no inactive entry on Add, Activate
+  refused in red while the designation or home department is inactive; Department Master and Designation Master
+  refuse in red to make Credit or Manager inactive while users have them (the number, five names, "and N more"). One
+  save (an inactive user, nothing changed); no mail. About a minute. Its rules and checks:
+  `Tests\packs\user-master-inactive\README.md`.
 - `-Pack sign-in` (step SP1, database step 63): one text for every failed sign-in (a login that is no user, a wrong
   password, a paused account); qa_lock paused after 5 wrong passwords in a row, the pause shown and ended by qa_admin's
   Reset Password, then the forced change of the default password (no other page opens) and a sign-in with the chosen
@@ -223,6 +230,10 @@ BMMS_Quality holds only the seed rows of Reset Database and the fixture
 | qa_inactive | User, inactive | Credit |
 | qa_mustchg | Executive, must change its password at the next sign-in (step SP1) | Admin |
 | qa_lock | Executive (step SP1; the sign-in pack pauses it and puts it back) | Admin |
+| qa_closed1 | User (step SX11; never signs in) | QA Closed Dept (D005, inactive) |
+| qa_closed2 | User, inactive (step SX11; never signs in) | QA Closed Dept (D005, inactive) |
+| qa_closed3 | User (step SX11; never signs in), designation QA Closed Designation (DESIGN013, inactive) | Credit |
+| qa_closed4 | User, inactive (step SX11; never signs in), designation QA Closed Designation (DESIGN013, inactive) | Credit |
 
 The six seeded users of Reset Database (step 61: one per role, all of department Admin, D001) are
 there too, with the default password and marked to change it at the next sign-in (step SP1); the tester never signs
@@ -311,7 +322,7 @@ the installed Chrome is used.
 
 ## Credentials
 
-`Tests\local\credentials.json` holds the generated passwords of the thirteen test accounts (each with one sign of the password
+`Tests\local\credentials.json` holds the generated passwords of the thirteen test accounts that sign in (the four qa_closed accounts of step SX11 never sign in and share the hash of qa_inactive) (each with one sign of the password
 rule since step SP1) and of
 the two SQL logins `bmms_tester` and `bmms_site`. They are valid for BMMS_Quality only. Nothing in it is committed:
 `Tests/local/` is in `.gitignore`. `Tests\credentials.json.example` shows the form only.

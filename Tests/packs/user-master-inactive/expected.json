@@ -1,0 +1,35 @@
+{
+  "comment": "Step SX11 (database step 74): User Master with an inactive department or designation; a department or designation in use not made inactive. The rules are in README.md. The names and numbers follow the fixture (Tests\\fixture).",
+  "admin": "admin",
+  "closedDepartment": "QA Closed Dept",
+  "closedDesignation": "QA Closed Designation",
+  "activeDepartmentCase": {
+    "login": "qa_closed1", "what": "department", "chosen": "QA Closed Dept (inactive)",
+    "department": "QA Closed Dept (inactive)", "designation": "Manager",
+    "refusal": "Nothing was saved. Department QA Closed Dept is inactive. Choose an active department, or Deactivate the user first."
+  },
+  "activeDesignationCase": {
+    "login": "qa_closed3", "what": "designation", "chosen": "QA Closed Designation (inactive)",
+    "department": "Credit", "designation": "QA Closed Designation (inactive)",
+    "refusal": "Nothing was saved. Designation QA Closed Designation is inactive. Choose an active designation, or Deactivate the user first."
+  },
+  "inactiveUserCase": {
+    "login": "qa_closed2", "chosen": "QA Closed Dept (inactive)",
+    "department": "QA Closed Dept (inactive)", "designation": "Manager",
+    "saved": "User QA Closed Two was updated.", "listDepartment": "QA Closed Dept"
+  },
+  "activateCases": [
+    { "login": "qa_closed4", "what": "designation",
+      "refusal": "Not activated: designation QA Closed Designation is inactive. Reactivate it or change the user's designation first." },
+    { "login": "qa_closed2", "what": "home department",
+      "refusal": "Not activated: QA Closed Dept is inactive. Reactivate it or change the user's department first." }
+  ],
+  "departmentInUse": {
+    "page": "department", "name": "Credit",
+    "refusal": "Nothing was saved. Department Credit cannot be made inactive: 7 users have it as their department or manage it: QA Closed Four, QA Closed Three, QA Inactive, QA Manager, QA Manager Four and 2 more. In User Master, move them to another department, or take it off their departments managed, first."
+  },
+  "designationInUse": {
+    "page": "designation", "name": "Manager",
+    "refusal": "Nothing was saved. Designation Manager cannot be made inactive: 16 users have it: Manager, QA Admin, QA Closed One, QA Closed Two, QA Controller and 11 more. Give them another designation in User Master first."
+  }
+}

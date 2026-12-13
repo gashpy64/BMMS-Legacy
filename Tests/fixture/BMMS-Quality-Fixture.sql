@@ -42,6 +42,15 @@
                                        at the next sign-in, as every new account; for the sign-in pack)
        qa_lock        Executive        Admin department (step SP1: the sign-in pack pauses it after 5 failed tries
                                        and puts it back)
+       qa_closed1     User             QA Closed Dept (D005, inactive) (step SX11, database step 74: the
+                                       user-master-inactive pack; never signs in)
+       qa_closed2     User, inactive   QA Closed Dept (D005, inactive) (step SX11)
+       qa_closed3     User             Credit, designation QA Closed Designation (DESIGN013, inactive) (step SX11)
+       qa_closed4     User, inactive   Credit, designation QA Closed Designation (DESIGN013, inactive) (step SX11)
+     Step SX11: the four qa_closed accounts never sign in; they get the password hash of qa_inactive. They are saved
+     after every other account (no earlier id changes), with D005 and DESIGN013 still active; then D005 and DESIGN013
+     are made inactive with a direct UPDATE (since step 74 the procedures refuse it while users have them), so no
+     governance row or alert is written for them.
      Step SP1 (database step 63): spr_AddEditUser marks every new account "must change the password at the next
      sign-in". The fixture clears that mark for every qa_ account but qa_mustchg, so the packs sign in to the
      Dashboard; the six seeded users keep it.
@@ -156,6 +165,7 @@ DECLARE @Design INT;
 DECLARE @QaManager3 INT;   -- step UD1b
 DECLARE @QaManager4 INT;   -- step UD1c
 DECLARE @QaMustChange INT, @QaLock INT;   -- step SP1
+DECLARE @DeptClosed INT, @DesignClosed INT, @QaClosed2 INT, @QaClosed4 INT;   -- step SX11
 DECLARE @QaAdmin INT, @QaController INT, @QaManager INT, @QaManager2 INT, @QaUser INT, @QaUser2 INT, @QaMgmt INT, @QaExecutive INT, @QaInactive INT;
 DECLARE @DeptList VARCHAR(50);
 DECLARE @C INT;
@@ -682,6 +692,61 @@ BEGIN TRY
         @Password = '$(H_lock)', @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now, @UpdatedBy = @Sys;
     IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
     SET @QaLock = (SELECT UserId FROM Users WHERE LoginName = 'qa_lock');
+
+    ---------------------------------------------------------------------------
+    -- Step SX11 (database step 74): a department and a designation made inactive while users have them, for the
+    -- user-master-inactive pack. Saved active, the four accounts saved, two of them made inactive; then D005 and
+    -- DESIGN013 made inactive by a direct UPDATE (step 74 refuses it in the procedures while users have them).
+    ---------------------------------------------------------------------------
+    SET @Step = 'department D005 QA Closed Dept (step SX11)';
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditDepartment @Code = 'Save', @DepartmentId = 0, @DepartmentCode = 'D005',
+        @DepartmentName = 'QA Closed Dept', @OrderNo = 5, @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now,
+        @UpdatedBy = @Sys, @ActingUserId = @Sys;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+    SET @DeptClosed = (SELECT DepartmentId FROM Department WHERE DepartmentCode = 'D005');
+
+    SET @Step = 'designation DESIGN013 QA Closed Designation (step SX11)';
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditDesignation @Code = 'Save', @DesignationId = 0, @DesignationCode = 'DESIGN013',
+        @DesignationName = 'QA Closed Designation', @StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now, @UpdatedBy = @Sys;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+    SET @DesignClosed = (SELECT DesignationId FROM Designation WHERE DesignationCode = 'DESIGN013');
+
+    SET @Step = 'account qa_closed1 (step SX11)';
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditUser @Code = 'Save', @UserId = 0, @UserName = 'QA Closed One', @DepartmentId = @DeptClosed,
+        @DesignationId = @Design, @ManagerId = NULL, @RoleId = @RoleUser, @EmailId = 'qa_closed1@example.invalid', @LoginName = 'qa_closed1',
+        @Password = '$(H_inactive)', @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now, @UpdatedBy = @Sys;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+
+    SET @Step = 'account qa_closed2 (step SX11)';
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditUser @Code = 'Save', @UserId = 0, @UserName = 'QA Closed Two', @DepartmentId = @DeptClosed,
+        @DesignationId = @Design, @ManagerId = NULL, @RoleId = @RoleUser, @EmailId = 'qa_closed2@example.invalid', @LoginName = 'qa_closed2',
+        @Password = '$(H_inactive)', @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now, @UpdatedBy = @Sys;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+    SET @QaClosed2 = (SELECT UserId FROM Users WHERE LoginName = 'qa_closed2');
+
+    SET @Step = 'account qa_closed3 (step SX11)';
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditUser @Code = 'Save', @UserId = 0, @UserName = 'QA Closed Three', @DepartmentId = @DeptCredit,
+        @DesignationId = @DesignClosed, @ManagerId = NULL, @RoleId = @RoleUser, @EmailId = 'qa_closed3@example.invalid', @LoginName = 'qa_closed3',
+        @Password = '$(H_inactive)', @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now, @UpdatedBy = @Sys;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+
+    SET @Step = 'account qa_closed4 (step SX11)';
+    DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditUser @Code = 'Save', @UserId = 0, @UserName = 'QA Closed Four', @DepartmentId = @DeptCredit,
+        @DesignationId = @DesignClosed, @ManagerId = NULL, @RoleId = @RoleUser, @EmailId = 'qa_closed4@example.invalid', @LoginName = 'qa_closed4',
+        @Password = '$(H_inactive)', @CreatedOn = @Now, @CreatedBy = @Sys, @UpdatedOn = @Now, @UpdatedBy = @Sys;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+    SET @QaClosed4 = (SELECT UserId FROM Users WHERE LoginName = 'qa_closed4');
+
+    SET @Step = 'qa_closed2 and qa_closed4 made inactive (step SX11)';
+    DELETE FROM @R; INSERT INTO @R EXEC spr_SetUserStatusByUserId @UserId = @QaClosed2, @AccountStatus = 0, @ActingUserId = @QaAdmin;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+    DELETE FROM @R; INSERT INTO @R EXEC spr_SetUserStatusByUserId @UserId = @QaClosed4, @AccountStatus = 0, @ActingUserId = @QaAdmin;
+    IF NOT EXISTS (SELECT 1 FROM @R WHERE Result = 1) RAISERROR('refused', 16, 1);
+
+    SET @Step = 'D005 and DESIGN013 made inactive (step SX11, direct rows)';
+    DELETE FROM @R;
+    UPDATE Department SET StatusId = 0, UpdatedOn = @Now, UpdatedBy = @Sys WHERE DepartmentId = @DeptClosed;
+    UPDATE Designation SET StatusId = 0, UpdatedOn = @Now, UpdatedBy = @Sys WHERE DesignationId = @DesignClosed;
 
     -- Step SP1: every new account must change its password at the next sign-in; the fixture accounts sign in
     -- with their generated passwords, so the mark is cleared for all of them but qa_mustchg
