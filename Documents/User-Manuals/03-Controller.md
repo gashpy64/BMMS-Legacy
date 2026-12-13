@@ -483,7 +483,7 @@ Messages and what to do:
 
 Purpose: shows, as on a date, who can enter and who approves each kind of transaction in each department, who the
 Controllers are, and which settings applied. A second view, the Change log, lists the changes made to users,
-departments and two settings. The screen only shows information: nothing on it can be changed or saved. Only you and the
+departments and three settings. The screen only shows information: nothing on it can be changed or saved. Only you and the
 Admin can open it. Open it from the Reports menu; the breadcrumb reads "Reports / Governance Matrix".
 
 Fields and buttons: two buttons at the top switch the view, "Matrix" and "Change log". Every time you open the screen
@@ -549,6 +549,9 @@ In the Change log view you choose:
 The columns are "Changed on", "Changed by", "Change", "User", "Department or setting", "Old value", "New value" and
 "Source". "Source" is "Recorded" for a change saved after the log was started, and "From history" or "From audit
 trail" for a change taken from older records when the log was started. A save that changes nothing leaves no row.
+A change of the backup folder, made by the Admin, is listed as "Setting changed", with "Backup folder" under
+"Department or setting" and the old and new folders as the values. An empty value means that no folder was saved
+there: BMMS then used the folder from the site's configuration file, or SQL Server's own default.
 
 Change log rows saved before the role MD Secretariat was renamed Executive keep the old name; they are not changed
 afterwards.
@@ -2037,7 +2040,7 @@ See "Reports (Agenda Summary, Agenda Details, Minutes, Minutes Extract)", "Sitti
 
 1. Open "Governance Matrix" in the Reports menu.
 2. In the Matrix view, choose the date in "As on", the Department and the Transaction, and press Show.
-3. To see the changes made to users, departments and two settings, press "Change log", choose the dates, the user, the department and the change type, and press Show.
+3. To see the changes made to users, departments and three settings, press "Change log", choose the dates, the user, the department and the change type, and press Show.
 4. Press "Print", "Export to Excel (CSV)" or "Export to PDF" to print or save what you see.
 
 Nothing on this screen can be changed or saved. See "Governance Matrix" under "Screens".

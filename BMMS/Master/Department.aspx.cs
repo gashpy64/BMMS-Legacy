@@ -37,8 +37,7 @@ namespace BMMS.Master
         {
             btnSave.Attributes.Add("onclick", "return DeptValidation()");
             txtDeptCode.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + txtDeptName.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
-            txtDeptName.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + txtOrderNo.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
-            txtOrderNo.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + ddlStatus.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
+            txtDeptName.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + ddlStatus.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
             ddlStatus.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + btnSave.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
 
         }
@@ -91,9 +90,14 @@ namespace BMMS.Master
         #endregion
 
         #region BindGridView
+        // Step SX8: true while the list, as it is bound, is in Display Order (Up and Down are greyed out otherwise)
+        private bool listInDisplayOrder;
+
         private void BindGridView()
         {
-            grvDepartment.DataSource = (DataTable)ViewState["dtDepartment"];
+            DataTable dtDept = (DataTable)ViewState["dtDepartment"];
+            listInDisplayOrder = dtDept != null && GridMove.InDisplayOrder(dtDept.DefaultView, "OrderNo");
+            grvDepartment.DataSource = dtDept;
             grvDepartment.DataBind();
         }
         #endregion
@@ -113,6 +117,12 @@ namespace BMMS.Master
                     if (GridDelete.InUse(drv))
                         GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
                             GridDelete.Reason(drv, "AgendaUseCount", "agenda item", "UserUseCount", "user", "MappingUseCount", "department mapping"));
+
+                    // Step SX8: Up and Down, by the row's place in the whole list (not in the page of the grid); greyed
+                    // out on the first / last row and while the list is sorted by another heading. Visual only:
+                    // spr_MoveDepartment checks again.
+                    GridMove.SetButtons((Button)e.Row.FindControl("btnUp"), (Button)e.Row.FindControl("btnDown"),
+                        e.Row.DataItemIndex, drv.DataView.Count, listInDisplayOrder, GridDelete.Text(drv, "DepartmentName"));
 
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
@@ -149,10 +159,8 @@ namespace BMMS.Master
         #region OnPaging
         protected void OnPaging(object sender, GridViewPageEventArgs e)
         {
-            DataTable dtDepartment = (DataTable)ViewState["dtDepartment"];
-            grvDepartment.DataSource = dtDepartment;
             grvDepartment.PageIndex = e.NewPageIndex;
-            grvDepartment.DataBind();
+            BindGridView();   // step SX8: one bind for every case (it also sets the Up / Down state)
         }
         #endregion
 
@@ -187,6 +195,7 @@ namespace BMMS.Master
                 DepartmentMgr myDeptMgr = new DepartmentMgr();
                 DepartmentBAL myDept = new DepartmentBAL();
                 string sMsg = string.Empty;
+                bool isNew = btnSave.Text == "Save";   // step SX8: an Add says where the new row went
 
                 try
                 {
@@ -198,10 +207,9 @@ namespace BMMS.Master
                     myDept.DepartmentId = postedId;
                     myDept.DepartmentCode = txtDeptCode.Text.Trim();
                     myDept.DepartmentName = txtDeptName.Text.Trim();
-                    // Step SF3: PageValidation has refused an empty or wrong Display Order; no 0 for an empty box
-                    int orderNo;
-                    Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
-                    myDept.OrderNo = orderNo;
+                    // Step SX8 (database step 72): the Display Order is not typed; spr_AddEditDepartment puts a new
+                    // department at the end and does not write the order on an Update (the parameter is ignored)
+                    myDept.OrderNo = 0;
                     myDept.StatusId = postedStatusId;
                     myDept.CreatedOn = System.DateTime.Now;
                     myDept.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
@@ -239,6 +247,16 @@ namespace BMMS.Master
                 pnlViewDept.Visible = true;
                 pnlEditDept.Visible = false;
                 LoadDepartment();
+
+                // Step SX8 (ux-reviewer): a new department goes to the end of the list; the message says so and the
+                // list shows the page that holds it
+                if (isNew)
+                {
+                    DataTable list = (DataTable)ViewState["dtDepartment"];
+                    GridMove.ShowLastPage(grvDepartment, list);
+                    BindGridView();
+                    MsgDisplay("Successfully Saved." + GridMove.NewRowText("department", list), MessageKind.Success);
+                }
             }
         }
         #endregion
@@ -246,16 +264,6 @@ namespace BMMS.Master
         #region PageValidation
         private bool PageValidation()
         {
-            // Step SF3: the Display Order rule on the server too (the browser checks only that the box is filled)
-            int orderNo;
-            string orderRefusal = Common.DisplayOrderRefusal(txtOrderNo.Text, out orderNo);
-            if (orderRefusal != null)
-            {
-                MsgDisplay(orderRefusal);
-                ScriptManager.GetCurrent(this).SetFocus(txtOrderNo.ClientID);
-                return false;
-            }
-
             DataTable dtDepartment = (DataTable)ViewState["dtDepartment"];
 
             DataView dv = new DataView(dtDepartment);
@@ -296,6 +304,12 @@ namespace BMMS.Master
         {
             try
             {
+                // Step SX8: Up / Down
+                if (e.CommandName == GridMove.UpCommand || e.CommandName == GridMove.DownCommand)
+                {
+                    MoveRow(Convert.ToInt32(e.CommandArgument), e.CommandName == GridMove.UpCommand);
+                    return;
+                }
                 if (e.CommandName == "EditRec")
                 {
                     int DeptId = Convert.ToInt32(e.CommandArgument);
@@ -309,7 +323,6 @@ namespace BMMS.Master
                     hdnDeptId.Value = myDept.DepartmentId.ToString();
                     txtDeptCode.Text = myDept.DepartmentCode;
                     txtDeptName.Text = myDept.DepartmentName;
-                    txtOrderNo.Text = myDept.OrderNo.ToString();
                     ddlStatus.Enabled = true;
                     ddlStatus.Text = myDept.StatusId.ToString();
 
@@ -355,12 +368,51 @@ namespace BMMS.Master
         }
         #endregion
 
+        #region MoveRow
+        // Step SX8 (database step 72): one department one place up or down. The neighbour is the row next to it in the
+        // whole list this page showed (not in the page of the grid), and spr_MoveDepartment moves nothing when the
+        // neighbour is another row by then. Moved: no message, the list is read again, the grid shows the page that
+        // holds the row and the focus goes to the same button of that row. Refused: the reason, and the list is read
+        // again.
+        private void MoveRow(int deptId, bool up)
+        {
+            MsgHide();
+
+            DataTable shown = (DataTable)ViewState["dtDepartment"];
+            if (shown == null || !GridMove.InDisplayOrder(shown.DefaultView, "OrderNo"))
+            {
+                // A posted Up / Down although the buttons were greyed out
+                LoadDepartment();
+                MsgDisplay(GridMove.SortFirstMessage);
+                return;
+            }
+
+            MeetingChangeResult result = DepartmentMgr.MoveDepartment(deptId,
+                GridMove.NeighbourId(shown.DefaultView, "DepartmentId", deptId, up), up, Common.SessionUserId());
+
+            DataTable dtDept = DepartmentMgr.GetDepartmentList(-1);
+            ViewState["dtDepartment"] = dtDept;
+            if (result.Result == 1)
+                GridMove.ShowPageOf(grvDepartment, dtDept.DefaultView, "DepartmentId", deptId);
+            BindGridView();
+
+            if (result.Result != 1)
+            {
+                MsgDisplay(GridMove.RefusalMessage(result, "department", up));
+                return;
+            }
+
+            Button focus = GridMove.ButtonToFocus(grvDepartment, deptId, up, "btnUp", "btnDown");
+            if (focus != null)
+                ScriptManager.GetCurrent(this).SetFocus(focus);
+        }
+        #endregion
+
         #region ClearText
         private void ClearText()
         {
             txtDeptCode.Text = string.Empty;
             txtDeptName.Text = string.Empty;
-            txtOrderNo.Text = string.Empty;
             ddlStatus.Text = "1";
         }
         #endregion

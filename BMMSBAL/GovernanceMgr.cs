@@ -167,6 +167,7 @@ namespace BMMSBAL
         {
             if (SettingCode == "DeptNoManagerAction") return "Department without an active Manager";
             if (SettingCode == "AgendaControllerBypass") return "Controller changes the agenda after finalisation";
+            if (SettingCode == "BackupFolder") return "Backup folder";   // step SX8 (spr_SetBackupFolder, change type ST)
             return SettingCode;
         }
 

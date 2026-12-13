@@ -336,6 +336,16 @@
    67 or 69 (or an older script that holds one of the eleven) brings back a
    text without the fixes: step 71 reads Partly; run step 71 again (after
    step 70). After BMMS-Rollback-ProcedureFixes-Step71.sql it reads Missing.
+   Step 72 (step SX8) keeps the Display Order of Department, Subject Type
+   and Member Type at 1..n (Up / Down, a new row at the end, the gap closed
+   on delete), generates the Member Type Code and adds the backup folder
+   setting: 16 markers (the marker MasterOrder-Step72 in 8 replaced
+   procedures, the 3 move procedures, spr_SetBackupFolder,
+   spr_GetBackupFolderSeen and fn_NextMemberTypeCode; the table
+   Step72_Order_Keep; the App_Setting row BackupFolder). Re-running step 21, 39, 40, 56, 57 or 66 (or an older
+   script that holds one of the eight) brings back a text that writes a
+   typed Display Order: step 72 reads Partly; run step 72 again (after
+   step 71). After BMMS-Rollback-MasterOrder-Step72.sql it reads Missing.
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -923,6 +933,19 @@ FROM (VALUES ('spr_AgendaFinalizeByMeetingId'), ('spr_UpdateMinutes'), ('spr_Ope
              ('spr_AddEditAgendaByManager'), ('spr_UpdateAttendance'), ('spr_GetTotAmtByMemberId'),
              ('spr_UpdateMeetingChairman'), ('spr_MinutesConfirmByMeetingId')) o(Name);
 
+-- 72. BMMS-Fix-MasterOrder-Step72.sql, installed after step 71 (Display Order 1..n with Up / Down on three masters, the
+--     Member Type Code generated, the backup folder setting): 14 objects, the keep table and the setting row
+INSERT INTO @M
+SELECT 72, o.Name + ' (MasterOrder-Step72)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') LIKE '%MasterOrder-Step72%' THEN 1 ELSE 0 END
+FROM (VALUES ('fn_NextMemberTypeCode'), ('spr_GetNextMemberTypeCode'), ('spr_GetMemberType'), ('spr_AddEditMemberType'),
+             ('spr_DeleteMemberTypeByMemberTypeId'), ('spr_AddEditDepartment'), ('spr_DeleteDepartmentByDeptId'),
+             ('spr_AddEditSubjectType'), ('spr_DeleteSubjectTypeBySubjectTypeId'), ('spr_MoveDepartment'),
+             ('spr_MoveSubjectType'), ('spr_MoveMemberType'), ('spr_SetBackupFolder'),
+             ('spr_GetBackupFolderSeen')) o(Name);
+INSERT INTO @M VALUES
+(72, 'table Step72_Order_Keep (the order before step 72, for the Rollback)', CASE WHEN OBJECT_ID('dbo.Step72_Order_Keep', 'U') IS NOT NULL THEN 1 ELSE 0 END),
+(72, 'App_Setting row BackupFolder', CASE WHEN EXISTS (SELECT 1 FROM dbo.App_Setting WHERE SettingCode = 'BackupFolder') THEN 1 ELSE 0 END);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -995,6 +1018,7 @@ INSERT INTO @Steps VALUES
 (69, 'BMMS-Fix-ProcedureSweep-Step69.sql', 'step 43 or 53 (or an older script of the three mail procedures) was re-run after step 69 and put back an old text: run step 69 again (after step 68)'),
 (70, 'BMMS-Fix-AppRights-Step70.sql', 'a role or grant was given to bmms_app, a DENY was removed by hand, or the marker is missing: run step 70 again (after step 69); it names what to take away first'),
 (71, 'BMMS-Fix-ProcedureFixes-Step71.sql', 'step 48, 53, 62, 65, 67 or 69 (or an older script that holds one of its 11 procedures) was re-run after step 71 and put back an old text: run step 71 again (after step 70)'),
+(72, 'BMMS-Fix-MasterOrder-Step72.sql', 'step 21, 39, 40, 56, 57 or 66 (or an older script that holds one of its 8 replaced procedures) was re-run after step 72 and put back an old text: run step 72 again (after step 71)'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

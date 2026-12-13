@@ -421,6 +421,8 @@ body.wb .ajax__calendar_container
 	font-size: 14px;
 	font-weight: 700;
 	text-align: left;
+	overflow-wrap: anywhere;   /* step SX8: a long folder path without spaces breaks inside the message, no sideways scroll */
+	word-wrap: break-word;
 }
 
 /* Message bar for a failed UpdatePanel postback: the masters and the login page; shown and hidden by

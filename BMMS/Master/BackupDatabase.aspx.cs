@@ -49,9 +49,17 @@ namespace BMMS.Master
         private void ShowBackupAvailability()
         {
             bool supported;
+            string problem = string.Empty;
             try
             {
                 supported = Sql_Backup_Mgr.IsBackupSupported();
+
+                // Step SX8: the folder in use now (System Settings, else Web.config, else SQL Server's default)
+                if (supported)
+                {
+                    string source;
+                    problem = Sql_Backup_Mgr.StoredFolderProblem(Sql_Backup_Mgr.GetBackupFolder(out source));
+                }
             }
             catch (System.Threading.ThreadAbortException)
             {
@@ -65,8 +73,8 @@ namespace BMMS.Master
 
             // Step SX5 (C7): a backup folder inside the web site's folder turns Backup off; owner G7: so does a backup
             // folder that is not a full folder path (checked first)
-            bool folderNotFull = supported && Sql_Backup_Mgr.IsBackupFolderNotFullPath();
-            bool folderInSite = supported && !folderNotFull && Sql_Backup_Mgr.IsBackupFolderInsideSite();
+            bool folderNotFull = problem == Sql_Backup_Mgr.ProblemNotFullPath;
+            bool folderInSite = problem == Sql_Backup_Mgr.ProblemInsideSite;
             ltrlNote.Text = !supported ? BackupNotAvailableNote : folderNotFull ? BackupFolderNotFullNote
                 : folderInSite ? BackupFolderInSiteNote : BackupNote;
             btnBackupDatabase.Enabled = supported && !folderNotFull && !folderInSite;
@@ -128,15 +136,19 @@ namespace BMMS.Master
                 }
 
                 // Step SX5 (C7, owner G7): checked again before BACKUP (the setting may have changed since the page was
-                // shown); nothing is written
-                if (Sql_Backup_Mgr.IsBackupFolderNotFullPath())
+                // shown); nothing is written. Step SX8: the folder is read here, for this backup (System Settings, else
+                // Web.config, else SQL Server's default), and the folder checked is the folder BACKUP gets.
+                string source;
+                string folder = Sql_Backup_Mgr.GetBackupFolder(out source);
+                string problem = Sql_Backup_Mgr.StoredFolderProblem(folder);
+                if (problem == Sql_Backup_Mgr.ProblemNotFullPath)
                 {
                     ltrlNote.Text = BackupFolderNotFullNote;
                     btnBackupDatabase.Enabled = false;
                     MsgDisplay(BackupFolderNotFullMessage);
                     return;
                 }
-                if (Sql_Backup_Mgr.IsBackupFolderInsideSite())
+                if (problem == Sql_Backup_Mgr.ProblemInsideSite)
                 {
                     ltrlNote.Text = BackupFolderInSiteNote;
                     btnBackupDatabase.Enabled = false;
@@ -144,7 +156,7 @@ namespace BMMS.Master
                     return;
                 }
 
-                Sql_Backup_Mgr.BackupDatabase(Backup_File_Name);
+                Sql_Backup_Mgr.BackupDatabase(Backup_File_Name, folder);
 
                 // Step SX2 (U9): a backup was made: pages shown before now are stale (a failed backup changes nothing)
                 LastBackupFile = Backup_File_Name;
@@ -220,21 +232,26 @@ namespace BMMS.Master
             + "Try again; if it happens again, tell BMMS support.";
 
         // Step SP2 (owner's wording, Q5): no folder path (D6)
+        // Step SX8: the folder is set in System Settings (still not named here)
         private const string BackupNote = "<b>Note :</b> Backup files are saved in the backup folder of the database server, "
-            + "not on this web server. Your database administrator can copy them from there.";
+            + "not on this web server. Your database administrator can copy them from there. "
+            + "The folder is set in System Settings, under Backup folder.";
         private const string BackupNotAvailableNote = "<b>Note :</b> Backup is not available on this database. "
             + "Ask your database administrator or hosting provider about backups.";
-        // Step SX5 (C7, owner K6): the backup folder is inside the web site's folder; no path shown (D6)
+        // Step SX5 (C7, owner K6): the backup folder is inside the web site's folder; no path shown (D6). Step SX8: the
+        // Admin sets another one in System Settings (a folder saved there is used before the one of Web.config)
         private const string BackupFolderInSiteNote = "<b>Note :</b> Backup is turned off: the backup folder set for BMMS is "
-            + "inside the web site's folder, where a backup file could be downloaded. Ask BMMS support to set a backup folder "
-            + "outside the web site.";
+            + "inside the web site's folder, where a backup file could be downloaded. Save a backup folder outside the web "
+            + "site in System Settings, under Backup folder.";
         private const string BackupFolderInSiteMessage = "The database was not backed up: the backup folder set for BMMS is "
-            + "inside the web site's folder. Nothing was written. Ask BMMS support to set a backup folder outside the web site.";
+            + "inside the web site's folder. Nothing was written. Save a backup folder outside the web site in System "
+            + "Settings, under Backup folder.";
         // Step SX5 (owner G7): the backup folder is not a full folder path; no value shown (D6)
         private const string BackupFolderNotFullNote = "<b>Note :</b> Backup is turned off: the backup folder set for BMMS is "
-            + "not a full folder path. Ask BMMS support to set a full folder path outside the web site.";
+            + "not a full folder path. Save a full folder path outside the web site in System Settings, under Backup folder.";
         private const string BackupFolderNotFullMessage = "The database was not backed up: the backup folder set for BMMS is "
-            + "not a full folder path. Nothing was written. Ask BMMS support to set a full folder path outside the web site.";
+            + "not a full folder path. Nothing was written. Save a full folder path outside the web site in System Settings, "
+            + "under Backup folder.";
 
         private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {

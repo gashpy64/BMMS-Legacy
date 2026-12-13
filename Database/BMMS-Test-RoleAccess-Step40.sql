@@ -250,11 +250,13 @@ BEGIN TRY
     ---------------------------------------------------------------------------
     -- Member types
     ---------------------------------------------------------------------------
+    -- Step SX8: the test's member type is looked up by its name, not by its code: with step 72 (MasterOrder-Step72)
+    -- a Save generates the code and ignores the posted one. The same lookup holds before and after step 72.
     DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditMemberType @Code = 'Save', @MemberTypeId = 0, @MemberTypeCode = N'ZZ40', @MemberTypeName = N'ZZ step 40 type',
          @StatusId = 1, @MemberScope = 'C', @DisplayOrder = 99, @ActingUserId = @Ctl;
     INSERT INTO @T SELECT 'Member type Save by a Controller: refused, nothing written', 'Result 0, Reason 4 | 0',
            (SELECT TOP 1 'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(3)) FROM @R)
-         + ' | ' + CAST((SELECT COUNT(*) FROM Member_Type WHERE MemberTypeCode = 'ZZ40') AS VARCHAR(12));
+         + ' | ' + CAST((SELECT COUNT(*) FROM Member_Type WHERE MemberTypeName = 'ZZ step 40 type') AS VARCHAR(12));
 
     DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditMemberType @Code = 'Save', @MemberTypeId = 0, @MemberTypeCode = N'ZZ40', @MemberTypeName = N'ZZ step 40 type',
          @StatusId = 1, @MemberScope = 'C', @DisplayOrder = 99, @ActingUserId = @Mgr;
@@ -268,10 +270,10 @@ BEGIN TRY
 
     DELETE FROM @R; INSERT INTO @R EXEC spr_AddEditMemberType @Code = 'Save', @MemberTypeId = 0, @MemberTypeCode = N'ZZ40', @MemberTypeName = N'ZZ step 40 type',
          @StatusId = 1, @MemberScope = 'C', @DisplayOrder = 99, @ActingUserId = @Adm;
-    SET @Mt = (SELECT TOP 1 MemberTypeId FROM Member_Type WHERE MemberTypeCode = 'ZZ40' ORDER BY MemberTypeId);
+    SET @Mt = (SELECT TOP 1 MemberTypeId FROM Member_Type WHERE MemberTypeName = 'ZZ step 40 type' ORDER BY MemberTypeId);
     INSERT INTO @T SELECT 'Member type Save by an Admin: saved', 'Result 1, Reason 0 | 1',
            (SELECT TOP 1 'Result ' + CAST(Result AS VARCHAR(2)) + ', Reason ' + CAST(Reason AS VARCHAR(3)) FROM @R)
-         + ' | ' + CAST((SELECT COUNT(*) FROM Member_Type WHERE MemberTypeCode = 'ZZ40') AS VARCHAR(12));
+         + ' | ' + CAST((SELECT COUNT(*) FROM Member_Type WHERE MemberTypeName = 'ZZ step 40 type') AS VARCHAR(12));
 
     DELETE FROM @R; INSERT INTO @R EXEC spr_DeleteMemberTypeByMemberTypeId @MemberTypeId = @Mt, @ActingUserId = @Ctl;
     INSERT INTO @T SELECT 'Member type Delete by a Controller: refused, the type stays', 'Result 0, Reason 4 | 1',

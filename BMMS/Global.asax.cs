@@ -39,16 +39,22 @@ namespace BMMS
                 }
             }
 
-            // Step SX5 (C7): a BackupFolder inside the site's folder is refused by Backup Database; one line for support.
-            // Owner G7: so is one that is not a full folder path (the value is not written to the log)
+            // Step SX5 (C7): a backup folder inside the site's folder is refused by Backup Database; one line for support.
+            // Owner G7: so is one that is not a full folder path (the value is not written to the log). Step SX8: the
+            // folder in use is the one of System Settings, else the BackupFolder key of Web.config
+            // (Sql_Backup_Mgr.GetBackupFolder); the line says which one.
             try
             {
-                if (BMMSBAL.Sql_Backup_Mgr.IsBackupFolderNotFullPath())
+                string source;
+                string problem = BMMSBAL.Sql_Backup_Mgr.StoredFolderProblem(BMMSBAL.Sql_Backup_Mgr.GetBackupFolder(out source));
+                string where = source == BMMSBAL.Sql_Backup_Mgr.SourceSetting
+                    ? "The backup folder saved in System Settings" : "The BackupFolder setting in Web.config";
+                if (problem == BMMSBAL.Sql_Backup_Mgr.ProblemNotFullPath)
                     BMMSBAL.Utilities.WriteErrorLog("Global", "Application_Start",
-                        "The BackupFolder setting in Web.config is not a full folder path; Backup Database is turned off until it names a full folder path outside the site.");
-                else if (BMMSBAL.Sql_Backup_Mgr.IsBackupFolderInsideSite())
+                        where + " is not a full folder path; Backup Database is turned off until it names a full folder path outside the site.");
+                else if (problem == BMMSBAL.Sql_Backup_Mgr.ProblemInsideSite)
                     BMMSBAL.Utilities.WriteErrorLog("Global", "Application_Start",
-                        "The BackupFolder setting in Web.config is inside the web site's folder; Backup Database is turned off until it names a folder outside the site.");
+                        where + " is inside the web site's folder; Backup Database is turned off until it names a folder outside the site.");
             }
             catch (Exception)
             {

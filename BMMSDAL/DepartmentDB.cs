@@ -212,6 +212,22 @@ namespace BMMSDAL
         }
         #endregion
 
+        #region MoveDepartment
+        // Step SX8 (BMMS-Fix-MasterOrder-Step72.sql): one department one place up ('U') or down ('D') in the Display
+        // Order, past NeighbourId, the row the page showed next to it (0: none). One row Result, Reason, ReasonDetail
+        // (Reason 8 or 4: refused; 44 already first / last; 45 the neighbour is another row now; 46 no longer exists).
+        public static DataTable MoveDepartment(int DepartmentId, int NeighbourId, bool Up, int ActingUserId)
+        {
+            SqlParameter[] parameter = new SqlParameter[4];
+            parameter[0] = new SqlParameter("@DepartmentId", DepartmentId);
+            parameter[1] = new SqlParameter("@NeighbourId", NeighbourId > 0 ? (object)NeighbourId : DBNull.Value);
+            parameter[2] = new SqlParameter("@Direction", Up ? "U" : "D");
+            parameter[3] = new SqlParameter("@ActingUserId", ActingUserId);
+
+            return CommonDB.GetDataTable("spr_MoveDepartment", parameter);
+        }
+        #endregion
+
         #region DeleteDepartmentByDeptId
         // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): @ActingUserId, the session user; one row Result, Reason,
         // ReasonDetail (Reason 8 or 38: refused, 21: in use; nothing deleted).

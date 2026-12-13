@@ -182,6 +182,9 @@ namespace BMMSBAL
         public const int AgendaItemsChanged = 41;      // step 71 (SX7): Agenda Finalisation, the items differ from the lists the page showed (or no list was passed); nothing written
         public const int ActionItemOutOfScope = 42;    // step 71 (SX7): Dashboard action item open or save, the item exists but is outside the acting user's scope (OUTPUT @Reason, read by DashBoard.aspx.cs)
         public const int AttendanceAfterConfirmation = 43; // step 71 (SX7): attendance or chairman save once the minutes are confirmed; nothing written
+        public const int OrderAtEdge = 44;             // step 72 (SX8): Move Up of the first row or Move Down of the last row of a master list; nothing written
+        public const int OrderNeighbourChanged = 45;   // step 72 (SX8): Move, the row next to it is not the one the page showed (the list changed); nothing written
+        public const int OrderRowNotFound = 46;        // step 72 (SX8): Move of a row that no longer exists; nothing written
 
         /// <summary>Step SP3b2 (BMMS-Fix-ActingUser-Step65.sql): the procedure refused the acting user's role.</summary>
         public const string RoleNotAllowedMessage =

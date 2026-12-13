@@ -36,6 +36,7 @@ namespace BMMS.Master
                     LoadSettings();
                     LoadDeptRule();
                     LoadLogRetention();
+                    LoadBackupFolder();
                     LoadOrganisation();
                     LoadLogo();
                 }
@@ -184,6 +185,159 @@ namespace BMMS.Master
             catch (Exception ex)
             {
                 Utilities.GoToErrPage(className, "btnSaveLogRetention_Click", ex);
+            }
+        }
+        #endregion
+
+        #region Backup folder
+        // Step SX8 (database step 72, BMMS-Fix-MasterOrder-Step72.sql): the folder Backup Database writes to. The card is
+        // shown only when step 72 has added the setting row. The box shows the value saved here ("" when none: BMMS
+        // then uses the BackupFolder key of Web.config, else SQL Server's default folder; neither is shown). At page
+        // open the saved value is checked against the site's folder (a value saved by BMMS-Set-BackupFolder.sql was
+        // not: a script does not know the site's folder); a value that fails shows the warning of the card.
+        private void LoadBackupFolder()
+        {
+            DataTable dt = Utilities.GetAppSetting(Sql_Backup_Mgr.SettingCode);
+
+            pnlBackupFolder.Visible = dt.Rows.Count > 0;
+            if (dt.Rows.Count == 0)
+                return;
+
+            string saved = dt.Rows[0]["SettingValue"].ToString().Trim();
+            txtBackupFolder.Text = saved;
+            // Owner (C9): a network folder can only have been set with BMMS-Set-BackupFolder.sql. It is shown (the box
+            // encodes it) with the note of the card; the page never asks SQL Server to look for it.
+            spanBackupFolderNetwork.Visible = Sql_Backup_Mgr.IsNetworkFolder(saved);
+            divBackupFolderWarn.Visible = saved != string.Empty && Sql_Backup_Mgr.StoredFolderProblem(saved) != string.Empty;
+
+            litBackupFolderLastChanged.Text = string.Empty;
+            if (dt.Rows[0]["LastChangedOn"] != DBNull.Value)
+            {
+                litBackupFolderLastChanged.Text = "Last changed by " + HttpUtility.HtmlEncode(dt.Rows[0]["LastChangedBy"].ToString())
+                    + " on " + Convert.ToDateTime(dt.Rows[0]["LastChangedOn"]).ToString("dd-MMM-yyyy HH:mm") + ".";
+            }
+        }
+
+        protected void btnCheckBackupFolder_Click(object sender, EventArgs e)
+        {
+            BackupFolderAction(true);
+        }
+
+        protected void btnSaveBackupFolder_Click(object sender, EventArgs e)
+        {
+            BackupFolderAction(false);
+        }
+
+        // Check folder (checkOnly) and Save: the same checks, on the server, in the same order. 1. Here: length,
+        // characters, full folder path, outside the site's folder (Sql_Backup_Mgr.TypedFolderProblem; fail closed).
+        // 2. spr_SetBackupFolder: the acting user (active, Admin), the format again, and whether SQL Server sees the
+        // folder. Check folder saves nothing; Save saves only a folder that passed, and writes the audit and
+        // governance rows (old and new value). An empty box: nothing to check; saved, it clears the setting.
+        private void BackupFolderAction(bool checkOnly)
+        {
+            // Step SP3a: checked again before the action, outside any try (RequireRole ends the request)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+            UseCardMessage(divMsgBackupFolder, spanMsgBackupFolder);
+
+            try
+            {
+                int ActingUserId = int.Parse(Session["UserId"].ToString());
+                string typed = txtBackupFolder.Text.Trim();
+                string notDone = checkOnly ? "Not accepted (nothing was saved): " : "Not saved: ";
+
+                if (checkOnly && typed.Length == 0)
+                {
+                    MsgDisplay("Nothing to check: the box is empty. Nothing was saved. " + BackupFolderEmptyNote);
+                    return;
+                }
+
+                string problem = Sql_Backup_Mgr.TypedFolderProblem(typed);
+                if (problem == Sql_Backup_Mgr.ProblemNetwork)
+                {
+                    MsgDisplay(BackupFolderNetworkText);
+                    return;
+                }
+                if (problem != string.Empty)
+                {
+                    MsgDisplay(notDone + BackupFolderProblemText(problem, typed));
+                    return;
+                }
+
+                MeetingChangeResult result = Utilities.SetBackupFolder(typed, ActingUserId, checkOnly);
+
+                if (result.Result == 1 && checkOnly)
+                    MsgDisplay("Folder found: SQL Server sees the folder " + ShownFolder(typed)
+                        + ". Nothing was saved yet: press Save to use it. " + BackupFolderFirstBackupNote, MessageKind.Success);
+                else if (result.Result == 1)
+                {
+                    LoadBackupFolder();
+                    MsgDisplay(typed.Length == 0
+                        ? "Saved: no backup folder is set here now. " + BackupFolderEmptyNote
+                        : "Saved: backups go to the folder " + ShownFolder(typed) + " from the next backup on. " + BackupFolderFirstBackupNote,
+                        MessageKind.Success);
+                }
+                else if (result.Reason == MeetingChangeReason.ActingUserInvalid)
+                    MsgDisplay(result.RefusalMessage());
+                else if (result.Reason == MeetingChangeReason.NotFound)
+                    MsgDisplay(notDone + "only an Admin can change system settings.");
+                else if (result.ReasonDetail == Sql_Backup_Mgr.ProblemNetwork)
+                    MsgDisplay(BackupFolderNetworkText);
+                else
+                    MsgDisplay(notDone + BackupFolderProblemText(result.ReasonDetail, typed));
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Utilities.GoToErrPage(className, checkOnly ? "btnCheckBackupFolder_Click" : "btnSaveBackupFolder_Click", ex);
+            }
+        }
+
+        // Owner's text (C9): the whole message of a network folder typed on the page, on Check folder and on Save
+        private const string BackupFolderNetworkText = "Enter a folder on a drive of the SQL Server machine, for example "
+            + "D:\\BMMS-Backups. A network folder can be set only by the server administrator. Nothing was saved.";
+        private const string BackupFolderFirstBackupNote = "The first backup shows whether SQL Server can write to this folder.";
+        private const string BackupFolderEmptyNote = "With the box empty BMMS uses the folder set in the site's Web.config file, "
+            + "or else SQL Server's own default backup folder.";
+
+        // The folder as typed, in quotes: at most 200 characters, HTML-encoded. No other path is ever shown.
+        private static string ShownFolder(string typed)
+        {
+            string shown = typed.Length > Sql_Backup_Mgr.MaxFolderLength ? typed.Substring(0, Sql_Backup_Mgr.MaxFolderLength) + "..." : typed;
+            return "\"" + HttpUtility.HtmlEncode(shown) + "\"";
+        }
+
+        // Why the folder typed was not accepted, by the code of Sql_Backup_Mgr.TypedFolderProblem or the ReasonDetail of
+        // spr_SetBackupFolder (never by a message text)
+        private static string BackupFolderProblemText(string problem, string typed)
+        {
+            switch (problem)
+            {
+                case Sql_Backup_Mgr.ProblemLength:
+                    return "the folder path is longer than " + Sql_Backup_Mgr.MaxFolderLength + " characters. Choose a folder with a shorter path.";
+                case Sql_Backup_Mgr.ProblemCharacters:
+                    return ShownFolder(typed) + " has a character that a folder path cannot have (&lt; &gt; &quot; | ? *, a tab or a "
+                         + "line break) or that the database cannot store. Type the path again without it.";
+                case Sql_Backup_Mgr.ProblemNotFullPath:
+                    return ShownFolder(typed) + " is not a full folder path. Start with a drive, as in D:\\BMMS-Backups; "
+                         + "a part \".\" or \"..\" is not accepted.";
+                case Sql_Backup_Mgr.ProblemInsideSite:
+                    return ShownFolder(typed) + " is inside the web site's folder, where a backup file could be downloaded. "
+                         + "Choose a folder outside the web site.";
+                case "NotFound":
+                    return "SQL Server does not see a folder " + ShownFolder(typed) + " on the database server: it does not exist "
+                         + "there, or the SQL Server service may not open it. Create the folder there first (or give the SQL Server "
+                         + "service the right to it), or check the spelling, then press Check folder again.";
+                case "NotChecked":
+                    // Owner's test D: no answer from the lookup (it needs SQL Server 2017 or later; Azure SQL Database has
+                    // none). Never shown as "not found".
+                    return "BMMS could not look for folders on this database server (this needs SQL Server 2017 or later, and "
+                         + "is not available on Azure SQL Database), so the folder could not be checked. Leave the box empty to "
+                         + "use the default backup folder, or ask your database administrator.";
+                default:
+                    return "the folder was not accepted. Check the path and try again.";
             }
         }
         #endregion
@@ -429,7 +583,7 @@ namespace BMMS.Master
         private void MsgHide()
         {
             divErrLogin.Attributes.Add("class", "divErrorHide");
-            foreach (HtmlGenericControl div in new HtmlGenericControl[] { divMsgAgenda, divMsgDeptRule, divMsgLogRetention, divMsgOrganisation, divMsgLogo })
+            foreach (HtmlGenericControl div in new HtmlGenericControl[] { divMsgAgenda, divMsgDeptRule, divMsgLogRetention, divMsgBackupFolder, divMsgOrganisation, divMsgLogo })
                 div.Attributes.Add("class", "divErrorHide");
         }
         #endregion

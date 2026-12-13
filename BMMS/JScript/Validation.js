@@ -299,9 +299,6 @@ function SubjectTypeValidation() {
     if (errMsg.length <= 0)    
         errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtSubjectTypeName', "ctl00_ContentPlaceHolder1_spanErrLogin", "Subject Type Name is required field"));
 
-    if (errMsg.length <= 0)    
-        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtOrderNo', "ctl00_ContentPlaceHolder1_spanErrLogin", "Display Order is a required field."));
-
      return throwErr(errMsg,"ctl00_ContentPlaceHolder1_divErrLogin");
 
 }
@@ -310,9 +307,6 @@ function SubjectTypeValidation() {
 
 function MemberTypeValidation() {
     var errMsg = "";
-
-    if (errMsg.length <= 0) 
-        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtMemberTypeCode', "ctl00_ContentPlaceHolder1_spanErrLogin", "Member Type Code is required field"));
 
     if (errMsg.length <= 0)    
         errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtMemberTypeName', "ctl00_ContentPlaceHolder1_spanErrLogin", "Member Type Name is required field"));
@@ -334,9 +328,6 @@ function DeptValidation() {
 
     if (errMsg.length <= 0)    
         errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtDeptName', "ctl00_ContentPlaceHolder1_spanErrLogin", "Department Name is required field"));
-
-    if (errMsg.length <= 0)    
-        errMsg = errMsg + (nullValidation('ctl00_ContentPlaceHolder1_txtOrderNo', "ctl00_ContentPlaceHolder1_spanErrLogin", "Display Order is a required field."));
 
      return throwErr(errMsg,"ctl00_ContentPlaceHolder1_divErrLogin");
 

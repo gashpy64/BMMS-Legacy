@@ -361,6 +361,14 @@ namespace BMMSBAL
         {
             return MeetingChangeResult.FromTable(UtilitiesDB.SetLogRetentionDays(Days, ActingUserId));
         }
+
+        // Step SX8 (BMMS-Fix-MasterOrder-Step72.sql): the setting BackupFolder (Sql_Backup_Mgr.SettingCode); CheckOnly
+        // runs the checks of the procedure and saves nothing
+        public static MeetingChangeResult SetBackupFolder(string Folder, int ActingUserId, bool CheckOnly)
+        {
+            return MeetingChangeResult.FromTable(UtilitiesDB.SetBackupFolder(Folder, ActingUserId, CheckOnly),
+                "spr_SetBackupFolder", "BMMS-Fix-MasterOrder-Step72.sql");
+        }
         #endregion
 
         #region GetClientAddress (step SP1)

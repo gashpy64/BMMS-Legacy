@@ -144,6 +144,15 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region MoveSubjectType
+        // Step SX8 (database step 72): one place up or down in the Display Order; ActingUserId is the session user
+        public static MeetingChangeResult MoveSubjectType(int SubjectTypeId, int NeighbourId, bool Up, int ActingUserId)
+        {
+            return MeetingChangeResult.FromTable(SubjectTypeDB.MoveSubjectType(SubjectTypeId, NeighbourId, Up, ActingUserId),
+                "spr_MoveSubjectType", "BMMS-Fix-MasterOrder-Step72.sql");
+        }
+        #endregion
+
         #region DeleteSubjectTypeBySubjectTypeId
         // Step SP3b3 (database step 66): ActingUserId is the session user; Reason 8 or 38 refused, 21 in use
         public static MeetingChangeResult DeleteSubjectTypeBySubjectTypeId(int SubjectTypeId, int ActingUserId)

@@ -188,6 +188,15 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region MoveDepartment
+        // Step SX8 (database step 72): one place up or down in the Display Order; ActingUserId is the session user
+        public static MeetingChangeResult MoveDepartment(int DepartmentId, int NeighbourId, bool Up, int ActingUserId)
+        {
+            return MeetingChangeResult.FromTable(DepartmentDB.MoveDepartment(DepartmentId, NeighbourId, Up, ActingUserId),
+                "spr_MoveDepartment", "BMMS-Fix-MasterOrder-Step72.sql");
+        }
+        #endregion
+
         #region DeleteDepartmentByDeptId
         // Step SP3b3 (database step 66): ActingUserId is the session user
         public static MeetingChangeResult DeleteDepartmentByDeptId(int DeptId, int ActingUserId)

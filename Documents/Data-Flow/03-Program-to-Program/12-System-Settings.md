@@ -3,19 +3,19 @@
 - Title: Program to Program: System Settings
 - Audience: Developers and installers (internal)
 - Shipped: No
-- Applies to: SX6 (documents only: the page checks RequireRole("admin")); SX2 (code only: the messages in their own card, the scroll position kept, the labels bound to their boxes, the Log files not-valid text repeating the typed value (LR1-1 to LR1-3)); LR1 (step 60: the new section "The Log files card"; the five cards in Scope, Programs involved and Main flow; the rows of spr_SetLogRetentionDays in Refusal paths, Where each rule lives and Tables read and written); WF2f (Tables read and written: the row of spr_SetDepartmentManagerRule); WF2e3 (the cards "Agenda", "Organisation details" and "Organisation logo" written: sections "The Agenda card", "The Organisation details card", "The Organisation logo card"; "Scope", "Programs involved", "Refusal paths", "Where each rule lives", "Tables read and written" and "Drawn from" extended; closes DA-G-014); GM1a (step 56: one paragraph under "Tables read and written"); UD1b (step 53: the setting "Department without an active Manager" is read by the route of a new item); user-ud1a
-- Commit: 25bfb66
-- Last updated by: SX6, based on 25bfb66 (one sentence, one table cell); SX2, based on 06dc583 (the parts named under Applies to); LR1, based on 32a068b (the parts named under Applies to); WF2f, based on 3cd5e12 (one table row); WF2e3, based on dcc4cf8 (the three cards and the extended tables; the card "Department without an active Manager" and the GM1a paragraph were last updated by GM1a, based on 32c619d, and UD1b, based on db1d641, and are kept as they were)
+- Applies to: SX8 (database step 72 and code: the new card "Backup folder" (spr_SetBackupFolder, spr_GetBackupFolderSeen); six cards); SX6 (documents only: the page checks RequireRole("admin")); SX2 (code only: the messages in their own card, the scroll position kept, the labels bound to their boxes, the Log files not-valid text repeating the typed value (LR1-1 to LR1-3)); LR1 (step 60: the new section "The Log files card"; the five cards in Scope, Programs involved and Main flow; the rows of spr_SetLogRetentionDays in Refusal paths, Where each rule lives and Tables read and written); WF2f (Tables read and written: the row of spr_SetDepartmentManagerRule); WF2e3 (the cards "Agenda", "Organisation details" and "Organisation logo" written: sections "The Agenda card", "The Organisation details card", "The Organisation logo card"; "Scope", "Programs involved", "Refusal paths", "Where each rule lives", "Tables read and written" and "Drawn from" extended; closes DA-G-014); GM1a (step 56: one paragraph under "Tables read and written"); UD1b (step 53: the setting "Department without an active Manager" is read by the route of a new item); user-ud1a
+- Commit: 304cf8b
+- Last updated by: SX8, based on 304cf8b (the parts named under Applies to); SX6, based on 25bfb66 (one sentence, one table cell); SX2, based on 06dc583 (the parts named under Applies to); LR1, based on 32a068b (the parts named under Applies to); WF2f, based on 3cd5e12 (one table row); WF2e3, based on dcc4cf8 (the three cards and the extended tables; the card "Department without an active Manager" and the GM1a paragraph were last updated by GM1a, based on 32c619d, and UD1b, based on db1d641, and are kept as they were)
 - Status: Draft
-- Verified against: for SX6: BMMS/Master/SystemSettings.aspx.cs (RequireRole in Page_Load and before each save); for SX2: git diff against 06dc583 of BMMS/Master/SystemSettings.aspx, .aspx.cs and .aspx.designer.cs; owner tests of 2026-12-12 (LR1 passed); for LR1: BMMS/Master/SystemSettings.aspx and .aspx.cs (the card "Log files": LoadLogRetention, btnSaveLogRetention_Click), BMMSBAL/Utilities.cs and BMMSDAL/UtilitiesDB.cs (SetLogRetentionDays), BMMSBAL/LogRetention.cs, Database/BMMS-Fix-LogRetention-Step60.sql; for WF2f: the module texts of spr_SetDepartmentManagerRule and spr_WriteGovernanceChange in the catalog export of BMMS_Test of 2026-11-29 at 3cd5e12, Documents/Data-Flow/02-Level1-Modules.md (the Settings matrix, row of spr_SetDepartmentManagerRule); for WF2e3: BMMS/Master/SystemSettings.aspx and .aspx.cs (all handlers and loaders), BMMSBAL/Utilities.cs (App settings region), BMMSBAL/OrganisationDetails.cs (the whole class), BMMSBAL/MeetingMgr.cs (MeetingChangeResult.RefusalMessage, AgendaFinalizedMessage), BMMSDAL/UtilitiesDB.cs (the calls), BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, the users of OrganisationDetails.Current (Grep); the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_GetAppSetting, spr_SetAppSetting, spr_SetOrganisationSettings, spr_GetOrganisationSettings, spr_RecordOrganisationLogo, spr_SetDepartmentManagerRule, fn_AgendaChangeRefusal and its callers); Database/BMMS-Fix-MeetingLocks-Step16.sql, BMMS-Fix-OrganisationSettings-Step19.sql, BMMS-Fix-GovernanceLog-Step56.sql (searched: it does not replace spr_SetOrganisationSettings or spr_RecordOrganisationLogo); Documents/System-Manual/06-Configuration-and-Settings.md (sections "Database settings rows" and "System Settings page"); for GM1a: Database/README.md (section Step GM1a), Database/BMMS-Fix-GovernanceLog-Step56.sql (the Reason lines of spr_SetDepartmentManagerRule and spr_SetAppSetting); for UD1b: BMMS/Master/SystemSettings.aspx and .aspx.cs (the card, LoadDeptRule, btnSaveDeptRule_Click), BMMSBAL/Utilities.cs (DeptNoManagerAction), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_AgendaRoute), Database/README.md (section Step UD1b)
+- Verified against: for SX8: git diff of 304cf8b against the working tree of BMMS/Master/SystemSettings.aspx and .aspx.cs, BMMSBAL/Sql_Backup_Mgr.cs and Utilities.cs, BMMSDAL/UtilitiesDB.cs; Database/BMMS-Fix-MasterOrder-Step72.sql (spr_SetBackupFolder, spr_GetBackupFolderSeen); for SX6: BMMS/Master/SystemSettings.aspx.cs (RequireRole in Page_Load and before each save); for SX2: git diff against 06dc583 of BMMS/Master/SystemSettings.aspx, .aspx.cs and .aspx.designer.cs; owner tests of 2026-12-12 (LR1 passed); for LR1: BMMS/Master/SystemSettings.aspx and .aspx.cs (the card "Log files": LoadLogRetention, btnSaveLogRetention_Click), BMMSBAL/Utilities.cs and BMMSDAL/UtilitiesDB.cs (SetLogRetentionDays), BMMSBAL/LogRetention.cs, Database/BMMS-Fix-LogRetention-Step60.sql; for WF2f: the module texts of spr_SetDepartmentManagerRule and spr_WriteGovernanceChange in the catalog export of BMMS_Test of 2026-11-29 at 3cd5e12, Documents/Data-Flow/02-Level1-Modules.md (the Settings matrix, row of spr_SetDepartmentManagerRule); for WF2e3: BMMS/Master/SystemSettings.aspx and .aspx.cs (all handlers and loaders), BMMSBAL/Utilities.cs (App settings region), BMMSBAL/OrganisationDetails.cs (the whole class), BMMSBAL/MeetingMgr.cs (MeetingChangeResult.RefusalMessage, AgendaFinalizedMessage), BMMSDAL/UtilitiesDB.cs (the calls), BMMS/XML/PageAccess.xml, BMMS/UserControl/MenuUserControl.ascx, the users of OrganisationDetails.Current (Grep); the catalog of BMMS_Test at step 57 (catalog-20261128-3172059: spr_GetAppSetting, spr_SetAppSetting, spr_SetOrganisationSettings, spr_GetOrganisationSettings, spr_RecordOrganisationLogo, spr_SetDepartmentManagerRule, fn_AgendaChangeRefusal and its callers); Database/BMMS-Fix-MeetingLocks-Step16.sql, BMMS-Fix-OrganisationSettings-Step19.sql, BMMS-Fix-GovernanceLog-Step56.sql (searched: it does not replace spr_SetOrganisationSettings or spr_RecordOrganisationLogo); Documents/System-Manual/06-Configuration-and-Settings.md (sections "Database settings rows" and "System Settings page"); for GM1a: Database/README.md (section Step GM1a), Database/BMMS-Fix-GovernanceLog-Step56.sql (the Reason lines of spr_SetDepartmentManagerRule and spr_SetAppSetting); for UD1b: BMMS/Master/SystemSettings.aspx and .aspx.cs (the card, LoadDeptRule, btnSaveDeptRule_Click), BMMSBAL/Utilities.cs (DeptNoManagerAction), Database/BMMS-Fix-DepartmentApprovers-Step53.sql (fn_AgendaRoute), Database/README.md (section Step UD1b)
 - To confirm: nothing open
 - Change record (WF2e3): the three other cards written; the Scope line and the CONFIRM line that the other settings were not written removed. The text of the card "Department without an active Manager" and the GM1a paragraph are unchanged. Corrected in the Programs table: the page row now names all four cards. WF2e3 correction (consistency pass): the section "Main flow" repeated the From/To table of the card "Department without an active Manager"; it is now a short overview of the four cards with a pointer to their sections (the table is in the card section); the System-Manual links are in one form. WF2e3: security review Low fixes: the Agenda option values are written as on and off (the validation rule keeps its literal values).
 
 ## Scope
 
-This file covers the System Settings page (menu Admin, System Settings) with its five cards: "Agenda" (the setting
+This file covers the System Settings page (menu Admin, System Settings) with its six cards: "Agenda" (the setting
 AgendaControllerBypass), "Department without an active Manager" (the setting DeptNoManagerAction), "Log files" (the setting
-LogRetentionDays, since step LR1), "Organisation details" (twelve
+LogRetentionDays, since step LR1), "Backup folder" (the setting BackupFolder, since step SX8), "Organisation details" (twelve
 settings saved together) and "Organisation logo" (a file kept by the application, with an audit row). The list of settings, their
 lengths and their texts is in `System-Manual/06-Configuration-and-Settings.md, sections "Database settings rows" and "System Settings page"`;
 it is not repeated here.
@@ -32,14 +32,17 @@ than Admin (Reason 4) or a missing or inactive user (Reason 8) before anything i
 
 | Program | Kind | Part in the flow |
 |---|---|---|
-| Master/SystemSettings.aspx(.cs) | Page | The five cards: "Agenda" (`LoadSettings`, `btnSave_Click`), "Department without an active Manager" with the choices "Refused (default)" and "Sent to the Controller" (`LoadDeptRule`, `btnSaveDeptRule_Click`), "Log files" (`LoadLogRetention`, `btnSaveLogRetention_Click`), "Organisation details" (`LoadOrganisation`, `btnSaveOrganisation_Click`), "Organisation logo" (`LoadLogo`, `btnUploadLogo_Click`, `btnRemoveLogo_Click`) |
+| Master/SystemSettings.aspx(.cs) | Page | The six cards: "Agenda" (`LoadSettings`, `btnSave_Click`), "Department without an active Manager" with the choices "Refused (default)" and "Sent to the Controller" (`LoadDeptRule`, `btnSaveDeptRule_Click`), "Log files" (`LoadLogRetention`, `btnSaveLogRetention_Click`), "Backup folder" (`LoadBackupFolder`, `btnCheckBackupFolder_Click`, `btnSaveBackupFolder_Click`, both through `BackupFolderAction`), "Organisation details" (`LoadOrganisation`, `btnSaveOrganisation_Click`), "Organisation logo" (`LoadLogo`, `btnUploadLogo_Click`, `btnRemoveLogo_Click`) |
 | Utilities.GetAppSetting, Utilities.SetAppSetting, Utilities.SetDepartmentManagerRule, Utilities.SetLogRetentionDays | BAL | Read and save the three single settings |
+| Utilities.SetBackupFolder, Sql_Backup_Mgr | BAL | Check or save the backup folder (spr_SetBackupFolder); the page checks of a typed folder (`TypedFolderProblem`), of the saved one (`StoredFolderProblem`) and `IsNetworkFolder` |
 | LogRetention | BAL | The range 30 to 730 and the default 90 (`IsValid`, `ParseOrDefault`); takes the saved value into use at once (`Set`) |
 | OrganisationDetails | BAL | Reads (`GetSettings`, `Current`), saves (`Save`), checks and stores the logo (`PrepareLogo`, `UploadLogo`, `RemoveLogo`), formats the text printed on the output |
 | spr_GetAppSetting | Procedure | One setting with its last change taken from Audit_Trail_Master |
 | spr_SetAppSetting | Procedure | Saves AgendaControllerBypass (Admin only), writes the audit row and the governance log row |
 | spr_SetDepartmentManagerRule | Procedure | Saves the value (Admin only) and writes the audit row |
 | spr_SetLogRetentionDays | Procedure | Saves LogRetentionDays (Admin only, 30 to 730), adds the row when missing, writes the audit row |
+| spr_SetBackupFolder | Procedure | Checks, and on Save stores, the backup folder (Admin only); writes the audit row and the governance log row |
+| spr_GetBackupFolderSeen | Procedure, internal | Asks SQL Server whether it sees the folder (sys.dm_os_file_exists); only spr_SetBackupFolder calls it |
 | spr_GetOrganisationSettings | Procedure | The twelve settings in a fixed order, each with its last change |
 | spr_SetOrganisationSettings | Procedure | Saves the twelve settings together (Admin only) and writes the audit rows |
 | spr_RecordOrganisationLogo | Procedure | Writes the audit row of a logo upload or removal (Admin only) |
@@ -176,6 +179,50 @@ sequenceDiagram
 | SystemSettings.aspx | LogRetention | The days | `Set`: the site uses the new value from the next clean-up on |
 | SystemSettings.aspx | Admin | The Saved message | "Saved: log files older than [n] days are deleted from now on." and the "Last changed by [name] on [date and time]." line |
 
+## The Backup folder card
+
+Since step SX8 (database step 72). The card is shown only when the row BackupFolder exists. Backup Database reads the value on every
+backup (Sql_Backup_Mgr.GetBackupFolder: this value, else the Web.config key BackupFolder, else SQL Server's default backup folder;
+System-Manual/09-Operations-and-Support.md, "The backup folder"); this card only checks and changes it.
+
+```mermaid
+sequenceDiagram
+    participant A as Admin
+    participant P as SystemSettings.aspx.cs
+    participant S as spr_SetBackupFolder
+    participant F as spr_GetBackupFolderSeen
+    participant T as App_Setting, Audit_Trail_Master, Governance_Change_Log
+
+    A->>P: the folder, Check folder (or Enter) or Save
+    P->>P: RequireRole admin, then TypedFolderProblem (length, characters, network, full path, inside the site)
+    alt refused on the page
+        P-->>A: Not accepted (nothing was saved), or the network text
+    else accepted
+        P->>S: folder, acting user, CheckOnly 1 or 0
+        S->>S: acting user (8, 4), length, characters, network, full path (Reason 3)
+        S->>F: the folder (not for '')
+        F-->>S: IsFolder 1, 0, or no answer
+        alt Save, the folder found or ''
+            S->>T: SettingValue, when it changed, one audit row and one governance row (type ST)
+        end
+        S-->>P: Result, Reason, ReasonDetail
+        P-->>A: Folder found / Saved / the refusal, the card read again
+    end
+```
+
+| From | To | Data | Notes |
+|---|---|---|---|
+| Admin | SystemSettings.aspx | The folder; Check folder or Save | The box takes 200 characters; Enter presses Check folder (the card's default button). No folder picker and no list of the server's folders |
+| SystemSettings.aspx | itself | The typed text, trimmed | `TypedFolderProblem`: Length, Characters, Network (\\ or // at the start: refused before the database is asked), NotFullPath, InsideSite |
+| SystemSettings.aspx | spr_SetBackupFolder | The folder, the acting user, @CheckOnly | The same checks again; @FromScript is 0 from the page, so a network folder is always Reason 3 'Network' |
+| spr_SetBackupFolder | spr_GetBackupFolderSeen | The folder | sys.dm_os_file_exists as the SQL Server service. No answer, an error or a missing function (before SQL Server 2017, Azure SQL Database): 'NotChecked'; not a folder: 'NotFound'; nothing is saved in either case |
+| spr_SetBackupFolder | App_Setting, Audit_Trail_Master, Governance_Change_Log | On Save only: the value; when it changed, one audit row (Field_Name SettingValue) and one governance row (type ST, Source 'spr_SetBackupFolder/page') through spr_WriteGovernanceChange | One transaction; the same value writes no row. Check folder writes nothing |
+| SystemSettings.aspx | Admin | The message in the card's own box (`UseCardMessage`) | "Folder found: SQL Server sees the folder [folder]. Nothing was saved yet: press Save to use it. ..."; "Saved: backups go to the folder [folder] from the next backup on. ..."; "Saved: no backup folder is set here now. ..."; refusals "Not accepted (nothing was saved): ..." or "Not saved: ..."; the folder HTML-encoded and cut at 200 characters |
+| SystemSettings.aspx | Admin | On opening (`LoadBackupFolder`) | The saved value, "Last changed by [name] on [date and time].", the note for a network folder set by the script, and a warning when the saved value is not a full path or is inside the site (`StoredFolderProblem`) |
+
+BMMS-Set-BackupFolder.sql calls the same procedure with @FromScript = 1 as the system account (System-Manual/09-Operations-and-Support.md,
+"The backup folder"); a network folder is accepted only that way, by a sysadmin login, and the governance row then names that login.
+
 ## The Organisation details card
 
 Twelve text boxes under the heading "Organisation details (printed on notices, minutes, reports and certificates)", and one button,
@@ -302,7 +349,7 @@ for example Reason 3 for an action other than Upload or Remove). A refusal shows
 
 ## Main flow
 
-The page has five cards and each card is saved by its own button and its own procedure; there is no common save. Each procedure checks the acting user first (Reason 8, then Reason 4) and writes only what its card holds.
+The page has six cards and each card is saved by its own button and its own procedure; there is no common save. Each procedure checks the acting user first (Reason 8, then Reason 4) and writes only what its card holds.
 
 ```mermaid
 flowchart TB
@@ -310,16 +357,18 @@ flowchart TB
     C1["Agenda card: spr_SetAppSetting"]
     C2["Department without an active Manager card: spr_SetDepartmentManagerRule"]
     C5["Log files card: spr_SetLogRetentionDays"]
+    C6["Backup folder card: spr_SetBackupFolder"]
     C3["Organisation details card: spr_SetOrganisationSettings"]
     C4["Organisation logo card: spr_RecordOrganisationLogo"]
     A --> C1
     A --> C2
     A --> C5
+    A --> C6
     A --> C3
     A --> C4
 ```
 
-The flow, the messages and the tables of each card are in the sections "The Agenda card", "The Department without an active Manager card", "The Log files card", "The Organisation details card" and "The Organisation logo card" above.
+The flow, the messages and the tables of each card are in the sections "The Agenda card", "The Department without an active Manager card", "The Log files card", "The Backup folder card", "The Organisation details card" and "The Organisation logo card" above.
 
 Since step SX2 (LR1) each card shows its messages in its own box, just above its buttons: each handler calls `UseCardMessage` with the card's `divMsg...` and `spanMsg...` (Agenda, DeptRule, LogRetention, Organisation, Logo), and `MsgHide` hides the bar above the cards and all five boxes. The bar above the cards still shows the "Organisation details are not set" note. The page keeps its scroll position after a postback (`MaintainScrollPositionOnPostBack`), and the 14 text labels are `asp:Label` controls with `AssociatedControlID`, so a click on a label puts the cursor in its box.
 
@@ -332,6 +381,7 @@ Since step SX2 (LR1) each card shows its messages in its own box, just above its
 | 3 | spr_SetDepartmentManagerRule | The value is not 'refuse' or 'controller' | "Not saved: the value is not valid." |
 | 8, 4, 3 | spr_SetAppSetting | See "The Agenda card" | "Your session is no longer valid. Please log in again.", "Only an Admin can change system settings.", "The value is not valid." |
 | 8, 4, 3 | spr_SetLogRetentionDays | An invalid acting user; not an Admin; NULL or a value outside 30 to 730 | "Your session is no longer valid. Please log in again.", "Not saved: only an Admin can change system settings.", the not-valid text of the page check (Reason 3 shows the same text, step SX2) |
+| 8, 4, 3 | spr_SetBackupFolder | See "The Backup folder card"; Reason 3 with ReasonDetail Length, Characters, Network, NotFullPath, NotFound or NotChecked | "Your session is no longer valid. Please log in again.", "Not saved: only an Admin can change system settings.", the texts of that card |
 | 8, 4, 3 | spr_SetOrganisationSettings | See "The Organisation details card" | The texts of that card |
 | 8, 4, 3 | spr_RecordOrganisationLogo | See "The Organisation logo card" | The texts of that card |
 | none | The page, PageAccessModule | A role other than Admin | The "Access denied" page (HTTP 403) before the page runs |
@@ -345,6 +395,7 @@ Since step SX2 (LR1) each card shows its messages in its own box, just above its
 | The card text | SystemSettings.aspx | none |
 | Admin only for the page | PageAccess.xml, the menu and RequireRole("admin") on opening and before each save (SP3a) | The Reason 8 and 4 check of each of the five procedures |
 | The log retention range 30 to 730 and the default 90 | `btnSaveLogRetention_Click`, LogRetention (`IsValid`, `ParseOrDefault`) | spr_SetLogRetentionDays (Reason 3) |
+| The backup folder: a full drive path, at most 200 characters, outside the site, a folder SQL Server sees; a network folder only from the script | `TypedFolderProblem`, `StoredFolderProblem` (Sql_Backup_Mgr) | spr_SetBackupFolder (Reason 3), spr_GetBackupFolderSeen (the lookup); the inside-the-site check is in the page only |
 | The Agenda option, on or off, default on | `LoadSettings`, `btnSave_Click` | spr_SetAppSetting; fn_AgendaChangeRefusal (no row reads as on) |
 | The twelve values, their lengths and characters | The text boxes' MaxLength, `FieldLabel` | spr_SetOrganisationSettings (the checks and the first invalid code) |
 | All twelve saved or none | none | spr_SetOrganisationSettings (one transaction) |
@@ -365,6 +416,8 @@ Since step SX2 (LR1) each card shows its messages in its own box, just above its
 | fn_AgendaChangeRefusal | Users, Roles, Meeting, App_Setting | none |
 | spr_GetOrganisationSettings | App_Setting, Audit_Trail_Master, Users | none |
 | spr_SetLogRetentionDays | Users, Roles, App_Setting | App_Setting, Audit_Trail_Master |
+| spr_SetBackupFolder | Users, Roles, App_Setting | App_Setting, Audit_Trail_Master, Governance_Change_Log (through spr_WriteGovernanceChange) |
+| spr_GetBackupFolderSeen | Users, Roles, sys.dm_os_file_exists | none |
 | spr_SetOrganisationSettings | Users, Roles, App_Setting | App_Setting, Audit_Trail_Master |
 | spr_RecordOrganisationLogo | Users, Roles | Audit_Trail_Master |
 | OrganisationDetails.UploadLogo, RemoveLogo | none | The file ~/Files/Branding/report-logo.png |

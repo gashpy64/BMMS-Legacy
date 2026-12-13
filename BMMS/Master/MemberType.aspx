@@ -76,6 +76,15 @@
                                     <asp:Label ID="lblStatusName" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("StatusName")) %>'></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Move">
+                                <ItemTemplate>
+                                    <asp:Button ID="btnUp" CssClass="wb-link-btn wb-link-edit" Text="Up" ToolTip="Move up one place"
+                                        CommandArgument='<%#Eval("MemberTypeId")%>' runat="server" CommandName="MoveUp" />
+                                    <asp:Button ID="btnDown" CssClass="wb-link-btn wb-link-edit" Text="Down" ToolTip="Move down one place"
+                                        CommandArgument='<%#Eval("MemberTypeId")%>' runat="server" CommandName="MoveDown" />
+                                </ItemTemplate>
+                                <ItemStyle CssClass="wb-col-action" />
+                            </asp:TemplateField>
                             <asp:TemplateField>
                                 <ItemTemplate>
                                     <asp:Button ID="btnEdit" CssClass="wb-link-btn wb-link-edit" Text="Edit" ToolTip="Edit"
@@ -99,11 +108,16 @@
                     </asp:GridView>
                 </div>
                 <p class="wb-help">
-                    Click a column heading to sort. "Used On" says which page offers the type: Committee
+                    Up and Down move a member type one place in the Display Order: one order for the committee
+                    and the meeting types together, used by the drop-down lists and by the attendance list of
+                    the minutes. A new member type goes to the end of the list. Click a column heading to sort;
+                    Up and Down are greyed out while the list is sorted by another heading: click the Display
+                    Order heading to use them again. "Used On" says which page offers the type: Committee
                     (Committee Member Tag / UnTag) or Meeting (Meeting - Member Tag / UnTag); each page lists
-                    the active types in display order. Reserved types are used by the minutes and the notices
-                    and cannot be changed or deleted. A type that is in use cannot be deleted or moved to the
-                    other page; make it inactive instead. Delete asks for confirmation.</p>
+                    its active types in display order. Reserved types are used by the minutes and the notices
+                    and cannot be changed or deleted; their place in the order can be changed. A type that is
+                    in use cannot be deleted or changed to the other page; make it inactive instead. Delete
+                    asks for confirmation.</p>
             </div>
         </asp:Panel>
         <asp:Panel ID="pnlEditMemberType" runat="server">
@@ -113,10 +127,11 @@
                 <div class="wb-card-body">
                     <div class="wb-row">
                         <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtMemberTypeCode">
-                            Member Type Code <span class="wb-req">*</span></label>
+                            Member Type Code</label>
                         <div class="wb-field">
-                            <asp:TextBox ID="txtMemberTypeCode" runat="server" MaxLength="50"></asp:TextBox>
+                            <asp:TextBox ID="txtMemberTypeCode" runat="server" MaxLength="50" ReadOnly="true"></asp:TextBox>
                             <asp:HiddenField ID="hdnMemberTypeId" runat="server" />
+                            <asp:Label ID="lblCodeNote" runat="server" CssClass="wb-help" Visible="false"></asp:Label>
                         </div>
                     </div>
                     <div class="wb-row">
@@ -139,17 +154,6 @@
                         </div>
                     </div>
                     <div class="wb-row">
-                        <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtDisplayOrder">
-                            Display Order</label>
-                        <div class="wb-field">
-                            <asp:TextBox ID="txtDisplayOrder" runat="server" MaxLength="4"></asp:TextBox>
-                            <cc1:FilteredTextBoxExtender ID="FilteredTextBoxExtender1" runat="server" TargetControlID="txtDisplayOrder"
-                                FilterMode="ValidChars" FilterType="Numbers" ValidChars="1234567890">
-                            </cc1:FilteredTextBoxExtender>
-                            <span class="wb-help">0 to 9999; lower numbers come first in the drop-downs and the minutes</span>
-                        </div>
-                    </div>
-                    <div class="wb-row">
                         <label class="wb-label" for="ctl00_ContentPlaceHolder1_ddlStatus">
                             Status</label>
                         <div class="wb-field">
@@ -157,6 +161,9 @@
                             </asp:DropDownList>
                         </div>
                     </div>
+                    <p class="wb-help">
+                        The Display Order is not typed here. A new member type goes to the end of the list;
+                        use Up and Down in the list to move it.</p>
                     <div class="wb-actions">
                         <asp:Button ID="btnSave" runat="server" CssClass="wb-btn" Text="Save" OnClick="btnSave_Click" />
                         <asp:Button ID="btnCancel" runat="server" CssClass="wb-btn wb-btn-secondary" Text="Cancel"

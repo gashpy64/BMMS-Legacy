@@ -157,6 +157,24 @@ namespace BMMSDAL
         }
         #endregion
 
+        #region SetBackupFolder
+        // Step SX8 (BMMS-Fix-MasterOrder-Step72.sql): the setting BackupFolder, a full folder path on the database
+        // server, or '' to clear it. CheckOnly: the checks only, nothing saved. One row: Result, Reason, ReasonDetail
+        // (Reason 8 or 4: refused; 3 with Length, Characters, Network, NotFullPath, NotFound or NotChecked: not
+        // accepted; Network: a network folder, which only BMMS-Set-BackupFolder.sql run by a sysadmin can set). Only
+        // an active Admin; a change writes Audit_Trail_Master and the governance log. The folder is a parameter only.
+        public static DataTable SetBackupFolder(string Folder, int ActingUserId, bool CheckOnly)
+        {
+            SqlParameter[] parameter = new SqlParameter[3];
+            parameter[0] = new SqlParameter("@Folder", SqlDbType.NVarChar, 400);
+            parameter[0].Value = Folder ?? string.Empty;
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
+            parameter[2] = new SqlParameter("@CheckOnly", CheckOnly);
+
+            return CommonDB.GetDataTable("spr_SetBackupFolder", parameter);
+        }
+        #endregion
+
         #region GetOrganisationSettings
         // Seq, SettingCode, SettingValue, LastChangedOn, LastChangedBy; always the 12 rows in a fixed
         // order, '' for a setting that is not stored (BMMS-Fix-OrganisationSettings-Step19.sql)

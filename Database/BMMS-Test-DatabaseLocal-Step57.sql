@@ -88,6 +88,11 @@ DECLARE @No INT, @Max INT, @Code INT, @Field VARCHAR(50), @Fail VARCHAR(400), @R
 DECLARE @p1 NVARCHAR(400), @p2 NVARCHAR(400), @p3 NVARCHAR(400), @p4 NVARCHAR(400), @p5 NVARCHAR(400), @p6 NVARCHAR(400),
         @p7 NVARCHAR(400), @p8 NVARCHAR(400), @p9 NVARCHAR(400), @p10 NVARCHAR(400), @p11 NVARCHAR(400), @p12 NVARCHAR(400);
 DECLARE @mCode NVARCHAR(400), @mName NVARCHAR(400);
+-- Step SX8: with step 72 (MasterOrder-Step72) a Save generates the member type code and ignores the posted one, so
+-- the code is checked on an Update only. The 33 control characters in the code are then posted as an Update of a
+-- member type the test adds first (@Mt72); without step 72 they are posted as a Save, as before.
+DECLARE @S72 INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_AddEditMemberType')), '') LIKE '%MasterOrder-Step72%' THEN 1 ELSE 0 END;
+DECLARE @mAct VARCHAR(50) = 'Save', @Mt72 INT = 0;
 DECLARE @AuditBefore INT, @SetBefore VARCHAR(40), @MtBefore VARCHAR(40);
 DECLARE @UsersBefore VARCHAR(40), @SettingsBefore VARCHAR(40), @TypesBefore VARCHAR(40), @AuditRowsBefore VARCHAR(40);
 DECLARE @TableName SYSNAME, @SavedValue BIGINT, @SeedValue BIGINT, @IncrementValue BIGINT, @Sql NVARCHAR(400);
@@ -223,6 +228,15 @@ BEGIN TRY
     ---------------------------------------------------------------------------
     -- Part 2b - member type: the 33 control characters in the code and in the name
     ---------------------------------------------------------------------------
+    IF (@S72 = 1)
+    BEGIN
+        -- Step 72: the member type whose code the Update cases try to change (setup only, no check row)
+        DELETE FROM @R;
+        INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMemberType @Code = 'Save', @MemberTypeId = 0,
+            @MemberTypeCode = N'', @MemberTypeName = N'ZZ57 Code Check', @StatusId = 1, @MemberScope = 'C', @DisplayOrder = 0, @ActingUserId = @Adm;
+        SET @Mt72 = ISNULL((SELECT MemberTypeId FROM Member_Type WHERE MemberTypeName = 'ZZ57 Code Check'), 0);
+        SET @mAct = 'Update';
+    END
     SET @AuditBefore = ISNULL((SELECT MAX(Audit_Trail_Maser_Id) FROM Audit_Trail_Master), 0);
     SELECT @MtBefore = CAST(COUNT(*) AS VARCHAR(12)) + ' ' + CAST(ISNULL(CHECKSUM_AGG(BINARY_CHECKSUM(MemberTypeId, MemberTypeCode, MemberTypeName, StatusId)), 0) AS VARCHAR(12)) FROM Member_Type;
 
@@ -232,14 +246,15 @@ BEGIN TRY
         SET @Code = (SELECT Code FROM @Chars WHERE No = @No);
         SET @mCode = N'ZZ57' + NCHAR(@Code) + N'C';
         DELETE FROM @R;
-        INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMemberType @Code = 'Save', @MemberTypeId = 0,
+        INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMemberType @Code = @mAct, @MemberTypeId = @Mt72,
             @MemberTypeCode = @mCode, @MemberTypeName = N'ZZ57 Code Check', @StatusId = 1, @MemberScope = 'C', @DisplayOrder = 0, @ActingUserId = @Adm;
         IF (ISNULL((SELECT Txt FROM @R), '') <> 'Result 0, Reason 3, MemberTypeCode')
             SET @Fail = @Fail + CASE WHEN @Fail = '' THEN '' ELSE ' ' END + CAST(@Code AS VARCHAR(4));
         SET @Run = @Run + 1;
         SET @No = @No + 1;
     END
-    INSERT INTO @T SELECT 'Member type: the 33 control characters inside the code: Result 0, Reason 3, MemberTypeCode (code points that did not)',
+    INSERT INTO @T SELECT CASE WHEN @S72 = 1 THEN 'Member type: the 33 control characters inside the code, posted as an Update (step 72): Result 0, Reason 3, MemberTypeCode (code points that did not)'
+                               ELSE 'Member type: the 33 control characters inside the code: Result 0, Reason 3, MemberTypeCode (code points that did not)' END,
            '33 run, not refused: none', CAST(@Run AS VARCHAR(4)) + ' run, not refused: ' + CASE WHEN @Fail = '' THEN 'none' ELSE @Fail END;
 
     SELECT @No = 0, @Max = MAX(No), @Fail = '', @Run = 0 FROM @Chars;

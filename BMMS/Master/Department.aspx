@@ -70,6 +70,15 @@
                                     <asp:Label ID="lblStatusName" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("StatusName")) %>'></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Move">
+                                <ItemTemplate>
+                                    <asp:Button ID="btnUp" CssClass="wb-link-btn wb-link-edit" Text="Up" ToolTip="Move up one place"
+                                        CommandArgument='<%#Eval("DepartmentId")%>' runat="server" CommandName="MoveUp" />
+                                    <asp:Button ID="btnDown" CssClass="wb-link-btn wb-link-edit" Text="Down" ToolTip="Move down one place"
+                                        CommandArgument='<%#Eval("DepartmentId")%>' runat="server" CommandName="MoveDown" />
+                                </ItemTemplate>
+                                <ItemStyle CssClass="wb-col-action" />
+                            </asp:TemplateField>
                             <asp:TemplateField>
                                 <ItemTemplate>
                                     <asp:Button ID="btnEdit" CssClass="wb-link-btn wb-link-edit" Text="Edit" ToolTip="Edit"
@@ -93,8 +102,11 @@
                     </asp:GridView>
                 </div>
                 <p class="wb-help">
-                    Click a column heading to sort. Delete asks for confirmation; a department that is
-                    in use cannot be deleted.
+                    Up and Down move a department one place in the Display Order, which is also the order
+                    of the Department drop-down lists. A new department goes to the end of the list.
+                    Click a column heading to sort; Up and Down are greyed out while the list is sorted
+                    by another heading: click the Display Order heading to use them again.
+                    Delete asks for confirmation; a department that is in use cannot be deleted.
                     Its Delete is greyed out; hold the pointer on it to see why.</p>
             </div>
         </asp:Panel>
@@ -119,16 +131,6 @@
                         </div>
                     </div>
                     <div class="wb-row">
-                        <label class="wb-label" for="ctl00_ContentPlaceHolder1_txtOrderNo">
-                            Display Order No <span class="wb-req">*</span></label>
-                        <div class="wb-field">
-                            <asp:TextBox ID="txtOrderNo" runat="server" MaxLength="3"></asp:TextBox>
-                            <cc1:FilteredTextBoxExtender ID="FilteredTextBoxExtender1" runat="server" TargetControlID="txtOrderNo"
-                                FilterMode="ValidChars" FilterType="Numbers" ValidChars="1234567890">
-                            </cc1:FilteredTextBoxExtender>
-                        </div>
-                    </div>
-                    <div class="wb-row">
                         <label class="wb-label" for="ctl00_ContentPlaceHolder1_ddlStatus">
                             Status</label>
                         <div class="wb-field">
@@ -136,6 +138,9 @@
                             </asp:DropDownList>
                         </div>
                     </div>
+                    <p class="wb-help">
+                        The Display Order is not typed here. A new department goes to the end of the list;
+                        use Up and Down in the list to move it.</p>
                     <div class="wb-actions">
                         <asp:Button ID="btnSave" runat="server" CssClass="wb-btn" Text="Save" OnClick="btnSave_Click" />
                         <asp:Button ID="btnCancel" runat="server" CssClass="wb-btn wb-btn-secondary" Text="Cancel"

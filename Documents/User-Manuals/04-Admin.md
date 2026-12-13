@@ -370,9 +370,9 @@ Messages and what to do:
 
 ### System Settings
 
-Purpose: the settings that apply to the whole of BMMS. The screen has five cards, one under the other: "Agenda",
-"Department without an active Manager", "Log files", "Organisation details (printed on notices, minutes, reports and
-certificates)" and "Organisation logo (printed at the top of PDFs and reports)". Each card has its own buttons: saving
+Purpose: the settings that apply to the whole of BMMS. The screen has six cards, one under the other: "Agenda",
+"Department without an active Manager", "Log files", "Backup folder", "Organisation details (printed on notices,
+minutes, reports and certificates)" and "Organisation logo (printed at the top of PDFs and reports)". Each card has its own buttons: saving
 one card does not save the others. The message of a card is shown inside that card, just above its buttons, and the
 screen stays where it was. Click the name of a box to put the cursor in it.
 
@@ -462,6 +462,87 @@ all of its days are older than the number you set. If your organisation's BMMS s
 period, for example for a problem that is still open, ask them before you lower the number.
 
 [Screenshot: System Settings, the card Log files (file admin-system-settings-log-files.png) - supplied by Gashpy Software]
+
+#### Backup folder
+
+Purpose: the folder where Backup Database writes its backup files. The folder is on the database server, the computer
+that runs SQL Server, not on the web server.
+
+Fields and buttons: the card "Backup folder" has the box "Backup folder", with the hint "A full folder path on a drive
+of the database server, e.g. ..." (it shows an example folder on drive D), and the buttons "Check folder" and "Save".
+The card says "Where Backup Database writes its files, from the next backup on. The folder must be on a drive of the
+database server, exist there and be outside the web site's folder; a network folder can be set only by the server
+administrator. Type the path, press Check folder, then Save. Empty: ..." and goes on to say that an empty box means the
+folder set in the site's configuration file, or else SQL Server's own default backup folder, and that a change is
+written to the audit trail. Once the folder has been changed, the card adds "Last
+changed by [name] on [dd-MMM-yyyy HH:mm]." There is no folder picker and no list of the server's folders: you type the
+path.
+
+Steps:
+
+1. Ask your database administrator for a folder on a drive of the database server, for example a folder BMMS-Backups on drive D. The
+   folder must exist there and must not be inside the web site's folder.
+2. Type the path in the box and press "Check folder" (or press Enter in the box). Check folder saves nothing.
+3. When the message starts "Folder found", press "Save". BMMS checks the folder again and saves it. The next backup goes
+   to this folder.
+4. To go back to the folder that BMMS uses without a setting, empty the box and press Save.
+5. Make one backup on Backup Database to see that SQL Server can write to the folder.
+
+What "Folder found" proves: SQL Server sees a folder with that path on the database server. It does not prove that SQL
+Server may write files there; the first backup shows that. If that backup fails, ask your database administrator to
+give SQL Server the right to write to the folder.
+
+A network folder (a path that starts with \\ or //) cannot be set on this screen. Only the server administrator can
+set one, with a script on the database server. A network folder set that way is shown in the box with the note "Set by
+the server administrator (network folder). You can replace it with a drive folder or clear it."
+
+Messages and what to do:
+
+- "Folder found: SQL Server sees the folder "[folder]". Nothing was saved yet: press Save to use it. The first backup
+  shows whether SQL Server can write to this folder.": the folder is there. Press Save to use it.
+- "Saved: backups go to the folder "[folder]" from the next backup on. The first backup shows whether SQL Server can
+  write to this folder.": the folder was saved. Make a backup to see that it works.
+- "Saved: no backup folder is set here now. ...": you saved the box empty. BMMS now uses the folder set in the site's
+  configuration file, or else SQL Server's own default backup folder; the message says so.
+- "Nothing to check: the box is empty. Nothing was saved. ...": type a folder first, or press Save to clear the
+  setting. The message goes on to say which folder an empty box means, as above.
+- "Enter a folder on a drive of the SQL Server machine, for example ... A network folder can be set only by the server
+  administrator. Nothing was saved." (the example is a folder on drive D): you typed a network folder. Type a folder on a drive of the database
+  server, or ask the server administrator.
+
+The refusals below start with "Not accepted (nothing was saved): " after Check folder, or "Not saved: " after Save.
+Nothing was saved in either case:
+
+- "[folder] is not a full folder path. Start with a drive, as in ...; a part "." or ".." is not accepted." (the example
+  is a folder on drive D):
+  type the whole path, starting with the drive letter.
+- "[folder] is inside the web site's folder, where a backup file could be downloaded. Choose a folder outside the web
+  site.": choose another folder.
+- "[folder] has a character that a folder path cannot have (< > " | ? *, a tab or a line break) or that the database
+  cannot store. Type the path again without it.": type the path again without that character.
+- "the folder path is longer than 200 characters. Choose a folder with a shorter path.": choose a shorter path.
+- "SQL Server does not see a folder "[folder]" on the database server: it does not exist there, or the SQL Server service
+  may not open it. Create the folder there first (or give the SQL Server service the right to it), or check the
+  spelling, then press Check folder again.": check the spelling. If it is right, choose a folder kept only for the
+  backups, and ask your database administrator to create it on the database server and give SQL Server the right to
+  that folder only. Do not use a folder in your own user profile or a folder of the web site.
+- "BMMS could not look for folders on this database server (this needs SQL Server 2017 or later, and is not available
+  on Azure SQL Database), so the folder could not be checked. Leave the box empty to use the default backup folder, or
+  ask your database administrator.": BMMS cannot check folders on this database server, so it cannot save one. Leave the
+  box empty, or ask your database administrator.
+- "only an Admin can change system settings.": only an Admin can save the folder.
+
+If your session ended or your account is no longer active, nothing is saved and a message says so: sign in again.
+
+When the folder saved here cannot be used (it is inside the web site's folder, or it is not a full folder path), the
+card shows at the top: "The backup folder saved here cannot be used: it is inside the web site's folder or is not a full
+folder path. Backup Database is turned off until you save another folder, or save the box empty." Save another folder,
+or save the box empty.
+
+Notes: a change of the folder is recorded in the audit trail and in the change log of the Governance Matrix. The
+folder applies from the next backup on; the backups already made stay where they are.
+
+[Screenshot: System Settings, the card Backup folder after Check folder, with "Folder found" (file admin-system-settings-backup-folder.png) - supplied by Gashpy Software]
 
 #### Organisation details
 
@@ -580,34 +661,55 @@ Open it from the Master menu, item Department Master. The breadcrumb reads "Mast
 Fields and buttons:
 
 - The card "Departments" shows the list. Add opens an empty form. The columns are S.No., Department Code, Department
-  Name, Display Order and Status. Each row has Edit and Delete. Click a column heading to sort the list. The list shows
-  10 departments on a page, with page links under it. When there is no department, the list says "No such records
-  found".
+  Name, Display Order and Status, then Move (the buttons Up and Down) and Edit and Delete on each row. The list is in
+  Display Order, 1 first; click a column heading to sort it another way. The list shows 10 departments on a page, with
+  page links under it. When there is no department, the list says "No such records found".
+- The Display Order is also the order of the departments in the Department drop-down lists of BMMS.
+- Up and Down move a row one place. While the list is sorted by another heading, Up and Down are greyed on every row,
+  with the tooltip "Sort by Display Order to move rows": click the Display Order heading to use them again. Up is greyed
+  on the first row ("This is the first row: it cannot move up") and Down on the last row ("This is the last row: it
+  cannot move down"). Hold the pointer on a live Up or Down to read, for example, "Move [name] up one place".
 - The card "Department details" is the form. A star (*) marks a box you must fill in:
   - Department Code: BMMS fills it in; you cannot change it.
   - Department Name *.
-  - Display Order No *: a number from 0 to 999.
   - Status: Active or InActive. It is greyed when you add a department and open when you edit one.
+  - The form has no Display Order box. It says "The Display Order is not typed here. A new department goes to the end
+    of the list; use Up and Down in the list to move it."
 - The form has the buttons Save and Cancel. When you edit a department, the first button reads Update.
 
 Steps:
 
-1. To add a department, press Add, fill in the boxes and press Save.
+1. To add a department, press Add, fill in the boxes and press Save. The new department goes to the end of the list,
+   and the list shows the page that holds it.
 2. To change a department, press Edit on its row, change the boxes and press Update.
-3. To delete a department, press Delete on its row and answer OK to "Delete the department [name]? This cannot be undone.".
+3. To change the order, press Up or Down on the row of the department, once for each place. The list must be in
+   Display Order: if you sorted it by another heading, click the Display Order heading first. The list follows the row
+   to its page.
+4. To delete a department, press Delete on its row and answer OK to "Delete the department [name]? This cannot be undone.".
    Delete is greyed on the row of a department that is in use. Hold the pointer on it to see why, for example
-   "In use on 3 agenda item rows and 1 user row: it cannot be deleted". Make such a department inactive instead.
-4. Cancel closes the form without saving.
+   "In use on 3 agenda item rows and 1 user row: it cannot be deleted". Make such a department inactive instead. The
+   departments after it move up one place, so the order has no gap.
+5. Cancel closes the form without saving.
 
 After a successful Save or Update, and after Delete, the list is shown again with the message above it. When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel.
 
 Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
-- "Display Order must be a number from 0 to 999.": type a whole number from 0 to 999 in Display Order No. The form
-  stays open.
-- "Department Name is required field" and "Display Order is a required field.": fill in the box that the message names.
-  The form stays open.
+- "Department Name is required field": fill in the department name. The form stays open.
+- Up or Down: no message when the row moved. The list is shown again in the new order, and the button you pressed
+  keeps the focus, so you can press it again to move the row further.
+- "Nothing was moved: this department is already the first in the list." or "Nothing was moved: this department is already
+  the last in the list.": the row is already at the top or the bottom. The list is shown again.
+- "Nothing was moved: the list was changed by someone else in the meantime. The list was reloaded; check the order and
+  press Up or Down again.": another Admin changed the order after your list was shown. Look at the new order and move
+  the row again if you still need to.
+- "Nothing was moved: this department no longer exists. The list was reloaded.": another Admin deleted it.
+- "Nothing was moved: the list is not in Display Order. Click the Display Order heading, then use Up or Down.": the list
+  was sorted by another heading. Click the Display Order heading first.
+- "Nothing was moved: only an Admin can change the Display Order." or "Nothing was moved: your account is not active.
+  Sign in again.": nothing was changed. Sign in again as an Admin.
+- "Nothing was moved. The list was reloaded; try again.": the move did not go through. Try again.
 - "Duplicate Department not allowed": another department has this name (capital letters make no difference). Choose
   another name.
 - "Record deleted successfully.": the department was deleted.
@@ -628,6 +730,8 @@ Notes: the other screens offer only the active departments.
 
 [Screenshot: Department Master, Delete greyed on a department in use, with its tooltip (file admin-department-master-in-use.png) - supplied by Gashpy Software]
 
+[Screenshot: Department Master, the form after Add, with no Display Order box and its note (file admin-department-master-form.png) - supplied by Gashpy Software]
+
 #### Saving a department
 
 When you save a department BMMS checks your account first. If your
@@ -635,7 +739,8 @@ account is not active, or you are not an Admin, nothing is saved.
 
 Messages and what to do:
 
-- "Successfully Saved": the department was saved.
+- "Successfully Saved": the department was saved (Update). After an Add the message reads "Successfully Saved. The new
+  department is at the end of the list (place [n])."
 - "Not saved: your account is not active. Sign in again. Nothing was changed.": sign in again.
 - "Not saved: only an Admin can change departments. Nothing was changed.": only an Admin can save a department.
 - "Record Not Saved": the department was not saved; try again.
@@ -646,7 +751,7 @@ Making a department active or inactive is recorded in the change log of the Gove
 
 Purpose: shows, as on a date, who can enter and who approves each kind of transaction in each department, who the
 Controllers are, and which settings applied. A second view, the Change log, lists the changes made to users,
-departments and two settings. The screen only shows information: nothing on it can be changed or saved. Only you and the
+departments and three settings. The screen only shows information: nothing on it can be changed or saved. Only you and the
 Controller can open it. Open it from the Admin menu; the breadcrumb reads "Admin / Governance Matrix".
 
 Fields and buttons: two buttons at the top switch the view, "Matrix" and "Change log". Every time you open the screen
@@ -713,7 +818,9 @@ The columns are "Changed on", "Changed by", "Change", "User", "Department or set
 "Source". "Source" is "Recorded" for a change saved after the log was started, and "From history" or "From audit
 trail" for a change taken from older records when the log was started. A save that changes nothing leaves no row. A
 change of the setting "Department without an active Manager" or "Controller changes the agenda after finalisation" is
-listed as "Setting changed".
+listed as "Setting changed". So is a change of the backup folder (System Settings, card "Backup folder"): the column
+"Department or setting" then shows "Backup folder", and the old and new values are the folders. An empty value means
+that no folder was saved: BMMS then used the folder from the site's configuration file, or SQL Server's own default.
 
 Change log rows saved before the role MD Secretariat was renamed Executive keep the old name; they are not changed
 afterwards.
@@ -815,44 +922,64 @@ Open it from the Master menu, item Member Type. The page is headed "Member Type 
 Fields and buttons:
 
 - The card "Member types" shows the list. Add opens an empty form. The columns are S.No., Member Type Code, Member Type
-  Name, Used On, Display Order and Status. Each row has Edit and Delete. Click a column heading to sort the list.
+  Name, Used On, Display Order and Status, then Move (the buttons Up and Down) and Edit and Delete on each row. The list
+  is in Display Order, 1 first; click a column heading to sort it another way.
+- The Display Order is one order for the committee types and the meeting types together. It is the order of the types
+  in the drop-down lists of Committee Member Tag / UnTag and Meeting - Member Tag / UnTag, and the order of the
+  attendance list in the minutes.
+- Up and Down move a row one place. While the list is sorted by another heading, Up and Down are greyed on every row,
+  with the tooltip "Sort by Display Order to move rows": click the Display Order heading to use them again. Up is greyed
+  on the first row ("This is the first row: it cannot move up") and Down on the last row ("This is the last row: it
+  cannot move down"). Hold the pointer on a live Up or Down to read, for example, "Move [name] up one place".
 - "Used On" says which page offers the type: Committee (Committee Member Tag / UnTag) or Meeting (Meeting - Member Tag /
   UnTag). Each of those pages lists the active types in display order.
 - A reserved type shows " (reserved)" after its name. The application uses it for the minutes and the notices, so Edit
   and Delete are greyed on its row. Hold the pointer on them to read "Reserved member type: it cannot be changed"
-  (Edit) and "Reserved member type: it cannot be deleted" (Delete).
+  (Edit) and "Reserved member type: it cannot be deleted" (Delete). Up and Down work on a reserved type too: you can
+  change its place in the order.
 - A type that is in use cannot be deleted or moved to the other page. Delete is greyed on its row; hold the pointer on
   it to see how many committee member and meeting member rows use the type, for example "In use on 2 committee member
   rows: it cannot be deleted". Make the type inactive instead.
 - The card "Member type details" is the form. A star (*) marks a box you must fill in:
-  - Member Type Code *: up to 50 characters.
+  - Member Type Code: BMMS gives the code when you save a new member type: the letters MT and the next free
+    three-digit number. The box is greyed; on Add it shows the code that the next save will give, with the note "Given
+    by BMMS when you save; the message after Save names the code that was saved." On Edit it shows the code, which
+    does not change.
   - Member Type Name *: up to 50 characters.
   - Used On *: "- Select -", Committee or Meeting. When the type is in use, the box is greyed and a note says "In use on
     [n] committee and [m] meeting member rows, so it stays on this page."
-  - Display Order: a number from 0 to 9999. Lower numbers come first in the drop-downs and the minutes.
   - Status: Active or InActive. It is greyed when you add a type and open when you edit one.
+  - The form has no Display Order box. It says "The Display Order is not typed here. A new member type goes to the end
+    of the list; use Up and Down in the list to move it."
 - The form has the buttons Save and Cancel. When you edit a type, the first button reads Update.
 
 Steps:
 
-1. To add a member type, press Add, fill in the boxes and press Save.
+1. To add a member type, press Add, fill in the name and Used On, and press Save. BMMS gives the code; the message names
+   it. The new member type goes to the end of the list.
 2. To change a member type, press Edit on its row, change the boxes and press Update.
-3. To delete a member type, press Delete on its row and answer OK to "Delete the member type [name]? This cannot be undone.".
-4. Cancel closes the form without saving.
+3. To change the order, press Up or Down on the row of the member type, once for each place. The list must be in
+   Display Order: if you sorted it by another heading, click the Display Order heading first.
+4. To delete a member type, press Delete on its row and answer OK to "Delete the member type [name]? This cannot be undone.".
+   The member types after it move up one place, so the order has no gap.
+5. Cancel closes the form without saving.
 
 Messages and what to do:
 
-- "Successfully Saved": the member type was saved. The list is shown again.
+- "Successfully Saved": the member type was saved. The list is shown again. After an Add the message reads
+  "Successfully Saved. Member Type Code: [code]. The new member type is at the end of the list (place [n]).", with the
+  code that BMMS gave.
 - When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel.
-- "Member Type Code is required field", "Member Type Name is required field" and "Used On is required field": fill in
-  the box that the message names. The form stays open.
-- "Display Order must be a number from 0 to 9999.": type a whole number in that range.
-- "Member Type Code must be 1 to 50 characters, without line breaks, tabs or characters the database cannot store." and
-  "Member Type Name must be 1 to 50 characters, without line breaks, tabs or characters the database cannot store.":
-  correct the box. The form stays open.
+- "Member Type Name is required field" and "Used On is required field": fill in the box that the message names. The
+  form stays open.
+- "Member Type Name must be 1 to 50 characters, without line breaks, tabs or characters the database cannot store.":
+  correct the name. The form stays open.
 - "Choose where the member type is used: Committee or Meeting." and "Choose a status.": choose a value in that box.
-- "Another member type already has this code." and "Another member type already has this name.": choose another code
-  or name.
+- "Another member type already has this name.": choose another name.
+- "Not saved: no Member Type Code is left ([codes] are used). Nothing was changed.": every code from the first to the
+  last three-digit number is used, so no new member type can be added. The form shows the same as a note when you press
+  Add: "No code is left ([codes] are used): a new member type cannot be saved." Make a member type you no longer need
+  inactive, or ask your organisation's BMMS support.
 - "This member type is in use ([n] member rows), so it cannot be moved to the other tagging page.": keep Used On as it
   is. The form stays open.
 - "This member type is in use ([n] member rows), so it cannot be deleted. You can make it inactive instead.": change its
@@ -862,8 +989,23 @@ Messages and what to do:
   as an Admin.
 - "Record Not Saved": the member type was not saved. Try again.
 - "Record deleted successfully.": the member type was deleted.
+- Up or Down: no message when the row moved. The list is shown again in the new order, and the button you pressed
+  keeps the focus, so you can press it again to move the row further.
+- "Nothing was moved: this member type is already the first in the list." or "Nothing was moved: this member type is already
+  the last in the list.": the row is already at the top or the bottom. The list is shown again.
+- "Nothing was moved: the list was changed by someone else in the meantime. The list was reloaded; check the order and
+  press Up or Down again.": another Admin changed the order after your list was shown. Look at the new order and move
+  the row again if you still need to.
+- "Nothing was moved: this member type no longer exists. The list was reloaded.": another Admin deleted it.
+- "Nothing was moved: the list is not in Display Order. Click the Display Order heading, then use Up or Down.": the list
+  was sorted by another heading. Click the Display Order heading first.
+- "Nothing was moved: only an Admin can change the Display Order." or "Nothing was moved: your account is not active.
+  Sign in again.": nothing was changed. Sign in again as an Admin.
+- "Nothing was moved. The list was reloaded; try again.": the move did not go through. Try again.
 
 ![Member Type Master, the list of the member types](images/admin-member-type-list.png)
+
+[Screenshot: Member Type, the form after Add, with the Member Type Code filled in and greyed and its note (file admin-member-type-form.png) - supplied by Gashpy Software]
 
 ### Subject Type
 
@@ -878,34 +1020,55 @@ Open it from the Master menu, item Subject Type. The page is headed "Subject Typ
 Fields and buttons:
 
 - The card "Subject types" shows the list. Add opens an empty form. The columns are S.No., Subject Type Code, Subject
-  Type Name, Display Order and Status. Each row has Edit and Delete. The list is in display order, lower numbers first;
-  click a column heading to sort it another way. When there is no subject type, the list says "No such records found".
+  Type Name, Display Order and Status, then Move (the buttons Up and Down) and Edit and Delete on each row. The list is
+  in Display Order, 1 first; click a column heading to sort it another way. When there is no subject type, the list
+  says "No such records found".
+- The Display Order is also the order of the subject types in the Subject Type drop-down lists of BMMS.
+- Up and Down move a row one place. While the list is sorted by another heading, Up and Down are greyed on every row,
+  with the tooltip "Sort by Display Order to move rows": click the Display Order heading to use them again. Up is greyed
+  on the first row ("This is the first row: it cannot move up") and Down on the last row ("This is the last row: it
+  cannot move down"). Hold the pointer on a live Up or Down to read, for example, "Move [name] up one place".
 - The card "Subject type details" is the form. A star (*) marks a box you must fill in:
   - Subject Type Code: BMMS fills it in; you cannot change it.
   - Subject Type Name *.
-  - Display Order No *: a number from 0 to 999.
   - Status: Active or InActive. It is greyed when you add a subject type and open when you edit one.
+  - The form has no Display Order box. It says "The Display Order is not typed here. A new subject type goes to the end
+    of the list; use Up and Down in the list to move it."
 - The form has the buttons Save and Cancel. When you edit a subject type, the first button reads Update.
 
 Steps:
 
-1. To add a subject type, press Add, fill in the boxes and press Save.
+1. To add a subject type, press Add, fill in the boxes and press Save. The new subject type goes to the end of the list.
 2. To change a subject type, press Edit on its row, change the boxes and press Update.
-3. To delete a subject type, press Delete on its row and answer OK to "Delete the subject type [name]? This cannot be undone.".
+3. To change the order, press Up or Down on the row of the subject type, once for each place. The list must be in
+   Display Order: if you sorted it by another heading, click the Display Order heading first.
+4. To delete a subject type, press Delete on its row and answer OK to "Delete the subject type [name]? This cannot be undone.".
    Delete is greyed on the row of a subject type that is in use. Hold the pointer on it to see why, for example
-   "In use on 4 agenda item rows: it cannot be deleted".
-4. Cancel closes the form without saving.
+   "In use on 4 agenda item rows: it cannot be deleted". The subject types after it move up one place, so the order has
+   no gap.
+5. Cancel closes the form without saving.
 
 Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
-- "Successfully Saved": the subject type was saved. The list is shown again.
+- "Successfully Saved": the subject type was saved. The list is shown again. After an Add the message reads
+  "Successfully Saved. The new subject type is at the end of the list (place [n]).".
 - When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 - "Record Not Saved": the subject type was not saved. Try again.
-- "Display Order must be a number from 0 to 999.": type a whole number from 0 to 999 in Display Order No. The form
-  stays open.
-- "Subject Type Name is required field" and "Display Order is a required field.": fill in the box that the message names.
-  The form stays open.
+- "Subject Type Name is required field": fill in the subject type name. The form stays open.
+- Up or Down: no message when the row moved. The list is shown again in the new order, and the button you pressed
+  keeps the focus, so you can press it again to move the row further.
+- "Nothing was moved: this subject type is already the first in the list." or "Nothing was moved: this subject type is already
+  the last in the list.": the row is already at the top or the bottom. The list is shown again.
+- "Nothing was moved: the list was changed by someone else in the meantime. The list was reloaded; check the order and
+  press Up or Down again.": another Admin changed the order after your list was shown. Look at the new order and move
+  the row again if you still need to.
+- "Nothing was moved: this subject type no longer exists. The list was reloaded.": another Admin deleted it.
+- "Nothing was moved: the list is not in Display Order. Click the Display Order heading, then use Up or Down.": the list
+  was sorted by another heading. Click the Display Order heading first.
+- "Nothing was moved: only an Admin can change the Display Order." or "Nothing was moved: your account is not active.
+  Sign in again.": nothing was changed. Sign in again as an Admin.
+- "Nothing was moved. The list was reloaded; try again.": the move did not go through. Try again.
 - "Duplicate Subject Type not allowed": another subject type has this name (capital letters make no difference). Choose
   another name.
 - "Record deleted successfully.": the subject type was deleted.
@@ -915,6 +1078,8 @@ Messages and what to do:
   your organisation's BMMS support; the details are recorded for them.
 
 ![Subject Type Master, the list of the subject types](images/admin-subject-type-list.png)
+
+[Screenshot: Subject Type, the form after Add, with no Display Order box and its note (file admin-subject-type-form.png) - supplied by Gashpy Software]
 
 ### Decision Type
 
@@ -978,7 +1143,8 @@ above the heading.
 Fields and buttons:
 
 - The card "Backup": a note, "Note : Backup files are saved in the backup folder of the database server, not on this
-  web server. Your database administrator can copy them from there." Under the note, the button "Backup Database".
+  web server. Your database administrator can copy them from there. The folder is set in System Settings, under Backup
+  folder." Under the note, the button "Backup Database". See "Backup folder" under "System Settings" for the folder.
 - The card "Backups": the list of the backups made. The columns are S.No., Backup File Name, Backup By, Backup Date Time and User IP
   Address. Backup By shows the name and the login of the person who made the backup ("Name (login)"). Click a column
   heading to sort the list. When no backup was made, the list says "No such records found".
@@ -1013,19 +1179,23 @@ Messages and what to do:
 - The note "Note : Backup is not available on this database. Ask your database administrator or hosting provider
   about backups." and the button greyed: this database cannot be backed up from BMMS (for example a database in the
   cloud). Ask your database administrator or the hosting provider how the backups are made.
-- The note "Note : Backup is turned off: the backup folder set for BMMS is not a full folder path. Ask BMMS support to
-  set a full folder path outside the web site." or "Note : Backup is turned off: the backup folder set for BMMS is
-  inside the web site's folder, where a backup file could be downloaded. Ask BMMS support to set a backup folder
-  outside the web site." and the button greyed: no backup can be made until your organisation's BMMS support changes
-  the backup folder. Ask them to.
-- "The database was not backed up: the backup folder set for BMMS is not a full folder path. Nothing was written. Ask
-  BMMS support to set a full folder path outside the web site." or "The database was not backed up: the backup folder
-  set for BMMS is inside the web site's folder. Nothing was written. Ask BMMS support to set a backup folder outside the
-  web site.": the backup folder was changed after you opened the screen. No backup was made; the note above changes to
-  the same reason and the button is greyed. Ask your organisation's BMMS support.
+- The note "Note : Backup is turned off: the backup folder set for BMMS is not a full folder path. Save a full folder
+  path outside the web site in System Settings, under Backup folder." or "Note : Backup is turned off: the backup
+  folder set for BMMS is inside the web site's folder, where a backup file could be downloaded. Save a backup folder
+  outside the web site in System Settings, under Backup folder." and the button greyed: no backup can be made until
+  the folder is changed. Save another folder on System Settings, card "Backup folder", or save the box empty there.
+  If the folder comes from the site's configuration file (the box on System Settings is empty), ask your organisation's
+  BMMS support to change it there.
+- "The database was not backed up: the backup folder set for BMMS is not a full folder path. Nothing was written. Save
+  a full folder path outside the web site in System Settings, under Backup folder." or "The database was not backed
+  up: the backup folder set for BMMS is inside the web site's folder. Nothing was written. Save a backup folder outside
+  the web site in System Settings, under Backup folder.": the backup folder was changed after you opened the screen.
+  No backup was made; the note above changes to the same reason and the button is greyed. Save another folder on
+  System Settings.
 
 Notes: the backup file stays in the backup folder of the database server; your database administrator can copy it
-from there. Reset Database deletes the list but not the files: see "Reset Database". A backup holds the BMMS database
+from there. The folder is the one saved on System Settings, card "Backup folder"; when none is saved there, the folder
+set in the site's configuration file, or else SQL Server's own default backup folder. Reset Database deletes the list but not the files: see "Reset Database". A backup holds the BMMS database
 only. It does not hold the files kept in the Files folder of the BMMS web site: the agenda attachments and agenda text
 files, the member photos and resumes, and the organisation logo. Ask your organisation's BMMS support to copy that
 folder separately each time a backup is made, and to keep the copy with the backup. Keep the backup files and any
@@ -1034,6 +1204,8 @@ copies where only authorised people can read them.
 Regular backups: your organisation owns the regular backups of BMMS. Make one every day at a fixed time. Your
 organisation's BMMS support can set up a daily backup on the server that runs by itself; this screen is for a backup
 made by hand, for example before a big change.
+
+[Screenshot: Backup Database, the note naming System Settings and the list of the backups (file admin-backup-database.png) - supplied by Gashpy Software]
 
 ### SMTP Configuration
 
@@ -1232,6 +1404,9 @@ When you change the Department, the Reporting Person is set to "- Select -" and 
 3. The list is shown again with the message above it. When BMMS refuses the save, the form stays open: correct what the
    message names and save again.
 
+On Department Master, Member Type and Subject Type a new row goes to the end of the list. To change the order, press Up
+or Down on its row while the list is in Display Order. On Member Type, BMMS gives the code when you save.
+
 A department, designation, member type, subject type or decision type that is in use cannot be deleted: Delete is greyed on its row (hold the pointer on it to see why). Change its Status to InActive instead. See "Department Master", "Designation Master", "Member Type", "Subject Type" and "Decision Type" under "Screens".
 
 ### Set "Department without an active Manager"
@@ -1258,6 +1433,16 @@ See "Organisation details" and "Organisation logo" under "System Settings".
 
 BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings here, every mail fails. See "SMTP Configuration" under "Screens".
 
+### Set the backup folder
+
+1. Open "System Settings" in the Admin menu and go to the card "Backup folder".
+2. Type a folder on a drive of the database server, for example a folder BMMS-Backups on drive D, and press "Check folder".
+3. When the message starts "Folder found", press "Save". Any other message says what to correct: see the messages
+   under "Backup folder" in "System Settings", or ask your database administrator.
+4. Make a backup on Backup Database and check that it worked.
+
+A network folder can be set only by the server administrator. See "Backup folder" under "System Settings".
+
 ### Make a backup
 
 1. Open "Backup Database" in the Admin menu. Press "Backup Database".
@@ -1277,7 +1462,7 @@ Nothing on the screen can be changed. See "Audit Trail" under "Screens".
 
 1. Open "Governance Matrix" in the Admin menu.
 2. In the Matrix view, choose the date in "As on", the Department and the Transaction, and press Show.
-3. To see the changes made to users, departments and two settings, press "Change log", choose the dates, the user, the department and the change type, and press Show.
+3. To see the changes made to users, departments and three settings, press "Change log", choose the dates, the user, the department and the change type, and press Show.
 4. Press "Print", "Export to Excel (CSV)" or "Export to PDF" to print or save what you see.
 
 Nothing on this screen can be changed or saved. See "Governance Matrix" under "Screens".
@@ -1329,7 +1514,10 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
 | A screen says that the item was saved but the mail could not be sent, and that the error is in the error log (for example "The agenda item was saved, but the mail could not be sent. The error is in the error log.") | BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings on SMTP Configuration, every mail fails. The item itself stays saved. | Enter the real mail settings. See "Enter the mail settings" under "Tasks by goal". |
 | Backup Database: "The database could not be backed up." | No backup was made and no row was added to the list. | Try once more. If it fails again, tell your organisation's BMMS support: they check the backup folder of the database server. |
 | Backup Database: "A backup is already running." or "A backup was made after this page was opened" | A backup was already running, or was made since you opened the screen. Nothing new was started. | Wait for the running backup and reload the screen. Press Backup Database again only if you still need another backup. |
+| Backup Database: "Backup is turned off: the backup folder set for BMMS is ..." and the button greyed | The backup folder cannot be used: it is not a full folder path, or it is inside the web site's folder. | Save another folder on System Settings, card "Backup folder", or save the box empty there. See "Backup folder" under "System Settings". |
 | Backup Database: "Backup is not available on this database." and the button greyed | This database cannot be backed up from BMMS (for example a database in the cloud). | Ask your database administrator or the hosting provider how the backups are made. |
+| System Settings, Backup folder: "SQL Server does not see a folder ..." for a folder that exists | SQL Server cannot open the folder, or the path is spelled differently on the database server. | Check the spelling. Choose a folder kept only for the backups, and ask your database administrator to create it and give SQL Server the right to that folder only. |
+| Up and Down are greyed on every row of Department Master, Member Type or Subject Type | The list is sorted by another heading. | Click the Display Order heading. |
 | "Nothing was saved. The text contains characters that are not allowed, such as < or &#. Remove them and save again." | A box holds characters that BMMS does not allow, such as a "<" followed by a letter, or "&#". | Remove them and save again. On a short "Not saved" page, press "Go back" first. |
 | "Nothing was saved: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role." (on a delete: "Nothing was deleted: your role does not allow this change. ...") | On Designation Master, Subject Type, Decision Type, SMTP Configuration, or a delete on Department Master: your role was changed while you were signed in, or your account no longer has the Admin role. Nothing was changed. | Sign in again. If the message comes back, ask another Admin or your organisation's BMMS support to check your role. |
 | "Your session is no longer valid. Please log in again." after Save, Update or Delete on Designation Master, Subject Type, Decision Type, Member Type or SMTP Configuration, or a delete on Department Master | Your session ended, or your account was made inactive while you were signed in. Nothing was changed. | Sign in again. If your account is inactive, ask another Admin or your organisation's BMMS support. |

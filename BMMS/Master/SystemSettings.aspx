@@ -95,6 +95,45 @@
                 </div>
             </div>
         </asp:Panel>
+        <%-- Step SX8 (BMMS-Fix-MasterOrder-Step72.sql): hidden until step 72 has added the setting row. The folder is
+             typed (no folder picker, no list of the server's folders); Check folder and Save run the same checks on the
+             server, and only a folder that passes them is saved. --%>
+        <asp:Panel ID="pnlBackupFolder" runat="server" CssClass="wb-card" Visible="false" DefaultButton="btnCheckBackupFolder">
+            <div class="wb-card-header">
+                Backup folder</div>
+            <div class="wb-card-body">
+                <div id="divBackupFolderWarn" runat="server" class="divError" visible="false" role="status">
+                    <span class="lblError">The backup folder saved here cannot be used: it is inside the web site's folder
+                        or is not a full folder path. Backup Database is turned off until you save another folder, or
+                        save the box empty.</span>
+                </div>
+                <div class="wb-row">
+                    <asp:Label runat="server" AssociatedControlID="txtBackupFolder" CssClass="wb-label">
+                        Backup folder</asp:Label>
+                    <div class="wb-field">
+                        <asp:TextBox ID="txtBackupFolder" runat="server" MaxLength="200"></asp:TextBox>
+                        <span class="wb-help">A full folder path on a drive of the database server, e.g. D:\BMMS-Backups</span>
+                        <span id="spanBackupFolderNetwork" runat="server" class="wb-help" visible="false">Set by the server
+                            administrator (network folder). You can replace it with a drive folder or clear it.</span>
+                    </div>
+                </div>
+                <p class="wb-help">
+                    Where Backup Database writes its files, from the next backup on. The folder must be on a drive
+                    of the database server, exist there and be outside the web site's folder; a network folder can
+                    be set only by the server administrator. Type the path, press Check folder, then Save. Empty:
+                    BMMS uses the folder set in the site's Web.config file, or else SQL Server's own default backup
+                    folder. A change is written to the audit trail.
+                    <asp:Literal ID="litBackupFolderLastChanged" runat="server"></asp:Literal></p>
+                <div id="divMsgBackupFolder" runat="server" class="divErrorHide" role="status">
+                    <span id="spanMsgBackupFolder" runat="server" class="lblError"></span>
+                </div>
+                <div class="wb-actions">
+                    <asp:Button ID="btnCheckBackupFolder" runat="server" CssClass="wb-btn wb-btn-secondary" Text="Check folder"
+                        OnClick="btnCheckBackupFolder_Click" />
+                    <asp:Button ID="btnSaveBackupFolder" runat="server" CssClass="wb-btn" Text="Save" OnClick="btnSaveBackupFolder_Click" />
+                </div>
+            </div>
+        </asp:Panel>
         <div class="wb-card">
             <div class="wb-card-header">
                 Organisation details (printed on notices, minutes, reports and certificates)</div>

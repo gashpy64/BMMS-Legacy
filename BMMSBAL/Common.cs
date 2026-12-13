@@ -39,32 +39,6 @@ namespace BMMSBAL
         }
         #endregion
 
-        #region DisplayOrderRefusal
-        // Step SF3: the server check of a "Display Order No *" box (Subject Type and Department Master; the box takes
-        // 3 digits). Returns null and the order for digits only, 0 to 999; otherwise the message for the page. Before
-        // SF3 an empty box was saved as 0 and a text that was not a number reached the error page.
-        public const string DisplayOrderRequiredMessage = "Display Order is a required field.";
-        public const string DisplayOrderRangeMessage = "Display Order must be a number from 0 to 999.";
-
-        public static string DisplayOrderRefusal(string Text, out int Order)
-        {
-            Order = 0;
-            string value = (Text ?? string.Empty).Trim();
-
-            if (value == string.Empty)
-                return DisplayOrderRequiredMessage;
-
-            if (!int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out Order)
-                || Order > 999)
-            {
-                Order = 0;
-                return DisplayOrderRangeMessage;
-            }
-
-            return null;
-        }
-        #endregion
-
         private static string lscryptoKey = "";
         private static byte[] lbtVector = { 240, 3, 45, 29, 0, 76, 173, 59 };
 
@@ -978,6 +952,159 @@ namespace BMMSBAL
             if (btnDelete == null)
                 return;
             btnDelete.OnClientClick = "return confirm('" + HttpUtility.JavaScriptStringEncode(text) + "');";
+        }
+    }
+
+    // Step SX8 (database step 72, BMMS-Fix-MasterOrder-Step72.sql): Up and Down on a master list (Department, Subject
+    // Type, Member Type). The Display Order is not typed any more: BMMS keeps 1..n and a row moves one place at a time.
+    // The buttons work on the list as the page shows it: they are greyed out while the list is sorted by another
+    // heading. The neighbour is read from the whole list, not from the page of the grid, and passed to the move
+    // procedure, which moves nothing when the neighbour is another row by then (Reason 45).
+    public static class GridMove
+    {
+        public const string UpCommand = "MoveUp";
+        public const string DownCommand = "MoveDown";
+        public const string SortFirstTooltip = "Sort by Display Order to move rows";
+        public const string SortFirstMessage =
+            "Nothing was moved: the list is not in Display Order. Click the Display Order heading, then use Up or Down.";
+
+        // True when the list, as it is shown (its sort included), is in display order: the order column rises row by row
+        public static bool InDisplayOrder(DataView list, string orderColumn)
+        {
+            if (list == null || !list.Table.Columns.Contains(orderColumn))
+                return false;
+
+            int last = int.MinValue;
+            foreach (DataRowView row in list)
+            {
+                if (row[orderColumn] == DBNull.Value)
+                    return false;
+                int order = Convert.ToInt32(row[orderColumn]);
+                if (order <= last)
+                    return false;
+                last = order;
+            }
+            return true;
+        }
+
+        // The place of the row in the list as shown (0 = first); -1 when it is not there
+        public static int IndexOf(DataView list, string idColumn, int id)
+        {
+            if (list == null)
+                return -1;
+            for (int i = 0; i < list.Count; i++)
+                if (list[i][idColumn] != DBNull.Value && Convert.ToInt32(list[i][idColumn]) == id)
+                    return i;
+            return -1;
+        }
+
+        // The id of the row above (up) or below the row in the whole list as shown; 0 when there is none
+        public static int NeighbourId(DataView list, string idColumn, int id, bool up)
+        {
+            int index = IndexOf(list, idColumn, id);
+            int other = up ? index - 1 : index + 1;
+            if (index < 0 || other < 0 || other >= list.Count)
+                return 0;
+            return Convert.ToInt32(list[other][idColumn]);
+        }
+
+        // The two buttons of one row. index: the row's place in the whole list (GridViewRow.DataItemIndex); count: the
+        // rows of the whole list. Greyed out (not clickable) with the reason as tooltip: both after a sort by another
+        // heading, Up on the first row, Down on the last row. name: the row's name, plain text (a ToolTip is encoded
+        // when the button is written).
+        public static void SetButtons(Button up, Button down, int index, int count, bool inDisplayOrder, string name)
+        {
+            if (up == null || down == null)
+                return;
+
+            string what = string.IsNullOrEmpty(name) ? "this row" : name;
+            up.ToolTip = "Move " + what + " up one place";
+            down.ToolTip = "Move " + what + " down one place";
+
+            if (!inDisplayOrder)
+            {
+                GridDelete.Disable(up, SortFirstTooltip);
+                GridDelete.Disable(down, SortFirstTooltip);
+                return;
+            }
+            if (index <= 0)
+                GridDelete.Disable(up, "This is the first row: it cannot move up");
+            if (index >= count - 1)
+                GridDelete.Disable(down, "This is the last row: it cannot move down");
+        }
+
+        // Before the grid is bound again: the page of the grid that holds the row (a grid without paging: nothing)
+        public static void ShowPageOf(GridView grid, DataView list, string idColumn, int id)
+        {
+            if (grid == null || !grid.AllowPaging || grid.PageSize <= 0)
+                return;
+            int index = IndexOf(list, idColumn, id);
+            if (index >= 0)
+                grid.PageIndex = index / grid.PageSize;
+        }
+
+        // After an Add (ux-reviewer, step SX8): where the new row went. A new row goes to the end of the list, so its
+        // place is the number of rows of the list as it was loaded again. Starts with a space: it follows a sentence.
+        public static string NewRowText(string noun, DataTable list)
+        {
+            int count = list == null ? 0 : list.Rows.Count;
+            if (count <= 0)
+                return string.Empty;
+            return " The new " + noun + " is at the end of the list (place " + count.ToString() + ").";
+        }
+
+        // After an Add, before the grid is bound again: the last page of the grid, where the new row is (a grid
+        // without paging: nothing)
+        public static void ShowLastPage(GridView grid, DataTable list)
+        {
+            if (grid == null || !grid.AllowPaging || grid.PageSize <= 0 || list == null || list.Rows.Count == 0)
+                return;
+            grid.PageIndex = (list.Rows.Count - 1) / grid.PageSize;
+        }
+
+        // After the grid is bound again: the button of the moved row to put the focus on: the one that was pressed, or
+        // the other one when that one is greyed out now (the row reached the top or the bottom); null when the row is
+        // not on the page shown
+        public static Button ButtonToFocus(GridView grid, int id, bool up, string upButtonId, string downButtonId)
+        {
+            if (grid == null)
+                return null;
+            foreach (GridViewRow row in grid.Rows)
+            {
+                if (row.RowType != DataControlRowType.DataRow || Convert.ToInt32(grid.DataKeys[row.RowIndex].Value) != id)
+                    continue;
+                Button pressed = row.FindControl(up ? upButtonId : downButtonId) as Button;
+                Button other = row.FindControl(up ? downButtonId : upButtonId) as Button;
+                if (pressed != null && pressed.Enabled)
+                    return pressed;
+                return other != null && other.Enabled ? other : null;
+            }
+            return null;
+        }
+
+        // The text for the page when a move was refused, chosen by the Reason number (never by a message text). Every
+        // text says that nothing was moved; the page reloads the list. noun: "department", "subject type", "member type".
+        // Reason 4 is "not an Admin" in spr_MoveDepartment and spr_MoveMemberType (as in their save procedures), 38 in
+        // spr_MoveSubjectType (fn_ActingUserRefusal).
+        public static string RefusalMessage(MeetingChangeResult result, string noun, bool up)
+        {
+            switch (result == null ? -1 : result.Reason)
+            {
+                case MeetingChangeReason.OrderAtEdge:
+                    return up ? "Nothing was moved: this " + noun + " is already the first in the list."
+                              : "Nothing was moved: this " + noun + " is already the last in the list.";
+                case MeetingChangeReason.OrderNeighbourChanged:
+                    return "Nothing was moved: the list was changed by someone else in the meantime. The list was reloaded; check the order and press Up or Down again.";
+                case MeetingChangeReason.OrderRowNotFound:
+                    return "Nothing was moved: this " + noun + " no longer exists. The list was reloaded.";
+                case MeetingChangeReason.ActingUserInvalid:
+                    return "Nothing was moved: your account is not active. Sign in again.";
+                case 4:
+                case MeetingChangeReason.RoleNotAllowed:
+                    return "Nothing was moved: only an Admin can change the Display Order.";
+                default:
+                    return "Nothing was moved. The list was reloaded; try again.";
+            }
         }
     }
 }

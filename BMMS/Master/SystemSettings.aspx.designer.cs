@@ -88,6 +88,51 @@ namespace BMMS.Master {
         protected global::System.Web.UI.WebControls.Button btnCancel;
 
         /// <summary>
+        /// pnlBackupFolder control (step SX8).
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlBackupFolder;
+
+        /// <summary>
+        /// divBackupFolderWarn control (step SX8).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divBackupFolderWarn;
+
+        /// <summary>
+        /// txtBackupFolder control (step SX8).
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txtBackupFolder;
+
+        /// <summary>
+        /// spanBackupFolderNetwork control (step SX8).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl spanBackupFolderNetwork;
+
+        /// <summary>
+        /// litBackupFolderLastChanged control (step SX8).
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Literal litBackupFolderLastChanged;
+
+        /// <summary>
+        /// divMsgBackupFolder control (step SX8).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divMsgBackupFolder;
+
+        /// <summary>
+        /// spanMsgBackupFolder control (step SX8).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl spanMsgBackupFolder;
+
+        /// <summary>
+        /// btnCheckBackupFolder control (step SX8).
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnCheckBackupFolder;
+
+        /// <summary>
+        /// btnSaveBackupFolder control (step SX8).
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnSaveBackupFolder;
+
+        /// <summary>
         /// txtOrganisationName control.
         /// </summary>
         protected global::System.Web.UI.WebControls.TextBox txtOrganisationName;

@@ -195,6 +195,15 @@ namespace BMMSBAL
         }
         #endregion
 
+        #region MoveMemberType
+        // Step SX8 (database step 72): one place up or down in the Display Order; ActingUserId is the session user
+        public static MeetingChangeResult MoveMemberType(int MemberTypeId, int NeighbourId, bool Up, int ActingUserId)
+        {
+            return MeetingChangeResult.FromTable(MemberTypeDB.MoveMemberType(MemberTypeId, NeighbourId, Up, ActingUserId),
+                "spr_MoveMemberType", "BMMS-Fix-MasterOrder-Step72.sql");
+        }
+        #endregion
+
         #region DeleteMemberTypeByMemberTypeId
         public static MeetingChangeResult DeleteMemberTypeByMemberTypeId(int MemberTypeId, int ActingUserId)
         {
@@ -220,8 +229,9 @@ namespace BMMSBAL
                             return "Member Type Name must be 1 to 50 characters, without line breaks, tabs or characters the database cannot store.";
                         case "MemberScope":
                             return "Choose where the member type is used: Committee or Meeting.";
-                        case "DisplayOrder":
-                            return "Display Order must be a number from 0 to 9999.";
+                        case "CodesUsedUp":
+                            // Step SX8 (database step 72): the codes MT001 to MT999 are all used
+                            return "Not saved: no Member Type Code is left (MT001 to MT999 are used). Nothing was changed.";
                         case "StatusId":
                             return "Choose a status.";
                         case "DuplicateCode":

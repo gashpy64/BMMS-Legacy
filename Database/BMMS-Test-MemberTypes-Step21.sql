@@ -27,6 +27,12 @@
        lock still first
      * delete: free and unused, in use (Reason 5), reserved (Reason 7),
        roles and acting user, not found
+     * step SX8: with step 72 (MasterOrder-Step72) installed a Save
+       generates the code and gives the last display order + 1, and an
+       Update does not write the order. The cases that post a code or an
+       order then expect that; the test gives its own types the codes the
+       later checks look for (setup only). Without step 72 the expected
+       results are the earlier ones.
      * the master list columns and the Reset Database seed (procedure text
        only; it is not run here: see BMMS-Test-ResetDatabase.sql)
 
@@ -91,6 +97,10 @@ DECLARE @Long50 NVARCHAR(400) = REPLICATE(N'q', 50);
 DECLARE @Long51 NVARCHAR(400) = REPLICATE(N'w', 51);
 DECLARE @Err VARCHAR(20);
 DECLARE @Accented NVARCHAR(400) = N'ZZ21 Sample & Soci' + NCHAR(233) + N't' + NCHAR(233);
+-- Step 72 (MasterOrder-Step72, step SX8): a Save generates the code (a posted code is ignored) and gives the new type
+-- the last display order + 1; an Update does not write the order. @O72: the last display order before the test's saves.
+DECLARE @S72 INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_AddEditMemberType')), '') LIKE '%MasterOrder-Step72%' THEN 1 ELSE 0 END;
+DECLARE @O72 INT = (SELECT ISNULL(MAX(DisplayOrder), 0) FROM Member_Type);
 
 IF (@Sys IS NULL OR @AdminRoleId IS NULL OR @CtrlRoleId IS NULL OR @MgrRoleId IS NULL OR @DepartmentId IS NULL OR @DesignationId IS NULL
     OR @CommitteeId IS NULL OR @Member1 IS NULL OR @Member2 IS NULL OR @InAttendance IS NULL OR @SpecialInvitee IS NULL OR @CommitteeType IS NULL)
@@ -187,8 +197,12 @@ BEGIN TRY
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMemberType @Code = 'Save', @MemberTypeId = 0,
         @MemberTypeCode = N'  ZZ21C  ', @MemberTypeName = N'  ZZ21 Director  ', @StatusId = 1, @MemberScope = 'c', @DisplayOrder = 50, @ActingUserId = @Adm;
     INSERT INTO @T SELECT 'Admin saves a committee type', 'Result 1, Reason 0', Txt FROM @R;
+    -- Step 72: the code was generated; the test gives the type the code the later checks look for (setup only)
+    IF (@S72 = 1) UPDATE Member_Type SET MemberTypeCode = 'ZZ21C' WHERE MemberTypeName = 'ZZ21 Director' AND MemberTypeCode LIKE 'MT[0-9][0-9][0-9]';
     SET @TC = (SELECT MemberTypeId FROM Member_Type WHERE MemberTypeCode = 'ZZ21C');
-    INSERT INTO @T SELECT 'Stored: trimmed, scope C, order 50, not reserved, active, by the Admin', 'ZZ21C|ZZ21 Director|C|50|0|1|1|1',
+    INSERT INTO @T SELECT CASE WHEN @S72 = 1 THEN 'Stored: trimmed, scope C, last display order + 1 (step 72), not reserved, active, by the Admin'
+                               ELSE 'Stored: trimmed, scope C, order 50, not reserved, active, by the Admin' END,
+           'ZZ21C|ZZ21 Director|C|' + CASE WHEN @S72 = 1 THEN CAST(@O72 + 1 AS VARCHAR(12)) ELSE '50' END + '|0|1|1|1',
            ISNULL((SELECT MemberTypeCode + '|' + MemberTypeName + '|' + MemberScope + '|' + CAST(DisplayOrder AS VARCHAR(12)) + '|'
                    + CAST(CAST(IsReserved AS INT) AS VARCHAR(1)) + '|' + CAST(StatusId AS VARCHAR(2)) + '|'
                    + CASE WHEN CreatedBy = @Adm THEN '1' ELSE '0' END + '|' + CASE WHEN UpdatedBy = @Adm THEN '1' ELSE '0' END
@@ -203,18 +217,21 @@ BEGIN TRY
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMemberType @Code = 'Save', @MemberTypeId = 0,
         @MemberTypeCode = N'ZZ21M', @MemberTypeName = N'ZZ21 Observer', @StatusId = 1, @MemberScope = 'M', @DisplayOrder = 40, @ActingUserId = @Adm;
+    IF (@S72 = 1) UPDATE Member_Type SET MemberTypeCode = 'ZZ21M' WHERE MemberTypeName = 'ZZ21 Observer' AND MemberTypeCode LIKE 'MT[0-9][0-9][0-9]';
     SET @TM = (SELECT MemberTypeId FROM Member_Type WHERE MemberTypeCode = 'ZZ21M');
 
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMemberType @Code = 'Save', @MemberTypeId = 0,
         @MemberTypeCode = N'ZZ21OFF', @MemberTypeName = N'ZZ21 Former role', @StatusId = 0, @MemberScope = 'C', @DisplayOrder = 0, @ActingUserId = @Adm;
     INSERT INTO @T SELECT 'Save an inactive committee type', 'Result 1, Reason 0', Txt FROM @R;
+    IF (@S72 = 1) UPDATE Member_Type SET MemberTypeCode = 'ZZ21OFF' WHERE MemberTypeName = 'ZZ21 Former role' AND MemberTypeCode LIKE 'MT[0-9][0-9][0-9]';
     SET @TOff = (SELECT MemberTypeId FROM Member_Type WHERE MemberTypeCode = 'ZZ21OFF');
 
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMemberType @Code = 'Save', @MemberTypeId = 0,
         @MemberTypeCode = N'ZZ21MOFF', @MemberTypeName = N'ZZ21 Former guest', @StatusId = 0, @MemberScope = 'M', @DisplayOrder = 0, @ActingUserId = @Adm;
     INSERT INTO @T SELECT 'Save an inactive meeting type', 'Result 1, Reason 0', Txt FROM @R;
+    IF (@S72 = 1) UPDATE Member_Type SET MemberTypeCode = 'ZZ21MOFF' WHERE MemberTypeName = 'ZZ21 Former guest' AND MemberTypeCode LIKE 'MT[0-9][0-9][0-9]';
     SET @TMOff = (SELECT MemberTypeId FROM Member_Type WHERE MemberTypeCode = 'ZZ21MOFF');
 
     DELETE FROM @R;
@@ -225,7 +242,11 @@ BEGIN TRY
     DELETE FROM @R;
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMemberType @Code = 'Save', @MemberTypeId = 0,
         @MemberTypeCode = N'ZZ21S', @MemberTypeName = @Accented, @StatusId = 1, @MemberScope = 'C', @DisplayOrder = NULL, @ActingUserId = @Sys;
-    INSERT INTO @T SELECT 'System account saves; "&" and accented letters kept; NULL order is 0', 'Result 1, Reason 0 / 1 0',
+    IF (@S72 = 1) UPDATE Member_Type SET MemberTypeCode = 'ZZ21S' WHERE CAST(MemberTypeName AS NVARCHAR(50)) = @Accented AND MemberTypeCode LIKE 'MT[0-9][0-9][0-9]';
+    -- Step 72: the sixth type the test saved (the Controller's save was refused), so the last display order + 6
+    INSERT INTO @T SELECT CASE WHEN @S72 = 1 THEN 'System account saves; "&" and accented letters kept; the posted NULL order is ignored (step 72: last + 1)'
+                               ELSE 'System account saves; "&" and accented letters kept; NULL order is 0' END,
+           'Result 1, Reason 0 / 1 ' + CASE WHEN @S72 = 1 THEN CAST(@O72 + 6 AS VARCHAR(12)) ELSE '0' END,
            (SELECT Txt FROM @R) + ' / '
          + ISNULL((SELECT CASE WHEN CAST(MemberTypeName AS NVARCHAR(50)) COLLATE Latin1_General_BIN = @Accented COLLATE Latin1_General_BIN THEN '1' ELSE '0' END
                    + ' ' + CAST(DisplayOrder AS VARCHAR(12)) FROM Member_Type WHERE MemberTypeCode = 'ZZ21S'), 'none');
@@ -291,7 +312,18 @@ BEGIN TRY
         DELETE FROM @R;
         INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMemberType @Code = 'Save', @MemberTypeId = 0,
             @MemberTypeCode = @pCode, @MemberTypeName = @pName, @StatusId = @pStatus, @MemberScope = @pScope, @DisplayOrder = @pOrder, @ActingUserId = @Adm;
-        INSERT INTO @T SELECT 'Refused: ' + @Label, 'Result 0, Reason 3, ' + @Field, Txt FROM @R;
+        IF (@S72 = 1 AND @Field IN ('MemberTypeCode', 'DuplicateCode', 'DisplayOrder'))
+        BEGIN
+            -- Step 72: on a Save the posted code and display order are ignored, so the type is saved with a generated
+            -- code at the end. The row is then removed again (it is the last one), so the next case starts as before.
+            INSERT INTO @T SELECT 'Step 72: a posted code or order is ignored on a Save, the type is saved with a generated code: ' + @Label,
+                   'Result 1, Reason 0 / 1',
+                   (SELECT Txt FROM @R) + ' / ' + CAST((SELECT COUNT(*) FROM Member_Type WHERE MemberTypeName = 'ZZ21 X'
+                        AND MemberTypeCode LIKE 'MT[0-9][0-9][0-9]' AND DisplayOrder = @O72 + 7) AS VARCHAR(4));
+            DELETE FROM Member_Type WHERE MemberTypeName = 'ZZ21 X' AND MemberTypeCode LIKE 'MT[0-9][0-9][0-9]';
+        END
+        ELSE
+            INSERT INTO @T SELECT 'Refused: ' + @Label, 'Result 0, Reason 3, ' + @Field, Txt FROM @R;
 
         SET @No = @No + 1;
     END
@@ -305,7 +337,8 @@ BEGIN TRY
     INSERT INTO @R (Result, Reason, ReasonDetail) EXEC spr_AddEditMemberType @Code = 'Update', @MemberTypeId = @TC,
         @MemberTypeCode = N'ZZ21C', @MemberTypeName = N'ZZ21 Independent Director', @StatusId = 1, @MemberScope = 'C', @DisplayOrder = 45, @ActingUserId = @Ctl;
     -- Step 40 (RA1a): the Controller's edit is refused (Reason 4); the type keeps its name and order
-    INSERT INTO @T SELECT 'Controller edits a free type (name, order)', 'Result 0, Reason 4 / ZZ21 Director 50 0',
+    INSERT INTO @T SELECT 'Controller edits a free type (name, order)',
+           'Result 0, Reason 4 / ZZ21 Director ' + CASE WHEN @S72 = 1 THEN CAST(@O72 + 1 AS VARCHAR(12)) ELSE '50' END + ' 0',
            (SELECT Txt FROM @R) + ' / ' + ISNULL((SELECT MemberTypeName + ' ' + CAST(DisplayOrder AS VARCHAR(12)) + ' '
                    + CASE WHEN UpdatedBy = @Ctl AND CreatedBy = @Adm THEN '1' ELSE '0' END FROM Member_Type WHERE MemberTypeId = @TC), 'none');
     -- Step 40 (RA1a): the Admin makes the same edit, so the later checks start from the same type (setup only, no check row)
@@ -543,7 +576,9 @@ BEGIN TRY
     DELETE FROM @L; INSERT INTO @L EXEC spr_GetMemberType @StatusId = 1;
     INSERT INTO @T SELECT 'List 1: active types only', '0', CAST(COUNT(*) AS VARCHAR(4)) FROM @L WHERE StatusId <> 1;
     DELETE FROM @L; INSERT INTO @L EXEC spr_GetMemberTypeByMemberTypeId @MemberTypeId = @TM;
-    INSERT INTO @T SELECT 'One type: code, name, scope, order, use count', 'ZZ21M|ZZ21 Observer|M|40|1',
+    -- Step 72: the second type the test saved, and an Update does not write the order
+    INSERT INTO @T SELECT 'One type: code, name, scope, order, use count',
+           'ZZ21M|ZZ21 Observer|M|' + CASE WHEN @S72 = 1 THEN CAST(@O72 + 2 AS VARCHAR(12)) ELSE '40' END + '|1',
            ISNULL((SELECT MemberTypeCode + '|' + MemberTypeName + '|' + MemberScope + '|' + CAST(DisplayOrder AS VARCHAR(12)) + '|' + CAST(MeetingUseCount AS VARCHAR(4)) FROM @L), 'none');
 
     ---------------------------------------------------------------------------
