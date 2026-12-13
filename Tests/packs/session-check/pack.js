@@ -51,7 +51,7 @@ const MANAGER_NEEDED_LINES = [
     + 'give the department another active Manager first.',
   'Nothing was changed.',
 ];
-const INACTIVE_TEXT = 'Your account is inactive. Contact the administrator.';
+const INACTIVE_TEXT = 'Your account is inactive. Contact your Admin.';   // step SX10
 
 async function fullPost(page, action) {
   await Promise.all([
@@ -202,8 +202,8 @@ module.exports = {
       await editUser(admin, L.executive);
       await setRole(admin, 'Management');
       let msg = await save(admin);
-      changed.role = msg === 'Successfully Saved';
-      rec('admin', 'The Admin changes qa_executive to Management: "Successfully Saved"', 'Successfully Saved', msg);
+      changed.role = msg === 'User QA Executive was updated.';   // step SX10 (G8; was "Successfully Saved")
+      rec('admin', 'The Admin changes qa_executive to Management: "User QA Executive was updated."', 'User QA Executive was updated.', msg);
       let cookieBefore = await sessionCookie(pages.executive);
       let v = await t.visit(pages.executive, DASH);
       let text = await pageMessage(pages.executive);
@@ -225,8 +225,8 @@ module.exports = {
       await editUser(admin, L.manager2);
       await setDepartment(admin, 'Credit', true);
       msg = await save(admin);
-      changed.dept = msg === 'Successfully Saved';
-      rec('admin', 'The Admin adds Credit to qa_manager2: "Successfully Saved"', 'Successfully Saved', msg);
+      changed.dept = msg === 'User QA Manager Two was updated.';   // step SX10 (G8; was "Successfully Saved")
+      rec('admin', 'The Admin adds Credit to qa_manager2: "User QA Manager Two was updated."', 'User QA Manager Two was updated.', msg);
       cookieBefore = await sessionCookie(pages.manager2);
       const errors = [];
       const onError = (e) => errors.push(String(e.message || e).slice(0, 160));

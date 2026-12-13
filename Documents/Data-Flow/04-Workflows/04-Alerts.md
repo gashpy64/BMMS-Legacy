@@ -264,7 +264,7 @@ flowchart TB
 | Manager | Database | Approve or Reject | The first decision wins; a second Manager gets Reason 14 |
 | Database | Other Managers | Rows marked 'H' (HandledBy the deciding Manager) | Same transaction as the decision; read; never unread again |
 | Admin | Database | Role change, department removed, Deactivate | Allowed only when another Manager of the department could decide the waiting items |
-| Database | The Manager who leaves | His waiting rows of those departments marked 'N' | User Master says "Saved. [n] waiting approval alert(s) of [departments] were closed; the other Managers of the department still have them." |
+| Database | The Manager who leaves | His waiting rows of those departments marked 'N' | User Master says "User [name] was updated. [n] waiting approval alert(s) of [departments] were closed; the other Managers of the department still have them." |
 | Controller | Database | A move of an item at AC to another department | The other Managers' rows 'M'; the new department's Managers get rows; a move back opens the 'M' rows. A Manager's new item at AMA (step 59): the old department's AMN rows 'M', the new department's other Managers get AMN rows |
 | Database | The other Managers of the department | An AMN row for a Manager's new item (step 59) | Unread, shown while the alert is AMA, read-only panel; the creator gets no row |
 | Database | A new, re-activated or newly mapped Manager | Unread rows of the waiting items of his departments | Items on open agendas whose meeting date is today or later; his own 'N' or 'M' row opens again, an 'H' row never |

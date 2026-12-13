@@ -59,7 +59,7 @@ namespace BMMS
         }
         #endregion
 
-        private const string InactiveMessage = "Your account is inactive. Contact the administrator.";
+        private const string InactiveMessage = "Your account is inactive. Contact your Admin.";   // step SX10 (W1, D2)
         // Step RA1d: the session was ended because the role or the departments changed
         private const string AccessChangedMessage = "Your access has changed. Please sign in again.";
         // Step SP1: one text for a name that is no user, a wrong password and a paused sign-in (it never says which)

@@ -123,12 +123,20 @@ namespace BMMS
         #region Application_Error
         // The text of the safe error page (step E2, E2b); the guarded pages' Error/ErrorPage.aspx starts with the
         // same sentence
-        private const string SafeErrorText = "This action could not be completed because of an error on the server. "
-            + "The error is in the error log. Open the page again and check what was saved before you try again.";
+        // Step SX10 (W2, owner C3): no word of the error log; the ending by the reader's role when the session can be
+        // read, else "tell your Admin" (ErrorEnding never throws)
+        private static string SafeErrorText()
+        {
+            return "This action could not be completed because of an error on the server. "
+                + "Open the page again and check what was saved, then try again. " + ErrorEnding.Ending();
+        }
 
         // The same text for a page without the "Open the page again" link (step E2c)
-        private const string SafeErrorTextNoLink = "This action could not be completed because of an error on the server. "
-            + "The error is in the error log. Check what was saved before you try again.";
+        private static string SafeErrorTextNoLink()
+        {
+            return "This action could not be completed because of an error on the server. "
+                + "Check what was saved, then try again. " + ErrorEnding.Ending();
+        }
 
         // Step E2: an unhandled error that reaches the application (a page that posts back in full, an error
         // before the page starts such as request validation, a dangerous URL path with HTTP 400) is written once
@@ -240,7 +248,7 @@ namespace BMMS
                         "</head>" +
                         "<body style=\"font-family:Arial,sans-serif;margin:40px\">" +
                         "<h3>Error</h3>" +
-                        "<p>" + (openAgain.Length > 0 ? SafeErrorText : SafeErrorTextNoLink) + "</p>" +
+                        "<p>" + (openAgain.Length > 0 ? SafeErrorText() : SafeErrorTextNoLink()) + "</p>" +
                         "<p>" + openAgain +
                         "<a href=\"" + VirtualPathUtility.ToAbsolute("~/DashBoard/DashBoard.aspx") + "\">Back to home</a></p>" +
                         "</body></html>");

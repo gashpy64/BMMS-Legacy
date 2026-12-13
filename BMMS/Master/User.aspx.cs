@@ -499,16 +499,18 @@ namespace BMMS.Master
                     string closed = result.SuccessDetail(UserChangeReason.MappingsClosedPrefix);
                     string released = result.ReleasedMessage();   // step UD1b, already encoded
 
+                    // Step SX10 (G8): "User <name> was saved." or "User <name> was updated.", then what else happened
+                    string savedText = SaveText.Saved("User", txtUserName.Text, myUser.Code == "Save");
                     if (result.Result == 1 && closed.Length > 0)
                         // Step SX1 (M16): the cause and "departments" named, so a department called Admin is not read
-                        // as the role; still starts with "Saved." (KI UD1a: recognised as saved)
-                        sMsg = "Saved. The role changed, so these departments are no longer mapped to the user from today: "
+                        // as the role
+                        sMsg = savedText + " The role changed, so these departments are no longer mapped to the user from today: "
                              + HttpUtility.HtmlEncode(closed) + "."
                              + (released.Length > 0 ? " " + released : "");
                     else if (result.Result == 1 && released.Length > 0)
-                        sMsg = "Saved. " + released;
+                        sMsg = savedText + " " + released;
                     else if (result.Result == 1)
-                        sMsg = "Successfully Saved";
+                        sMsg = savedText;
                     else if (result.Reason != UserChangeReason.None)
                         sMsg = result.RefusalMessage(myUser.Code == "Save" ? "create a user with this role" : "make this change to this user", className);
                     else
@@ -518,7 +520,7 @@ namespace BMMS.Master
                     // message says so
                     saved = result.Result == 1;
                     if (saved && myUser.Code == "Save")
-                        sMsg += (sMsg.EndsWith(".") ? string.Empty : ".") + NewUserNextSignInSentence;
+                        sMsg += NewUserNextSignInSentence;   // step SX10 (G8): the text always ends with a full stop
                 }
                 catch (Exception ex)
                 {
@@ -531,8 +533,7 @@ namespace BMMS.Master
                     myUser = null;
                 }
 
-                MsgDisplay(sMsg, saved ? MessageKind.Success
-                               : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+                MsgDisplay(sMsg, saved ? MessageKind.Success : MessageKind.Error);   // step SX10 (G8): nothing saved = red
 
                 // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
                 // was saved. (This save has no "no longer exists" reason of its own: every refusal keeps it open.)
@@ -688,7 +689,7 @@ namespace BMMS.Master
                     UserChangeResult result = UserMgr.DeleteUserByUserId(UserId, ActingUserId());
 
                     if (result.Result == 1)
-                        MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
+                        MsgDisplay(GridDelete.DeletedMessage("User", GridDelete.RowLabelText(e.CommandSource, "lblEmployeName")), MessageKind.Success);   // step SX10 (G6): names the item
                     else
                         MsgDisplay(result.RefusalMessage("delete this user", className));
 

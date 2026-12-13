@@ -99,7 +99,7 @@ After 10 minutes without a click (the standard setting) BMMS ends your session. 
 If your Admin changes your role or your departments, makes your account inactive, or resets your password, BMMS ends your session. It does the same when you change your password in another session. At your next click the sign-in page opens with one of these messages:
 
 - "Your access has changed. Please sign in again.": your role or your departments were changed. Sign in again.
-- "Your account is inactive. Contact the administrator.": your account was made inactive. Contact your Admin.
+- "Your account is inactive. Contact your Admin.": your account was made inactive. Contact your Admin.
 - "Your password was changed or reset. Please sign in again.": your password was reset, or you changed it in another session. Sign in with your current password; after a reset, BMMS then asks you for a new one.
 
 Work you had not saved is lost.
@@ -116,7 +116,7 @@ Work you had not saved is lost.
 | "The sign-in was not completed. Please sign in again." | Sign in again. If the message comes back, contact your Admin. |
 | "Your password was changed. Sign in with your new password." | Sign in with the new password you have just chosen. |
 | "Your password was changed or reset. Please sign in again." | Sign in with your current password. |
-| "Your account is inactive. Contact the administrator." | Your account is inactive. Contact your Admin. |
+| "Your account is inactive. Contact your Admin." | Your account is inactive. Contact your Admin. |
 | "Your access has changed. Please sign in again." | Sign in again. |
 | "Database not connected" | BMMS cannot reach its data. Contact your Admin. |
 | "Old Password is required field" | Type your old password in "Old Password". |
@@ -262,7 +262,7 @@ Fields and buttons, in the list screen:
   that meeting.
 - Add: starts a new item.
 - The card "Agenda items in this meeting" says "Items you entered for Meeting No [no] of [committee].", for the meeting
-  shown in Meeting No (before you choose a committee: "Items you entered."). The columns are S.No., MeetingNo, Agenda No,
+  shown in Meeting No (before you choose a committee: "Items you entered."). The columns are S.No., Meeting No, Agenda No,
   Subject No, Department Name, Subject Type Name, Entered by, Short Text and Agenda Status, and at the end of each row
   the pencil icon (Edit). Click the heading of Agenda No, Subject No, Department Name, Subject Type Name, Entered by,
   Short Text or Agenda Status to sort the list by that column. An item without a subject number shows Subject No empty.
@@ -313,7 +313,7 @@ Where your new agenda item goes depends on its department, not only on the perso
   Every one of them gets an alert and the "has been Created" mail, and any one of them may approve or reject it.
 - Otherwise the Admin's System Settings decide ("Department without an active Manager"): either your item is not
   saved (see "Messages and what to do" below), or it is saved and sent to the Controller. In that case BMMS says
-  "Successfully Saved. Sent to the Controller: the department had no active Manager." The "has been Created" mail adds
+  "The agenda item was saved. Sent to the Controller: the department had no active Manager." The "has been Created" mail adds
   the same line.
 
 Steps, to change an item you entered:
@@ -331,12 +331,12 @@ What you cannot do:
 - Add, change or delete an item after the meeting date, or after the Controller has finalised the agenda of the
   meeting.
 
-Messages and what to do (the message shows in the line above the screen; the messages that begin "Successfully Saved"
-are green):
+Messages and what to do (the message shows in the line above the screen; the messages that begin "The agenda item was saved." or
+"Agenda item ... was updated." are green; a message that says nothing was saved is red):
 
 | Message | What to do |
 |---|---|
-| "Please Select Committee Name" | You pressed Add before you chose a committee. Choose the committee, then the meeting. |
+| "Choose a Committee Name, then press Add." | You pressed Add before you chose a committee. Choose the committee, then the meeting. |
 | "No new meeting available for this Committee" | The committee has no meeting you can add an item to. Choose another committee. |
 | "The meeting date has passed, so agenda items can no longer be added to this meeting." | You cannot add an item after the meeting date. |
 | "The meeting date has passed, so agenda items can no longer be edited or deleted." | You cannot open or update an item of a meeting whose date has passed. |
@@ -355,16 +355,17 @@ are green):
 | "An attached file name is not valid. Remove the file and attach it again." | Nothing was saved and the form is closed. For a new item press Add and enter it again; for an item you were changing, open it again with Edit. Attach the file again and press Save or Update. |
 | "Only PDF files can be attached." | The file you chose under "Choose a PDF to attach" is not a PDF. Choose a PDF. |
 | "Only a PDF file can be uploaded as agenda text." | The file you chose in "Agenda text file" is not a PDF. Choose a PDF. |
-| "Your manager ([name]) is inactive, so this agenda item cannot be sent for approval. Ask the administrator to assign you an active manager." | The person you report to is not active. Nothing was saved. Ask your Admin to give you an active Reporting Person. |
-| "No Controller is active, so this agenda item cannot be sent for approval. Ask the administrator to activate a Controller." | Your item would go straight to the Controllers, and none is active. Nothing was saved. Ask your Admin to activate a Controller. |
+| "Your manager ([name]) is inactive, so this agenda item cannot be sent for approval. Ask your Admin to assign you an active manager." | The person you report to is not active. Nothing was saved. Ask your Admin to give you an active Reporting Person. |
+| "Nothing was saved. No Controller is active, so this agenda item cannot be sent for approval. Ask your Admin to activate a Controller." | Your item would go straight to the Controllers, and none is active. Nothing was saved. Ask your Admin to activate a Controller. |
 | "Not saved: the department [department name] has no active Manager. Ask the Admin to nominate a Manager for the department." | Your item was not saved, because its department has no active Manager and BMMS is set to refuse such items. Nothing was sent. Ask the Admin to nominate a Manager for the department, then enter the item again. |
 | "Record Not Saved" | Nothing was saved. Try again, and tell your Admin if it comes back. |
-| "Successfully Saved" | The item is saved. |
-| "Successfully Saved. This item was added after the Agenda Submission Date ([date])." | The item is saved. The Agenda Submission Date of the meeting had passed when you saved it. |
-| "Successfully Saved. Sent to the Controller: the department had no active Manager." | The item is saved and went straight to the Controller, because its department had no active Manager. |
+| "The agenda item was saved." | Your new item is saved. |
+| "Agenda item [Agenda No] was updated." | Your change to the item is saved. |
+| "The agenda item was saved. This item was added after the Agenda Submission Date ([date])." | The item is saved. The Agenda Submission Date of the meeting had passed when you saved it. |
+| "The agenda item was saved. Sent to the Controller: the department had no active Manager." | The item is saved and went straight to the Controller, because its department had no active Manager. |
 | "No Controller has a valid e-mail address, so no Controller was sent the mail." (after the message of a new item that goes straight to the Controllers) | The item is saved. None of the active Controllers has an e-mail address BMMS can use, so no Controller got the mail. Ask your Admin to set a valid e-mail address for the Controllers in User Master. |
-| "The agenda item was saved, but the mail could not be sent. The error is in the error log." | The item is saved and is in the list. Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. The sentences about the Agenda Submission Date and about the Controller, and "No Controller has a valid e-mail address, so no Controller was sent the mail.", can follow this message. |
-| "The agenda item was updated, but the mail could not be sent. The error is in the error log." | Your change is saved. Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
+| "The agenda item was saved, but the mail could not be sent. If it happens again, tell your Admin." | The item is saved and is in the list. Only the mail did not go out. If it happens again, tell your Admin. The sentences about the Agenda Submission Date and about the Controller, and "No Controller has a valid e-mail address, so no Controller was sent the mail.", can come between the first sentence and "If it happens again, tell your Admin.". |
+| "The agenda item was updated, but the mail could not be sent. If it happens again, tell your Admin." | Your change is saved. Only the mail did not go out. If it happens again, tell your Admin. |
 
 Notes:
 
@@ -530,17 +531,17 @@ changed later, the alert comes back, unread. If the item no longer exists, BMMS 
 | Message or symptom | Cause | What to do |
 |---|---|---|
 | "The user ID or password is not correct. After 5 failed tries in a row, sign-in is paused for 15 minutes." | The User ID or the password is not right, or sign-in is paused after 5 failed tries in a row. | Both boxes are cleared. Type them again. Remember that the User ID is case sensitive. If sign-in is paused, wait 15 minutes. If you do not know your password, see "If you forget your password". |
-| "Your account is inactive. Contact the administrator." or "Your access has changed. Please sign in again." | Your account was made inactive, or your role or your departments were changed. BMMS ended your session. | For the first message, contact your Admin. For the second, sign in again. |
+| "Your account is inactive. Contact your Admin." or "Your access has changed. Please sign in again." | Your account was made inactive, or your role or your departments were changed. BMMS ended your session. | For the first message, contact your Admin. For the second, sign in again. |
 | "Please enter the correct old password." | The old password is not right, or sign-in is paused after 5 failed tries in a row. | Type it again in "Old Password". Each wrong old password counts as a failed try; if sign-in is paused, wait 15 minutes. |
 | "The new password must have at least 8 characters." | The new password is too short. | Use a longer password. See "Password rules". |
 | You pressed Save or Update, the list screen opened again and what you typed is gone | After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept. | Read the message above the list. If the item was not saved, press Add and enter it again, or open it again with Edit. |
 | "The meeting date has passed, so agenda items can no longer be added to this meeting." or "The meeting date has passed, so agenda items can no longer be edited or deleted." | The date of the meeting has passed. | You cannot add an item after the meeting date, and you cannot open or update an item of a meeting whose date has passed. |
 | "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted." | The Controller has finalised the agenda. Nothing was changed. | Ask the Controller if an item is still needed. |
-| "Your manager ([name]) is inactive, so this agenda item cannot be sent for approval. Ask the administrator to assign you an active manager." | The person you report to is not active. Nothing was saved. | Ask your Admin to give you an active Reporting Person. |
-| "No Controller is active, so this agenda item cannot be sent for approval. Ask the administrator to activate a Controller." | Your item would go straight to the Controllers, and none is active. Nothing was saved. | Ask your Admin to activate a Controller. |
+| "Your manager ([name]) is inactive, so this agenda item cannot be sent for approval. Ask your Admin to assign you an active manager." | The person you report to is not active. Nothing was saved. | Ask your Admin to give you an active Reporting Person. |
+| "Nothing was saved. No Controller is active, so this agenda item cannot be sent for approval. Ask your Admin to activate a Controller." | Your item would go straight to the Controllers, and none is active. Nothing was saved. | Ask your Admin to activate a Controller. |
 | "No Controller has a valid e-mail address, so no Controller was sent the mail." after the save message | Your item is saved and went straight to the Controllers, but none of them has an e-mail address BMMS can use. Only the mail did not go out. | Ask your Admin to set a valid e-mail address for the Controllers in User Master. |
 | "Not saved: the department [department name] has no active Manager. Ask the Admin to nominate a Manager for the department." | Your item was not saved, because its department has no active Manager and BMMS is set to refuse such items. Nothing was sent. | Ask the Admin to nominate a Manager for the department, then enter the item again. |
-| "The agenda item was saved, but the mail could not be sent. The error is in the error log." (or "The agenda item was updated, but ...") | The item is saved and is in the list. Only the mail did not go out. | Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
+| "The agenda item was saved, but the mail could not be sent. If it happens again, tell your Admin." (or "The agenda item was updated, but ...") | The item is saved and is in the list. Only the mail did not go out. | If it happens again, tell your Admin. |
 | "Nothing was saved: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role." | On Agenda Entry: your role was changed while you were signed in, or your account no longer has the User role. Nothing was changed. | Sign in again. If the message comes back, ask your Admin to check your role. |
 | "Access denied" with the line "Your role does not have access to this page." | Your role does not use that page. | Press "Back to home" to return to the Dashboard. If you need the page, ask your Admin. |
 

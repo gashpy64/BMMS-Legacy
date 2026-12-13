@@ -80,6 +80,26 @@ namespace BMMS.Report
                 MeetingNoSearchChanged();
 
             }
+            else if (Session["RoleCode"].ToString() == "manager" && ddlDepartment.Enabled)
+            {
+                // Step SX10 (G7): the "(inactive)" marks of the Department filter follow a fresh read on every postback
+                // (a read that throws goes to the error log; the marks stay and the postback goes on)
+                try
+                {
+                    int departmentReason;
+                    DataTable dtMine = DepartmentMgr.GetManagerDepartments(int.Parse(Session["UserId"].ToString()), out departmentReason);
+                    if (departmentReason == 0)
+                        DepartmentMgr.RefreshManagerDepartmentTexts(ddlDepartment, dtMine);
+                }
+                catch (System.Threading.ThreadAbortException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    Utilities.WriteErrorLog("Reports", "Page_Load (department marks)", ex.ToString());
+                }
+            }
         }
         #endregion
 
@@ -341,13 +361,21 @@ namespace BMMS.Report
         }
         #endregion
 
+        private const string SortChangedMessage = "Sort order changed. Press View to list the items.";
+
         #region ddlSortBy_SelectedIndexChanged
         // Step SX9: a list already shown is in the old order; it is hidden, so the page never shows an order other than the
         // one Generate prints (View shows it again). The focus stays on Sort by.
+        // Step SX10 (W8, owner W-D2): the change is said on the page; no automatic refresh (the Warning look, C6).
+        // Gate B (G3): only when a list was shown before the change; with no list shown nothing on the page changes.
         protected void ddlSortBy_SelectedIndexChanged(object sender, EventArgs e)
         {
-            MsgHide();
-            pnlViewReport.Visible = false;
+            if (pnlViewReport.Visible)
+            {
+                MsgHide();
+                pnlViewReport.Visible = false;
+                MsgDisplay(SortChangedMessage, MessageKind.Warning);
+            }
             ScriptManager.GetCurrent(this).SetFocus(ddlSortBy.ClientID);
         }
         #endregion

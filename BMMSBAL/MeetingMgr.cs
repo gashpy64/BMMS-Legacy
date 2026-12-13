@@ -347,8 +347,9 @@ namespace BMMSBAL
                  + ". Reload the Dashboard to see its current state.";
         }
 
+        // Step SX10 (W1, D2): "your Admin"; what was saved first
         public const string NoActiveControllerMessage =
-            "No Controller is active, so this agenda item cannot be sent for approval. Ask the administrator to activate a Controller.";
+            "Nothing was saved. No Controller is active, so this agenda item cannot be sent for approval. Ask your Admin to activate a Controller.";
 
         /// <summary>A committee or meeting member saved with a type the page does not offer (BMMS-Fix-MemberTypes-Step21.sql).</summary>
         public static string MemberTypeNotAllowedMessage(string typeName)
@@ -364,7 +365,7 @@ namespace BMMSBAL
         public static string ManagerInactiveMessage(string managerName)
         {
             string who = string.IsNullOrEmpty(managerName) ? "Your manager" : "Your manager (" + System.Web.HttpUtility.HtmlEncode(managerName) + ")";
-            return who + " is inactive, so this agenda item cannot be sent for approval. Ask the administrator to assign you an active manager.";
+            return who + " is inactive, so this agenda item cannot be sent for approval. Ask your Admin to assign you an active manager.";   // step SX10 (W1, D2)
         }
 
         // Since step 71 (SX7, owner rule 2026-12-12) the members and the agenda items of the meeting are frozen from Minutes Finalisation;

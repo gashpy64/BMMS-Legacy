@@ -211,6 +211,8 @@ namespace BMMS.Master
                 MemberBAL myMember = new MemberBAL();
                 string sMsg = string.Empty;
                 bool keepOpen = false;   // step SX2 (M13)
+                bool saved = false;      // step SX10 (G8): the colour from this flag, not from the text
+                bool filesNotStored = false; // step SX10 (G8): saved, a file not stored (yellow)
                 string photoTemp = null, resumeTemp = null;   // step SX2 (M14): the uploads' temporary files
 
                 try
@@ -276,7 +278,8 @@ namespace BMMS.Master
 
                         if (result.Result == 1)
                         {
-                            sMsg = "Successfully Saved";
+                            saved = true;
+                            sMsg = SaveText.Saved("Member", txtMemberName.Text, btnSave.Text == "Save");   // step SX10 (G8)
 
                             // Step SX2 (M14): the files now replace the member's, after the database accepted the save. A
                             // replace that fails (rare: the file was already written beside it) leaves the member saved;
@@ -286,6 +289,7 @@ namespace BMMS.Master
                                 notStored = "photo";
                             if (resumeTemp != null && !CommitUpload(resumeTemp, resumePath))
                                 notStored = notStored.Length > 0 ? "photo and the resume" : "resume";
+                            filesNotStored = notStored.Length > 0;
                             if (notStored.Length > 0)
                                 sMsg = "The member was saved, but the " + notStored + " could not be stored. Edit the member, choose the file again and save.";
                         }
@@ -320,7 +324,7 @@ namespace BMMS.Master
                     myMember = null;
                 }
 
-                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+                MsgDisplay(sMsg, !saved ? MessageKind.Error : filesNotStored ? MessageKind.Warning : MessageKind.Success);   // step SX10 (G8)
 
                 // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
                 // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
@@ -335,8 +339,9 @@ namespace BMMS.Master
         #endregion
 
         #region Uploads (step SX2, M14)
-        private const string UploadNotStoredMessage = "Nothing was saved: the chosen file could not be stored on the server. "
-            + "Choose the file again and save; if it happens again, tell the administrator.";
+        // Step SX10 (W1): "your Admin" (a Controller page)
+        private const string UploadNotStoredMessage = "Nothing was saved. The chosen file could not be stored on the server. "
+            + "Choose the file again and save. If it happens again, tell your Admin.";
 
         // Writes the upload to a temporary file beside its place ("<file>.upload-<guid>.tmp"); returns its full path,
         // or null when it fails (the error goes to the error log)
@@ -508,7 +513,7 @@ namespace BMMS.Master
                         MeetingChangeResult Result = MemberMgr.DeleteMemberByMemberId(MemberId, Common.SessionUserId());
 
                         if (Result.Result == 1)
-                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
+                            MsgDisplay(GridDelete.DeletedMessage("Member", GridDelete.RowLabelText(e.CommandSource, "lblEmployeName")), MessageKind.Success);   // step SX10 (G6): names the item
                         else
                             MsgDisplay(Result.RefusalMessage(true));
                     }

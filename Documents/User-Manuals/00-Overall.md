@@ -455,12 +455,13 @@ flowchart TB
    The mail of a saved meeting or committee ("has been Created", "has been Updated") goes to the person who
    saved, and by blind copy to every other active user who is not the Admin role and has a mail address. The alert
    of it goes to the same other users, also to those without a mail address. An inactive user gets neither. After
-   the save the screen says "Successfully Saved" (an address that is not valid is skipped without a message); or,
+   the save the screen says "Meeting [Meeting No] was saved." (for a committee "Committee [name] was saved."; an
+   address that is not valid is skipped without a message); or,
    when no other user has a mail address, so that no mail is sent at all, not even to the person who saved, in green: "The meeting was saved. No mail was
    sent because there were no recipients." (for a committee: "The committee was saved. No mail was sent because there
-   were no recipients."); or, when the mail failed, "The meeting was saved, but the mail could not be sent. The error is
-   in the error log." (for a committee: "The committee was saved, but the mail could not be sent. The error is in the
-   error log."). The meeting or committee is saved in every case.
+   were no recipients."); or, when the mail failed, "The meeting was saved, but the mail could not be sent. If it
+   happens again, tell your Admin." (for a committee: "The committee was saved, but the mail could not be sent. If it
+   happens again, tell your Admin."). The meeting or committee is saved in every case.
 
 2. Enter the agenda items. A User, a Manager or the Controller enters items on Agenda Entry. The item shows in the
    column "Agenda Status" as "Agenda Creation" when a User's item waits for the Managers of its department. A Manager's
@@ -494,7 +495,7 @@ flowchart TB
 8. Update the minutes. On Update Minutes (Minutes menu) the Controller chooses Committee Name and Meeting No and presses
    the button "Update Minutes". For each item the Controller sets the Decision, the Due Date (for a Followup decision),
    the Agenda Short Text and the Actual Resolution (the Proposed Resolution of the item stays as approved), then
-   presses Save minutes. BMMS says "Successfully Saved". The minutes are
+   presses Save minutes. BMMS says "The minutes of [Committee Name] meeting [Meeting No] were saved.". The minutes are
    still "Draft (not finalised)". A saved Update Minutes is what removes the agenda alerts of the meeting from the Alerts
    card.
 9. Finalize the minutes. The Controller presses Finalize on Finalize Minutes. BMMS says "Minutes Finalized". The minutes
@@ -581,7 +582,8 @@ cannot be sorted by clicking a column heading; it is in the order of the report 
   time the page opens), Subject No, Department or Subject Type. It sets the order of the items inside each meeting, for
   the list and the report alike. Department and Subject Type follow the Display Order the Admin keeps on Department
   Master and Subject Type; items of the same department or subject type stand in Agenda No order. BMMS does not
-  remember the choice. Changing Sort by hides a list already shown: press View again.
+  remember the choice. Changing Sort by hides a list already shown, with the yellow line "Sort order changed. Press View to list the items.":
+  press View again.
 - Agenda Summary over more than one meeting prints one page for each department, the departments in their Display
   Order; on each page the meetings follow one another, each in the Sort by order.
 - Minutes and Minutes Extract have no Sort by: the items of each meeting are in Subject No order.
@@ -628,13 +630,21 @@ Tell your Admin:
 - the BMMS version. The footer line at the foot of every page, also the sign-in page, starts with "BMMS" and the
   version number.
 
+After a Save the message line above the screen names what was saved, for example "Department [name] was saved." or
+"Agenda item [Agenda No] was updated.". Its colour tells you the outcome, and the words always say it too:
+
+- green: it was saved;
+- yellow: a prompt, such as "Choose a Committee Name." or a box that still needs filling in, or a "saved, but ..."
+  note, such as "The meeting was saved, but the mail could not be sent. ...";
+- red: the save was refused, or it failed; nothing was saved.
+
 These fixed messages mean the following.
 
 | What BMMS shows | What it means and what to do |
 |---|---|
-| "This action could not be completed because of an error on the server. The error is in the error log. Use Exit to return to the page, and check what was saved before you try again." | The action failed on the server. The details are kept in the error log, which your organisation's BMMS support can read. Press Exit to go back to the page. Check what was saved, then try again. If it happens again, tell your Admin. |
-| "This action could not be completed because of an error on the server. The error is in the error log. Reload the page and check what was saved before you try again." (in a bar at the top of the page, which stays open) | A part of the page that refreshes by itself failed. The details are kept in the error log, which your organisation's BMMS support can read. Reload the page, check what was saved and try again. If it happens again, tell your Admin. |
-| "The server did not answer in time. Reload the page and check what was saved before you try again." (in the same bar) | The server took too long to answer. Reload the page, check what was saved and try again. If it happens again, tell your Admin. |
+| "This action could not be completed because of an error on the server. Use Exit to return to the page and check what was saved, then try again. If it happens again, tell your Admin." | The action failed on the server. Press Exit to go back to the page. Check what was saved, then try again. If it happens again, tell your Admin. For the Admin the last sentence is "If it happens again, contact BMMS support." |
+| "This action could not be completed because of an error on the server. Reload the page and check what was saved, then try again. If it happens again, tell your Admin." (in a bar at the top of the page, which stays open) | A part of the page that refreshes by itself failed. Reload the page, check what was saved and try again. If it happens again, tell your Admin. For the Admin the last sentence is "If it happens again, contact BMMS support." |
+| "The server did not answer in time. Reload the page and check what was saved, then try again. If it happens again, tell your Admin." (in the same bar) | The server took too long to answer. Reload the page, check what was saved and try again. If it happens again, tell your Admin. For the Admin the last sentence is "If it happens again, contact BMMS support." |
 | "Nothing was saved. The text contains characters that are not allowed, such as < or &#. Remove them and save again." | A box holds characters that BMMS does not allow, such as a "<" followed by a letter, or "&#". BMMS refuses the whole save. On most screens the message shows at the top of the same screen and what you typed stays in the boxes: remove those characters and save again. On some screens a short page "Not saved" shows the message instead: press "Go back" to return to your typed text, remove the characters and save again. |
 | "Access denied" with the line "Your role does not have access to this page." and the link "Back to home" | Your role does not use that page. Press "Back to home" to return to the Dashboard. If you need the page, ask your Admin. |
 

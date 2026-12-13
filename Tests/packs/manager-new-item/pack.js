@@ -26,7 +26,7 @@
     7. qa_manager2 (the creator): no row of the item under All; the header as before the Save.
     Finally (also after a failure, when the Save was pressed):
     8. Clean-up: qa_ctrl deletes the item in Agenda Entry (the product's own Delete, Controller only):
-       "Record Deleted Successfully". spr_DeleteAgendaByAgendaId deletes the item's Alert_Master row, and
+       "Agenda item QA1-00001-007 was deleted." (step SX10). spr_DeleteAgendaByAgendaId deletes the item's Alert_Master row, and
        FK_Alert_User_Map_Alert_Master (ON DELETE CASCADE) deletes its Alert_User_Map rows, the AMN row included.
     9. No item with the subject is left in QA1 00001.
    10. No row of the item's alert is left under All for qa_manager4, qa_manager2 and qa_ctrl; qa_manager4's header as

@@ -37,6 +37,17 @@ namespace BMMS.Error
         // Session["ErrMsg"], so no exception text and nothing from the address reaches the browser
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SX10 (W2, owner C3): no word of the error log; the ending by the reader's role. ErrorEnding never
+            // throws; on any failure the label keeps its markup text, which ends "tell your Admin."
+            try
+            {
+                Label1.Text = HttpUtility.HtmlEncode("This action could not be completed because of an error on the server. "
+                    + "Use Exit to return to the page and check what was saved, then try again. " + ErrorEnding.Ending());
+            }
+            catch (Exception)
+            {
+            }
+
             // Step UI3b: the tab title "Error" from PageSettings.xml. Never lets the error page itself fail: on any
             // failure the tab keeps the title it had
             try

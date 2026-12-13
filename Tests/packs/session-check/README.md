@@ -28,14 +28,14 @@ through User Master, the Admin's own page, so they go through the same procedure
    at the start of every run, so a user found changed here was left so by an earlier pack of the same run; the
    check fails, names what it saw, and the pack changes nothing.
 1. qa_executive, qa_manager2, qa_user2 and qa_ctrl sign in and open the Dashboard.
-2. Role: the Admin changes qa_executive to Management ("Successfully Saved"). qa_executive's next click ends on the
+2. Role: the Admin changes qa_executive to Management ("User QA Executive was updated.", since SX10). qa_executive's next click ends on the
    sign-in page (`?status=changed`) with "Your access has changed. Please sign in again."
 3. Departments: the Admin adds Credit to qa_manager2. (Removing Secretarial is refused in the fixture by step 39
    rule 12, Reason 24: qa_manager2 is the last active Manager of Secretarial with an item waiting; owner's word
    2026-11-19.) qa_manager2's next request is a Dashboard filter (an UpdatePanel postback); it ends on the sign-in
    page with the same text, with no script error in the page.
 4. Status: the Admin deactivates qa_user2 ("User deactivated"). qa_user2's next click ends on the sign-in page
-   (`?status=inactive`) with "Your account is inactive. Contact the administrator."
+   (`?status=inactive`) with "Your account is inactive. Contact your Admin." (step SX10)
    After each ended session the browser holds another ASP.NET_SessionId cookie than before (the ended session's
    cookie was expired, answer C): qa_executive and qa_manager2 sign in again in the same browser and reach the
    Dashboard; qa_user2, who cannot sign in, is checked on the sign-in page.

@@ -274,7 +274,7 @@ namespace BMMS.Master
             }
             else
             {
-                MsgDisplay("Please Select Committee Name");
+                MsgDisplay("Choose a Committee Name, then press Add.");   // step SX10 (G1)
             }
         }
         #endregion
@@ -302,6 +302,7 @@ namespace BMMS.Master
                 CommitteeMemberBAL myCommitteeMember = new CommitteeMemberBAL();
                 string sMsg = string.Empty;
                 bool keepOpen = false;   // step SX2 (M13)
+                bool saved = false;      // step SX10 (G8): the colour from this flag, not from the text
 
                 try
                 {
@@ -333,7 +334,12 @@ namespace BMMS.Master
                     MeetingChangeResult result = myCommitteeMemberMgr.AddEditCommitteeMember(myCommitteeMember);
 
                     if (result.Result == 1)
-                        sMsg = "Successfully Saved";
+                    {
+                        saved = true;
+                        // Step SX10 (G8): the member chosen in the list (Add) or shown in the box (Edit)
+                        sMsg = SaveText.Saved("Committee member", ddlMemberName.Visible && ddlMemberName.SelectedItem != null
+                                                    ? ddlMemberName.SelectedItem.Text : txtMemberName.Text, btnSave.Text == "Save");
+                    }
                     else
                     {
                         sMsg = result.RefusalMessage(false);   // step SP3b3: also Reason 8 or 38 (the session user)
@@ -355,7 +361,7 @@ namespace BMMS.Master
                 // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
                 if (keepOpen)
                 {
-                    MsgDisplay(sMsg, MessageKind.Warning);
+                    MsgDisplay(sMsg, MessageKind.Error);   // step SX10 (G8): nothing saved = red
                     return;
                 }
 
@@ -366,7 +372,7 @@ namespace BMMS.Master
                 ddlCommittee_SelectedIndexChanged(this, e);
 
                 // After the list refresh, which hides the message
-                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : MessageKind.Warning);
+                MsgDisplay(sMsg, saved ? MessageKind.Success : MessageKind.Error);   // step SX10 (G8)
             }
         }
         #endregion
@@ -419,8 +425,9 @@ namespace BMMS.Master
         }
 
         // Step SX7 (F2)
-        private const string SittingFeeWholeRupeesMessage = "Applicable Fee must be a whole number of rupees.";
-        private const string SittingFeeNotANumberMessage = "Applicable Fee must be a number, 0 or more.";
+        // Step SX10 (W6): the check returns before the save, so "Nothing was saved." is true
+        private const string SittingFeeWholeRupeesMessage = "Nothing was saved. Applicable Fee must be a whole number of rupees.";
+        private const string SittingFeeNotANumberMessage = "Nothing was saved. Applicable Fee must be a number, 0 or more.";
         #endregion
 
         #region btnCancel_Click
@@ -486,7 +493,7 @@ namespace BMMS.Master
 
                         if (Result.Result == 1)
                         {
-                            DeleteMsg = Common.GetAppSetting("delete_msg");   // step SX1 (M10): one success text
+                            DeleteMsg = GridDelete.DeletedMessage("Committee member", GridDelete.RowLabelText(e.CommandSource, "lblMemberName"));   // step SX10 (G6): names the item
                             DeleteKind = MessageKind.Success;
                         }
                         else

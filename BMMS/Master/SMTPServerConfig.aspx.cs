@@ -163,12 +163,12 @@ namespace BMMS.Master
 
             if (result.Result != 1)
             {
-                MsgDisplay(result.RefusalMessage(false));
+                MsgDisplay(result.RefusalMessage(false), MessageKind.Error);   // step SX10 (G8): nothing saved = red
                 return;
             }
 
             DefaultSetting();
-            MsgDisplay("Successfully updated.", MessageKind.Success);
+            MsgDisplay("SMTP settings were updated.", MessageKind.Success);   // step SX10 (G8)
         }
         #endregion
 

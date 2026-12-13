@@ -127,6 +127,23 @@ namespace BMMSBAL
 
         /// <summary>Step UD1c: the first item of a Manager's department filter (value 0 or -1 as the page needs it).</summary>
         public const string AllMyDepartmentsText = "All my departments";
+
+        /// <summary>Step SX10 (G7): the texts of a Manager's department drop-down filled when the page opened, made current
+        /// from a fresh read (Departments, as GetManagerDepartments gives them) on a later request, so a department made
+        /// active or inactive in Department Master shows its mark without the page being opened again. Only the text of
+        /// an item whose value is one of the departments changes; the items and the choice stay (a change of the
+        /// Manager's departments themselves ends the session, PageAccessModule).</summary>
+        public static void RefreshManagerDepartmentTexts(System.Web.UI.WebControls.ListControl List, DataTable Departments)
+        {
+            if (List == null || Departments == null)
+                return;
+            foreach (DataRow row in Departments.Rows)
+            {
+                System.Web.UI.WebControls.ListItem item = List.Items.FindByValue(Convert.ToString(row["DepartmentId"]));
+                if (item != null)
+                    item.Text = ManagerDepartmentText(row);
+            }
+        }
         #endregion
 
         #region GetNextDeptCode

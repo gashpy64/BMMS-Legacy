@@ -172,6 +172,7 @@ namespace BMMS.Master
                 DecisionTypeBAL myDecisionType = new DecisionTypeBAL();
                 string sMsg = string.Empty;
                 bool keepOpen = false;   // step SX2 (M13)
+                bool saved = false;      // step SX10 (G8): the colour from this flag, not from the text
 
                 try
                 {
@@ -193,7 +194,10 @@ namespace BMMS.Master
                     MeetingChangeResult result = myDecisionTypeMgr.AddEditDecisionType(myDecisionType);
 
                     if (result.Result == 1)
-                        sMsg = "Successfully Saved";
+                    {
+                        saved = true;
+                        sMsg = SaveText.Saved("Decision type", txtDecisionTypeName.Text, btnSave.Text == "Save");   // step SX10 (G8)
+                    }
                     else
                     {
                         sMsg = result.RefusalMessage(false);
@@ -211,7 +215,7 @@ namespace BMMS.Master
                     myDecisionType = null;
                 }
 
-                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+                MsgDisplay(sMsg, saved ? MessageKind.Success : MessageKind.Error);   // step SX10 (G8): nothing saved = red
 
                 // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
                 // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
@@ -299,7 +303,7 @@ namespace BMMS.Master
                         MeetingChangeResult Result = DecisionTypeMgr.DeleteDecisionTypeByDecisionTypeId(DecisionTypeId, Common.SessionUserId());
 
                         if (Result.Result == 1)
-                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
+                            MsgDisplay(GridDelete.DeletedMessage("Decision type", GridDelete.RowLabelText(e.CommandSource, "lblEmployeName")), MessageKind.Success);   // step SX10 (G6): names the item
                         else
                             MsgDisplay(Result.RefusalMessage(true));
                     }

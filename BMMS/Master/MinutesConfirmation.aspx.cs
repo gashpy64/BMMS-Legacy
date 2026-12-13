@@ -218,7 +218,7 @@ namespace BMMS.Master
                         else
                             sMsg = result.RefusalMessage();
 
-                        MsgDisplay(sMsg, sMsg == "Minutes confirmed." ? MessageKind.Success : MessageKind.Warning);
+                        MsgDisplay(sMsg, result.Result == 1 ? MessageKind.Success : MessageKind.Error);   // step SX10 (G8): from the result; nothing confirmed = red
 
                         if (result.Result == 1)
                         {
@@ -249,13 +249,13 @@ namespace BMMS.Master
 
             if (ddlCommittee.Text == "0")
             {
-                MsgDisplay("Please Select Committee Name");
+                MsgDisplay("Nothing was confirmed. Choose a Committee Name.");   // step SX10 (G1)
                 ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                 result = false;
             }
             else if (ddlMeeting.Text == "0")
             {
-                MsgDisplay("Please Select Meeting No");
+                MsgDisplay("Nothing was confirmed. Choose a Meeting No.");   // step SX10 (W5, D2)
                 ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
                 result = false;
             }

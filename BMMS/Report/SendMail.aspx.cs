@@ -110,7 +110,13 @@ namespace BMMS.Report
                 MsgDisplay("The mail was sent.", MessageKind.Success);
             }
             else
-                MsgDisplay("The mail could not be sent. The error is in the error log.", MessageKind.Error);   // the attachment is kept for a new try
+                // Step SX10 (W2, owner C2): one mail to all the addresses. Most failures send nothing, but a mail server
+                // that refuses some addresses still takes the mail for the others (Mail_Mgr returns the same "Error"),
+                // so the text does not say "Try again", only what to check. The attachment of this mail (if any) stays
+                // in ViewState and on the server for the next send.
+                MsgDisplay("The mail was not sent, or it reached only some of the addresses. Check the addresses in To "
+                    + "before you send it again." + (AttachFile != null ? " The attachment is kept." : string.Empty)
+                    + " If it happens again, tell your Admin.", MessageKind.Error);
         }
         #endregion
 
@@ -164,7 +170,9 @@ namespace BMMS.Report
                 Utilities.WriteErrorLog(className, "btnAttachment_Click", ex.ToString());
                 DeleteFile(NewFile);
                 // The earlier attachment of this mail, if any, stays
-                MsgDisplay("The file could not be attached. The error is in the error log.", MessageKind.Error);
+                // Step SX10 (W2): no word of the error log
+                MsgDisplay("The file was not attached." + (ViewState[AttachIdKey] != null ? " The file attached before is kept." : string.Empty)
+                    + " Try again. If it happens again, tell your Admin.", MessageKind.Error);
                 return;
             }
 

@@ -30,7 +30,7 @@ qa_manager3 is no longer a Manager of HRD and gets no row. The site copy has no 
 mail (To qa_manager2, Bcc the active Controllers) fails, the page says so, and the product writes one error-log entry
 (Mail_Mgr, SendWebEmail, the refused connection to 127.0.0.1:25). The pack declares that one entry around the Save
 (`t.expectMailRefusedEntry`), as the sign-in pack declares its Reset Password mail. Nothing must listen on port 25
-(smtp4dev off): with a mail server the message would be "Successfully Saved" and check 2 fails.
+(smtp4dev off): with a mail server the message would be "The agenda item was saved." (since SX10) and check 2 fails.
 
 ## Checks (`expected.json`)
 
@@ -40,9 +40,9 @@ mail (To qa_manager2, Bcc the active Controllers) fails, the page says so, and t
 1. qa_manager2, Agenda Entry, QA1 00001, Add: the Department drop-down is shown with "HRD (home)" and "Secretarial",
    "HRD (home)" chosen.
 2. Department "HRD (home)", Subject Type "Information", Short Text "QA SX5 manager new item", Save: the message
-   "The agenda item was saved, but the mail could not be sent. The error is in the error log."
-   This is today's product text (BMMS/Master/Agenda.aspx.cs), copied as it is: the expected text changes with
-   the later wording batch that rewords the mail-failure messages (no end-user text is to mention the error log).
+   "The agenda item was saved, but the mail could not be sent. If it happens again, tell your Admin."
+   This is the product text (BMMS/Master/Agenda.aspx.cs) since the wording batch of step SX10, which took out the
+   words about the error log.
 3. The list of qa_manager2: one row "QA1-00001-007 | HRD | QA Manager Two | QA SX5 manager new item | Manager
    Approved".
 4. qa_manager4's header: one unread alert more than before the Save (read by the pack just before it).
@@ -55,7 +55,8 @@ mail (To qa_manager2, Bcc the active Controllers) fails, the page says so, and t
 Finally, also after a failure (try/finally), whenever the Save was pressed:
 
 8. Clean-up: qa_ctrl opens Agenda Entry, QA1 00001, and deletes every item with the pack's subject (Delete, the
-   browser's confirmation accepted): "Record Deleted Successfully".
+   browser's confirmation accepted): "Agenda item QA1-00001-007 was deleted." (step SX10; before: "Record Deleted
+   Successfully").
 9. No item "QA SX5 manager new item" is left in QA1 00001; a problem of the clean-up is named in this check.
 10. No row "Agenda (QA1-00001-007)" is left under All for qa_manager4, qa_manager2 and qa_ctrl; qa_manager4's
     header is as before the Save.

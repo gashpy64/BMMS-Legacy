@@ -838,6 +838,58 @@ namespace BMMSBAL
     // Step MD1: Delete on a master grid row, the Member Type way (step 21). The list procedure gives CanDelete and the
     // use counts (database step 68, BMMS-Fix-MastersInUse-Step68.sql); a row in use shows Delete greyed out with the
     // reason as its tooltip. Visual only: the delete procedure still checks and refuses with its own message.
+    // Step SX10 (owner W-D1): the ending of an error message. The Admin is told to contact BMMS support; every other
+    // reader, and a reader whose role cannot be read (no session, an error page), is told to tell the Admin. Reading
+    // the role never throws (owner C3): any failure gives the "tell your Admin" ending. No text names the error log.
+    public static class ErrorEnding
+    {
+        public const string TellAdmin = "If it happens again, tell your Admin.";
+        public const string ContactSupport = "If it happens again, contact BMMS support.";
+
+        // True only when the session can be read and names the Admin role
+        public static bool ReaderIsAdmin()
+        {
+            try
+            {
+                HttpContext context = HttpContext.Current;
+                if (context == null || context.Session == null)
+                    return false;
+                return string.Equals(Convert.ToString(context.Session["RoleCode"]), "admin", StringComparison.Ordinal);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        // "If it happens again, ..." by the reader's role (a text after a save whose mail failed uses TellAdmin)
+        public static string Ending()
+        {
+            return ReaderIsAdmin() ? ContactSupport : TellAdmin;
+        }
+
+        // "Try again. If it happens again, ..." by the reader's role
+        public static string TryAgain()
+        {
+            return "Try again. " + Ending();
+        }
+    }
+
+    // Step SX10 (G8): the success text of a Save names what was saved, as the Delete texts do (G6, W3):
+    // "Department HRD was saved." for a new record, "Department HRD was updated." for an Update; "The department was
+    // saved." when the name is empty. noun: the item with a capital first letter. The name is HTML-encoded (MsgDisplay
+    // sets InnerHtml). The page decides the message colour from its own saved flag, never from this text.
+    public static class SaveText
+    {
+        public static string Saved(string noun, string name, bool isNew)
+        {
+            string verb = isNew ? " was saved." : " was updated.";
+            if (string.IsNullOrEmpty(name) || name.Trim().Length == 0)
+                return "The " + noun.ToLowerInvariant() + verb;
+            return noun + " " + HttpUtility.HtmlEncode(name.Trim()) + verb;
+        }
+    }
+
     public static class GridDelete
     {
         // True when the list has CanDelete and it is not 1. A list without the column (database step 68 not installed
@@ -881,10 +933,40 @@ namespace BMMSBAL
 
         // Step SX1 (M9): the text after a Delete that failed with an error other than "in use" (the error itself is in
         // the error log, never on the screen). noun: what the page deletes, for example "decision type".
+        // Step SX10 (W1): what was deleted first, the ending by the acting user's role (ErrorEnding).
         public static string FailedMessage(string noun)
         {
-            return "The " + noun + " could not be deleted because of an error. Nothing was deleted. "
-                 + "Try again; if it happens again, tell the administrator.";
+            return "Nothing was deleted. The " + noun + " could not be deleted because of an error. "
+                 + ErrorEnding.TryAgain();
+        }
+
+        // Step SX10 (G6): the success text of a master Delete names the item, as Agenda Entry does (W3):
+        // "Department HRD was deleted."; "The department was deleted." when the name cannot be read. noun: the
+        // item with a capital first letter, for example "Decision type". The name is HTML-encoded (MsgDisplay sets
+        // InnerHtml).
+        public static string DeletedMessage(string noun, string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return "The " + noun.ToLowerInvariant() + " was deleted.";
+            return noun + " " + HttpUtility.HtmlEncode(name) + " was deleted.";
+        }
+
+        // Step SX10 (G6): the text of a label in the grid row of the pressed button (read before the list is bound
+        // again). The labels hold HTML-encoded text (HttpUtility.HtmlEncode(Eval(...))), so it is decoded here and
+        // encoded again by DeletedMessage. Empty on any failure.
+        public static string RowLabelText(object commandSource, string labelId)
+        {
+            try
+            {
+                System.Web.UI.Control source = commandSource as System.Web.UI.Control;
+                GridViewRow row = source == null ? null : source.NamingContainer as GridViewRow;
+                Label label = row == null ? null : row.FindControl(labelId) as Label;
+                return label == null ? string.Empty : HttpUtility.HtmlDecode(label.Text).Trim();
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
         }
 
         // Delete greyed out (not clickable), the reason as its tooltip; the CSS is .wb-link-btn[disabled]
@@ -1020,6 +1102,10 @@ namespace BMMSBAL
             string what = string.IsNullOrEmpty(name) ? "this row" : name;
             up.ToolTip = "Move " + what + " up one place";
             down.ToolTip = "Move " + what + " down one place";
+            // Step SX10 (W7, SX8 ux Low): a screen reader hears the row's name, not "Up, Up, Up" (the attribute is
+            // encoded by ASP.NET when the button renders)
+            up.Attributes["aria-label"] = "Move " + what + " up";
+            down.Attributes["aria-label"] = "Move " + what + " down";
 
             if (!inDisplayOrder)
             {
@@ -1031,6 +1117,30 @@ namespace BMMSBAL
                 GridDelete.Disable(up, "This is the first row: it cannot move up");
             if (index >= count - 1)
                 GridDelete.Disable(down, "This is the last row: it cannot move down");
+        }
+
+        // Step SX10 (W7, SX8 ux Low): before the grid is bound again after the list was read anew: a page index past
+        // the last page (another Admin deleted rows meanwhile) goes back to the last page, so the page number shown and
+        // the page index agree (a grid without paging: nothing)
+        public static void ClampPage(GridView grid, DataTable list)
+        {
+            if (grid == null || !grid.AllowPaging || grid.PageSize <= 0)
+                return;
+            int rows = list == null ? 0 : list.Rows.Count;
+            int lastPage = rows <= 0 ? 0 : (rows - 1) / grid.PageSize;
+            if (grid.PageIndex > lastPage)
+                grid.PageIndex = lastPage;
+        }
+
+        // Step SX10 (W7, SX8 ux Low): the list read anew is in Display Order, so no heading keeps the sort arrow of
+        // an earlier heading click (Utilities.GridViewDataTableSorting sets the header class "ascending" or
+        // "descending"; the columns keep it in ViewState)
+        public static void ClearSortArrows(GridView grid)
+        {
+            if (grid == null)
+                return;
+            for (int i = 0; i < grid.Columns.Count; i++)
+                grid.Columns[i].HeaderStyle.CssClass = string.Empty;
         }
 
         // Before the grid is bound again: the page of the grid that holds the row (a grid without paging: nothing)

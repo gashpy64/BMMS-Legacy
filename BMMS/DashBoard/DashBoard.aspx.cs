@@ -17,9 +17,11 @@ namespace BMMS.DashBoard
     {
         private string className = "DashBoard";
 
-        // The approval or rejection is saved before the mail goes out (step M3); the mail error itself is in the error log
-        private const string ApprovedMailNotSentMessage = "The item was approved, but the mail could not be sent. The error is in the error log.";
-        private const string RejectedMailNotSentMessage = "The item was rejected, but the mail could not be sent. The error is in the error log.";
+        // The approval or rejection is saved before the mail goes out (step M3); the mail error itself is in the error log.
+        // Step SX10 (W2, owner D1): no word of the error log; a saved change whose mail failed ends "tell your Admin"
+        // without "Try again" (a new try would not send the mail again)
+        private const string ApprovedMailNotSentMessage = "The item was approved, but the mail could not be sent.";   // the note, then ErrorEnding.TellAdmin, follow
+        private const string RejectedMailNotSentMessage = "The item was rejected, but the mail could not be sent. If it happens again, tell your Admin.";
 
         // Step SX3 (A24): a Manager's approval saved and mailed, but no Controller has a valid address (the note follows)
         private const string ApprovedNoControllerMailMessage = "The item was approved.";
@@ -1227,7 +1229,7 @@ namespace BMMS.DashBoard
 
                 // Nothing is shown on success, as before; the mail error itself is in the error log
                 if (mailResult != "Success")
-                    MsgDisplay(ApprovedMailNotSentMessage + (controllerNote == string.Empty ? "" : " " + controllerNote), MessageKind.Warning);
+                    MsgDisplay(ApprovedMailNotSentMessage + (controllerNote == string.Empty ? "" : " " + controllerNote) + " " + ErrorEnding.TellAdmin, MessageKind.Warning);   // step SX10 (D1)
                 else if (controllerNote != string.Empty)
                     MsgDisplay(ApprovedNoControllerMailMessage + " " + controllerNote, MessageKind.Warning);
 

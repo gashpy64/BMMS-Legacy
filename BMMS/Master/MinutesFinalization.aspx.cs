@@ -253,7 +253,7 @@ namespace BMMS.Master
                     if (MeetingMgr.GetMeetingWorkflowState(MeetingId).IsNew)
                     {
                         MeetingChangeResult newResult = AgendaMgr.MinutesFinalizeByMeetingId(MeetingId, Common.SessionUserId());   // step SP3b2: the acting user
-                        MsgDisplay(newResult.Result == 1 ? "Minutes Finalized" : newResult.RefusalMessage(), newResult.Result == 1 ? MessageKind.Success : MessageKind.Warning);
+                        MsgDisplay(newResult.Result == 1 ? "Minutes Finalized" : newResult.RefusalMessage(), newResult.Result == 1 ? MessageKind.Success : MessageKind.Error);   // step SX10 (G8): nothing finalized = red
                         if (newResult.Result == 1)
                             ReloadAfterFinalize();      // step AF1 (R4)
                         else
@@ -285,13 +285,13 @@ namespace BMMS.Master
                             sMsg = result.Result == 1 ? "Minutes Finalized" : result.RefusalMessage();
                             finalized = result.Result == 1;
 
-                            MsgDisplay(sMsg, sMsg == "Minutes Finalized" ? MessageKind.Success : MessageKind.Warning);
+                            MsgDisplay(sMsg, finalized ? MessageKind.Success : MessageKind.Error);   // step SX10 (G8): from the flag; nothing finalized = red
                         }
                         else
                         {
                             sMsg = "Attendance details not entered for this meeting. So you cannot finalize minutes.";
 
-                            MsgDisplay(sMsg, sMsg == "Minutes Finalized" ? MessageKind.Success : MessageKind.Warning);
+                            MsgDisplay(sMsg, MessageKind.Error);   // step SX10 (G8): never finalized here = red
                         }
                     }
                     if (finalized)
@@ -317,13 +317,13 @@ namespace BMMS.Master
 
             if (ddlCommittee.Text == "0")
             {
-                MsgDisplay("Please Select Committee Name");
+                MsgDisplay("Nothing was finalized. Choose a Committee Name.");   // step SX10 (G1)
                 ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                 result = false;
             }
             else if (ddlMeeting.Text == "0")
             {
-                MsgDisplay("Please Select Meeting No");
+                MsgDisplay("Nothing was finalized. Choose a Meeting No.");   // step SX10 (W5, D2)
                 ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
                 result = false;
             }

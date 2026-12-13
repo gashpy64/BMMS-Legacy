@@ -9,11 +9,11 @@
   "department": "HRD (home)",
   "subjectType": "Information",
   "subject": "QA SX5 manager new item",
-  "savedMessage": "The agenda item was saved, but the mail could not be sent. The error is in the error log.",
+  "savedMessage": "The agenda item was saved, but the mail could not be sent. If it happens again, tell your Admin.",
   "item": "QA1-00001-007",
   "listRow": "QA1-00001-007 | HRD | QA Manager Two | QA SX5 manager new item | Manager Approved",
   "alert": "Agenda (QA1-00001-007)",
   "alertMeta": "New item by another Manager | QA Test Committee | HRD | by QA Manager Two",
   "removeButton": "Remove from my list",
-  "deletedMessage": "Record Deleted Successfully"
+  "deletedMessage": "Agenda item QA1-00001-007 was deleted."
 }

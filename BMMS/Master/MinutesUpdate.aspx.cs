@@ -390,13 +390,13 @@ namespace BMMS.Master
 
             if (ddlCommittee.Text == "0")
             {
-                MsgDisplay("Please Select Committee Name");
+                MsgDisplay("Choose a Committee Name.");   // step SX10 (G1): the list is not opened
                 ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                 result = false;
             }
             else if (ddlMeeting.Text == "0")
             {
-                MsgDisplay("Please Select Meeting No");
+                MsgDisplay("Choose a Meeting No.");   // step SX10 (W5): the list is not opened
                 ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
                 result = false;
             }
@@ -748,11 +748,12 @@ namespace BMMS.Master
         {
             MsgHide();
             string strMsg = string.Empty;
+            bool minutesSaved = false;   // step SX10 (G8): saved and the alerts cleared (green)
             // Step SX5 (C1): a meeting value that is not a whole number gets the "nothing chosen" refusal; nothing is saved
             int MeetingId;
             if (!Common.TryParseId(ddlMeeting.SelectedValue, out MeetingId))
             {
-                MsgDisplay("Please Select Meeting No");
+                MsgDisplay("Nothing was saved. Choose a Meeting No.");   // step SX10 (W5)
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "scroll", "window.scrollTo(0,0);", true);
                 return;
             }
@@ -775,7 +776,7 @@ namespace BMMS.Master
             DataTable dtConfirmedNow = MinutesMgr.GetConfirmedFollowupMinutes(int.Parse(Session["UserId"].ToString()), MeetingId, out confirmedReason);
             if (confirmedReason != 0)
             {
-                MsgDisplay(MinutesMgr.ConfirmedFollowupRefusedMessage(confirmedReason));
+                MsgDisplay(MinutesMgr.ConfirmedFollowupRefusedMessage(confirmedReason), MessageKind.Error);   // step SX10 (G8): nothing saved = red
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "scroll", "window.scrollTo(0,0);", true);
                 return;
             }
@@ -835,7 +836,11 @@ namespace BMMS.Master
                     // Controller); on a refusal the minutes stay saved and the alerts stay in the lists
                     MeetingChangeResult alertResult = AlertMgr.UpdateAlertByMeetingId(MeetingId, Common.SessionUserId());
 
-                    strMsg = alertResult.Result == 1 ? "Successfully Saved" : AlertsNotClearedMessage;
+                    // Step SX10 (G8): "The minutes of <Committee Name> meeting <Meeting No> were saved." (encoded)
+                    minutesSaved = alertResult.Result == 1;
+                    strMsg = minutesSaved ? "The minutes of " + HttpUtility.HtmlEncode(ddlCommittee.SelectedItem.Text) + " meeting "
+                                            + HttpUtility.HtmlEncode(ddlMeeting.SelectedItem.Text) + " were saved."
+                                          : AlertsNotClearedMessage;
                 }
                 else
                 {
@@ -845,7 +850,7 @@ namespace BMMS.Master
                     return;
                 }
             }
-            MsgDisplay(strMsg, strMsg == "Successfully Saved" ? MessageKind.Success : MessageKind.Warning);
+            MsgDisplay(strMsg, minutesSaved ? MessageKind.Success : MessageKind.Warning);   // step SX10 (G8): from the flag
             ScriptManager.RegisterStartupScript(this, this.GetType(), "scroll", "window.scrollTo(0,0);", true);
             ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
         }
@@ -856,9 +861,9 @@ namespace BMMS.Master
         {
             System.Collections.Generic.List<string> reset = RebindAfterRefusal(MeetingId, Typed);
             if (reset == null)
-                MsgDisplay(RefusalHtml + "<br />" + spanErrLogin.InnerHtml);   // the list could not be read again: both messages
+                MsgDisplay(RefusalHtml + "<br />" + spanErrLogin.InnerHtml, MessageKind.Error);   // the list could not be read again: both messages
             else
-                MsgDisplay(RefusalHtml + ResetRowsSentence(reset));
+                MsgDisplay(RefusalHtml + ResetRowsSentence(reset), MessageKind.Error);   // step SX10 (G8): nothing saved = red
             ScriptManager.RegisterStartupScript(this, this.GetType(), "scroll", "window.scrollTo(0,0);", true);
             ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
         }

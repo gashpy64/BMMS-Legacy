@@ -96,10 +96,10 @@ function MeetingMemberValidation() {
     var errMsg = "";
 
     if (errMsg.length <= 0) 
-        errMsg = errMsg + (zeroValidation('ctl00_ContentPlaceHolder1_ddlCommittee', "ctl00_ContentPlaceHolder1_spanErrLogin", "Committee Name is required field"));
+        errMsg = errMsg + (zeroValidation('ctl00_ContentPlaceHolder1_ddlCommittee', "ctl00_ContentPlaceHolder1_spanErrLogin", "Choose a Committee Name."));   // step SX10 (W5, D2): the words of the page
 
     if (errMsg.length <= 0) 
-        errMsg = errMsg + (zeroValidation('ctl00_ContentPlaceHolder1_ddlMeeting', "ctl00_ContentPlaceHolder1_spanErrLogin", "Meeting No is required field"));
+        errMsg = errMsg + (zeroValidation('ctl00_ContentPlaceHolder1_ddlMeeting', "ctl00_ContentPlaceHolder1_spanErrLogin", "Choose a Meeting No."));
                       
      return throwErr(errMsg,"ctl00_ContentPlaceHolder1_divErrLogin");
 

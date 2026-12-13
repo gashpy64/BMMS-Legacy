@@ -17,8 +17,9 @@ namespace BMMS.Master
         private string className = "Meeting";
 
         private const string MeetingClosedMessage = MeetingChangeReason.MeetingDatePassedMessage;
-        private const string DeleteFailedMessage = "The meeting could not be deleted. The error is in the error log.";
-        private const string MailNotSentMessage = "The meeting was saved, but the mail could not be sent. The error is in the error log.";
+        // Step SX10 (W2, D1): no word of the error log; the delete text as GridDelete.FailedMessage (Controller page)
+        private const string DeleteFailedMessage = "Nothing was deleted. The meeting could not be deleted because of an error. Try again. If it happens again, tell your Admin.";
+        private const string MailNotSentMessage = "The meeting was saved, but the mail could not be sent. If it happens again, tell your Admin.";
         // Step IU1: nobody to mail (the MC / MU alert users have no address, or there are none): no mail at all
         private const string NoRecipientsMessage = "The meeting was saved. No mail was sent because there were no recipients.";
         private const string NoRecipientsResult = "NoRecipients";
@@ -229,7 +230,7 @@ namespace BMMS.Master
                             MeetingChangeResult result = MeetingMgr.DeleteMeetingByMeetingId(MeetingId, Common.SessionUserId());   // step SP3b2
 
                             if (result.Result == 1)
-                                MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
+                                MsgDisplay(GridDelete.DeletedMessage("Meeting", GridDelete.RowLabelText(e.CommandSource, "lblMeetingNoe")), MessageKind.Success);   // step SX10 (G6): names the item
                             else
                                 MsgDisplay(result.RefusalMessage(true));   // step SP3b2: Reason 38 says "Nothing was deleted"
                         }
@@ -301,7 +302,7 @@ namespace BMMS.Master
             }
             else
             {
-                string sMsg = "Committee Name is required Field";
+                string sMsg = "Choose a Committee Name, then press Add.";   // step SX10 (W5)
                 MsgDisplay(sMsg);
             }
         }
@@ -333,6 +334,8 @@ namespace BMMS.Master
                 MeetingBAL myMeeting = new MeetingBAL();
                 string sMsg = string.Empty;
                 bool keepOpen = false;   // step SX2 (M13)
+                bool saved = false;      // step SX10 (G8): the colour from this flag, not from the text
+                bool mailFailed = false; // step SX10 (G8): saved, the mail did not go out (yellow)
 
                 try
                 {
@@ -395,7 +398,9 @@ namespace BMMS.Master
                                 strResult = GenerateMail("Updated");
 
                             // The meeting is saved either way; the mail error itself is in the error log (step M1)
-                            sMsg = strResult == "Success" ? "Successfully Saved"
+                            saved = true;
+                        mailFailed = strResult != "Success" && strResult != NoRecipientsResult;
+                        sMsg = strResult == "Success" ? SaveText.Saved("Meeting", txtMeetingNo.Text, btnSave.Text == "Save")   // step SX10 (G8)
                                  : strResult == NoRecipientsResult ? NoRecipientsMessage
                                  : MailNotSentMessage;
                         }
@@ -413,8 +418,9 @@ namespace BMMS.Master
                     myMeeting = null;
                 }
 
-                MsgDisplay(sMsg, (sMsg == "Successfully Saved" || sMsg == NoRecipientsMessage) ? MessageKind.Success
-                    : sMsg.StartsWith("Error: ") ? MessageKind.Error : MessageKind.Warning);
+                // Step SX10 (G8): from the flags: saved = green (also "no recipients"), saved without the mail = yellow,
+                // nothing saved = red (the "Error: " text test is gone: no such text reaches here)
+                MsgDisplay(sMsg, !saved ? MessageKind.Error : mailFailed ? MessageKind.Warning : MessageKind.Success);
 
                 // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
                 // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
@@ -463,7 +469,7 @@ namespace BMMS.Master
             int CommitteeId;
             if (!Common.TryParseId(ddlCommittee.SelectedValue, out CommitteeId))
             {
-                MsgDisplay("Committee Name is required Field");
+                MsgDisplay("Nothing was saved. Choose a Committee Name.");   // step SX10 (W5)
                 return false;
             }
 

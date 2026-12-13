@@ -119,7 +119,7 @@ After 10 minutes without a click (the standard setting) BMMS ends your session. 
 If another Admin changes your role or your departments, makes your account inactive, or resets your password, BMMS ends your session. It does the same when you change your password in another session. At your next click the sign-in page opens with one of these messages:
 
 - "Your access has changed. Please sign in again.": your role or your departments were changed. Sign in again.
-- "Your account is inactive. Contact the administrator.": your account was made inactive. Contact another Admin, or your organisation's BMMS support.
+- "Your account is inactive. Contact your Admin.": your account was made inactive. Contact another Admin, or your organisation's BMMS support.
 - "Your password was changed or reset. Please sign in again.": your password was reset, or you changed it in another session. Sign in with your current password; after a reset, BMMS then asks you for a new one.
 
 Work you had not saved is lost.
@@ -136,7 +136,7 @@ Work you had not saved is lost.
 | "The sign-in was not completed. Please sign in again." | Sign in again. If the message comes back, contact your organisation's BMMS support. |
 | "Your password was changed. Sign in with your new password." | Sign in with the new password you have just chosen. |
 | "Your password was changed or reset. Please sign in again." | Sign in with your current password. |
-| "Your account is inactive. Contact the administrator." | Your account is inactive. Contact another Admin, or your organisation's BMMS support. |
+| "Your account is inactive. Contact your Admin." | Your account is inactive. Contact another Admin, or your organisation's BMMS support. |
 | "Your access has changed. Please sign in again." | Sign in again. |
 | "Database not connected" | BMMS cannot reach its data. Contact your organisation's BMMS support. |
 | "Old Password is required field" | Type your old password in "Old Password". |
@@ -266,9 +266,9 @@ After a successful Save or Update, and after Deactivate, Activate or Delete, the
 
 Messages and what to do:
 
-- "Successfully Saved": the user was saved. For a new user the message reads "Successfully Saved. The user chooses a new
-  password at the next sign-in." After a change that closes alerts or department mappings of a Manager, the message
-  starts with "Saved." instead: see "Managers and their departments" below.
+- "User [name] was saved. The user chooses a new password at the next sign-in." (a new user) or "User [name] was
+  updated." (an Edit): the user was saved. After a change that closes alerts or department mappings of a Manager, more
+  sentences follow: see "Managers and their departments" below.
 - "Record Not Saved": the user was not saved. Try again.
 - "User Name is required field", "Department Name is required field", "Role Name is required field", "Designation Name
   is required field", "EmailId is required field", "LoginName is required field", "Password is required field" and
@@ -290,7 +290,7 @@ Messages and what to do:
   inactive, so it was not given back.
 - "Not activated: [department] is inactive. Reactivate it or change the user's department first.": the user stays
   inactive. Make the department active on Department Master, or choose another Department for the user.
-- "Record deleted successfully.": the user was deleted.
+- "User [name] was deleted.": the user was deleted.
 - "You cannot delete, deactivate or change the role of your own account.": use another Admin account.
 - "This is the last active Admin. It cannot be deleted, deactivated or given another role." and "This is the last
   active Controller. It cannot be deleted, deactivated or given another role.": BMMS keeps one active Admin and one
@@ -298,9 +298,8 @@ Messages and what to do:
 - "This user cannot be deleted: these users have them as reporting person, or were created or last updated by them:
   [names].": the user is still named for other users. Deactivate the user instead.
 - "This user cannot be deleted because they have history: [history].": deactivate the user instead.
-- "This user cannot be deleted because other data still refers to them. The details were written to the error log.": the
-  user is in use. Deactivate the user instead. The details are kept in the error log, which your organisation's BMMS
-  support can read.
+- "Nothing was deleted. Other data still refers to this user. Deactivate the user instead.": the user is in use.
+  Deactivate the user instead.
 - "You cannot delete this record, because it has references.": the user is in use. Deactivate the user instead.
 - "Not saved: the home department must be one of the departments managed. Nothing was changed.": tick the home
   department again.
@@ -356,13 +355,14 @@ Messages and what to do:
   Manager of [department] ([n] item(s) of the department waiting): give the department another active Manager first.").
   The last line is "Nothing was changed." Give the department another active Manager, or ask the Controller to finalize
   the agenda, then try again.
-- "Saved. [n] waiting approval alerts of [departments] were closed; the other Managers of the department still have
-  them." (for one alert: "Saved. 1 waiting approval alert of [department] was closed; the other Managers of the
+- "User [name] was updated. [n] waiting approval alerts of [departments] were closed; the other Managers of the
+  department still have them." (for one alert: "User [name] was updated. 1 waiting approval alert of [department] was
+  closed; the other Managers of the
   department still have it."): the change was saved. The Manager's own waiting alerts of the department they left were
   closed (they stay in their All list as "No longer Manager of the department ([dd-MMM-yyyy])"); the other Managers of
-  the department still have theirs and can decide the items. After a Deactivate the message starts "User deactivated." instead of "Saved.". When
-  department mappings were closed too, the message reads "Saved. The role changed, so these departments are no longer
-  mapped to the user from today: [departments]." and then the same sentence.
+  the department still have theirs and can decide the items. After a Deactivate the message starts "User deactivated." instead of "User [name] was
+  updated.". When department mappings were closed too, the message reads "User [name] was updated. The role changed, so
+  these departments are no longer mapped to the user from today: [departments]." and then the same sentence.
 
 ![User Master, the message after a Manager's department was removed, alerts closed](images/admin-user-master-department-removed.png)
 
@@ -403,8 +403,9 @@ agenda after finalisation" ("Allowed" or "Not allowed").
 
 Messages and what to do:
 
-- "Successfully updated.": the setting was saved.
-- "Only an Admin can change system settings." and "The value is not valid.": the setting was not saved.
+- "The setting "Controller can add, edit and delete agenda items after the agenda is finalized" was updated (now on)."
+  (or "(now off)."): the setting was saved (green).
+- "Only an Admin can change system settings." and "The value is not valid.": the setting was not saved (red).
 - "Your session is no longer valid. Please log in again.": sign in again.
 
 #### Department without an active Manager
@@ -440,7 +441,7 @@ organisation's BMMS support reads these files when something goes wrong. They ho
 errors, so BMMS does not keep them for ever.
 
 Fields and buttons: the card "Log files" has the box "Keep log files for", followed by the word "days", and a Save
-button for the card. The card says "The error log and the page access log on the server. Each day BMMS deletes the
+button for the card. The card says "The log files on the server (errors and page access). Each day BMMS deletes the
 files older than this. 30 to 730 days; recommended: 90." and, once the value has been changed, "Last changed by [name]
 on [dd-MMM-yyyy HH:mm]." Until someone changes it, the box shows 90.
 
@@ -668,7 +669,9 @@ Fields and buttons:
 - Up and Down move a row one place. While the list is sorted by another heading, Up and Down are greyed on every row,
   with the tooltip "Sort by Display Order to move rows": click the Display Order heading to use them again. Up is greyed
   on the first row ("This is the first row: it cannot move up") and Down on the last row ("This is the last row: it
-  cannot move down"). Hold the pointer on a live Up or Down to read, for example, "Move [name] up one place".
+  cannot move down"). Hold the pointer on a live Up or Down to read, for example, "Move [name] up one place"; a screen
+  reader reads the button as "Move [name] up" or "Move [name] down". After a save, a delete or a move the list is
+  shown again in Display Order, with no sort arrow on any heading (on the last page when the page you were on is gone).
 - The card "Department details" is the form. A star (*) marks a box you must fill in:
   - Department Code: BMMS fills it in; you cannot change it.
   - Department Name *.
@@ -712,15 +715,15 @@ Messages and what to do:
 - "Nothing was moved. The list was reloaded; try again.": the move did not go through. Try again.
 - "Duplicate Department not allowed": another department has this name (capital letters make no difference). Choose
   another name.
-- "Record deleted successfully.": the department was deleted.
+- "Department [name] was deleted.": the department was deleted.
 - "This department cannot be deleted: it is mapped to [names]. Remove it from them in User Master first, or make it
   inactive.": a user was given the department after the list was shown. Remove it from them in User Master, or change
   the Status of the department to InActive.
 - "This department cannot be deleted: it is used in the department history of users. Make it inactive instead.": the department went
   into the history of a user after the list was shown. Change the Status of the department to InActive.
 - "You cannot delete this record, because it has references.": nothing was deleted; the department became in use after the list was shown, so BMMS still refused the delete. Make it inactive instead.
-- "The department could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
-  tell the administrator.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
+- "Nothing was deleted. The department could not be deleted because of an error. Try again. If it happens again,
+  contact BMMS support.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
   your organisation's BMMS support; the details are recorded for them.
 - The messages of a save are in "Saving a department" below.
 
@@ -739,8 +742,8 @@ account is not active, or you are not an Admin, nothing is saved.
 
 Messages and what to do:
 
-- "Successfully Saved": the department was saved (Update). After an Add the message reads "Successfully Saved. The new
-  department is at the end of the list (place [n])."
+- "Department [name] was updated.": the department was saved (Update). After an Add the message reads "Department
+  [name] was saved. The new department is at the end of the list (place [n])."
 - "Not saved: your account is not active. Sign in again. Nothing was changed.": sign in again.
 - "Not saved: only an Admin can change departments. Nothing was changed.": only an Admin can save a department.
 - "Record Not Saved": the department was not saved; try again.
@@ -819,7 +822,7 @@ The columns are "Changed on", "Changed by", "Change", "User", "Department or set
 trail" for a change taken from older records when the log was started. A save that changes nothing leaves no row. A
 change of the setting "Department without an active Manager" or "Controller changes the agenda after finalisation" is
 listed as "Setting changed". So is a change of the backup folder (System Settings, card "Backup folder"): the column
-"Department or setting" then shows "Backup folder", and the old and new values are the folders. An empty value means
+"Department or setting" then shows "Backup folder", and the old and new values are the folders. "(not set)" means
 that no folder was saved: BMMS then used the folder from the site's configuration file, or SQL Server's own default.
 
 Change log rows saved before the role MD Secretariat was renamed Executive keep the old name; they are not changed
@@ -890,16 +893,17 @@ Steps:
 Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
-- "Successfully Saved": the designation was saved. The list is shown again.
+- "Designation [name] was saved." (Add) or "Designation [name] was updated." (Edit): the designation was saved. The
+  list is shown again.
 - When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 - "Record Not Saved": the designation was not saved. Try again.
 - "Designation Name is required field": type the Designation Name. The form stays open.
 - "Duplicate Designation not allowed": another designation has this name (capital letters make no difference). Choose
   another name.
-- "Record deleted successfully.": the designation was deleted.
+- "Designation [name] was deleted.": the designation was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
-- "The designation could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
-  tell the administrator.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
+- "Nothing was deleted. The designation could not be deleted because of an error. Try again. If it happens again,
+  contact BMMS support.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
   your organisation's BMMS support; the details are recorded for them.
 
 Notes: Member Master and User Master offer only the active designations. To stop offering a designation, change its
@@ -930,7 +934,9 @@ Fields and buttons:
 - Up and Down move a row one place. While the list is sorted by another heading, Up and Down are greyed on every row,
   with the tooltip "Sort by Display Order to move rows": click the Display Order heading to use them again. Up is greyed
   on the first row ("This is the first row: it cannot move up") and Down on the last row ("This is the last row: it
-  cannot move down"). Hold the pointer on a live Up or Down to read, for example, "Move [name] up one place".
+  cannot move down"). Hold the pointer on a live Up or Down to read, for example, "Move [name] up one place"; a screen
+  reader reads the button as "Move [name] up" or "Move [name] down". After a save, a delete or a move the list is
+  shown again in Display Order, with no sort arrow on any heading (on the last page when the page you were on is gone).
 - "Used On" says which page offers the type: Committee (Committee Member Tag / UnTag) or Meeting (Meeting - Member Tag /
   UnTag). Each of those pages lists the active types in display order.
 - A reserved type shows " (reserved)" after its name. The application uses it for the minutes and the notices, so Edit
@@ -966,8 +972,9 @@ Steps:
 
 Messages and what to do:
 
-- "Successfully Saved": the member type was saved. The list is shown again. After an Add the message reads
-  "Successfully Saved. Member Type Code: [code]. The new member type is at the end of the list (place [n]).", with the
+- "Member type [name] was updated.": the member type was saved. The list is shown again. After an Add the message
+  reads "Member type [name] was saved. Member Type Code: [code]. The new member type is at the end of the list (place
+  [n]).", with the
   code that BMMS gave.
 - When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel.
 - "Member Type Name is required field" and "Used On is required field": fill in the box that the message names. The
@@ -978,7 +985,8 @@ Messages and what to do:
 - "Another member type already has this name.": choose another name.
 - "Not saved: no Member Type Code is left ([codes] are used). Nothing was changed.": every code from the first to the
   last three-digit number is used, so no new member type can be added. The form shows the same as a note when you press
-  Add: "No code is left ([codes] are used): a new member type cannot be saved." Make a member type you no longer need
+  Add: "No code is left ([codes] are used): a new member type cannot be saved.", and Save is greyed (hold the pointer
+  on it to read "No code is left ([codes] are used)"). Make a member type you no longer need
   inactive, or ask your organisation's BMMS support.
 - "This member type is in use ([n] member rows), so it cannot be moved to the other tagging page.": keep Used On as it
   is. The form stays open.
@@ -988,7 +996,7 @@ Messages and what to do:
 - "Only an Admin can change member types." and "Your session is no longer valid. Please log in again.": sign in again
   as an Admin.
 - "Record Not Saved": the member type was not saved. Try again.
-- "Record deleted successfully.": the member type was deleted.
+- "Member type [name] was deleted.": the member type was deleted.
 - Up or Down: no message when the row moved. The list is shown again in the new order, and the button you pressed
   keeps the focus, so you can press it again to move the row further.
 - "Nothing was moved: this member type is already the first in the list." or "Nothing was moved: this member type is already
@@ -1027,7 +1035,9 @@ Fields and buttons:
 - Up and Down move a row one place. While the list is sorted by another heading, Up and Down are greyed on every row,
   with the tooltip "Sort by Display Order to move rows": click the Display Order heading to use them again. Up is greyed
   on the first row ("This is the first row: it cannot move up") and Down on the last row ("This is the last row: it
-  cannot move down"). Hold the pointer on a live Up or Down to read, for example, "Move [name] up one place".
+  cannot move down"). Hold the pointer on a live Up or Down to read, for example, "Move [name] up one place"; a screen
+  reader reads the button as "Move [name] up" or "Move [name] down". After a save, a delete or a move the list is
+  shown again in Display Order, with no sort arrow on any heading (on the last page when the page you were on is gone).
 - The card "Subject type details" is the form. A star (*) marks a box you must fill in:
   - Subject Type Code: BMMS fills it in; you cannot change it.
   - Subject Type Name *.
@@ -1051,8 +1061,8 @@ Steps:
 Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
-- "Successfully Saved": the subject type was saved. The list is shown again. After an Add the message reads
-  "Successfully Saved. The new subject type is at the end of the list (place [n]).".
+- "Subject type [name] was updated.": the subject type was saved. The list is shown again. After an Add the message
+  reads "Subject type [name] was saved. The new subject type is at the end of the list (place [n]).".
 - When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 - "Record Not Saved": the subject type was not saved. Try again.
 - "Subject Type Name is required field": fill in the subject type name. The form stays open.
@@ -1071,10 +1081,10 @@ Messages and what to do:
 - "Nothing was moved. The list was reloaded; try again.": the move did not go through. Try again.
 - "Duplicate Subject Type not allowed": another subject type has this name (capital letters make no difference). Choose
   another name.
-- "Record deleted successfully.": the subject type was deleted.
+- "Subject type [name] was deleted.": the subject type was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
-- "The subject type could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
-  tell the administrator.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
+- "Nothing was deleted. The subject type could not be deleted because of an error. Try again. If it happens again,
+  contact BMMS support.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
   your organisation's BMMS support; the details are recorded for them.
 
 ![Subject Type Master, the list of the subject types](images/admin-subject-type-list.png)
@@ -1114,16 +1124,17 @@ Steps:
 Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
-- "Successfully Saved": the decision type was saved. The list is shown again.
+- "Decision type [name] was saved." (Add) or "Decision type [name] was updated." (Edit): the decision type was saved.
+  The list is shown again.
 - When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 - "Record Not Saved": the decision type was not saved. Try again.
 - "Decision Type Name is required field": type the Decision Type Name. The form stays open.
 - "Duplicate Decision Type not allowed": another decision type has this name (capital letters make no difference).
   Choose another name.
-- "Record deleted successfully.": the decision type was deleted.
+- "Decision type [name] was deleted.": the decision type was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
-- "The decision type could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
-  tell the administrator.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
+- "Nothing was deleted. The decision type could not be deleted because of an error. Try again. If it happens again,
+  contact BMMS support.": nothing was deleted. Try again. If the message comes back, you, as the Admin, report it to
   your organisation's BMMS support; the details are recorded for them.
 
 Notes: Update Minutes offers only the active decision types. To stop offering a decision type, change its Status to
@@ -1248,7 +1259,7 @@ mail fails.
 Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
-- "Successfully updated.": the settings were saved. The boxes are greyed again.
+- "SMTP settings were updated.": the settings were saved (green). The boxes are greyed again.
 - "SMTP Server is required field", "SMTP Server Port is required field" and "From Mail Id is required field": fill in
   the box that the message names.
 - "User Name and Password go together: fill both, or leave both empty for a mail server without login": fill in both
@@ -1339,8 +1350,8 @@ Steps:
 Messages and what to do:
 
 - "The name you typed is not the name of this database. Nothing was changed.": type the name shown on the screen.
-- "The reset did not run; nothing was changed. The error is in the error log.": nothing was changed. Tell your
-  organisation's BMMS support; the details are kept in the error log, which they can read.
+- "Nothing was changed. The reset did not run because of an error. Try again. If it happens again, contact BMMS
+  support.": nothing was changed. Try again; if the message comes back, tell your organisation's BMMS support.
 - "The page got no answer from the server. The reset may have finished: sign in again as admin to check.": the screen
   lost the answer. Sign in again as admin.
 - "Only an Admin can reset the database. Nothing was changed." and "Your session is no longer valid. Please log in
@@ -1360,7 +1371,7 @@ Each task below is a short list of what to do. For the detail of a screen, see i
 
 1. Open "User Master" in the Master menu. Press Add.
 2. Fill in the boxes marked with a star (*): User Name, Department, Role, Designation, Email Id, User ID, Password and Confirm Password. Choose the Reporting Person if the user has one. For a Manager, tick the departments the Manager decides for.
-3. Press Save. BMMS says "Successfully Saved. The user chooses a new password at the next sign-in." and the list is shown again. Tell the user the User ID and the password you typed.
+3. Press Save. BMMS says "User [name] was saved. The user chooses a new password at the next sign-in." and the list is shown again. Tell the user the User ID and the password you typed.
 
 The password follows "Password rules" under "Signing in and your password". See "User Master" under "Screens" for the fields and the messages.
 
@@ -1429,7 +1440,7 @@ See "Organisation details" and "Organisation logo" under "System Settings".
 
 1. Open "SMTP Configuration" in the Admin menu. Press Edit.
 2. Change the boxes: SMTP Server, SMTP Server Port, User Name and Password (fill both for a mail server that needs a login, or leave both empty), From Mail Id and Bcc. Tick "Use secure connection (STARTTLS)" when the mail server asks for it (usually on port 587). The saved password is not shown: when the server needs a login, type the Password again.
-3. Press Update. BMMS says "Successfully updated."
+3. Press Update. BMMS says "SMTP settings were updated."
 
 BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings here, every mail fails. See "SMTP Configuration" under "Screens".
 
@@ -1489,9 +1500,9 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
   another Admin resets your password, you get this mail too (your account being active). Every mail ends with the note
   "Note : This alert is generated by Board Minutes and Meeting Software for your information. Please do not reply."
 - BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings on SMTP
-  Configuration, every mail fails. The screens then say that the item was saved but the mail could not be sent, and that
-  the error is in the error log. For example, Agenda Entry says "The agenda item was saved, but the mail could not be
-  sent. The error is in the error log." The item itself stays saved. Reset Password says "The password was reset to the
+  Configuration, every mail fails. The screens then say that the item was saved but the mail could not be sent. For
+  example, Agenda Entry says "The agenda item was saved, but the mail could not be sent. If it happens again, tell your
+  Admin." The item itself stays saved. Reset Password says "The password was reset to the
   default password, but the mail could not be sent. Check SMTP Configuration, or tell the user that the password was
   reset. The user chooses a new password at the next sign-in."
 
@@ -1511,7 +1522,7 @@ The mails BMMS sends come from the mail settings you keep on SMTP Configuration:
 | "The password was not reset: this user has no valid e-mail address, so the new password could not be mailed. Nothing was changed. Correct the address in User Master and reset again." | The user is active but has no valid mail address. Nothing was changed. | Correct the address in User Master, then reset the password again. |
 | "User Name and Password go together: fill both, or leave both empty for a mail server without login" (SMTP Configuration) | Only one of the two boxes is filled in. | Fill in both boxes, or empty both. |
 | "Invalid E-Mail Id" (SMTP Configuration) | From Mail Id must be one plain address. A name with an address in angle brackets, or several addresses, are refused. | Type one plain address in From Mail Id. |
-| A screen says that the item was saved but the mail could not be sent, and that the error is in the error log (for example "The agenda item was saved, but the mail could not be sent. The error is in the error log.") | BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings on SMTP Configuration, every mail fails. The item itself stays saved. | Enter the real mail settings. See "Enter the mail settings" under "Tasks by goal". |
+| A screen says that the item was saved but the mail could not be sent (for example "The agenda item was saved, but the mail could not be sent. If it happens again, tell your Admin.") | BMMS starts with mail settings that send no real mail (the standard setting). Until you enter real settings on SMTP Configuration, every mail fails. The item itself stays saved. | Enter the real mail settings. See "Enter the mail settings" under "Tasks by goal". |
 | Backup Database: "The database could not be backed up." | No backup was made and no row was added to the list. | Try once more. If it fails again, tell your organisation's BMMS support: they check the backup folder of the database server. |
 | Backup Database: "A backup is already running." or "A backup was made after this page was opened" | A backup was already running, or was made since you opened the screen. Nothing new was started. | Wait for the running backup and reload the screen. Press Backup Database again only if you still need another backup. |
 | Backup Database: "Backup is turned off: the backup folder set for BMMS is ..." and the button greyed | The backup folder cannot be used: it is not a full folder path, or it is inside the web site's folder. | Save another folder on System Settings, card "Backup folder", or save the box empty there. See "Backup folder" under "System Settings". |

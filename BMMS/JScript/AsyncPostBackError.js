@@ -8,8 +8,12 @@
 // must check args.get_errorHandled() itself.
 
 (function () {
-    var ServerErrorText = "This action could not be completed because of an error on the server. The error is in the error log. Reload the page and check what was saved before you try again.";
-    var TimeoutText = "The server did not answer in time. Reload the page and check what was saved before you try again.";
+    // Step SX10 (W2): no word of the error log. The master pages set window.bmmsServerErrorText to this text with the
+    // ending of the reader's role (Utilities.ServerErrorBarText); without it (the sign-in page) "tell your Admin".
+    // Step SX10 (G2): the timeout text the same way, through window.bmmsTimeoutText (Utilities.TimeoutBarText),
+    // set in the same script block
+    var ServerErrorText = "This action could not be completed because of an error on the server. Reload the page and check what was saved, then try again. If it happens again, tell your Admin.";
+    var TimeoutText = "The server did not answer in time. Reload the page and check what was saved, then try again. If it happens again, tell your Admin.";
     // Step SP2: a form field refused by request validation (Global.asax answers with code 400; the same text as
     // Utilities.RequestValidationMessage)
     var RequestValidationText = "Nothing was saved. The text contains characters that are not allowed, such as < or &#. Remove them and save again.";
@@ -42,12 +46,12 @@
 
         args.set_errorHandled(true);
         if (error.name == "Sys.WebForms.PageRequestManagerTimeoutException")
-            showMessage(TimeoutText);
+            showMessage(typeof (window.bmmsTimeoutText) == "string" ? window.bmmsTimeoutText : TimeoutText);
         else if (error.name == "Sys.WebForms.PageRequestManagerServerErrorException" && error.httpStatusCode == 400
                  && String(error.message).indexOf(RequestValidationText) >= 0)
             showMessage(RequestValidationText);
         else
-            showMessage(ServerErrorText);
+            showMessage(typeof (window.bmmsServerErrorText) == "string" ? window.bmmsServerErrorText : ServerErrorText);
 
         // The error name only, for whoever looks at the console; the message stays on the server
         if (window.console && window.console.error)

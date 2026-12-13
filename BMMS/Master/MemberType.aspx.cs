@@ -77,6 +77,8 @@ namespace BMMS.Master
                 dtMemberType = MemberTypeMgr.GetMemberTypeList(-1);
 
                 ViewState["DataTable"] = dtMemberType;
+                GridMove.ClearSortArrows(grvMemberType);   // step SX10 (W7): the list is in Display Order again
+                GridMove.ClampPage(grvMemberType, dtMemberType);
                 BindGridView();
             }
             catch (Exception ex)
@@ -194,6 +196,17 @@ namespace BMMS.Master
             ScriptManager.GetCurrent(this).SetFocus(txtMemberTypeName.ClientID);
             ddlStatus.Enabled = false;
             btnSave.Text = "Save";
+            // Step SX10 (W7, SX8 ux Low): with no code left Save is greyed, its reason as the tooltip (the procedure
+            // still refuses a posted Save: the "no Member Type Code is left" text)
+            SetSaveForNewType(nextCode != string.Empty);
+        }
+
+        // Step SX10 (W7): Save live, or greyed with the reason when no Member Type Code is left (Add only; Edit and
+        // Cancel make it live again)
+        private void SetSaveForNewType(bool codeLeft)
+        {
+            btnSave.Enabled = codeLeft;
+            btnSave.ToolTip = codeLeft ? string.Empty : "No code is left (MT001 to MT999 are used)";
         }
         #endregion
 
@@ -259,11 +272,15 @@ namespace BMMS.Master
                     LoadMemberType();
                     // Step SX8 (owner C3): the message of an Add names the code that was saved, read from the list
                     // (ux-reviewer) and where the new row went: the end of the list
-                    MsgDisplay("Successfully Saved" + (isNew ? SavedCodeText(savedName) + GridMove.NewRowText("member type", (DataTable)ViewState["DataTable"]) : string.Empty), MessageKind.Success);
+                    // Step SX10 (G8): "Member type <name> was saved. Member Type Code: MT007. The new member type is ..." or
+                    // "Member type <name> was updated."
+                    MsgDisplay(isNew ? SaveText.Saved("Member type", savedName, true).TrimEnd('.') + SavedCodeText(savedName)
+                                       + GridMove.NewRowText("member type", (DataTable)ViewState["DataTable"])
+                                     : SaveText.Saved("Member type", savedName, false), MessageKind.Success);
                 }
                 else
                 {
-                    MsgDisplay(MemberTypeMgr.RefusalMessage(result, false));
+                    MsgDisplay(MemberTypeMgr.RefusalMessage(result, false), MessageKind.Error);   // step SX10 (G8): nothing saved = red
 
                     // Step SX2 (M13; was: only a value the user can correct, Reasons 3 and 5): every refusal keeps the
                     // form open with the values typed, except a member type that no longer exists (Reason 3 "NotFound",
@@ -296,6 +313,7 @@ namespace BMMS.Master
             MsgHide();
             pnlViewMemberType.Visible = true;
             pnlEditMemberType.Visible = false;
+            SetSaveForNewType(true);   // step SX10 (W7)
         }
         #endregion
 
@@ -343,6 +361,7 @@ namespace BMMS.Master
 
                     ScriptManager.GetCurrent(this).SetFocus(txtMemberTypeName.ClientID);
                     btnSave.Text = "Update";
+                    SetSaveForNewType(true);   // step SX10 (W7): an Update needs no new code
                     MsgHide();
                 }
                 if (e.CommandName == "DeleteRec")
@@ -353,7 +372,7 @@ namespace BMMS.Master
                     MeetingChangeResult Result = MemberTypeMgr.DeleteMemberTypeByMemberTypeId(MemberTypeId, ActingUserId());
 
                     if (Result.Result == 1)
-                        MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
+                        MsgDisplay(GridDelete.DeletedMessage("Member type", GridDelete.RowLabelText(e.CommandSource, "lblEmployeName")), MessageKind.Success);   // step SX10 (G6): names the item
                     else
                         MsgDisplay(MemberTypeMgr.RefusalMessage(Result, true));
 

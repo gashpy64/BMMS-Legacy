@@ -30,7 +30,7 @@
                 <span id="spanErrLogin" runat="server" class="lblError"></span>
             </div>
             <%-- Step SX3 (A2, A5): a note about the user (no active department, departments not read), set when the page
-                 opens and kept while the committee, the meeting or the department filter changes --%>
+                 opens; since SX10 (G7) decided again from a fresh read on every postback --%>
             <div id="divPageNote" runat="server" class="divErrorHide">
                 <span id="spanPageNote" runat="server" class="lblError"></span>
             </div>
@@ -92,7 +92,7 @@
                             </asp:TemplateField>
                             <asp:TemplateField SortExpression="MeetingNo">
                                 <HeaderTemplate>
-                                    <asp:LinkButton ID="lnk3" runat="server" Text="MeetingNo" CommandName="Sort" Style="color: White"
+                                    <asp:LinkButton ID="lnk3" runat="server" Text="Meeting No" CommandName="Sort" Style="color: White"
                                         CommandArgument="MeetingNo"></asp:LinkButton>
                                 </HeaderTemplate>
                                 <ItemTemplate>

@@ -10,7 +10,7 @@
             <div class="wb-card">
                 <div class="wb-card-body">
                     <p class="wb-dialog-text">
-                        <asp:Label ID="Label1" runat="server" Text="This action could not be completed because of an error on the server. The error is in the error log. Use Exit to return to the page, and check what was saved before you try again."></asp:Label></p>
+                        <asp:Label ID="Label1" runat="server" Text="This action could not be completed because of an error on the server. Use Exit to return to the page and check what was saved, then try again. If it happens again, tell your Admin."></asp:Label></p>
                     <div class="wb-actions wb-actions-flush">
                         <asp:Button ID="btnExit" runat="server" CssClass="wb-btn" Text="Exit" OnClick="btnExit_Click" />
                     </div>

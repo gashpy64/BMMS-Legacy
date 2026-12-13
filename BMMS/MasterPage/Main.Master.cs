@@ -24,6 +24,10 @@ namespace BMMS.MasterPage
             AssetVersion.StampScript(ScriptManager1, "~/JScript/AsyncPostBackError.js");
             // Step SX1 (owner A1): Validation.js changed in SX1, so it gets the same ?v=<stamp> (the SP2 rule)
             AssetVersion.StampScript(ScriptManager1, "~/JScript/Validation.js");
+            // Step SX10 (W2): the message bar's text with the ending of the reader's role (JavaScriptStringEncode)
+            Page.ClientScript.RegisterClientScriptBlock(typeof(Main), "bmmsServerErrorText",
+                "window.bmmsServerErrorText = \"" + HttpUtility.JavaScriptStringEncode(Utilities.ServerErrorBarText()) + "\";"
+                + " window.bmmsTimeoutText = \"" + HttpUtility.JavaScriptStringEncode(Utilities.TimeoutBarText()) + "\";", true);   // SX10 (G2)
 
             if (!IsPostBack)
             {

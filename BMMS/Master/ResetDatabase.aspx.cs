@@ -113,7 +113,7 @@ namespace BMMS.Master
             {
                 // The reset runs in one transaction: an error or a timeout has rolled all of it back
                 Utilities.WriteErrorLog(className, "btnResetDatabase_Click", ex.ToString());
-                MsgDisplay("The reset did not run; nothing was changed. The error is in the error log.", MessageKind.Error);
+                MsgDisplay("Nothing was changed. The reset did not run because of an error. Try again. " + ErrorEnding.ContactSupport, MessageKind.Error);   // step SX10 (W2): Admin page
                 return;
             }
 

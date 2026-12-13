@@ -169,8 +169,32 @@ namespace BMMSBAL
         #endregion
 
         #region LogAsyncPostBackError
-        // What the browser gets instead of the exception text (ScriptManager.AsyncPostBackErrorMessage, step E1)
-        public const string AsyncPostBackErrorMessage = "The action could not be completed. The error is in the error log.";
+        // What the browser gets instead of the exception text (ScriptManager.AsyncPostBackErrorMessage, step E1).
+        // Step SX10 (W2): no word of the error log; the ending by the reader's role (ErrorEnding, never throws).
+        public static string AsyncPostBackErrorMessage
+        {
+            get
+            {
+                return "The action could not be completed. Reload the page and check what was saved, then try again. "
+                    + ErrorEnding.Ending();
+            }
+        }
+
+        // Step SX10 (W2): the text of the message bar of JScript/AsyncPostBackError.js after a failed partial postback;
+        // the master pages hand it to the script (JavaScriptStringEncode) so the ending follows the reader's role.
+        public static string ServerErrorBarText()
+        {
+            return "This action could not be completed because of an error on the server. Reload the page and check what "
+                + "was saved, then try again. " + ErrorEnding.Ending();
+        }
+
+        // Step SX10 (G2): the message bar's timeout text with the same role ending (JScript/AsyncPostBackError.js keeps
+        // the "tell your Admin" text for a page without the master pages' script block)
+        public static string TimeoutBarText()
+        {
+            return "The server did not answer in time. Reload the page and check what was saved, then try again. "
+                + ErrorEnding.Ending();
+        }
 
         // Step SP2: a form field refused by request validation (Global.asax WriteRequestValidationAnswer; the same text
         // is in JScript/AsyncPostBackError.js)

@@ -83,7 +83,7 @@
                     </div>
                 </div>
                 <p class="wb-help">
-                    The error log and the page access log on the server. Each day BMMS deletes the files
+                    The log files on the server (errors and page access). Each day BMMS deletes the files
                     older than this. 30 to 730 days; recommended: 90.
                     <asp:Literal ID="litLogRetentionLastChanged" runat="server"></asp:Literal></p>
                 <%-- Step SX2 (LR1-2): the message of this card, next to its buttons --%>

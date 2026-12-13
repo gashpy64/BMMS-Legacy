@@ -30,10 +30,10 @@ namespace BMMS.Master
         // Step N2: the agenda text file name the server set (Edit or upload), not the posted text box
         private const string AgendaTextPathKey = "AgendaTextPath";
 
-        private const string MailNotSentMessage ="The agenda item was saved, but the mail could not be sent. The error is in the error log.";
+        private const string MailNotSentMessage ="The agenda item was saved, but the mail could not be sent.";   // step SX10 (W2, D1): the notes, then ErrorEnding.TellAdmin, follow
 
         // Step ML1: the update mail failed (or step 37 is not installed); the Update itself is saved
-        private const string UpdateMailNotSentMessage = "The agenda item was updated, but the mail could not be sent. The error is in the error log.";
+        private const string UpdateMailNotSentMessage = "The agenda item was updated, but the mail could not be sent. If it happens again, tell your Admin.";   // step SX10 (W2, D1)
 
         // Step C2: Edit and Update by the rule of the list (BMMS-Fix-ManagerDepartment-Step33.sql); Delete for the
         // Controller only. Nothing is opened, saved or deleted on a refusal.
@@ -46,7 +46,7 @@ namespace BMMS.Master
         private const string DepartmentMismatchMessage = "The department does not match your department. Nothing was saved.";
 
         // Step SX3 (A5): early help for a Manager without an active department; Save still refuses (Reason 30)
-        private const string NoActiveDepartmentNote = "You have no active department, so you cannot add agenda items. Ask the Admin to set your department in User Master.";
+        private const string NoActiveDepartmentNote = "You have no active department, so you cannot add agenda items. Ask your Admin to activate your department, or to give you another one in User Master.";
 
         // Step SX3 (A2): the message on screen is about the committee or meeting chosen before (an Add or Edit refusal),
         // so a new choice clears it; every other message (Save, Update, Delete results) stays
@@ -70,6 +70,8 @@ namespace BMMS.Master
                 LoadSubjectType();
                 LoadCommittee();
             }
+            else
+                RefreshManagerNote();   // step SX10 (G7)
         }
         #endregion
 
@@ -143,6 +145,50 @@ namespace BMMS.Master
             foreach (DataRow row in dtMine.Rows)
                 ddlListDepartment.Items.Add(new ListItem(DepartmentMgr.ManagerDepartmentText(row), Convert.ToString(row["DepartmentId"])));
             ddlListDepartment.SelectedIndex = 0;
+        }
+
+        // Step SX10 (G7): on every postback (Add, Save, a change of committee, meeting or filter) the departments are read
+        // again: the "no active department" note is shown or cleared by that read, and the "(inactive)" marks of the list
+        // filter follow it. Before, the note decided when the page opened stayed (ViewState) until the page was opened
+        // again. The refusal note of a failed read is kept, as at page open (also while Add stays disabled by it); a read
+        // that throws goes to the error log and leaves the note and the marks as they are, so the postback's own work
+        // goes on. Save checks the department itself as before.
+        private void RefreshManagerNote()
+        {
+            if (!pnlListDepartment.Visible || !btnAdd.Enabled)
+                return;
+
+            int reason;
+            DataTable dtMine;
+            try
+            {
+                dtMine = ManagerDepartments(out reason);
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Utilities.WriteErrorLog(className, "RefreshManagerNote", ex.ToString());
+                return;
+            }
+            if (reason != 0)
+            {
+                ShowPageNote(DepartmentsRefusedMessage(reason));
+                btnAdd.Enabled = false;
+                return;
+            }
+
+            bool anyActive = false;
+            foreach (DataRow row in dtMine.Rows)
+                if (Convert.ToBoolean(row["IsActive"]))
+                    anyActive = true;
+            if (anyActive)
+                HidePageNote();
+            else
+                ShowPageNote(NoActiveDepartmentNote);
+            DepartmentMgr.RefreshManagerDepartmentTexts(ddlListDepartment, dtMine);
         }
 
         // The department chosen in the list filter; 0 = all (also for every other role)
@@ -571,6 +617,9 @@ namespace BMMS.Master
                         {
                             try
                             {
+                                // Step SX10 (W3): the Agenda No for the message, read before the delete ("" when it cannot be read)
+                                string deletedAgendaNo = DeletedItemAgendaNo(AgendaId);
+
                                 MeetingChangeResult deleteResult = AgendaMgr.DeleteAgendaByAgendaId(AgendaId, Common.SessionUserId());   // step SP3b2
 
 
@@ -586,15 +635,24 @@ namespace BMMS.Master
                                 //}
 
                                 // Step SP3b2: the procedure's meeting-date refusal (Reason 20) in the page's words; Reason 38 "Nothing was deleted"
-                                MsgDisplay(deleteResult.Result == 1 ? "Record Deleted Successfully"
+                                // Step SX10 (W3): the masters' success colour, naming the Agenda No (HTML-encoded: InnerHtml)
+                                MsgDisplay(deleteResult.Result == 1 ? DeletedMessage(deletedAgendaNo)
                                            : deleteResult.Reason == MeetingChangeReason.MeetingDatePassed ? ItemMeetingDatePassedMessage
                                            : deleteResult.RefusalMessage(true), deleteResult.Result == 1 ? MessageKind.Success : MessageKind.Warning);
+                            }
+                            // Step SX10 (owner C1): spr_DeleteAgendaByAgendaId deletes the item's alerts, action items and
+                            // minutes itself (the rest cascades), so no "in use" conflict reaches this catch today. A
+                            // foreign-key conflict (547) that a later table could add still gets the "in use" text, as on
+                            // the masters; every other error is a true error and gets GridDelete.FailedMessage.
+                            catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                            {
+                                Utilities.WriteErrorLog(className, "grvAgenda_RowCommand", ex.ToString());
+                                MsgDisplay(Common.GetAppSetting("delete_reference"));
                             }
                             catch (Exception ex)
                             {
                                 Utilities.WriteErrorLog(className, "grvAgenda_RowCommand", ex.ToString());
-                                string _ErrMsg = Common.GetAppSetting("delete_reference");
-                                MsgDisplay(_ErrMsg);
+                                MsgDisplay(GridDelete.FailedMessage("agenda item"));
                             }
                         }
 
@@ -633,7 +691,7 @@ namespace BMMS.Master
             MsgHide();
             if (ddlCommittee.Text == "0")
             {
-                MsgDisplayChoice("Please Select Committee Name");   // step SX3 (A2): Add refusals are about the choice
+                MsgDisplayChoice("Choose a Committee Name, then press Add.");   // step SX3 (A2): Add refusals are about the choice; SX10 (G1) wording
                 ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
             }
             else if (ddlMeeting.Items.Count <= 0)
@@ -876,7 +934,7 @@ namespace BMMS.Master
 
                             myAgenda.DepartmentId = chosenDepartmentId;
                             if (!ListsDepartment(ManagerDepartments(), chosenDepartmentId, true))
-                                departmentRefusal = MeetingChangeReason.NotManagerOfDepartmentMessage;
+                                departmentRefusal = ManagerDepartmentRefusal(chosenDepartmentId);   // step SX10 (W4)
                         }
                         else if (btnSave.Text == "Save")
                         {
@@ -991,13 +1049,16 @@ namespace BMMS.Master
                             // Step SP3b2: the procedure's meeting-date refusal (Reason 20) in the page's words
                             sMsg = result.Reason == MeetingChangeReason.MeetingDatePassed
                                  ? (btnSave.Text == "Save" ? MeetingDatePassedMessage : ItemMeetingDatePassedMessage)
+                                 : result.Reason == MeetingChangeReason.NotManagerOfDepartment
+                                 ? ManagerDepartmentRefusal(myAgenda.DepartmentId)   // step SX10 (W4)
                                  : result.RefusalMessage();
                         else if (btnSave.Text == "Save" && GenerateMail(myAgenda.DepartmentId, sentToControllerNote, out mailToControllers) != "Success")
                         {
                             mailFailed = true;
                             sMsg = MailNotSentMessage + submissionNotice
                                  + (sentToControllerNote ? " " + MeetingChangeReason.SentToControllerNoManagerNote : "")   // step UD1b
-                                 + NoControllerMailNote(mailToControllers);   // step SX3 (A24)
+                                 + NoControllerMailNote(mailToControllers)   // step SX3 (A24)
+                                 + " " + ErrorEnding.TellAdmin;   // step SX10 (W2, D1): the last sentence
                         }
                         else if (btnSave.Text == "Update" && GenerateUpdateMail(myAgenda.AgendaId, ActingUserId, result.ChangedFields) != "Success")
                         {
@@ -1007,10 +1068,13 @@ namespace BMMS.Master
                         }
                         else
                         {
-                            // Step UD1b: "Successfully Saved" alone keeps its old form; followed by a sentence it ends with a full stop
+                            // Step SX10 (G8): "The agenda item was saved." for a new item (the number is given by the save
+                            // procedure and not returned: Known item), "Agenda item <Agenda No> was updated." for an Update;
+                            // the notes follow as before
                             string controllerNote = btnSave.Text == "Save" ? NoControllerMailNote(mailToControllers) : string.Empty;   // step SX3 (A24)
-                            sMsg = (submissionNotice == string.Empty && !sentToControllerNote && controllerNote == string.Empty
-                                    ? "Successfully Saved" : "Successfully Saved." + submissionNotice)
+                            sMsg = (btnSave.Text == "Save" ? SaveText.Saved("Agenda item", string.Empty, true)
+                                                           : SaveText.Saved("Agenda item", myAgenda.AgendaNo, false))
+                                 + submissionNotice
                                  + (sentToControllerNote ? " " + MeetingChangeReason.SentToControllerNoManagerNote : "")   // step UD1b
                                  + controllerNote;
                             noControllerMail = controllerNote != string.Empty;   // the warning look: saved, but no Controller got the mail
@@ -1033,7 +1097,9 @@ namespace BMMS.Master
                     myAgenda = null;
                 }
 
-                MsgDisplay(sMsg, saved && !mailFailed && !noControllerMail ? MessageKind.Success : sMsg.StartsWith("Error: ") ? MessageKind.Error : MessageKind.Warning);
+                // Step SX10 (G8): the colour from the flags only: saved = green; saved with a mail or Controller note to
+                // read = yellow; nothing saved = red (was yellow; the "Error: " text test is gone, no such text reaches here)
+                MsgDisplay(sMsg, !saved ? MessageKind.Error : mailFailed || noControllerMail ? MessageKind.Warning : MessageKind.Success);
 
                 pnlViewAgenda.Visible = true;
                 pnlEditAgenda.Visible = false;
@@ -1070,6 +1136,54 @@ namespace BMMS.Master
         #region IsItemMeetingOpen
         // Delete and Update (step M5): the rule of step M1 on the meeting date of the item as saved, read by the
         // item's id. An item that no longer exists is left to the procedure.
+        // Step SX10 (W4, owner C4): a Manager's new item refused for its department (the page's check or Reason 30). The
+        // database gives one reason for both cases, so the page reads the Manager's own departments now (active or
+        // not, spr_GetManagerDepartments): one of them that is inactive is named; any other id (a posted value that is
+        // not his, security review), or a failed read, keeps the old text. Nothing was saved either way.
+        private string ManagerDepartmentRefusal(int DepartmentId)
+        {
+            try
+            {
+                if (DepartmentId > 0)
+                {
+                    DataTable mine = ManagerDepartments();
+                    if (ListsDepartment(mine, DepartmentId, false) && !ListsDepartment(mine, DepartmentId, true))
+                        return "Nothing was saved. The department " + HttpUtility.HtmlEncode(DepartmentNameOf(mine, DepartmentId))
+                            + " is inactive, so no new agenda item can be entered for it. Ask your Admin to activate it.";
+                }
+            }
+            catch (Exception ex)
+            {
+                Utilities.WriteErrorLog(className, "ManagerDepartmentRefusal", ex.ToString());
+            }
+            return MeetingChangeReason.NotManagerOfDepartmentMessage;
+        }
+
+        // Step SX10 (W3): the Agenda No of an item about to be deleted; "" when it cannot be read (the delete itself
+        // refuses a missing item). A read failure is not the delete's failure, so it is caught here.
+        private string DeletedItemAgendaNo(int AgendaId)
+        {
+            try
+            {
+                DataTable dtItem = AgendaMgr.GetAgendaByAgendaId(AgendaId);
+                if (dtItem != null && dtItem.Rows.Count > 0 && dtItem.Columns.Contains("AgendaNo"))
+                    return Convert.ToString(dtItem.Rows[0]["AgendaNo"]).Trim();
+            }
+            catch (Exception ex)
+            {
+                Utilities.WriteErrorLog(className, "DeletedItemAgendaNo", ex.ToString());
+            }
+            return string.Empty;
+        }
+
+        // Step SX10 (W3): "Agenda item <Agenda No> was deleted." (the success colour; the masters name the item the same way
+        // since G6, GridDelete.DeletedMessage)
+        private static string DeletedMessage(string agendaNo)
+        {
+            return agendaNo == string.Empty ? "The agenda item was deleted."
+                : "Agenda item " + HttpUtility.HtmlEncode(agendaNo) + " was deleted.";
+        }
+
         private bool IsItemMeetingOpen(int AgendaId)
         {
             DataTable dtItem = AgendaMgr.GetAgendaByAgendaId(AgendaId);
@@ -1609,6 +1723,13 @@ namespace BMMS.Master
         {
             divPageNote.Attributes.Add("class", Common.MessageCss(MessageKind.Warning));
             spanPageNote.InnerText = note;
+        }
+
+        // Step SX10 (G7): the note cleared (a later read found an active department)
+        private void HidePageNote()
+        {
+            divPageNote.Attributes.Add("class", "divErrorHide");
+            spanPageNote.InnerText = string.Empty;
         }
         #endregion
 

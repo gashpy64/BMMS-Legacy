@@ -190,7 +190,7 @@ After 10 minutes without a click (the standard setting) BMMS ends your session. 
 If your Admin changes your role or your departments, makes your account inactive, or resets your password, BMMS ends your session. It does the same when you change your password in another session. At your next click the sign-in page opens with one of these messages:
 
 - "Your access has changed. Please sign in again.": your role or your departments were changed. Sign in again.
-- "Your account is inactive. Contact the administrator.": your account was made inactive. Contact your Admin.
+- "Your account is inactive. Contact your Admin.": your account was made inactive. Contact your Admin.
 - "Your password was changed or reset. Please sign in again.": your password was reset, or you changed it in another session. Sign in with your current password; after a reset, BMMS then asks you for a new one.
 
 Work you had not saved is lost.
@@ -207,7 +207,7 @@ Work you had not saved is lost.
 | "The sign-in was not completed. Please sign in again." | Sign in again. If the message comes back, contact your Admin. |
 | "Your password was changed. Sign in with your new password." | Sign in with the new password you have just chosen. |
 | "Your password was changed or reset. Please sign in again." | Sign in with your current password. |
-| "Your account is inactive. Contact the administrator." | Your account is inactive. Contact your Admin. |
+| "Your account is inactive. Contact your Admin." | Your account is inactive. Contact your Admin. |
 | "Your access has changed. Please sign in again." | Sign in again. |
 | "Database not connected" | BMMS cannot reach its data. Contact your Admin. |
 | "Old Password is required field" | Type your old password in "Old Password". |
@@ -695,8 +695,8 @@ Messages and what to do:
   press. Meeting No goes back to "- Select -" and the meeting is no longer in the list. Choose another meeting.
 - "Nothing was rejected or changed: this meeting no longer exists.": the meeting was deleted after you chose it. Nothing
   was changed. Meeting No goes back to "- Select -". Choose another meeting.
-- "Please Select Committee Name": you pressed Finalize without a committee; choose one.
-- "Please Select Meeting No": you pressed Finalize without a meeting; choose one.
+- "Nothing was finalized. Choose a Committee Name.": you pressed Finalize without a committee; choose one.
+- "Nothing was finalized. Choose a Meeting No.": you pressed Finalize without a meeting; choose one.
 - "This committee has no meeting with its agenda still to finalize.": every meeting of the committee has its agenda
   finalized already. Choose another committee.
 
@@ -723,7 +723,8 @@ Steps:
 
 1. Choose Committee Name and Meeting No, and press Update Minutes.
 2. Set the Decision (and, for a Followup, the Due Date) of each row, and change the Short Text where you need to.
-3. Press Save minutes. BMMS saves all the rows or none of them. On success it shows "Successfully Saved".
+3. Press Save minutes. BMMS saves all the rows or none of them. On success it shows "The minutes of [Committee Name]
+   meeting [Meeting No] were saved.".
 
 A confirmed followup keeps its decision:
 
@@ -916,12 +917,12 @@ After a successful Save or Update, and after Delete, the list is shown again wit
 Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
-- "Successfully Saved": the member was saved.
+- "Member [name] was saved." (Add) or "Member [name] was updated." (Edit): the member was saved.
 - "The member was saved, but the photo could not be stored. Edit the member, choose the file again and save." (or "the
   resume", or "the photo and the resume"): the member was saved, but the file named was not. Press Edit on the member,
   choose the file again and press Update.
-- "Nothing was saved: the chosen file could not be stored on the server. Choose the file again and save; if it happens
-  again, tell the administrator.": nothing was saved and the form stays open. Choose the file again and save; if the
+- "Nothing was saved. The chosen file could not be stored on the server. Choose the file again and save. If it happens
+  again, tell your Admin.": nothing was saved and the form stays open. Choose the file again and save; if the
   message comes back, tell your Admin.
 - When a refused save message ends with "Choose the file again before you save.", you had chosen a photo or a resume:
   the box is empty again after the refusal. Correct what the message names, choose the file again and save.
@@ -933,10 +934,10 @@ Messages and what to do:
 - "Date of Birth should not be greater than current date": choose an earlier Date of Birth.
 - "Date of Join should not be greater than current date", "Date of Join should be greater than Date of Birth" and
   "Date of Relieving should be greater than Date of Join": choose another date. The form stays open.
-- "Record deleted successfully.": the member was deleted.
+- "Member [name] was deleted.": the member was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
-- "The member could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
-  tell the administrator.": nothing was deleted. Try again; if the message comes back, tell your Admin. The details are
+- "Nothing was deleted. The member could not be deleted because of an error. Try again. If it happens again,
+  tell your Admin.": nothing was deleted. Try again; if the message comes back, tell your Admin. The details are
   recorded for your organisation's BMMS support.
 
 Notes: tag a member to a committee on Committee Member Tag / UnTag, and to a meeting on Meeting - Member Tag / UnTag.
@@ -992,24 +993,25 @@ screen says so in green (see below). An address that is not valid is skipped wit
 Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
-- "Successfully Saved": the committee was saved and its mail was sent (an address that is not valid is skipped
+- "Committee [name] was saved." (Add) or "Committee [name] was updated." (Edit): the committee was saved and its
+  mail was sent (an address that is not valid is skipped
   without a message).
 - In green: "The committee was saved. No mail was sent because there were no recipients.": the committee is saved;
   no other user has a mail address, so no mail was sent, also not to you.
-- "The committee was saved, but the mail could not be sent. The error is in the error log.": the committee is saved,
-  but its mail was not sent. The mail settings are on SMTP Configuration (an Admin screen). The details are kept in the
-  error log, which your organisation's BMMS support can read.
+- "The committee was saved, but the mail could not be sent. If it happens again, tell your Admin.": the committee is
+  saved, but its mail was not sent. The mail settings are on SMTP Configuration (an Admin screen). If it happens again,
+  tell your Admin.
 - "Committee name is required field", "Incorporation date is required field" and "Meeting starting no is required
   field": fill in the box that the message names. The form stays open.
 - "Incorporation Date is required.": choose the Incorporation Date.
 - "Duplicate Committee Name not allowed": another committee has this name (capital letters make no difference). Choose
   another name.
 - "Meeting starting no must be greater than zero.": type 1 or more in Meeting Start No.
-- "Record deleted successfully.": the committee was deleted.
+- "Committee [name] was deleted.": the committee was deleted.
 - "This is a master record, so you cannot delete it.": this committee is a master record and cannot be deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
-- "The committee could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
-  tell the administrator.": nothing was deleted. Try again; if the message comes back, tell your Admin. The details are
+- "Nothing was deleted. The committee could not be deleted because of an error. Try again. If it happens again,
+  tell your Admin.": nothing was deleted. Try again; if the message comes back, tell your Admin. The details are
   recorded for your organisation's BMMS support.
 
 ![Committee Master, the list of the committees](images/controller-committee-master-list.png)
@@ -1061,7 +1063,7 @@ Steps:
 Messages and what to do:
 
 - If your session ended, or your role may not make this change, Save, Update or Delete changes nothing and a message says so: see "Common problems" at the end of this manual.
-- "Please Select Committee Name": you pressed Add before you chose a committee. Choose the committee first.
+- "Choose a Committee Name, then press Add.": you pressed Add before you chose a committee. Choose the committee first.
 - "No UnTagged Members Available for this Committee": every member is tagged to this committee already. Add the new
   member on Member Master first.
 - "Member name is required field", "Member type is required field" and "Appointment date is required field": fill in
@@ -1070,20 +1072,20 @@ Messages and what to do:
   one.": the Appointment Date is before the Incorporation Date of the committee, shown in the message. Choose that date
   or a later one. When the committee has no Incorporation Date, the message reads "Appointment Date must be on or after
   the committee's Incorporation Date. Choose a later date."
-- "Applicable Fee must be a whole number of rupees.": you typed an amount with paise (for example 2500.50). Type whole
-  rupees. Nothing was saved.
-- "Applicable Fee must be a number, 0 or more.": the amount is not a number, or is below 0. Correct it. Nothing was
-  saved.
-- "Successfully Saved": the row was saved. The list is shown again.
+- "Nothing was saved. Applicable Fee must be a whole number of rupees.": you typed an amount with paise (for example
+  2500.50). Type whole rupees.
+- "Nothing was saved. Applicable Fee must be a number, 0 or more.": the amount is not a number. Correct it. (The box
+  does not take a "-", so an amount below 0 cannot be typed.)
+- "Committee member [member name] was saved." (Add) or "... was updated." (Edit): the row was saved. The list is shown again.
 - When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 - "The member type [member type] cannot be used here: it is inactive or belongs to the other tagging page. Reload the
   page and choose another type.": choose another Member Type.
 - "The meeting or member no longer exists. Reload the page.": reload the page.
 - "Record Not Saved": the row was not saved. Try again.
-- "Record deleted successfully.": the row was deleted.
+- "Committee member [name] was deleted.": the row was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
-- "The committee member could not be deleted because of an error. Nothing was deleted. Try again; if it happens again,
-  tell the administrator.": nothing was deleted. Try again; if the message comes back, tell your Admin. The details are
+- "Nothing was deleted. The committee member could not be deleted because of an error. Try again. If it happens again,
+  tell your Admin.": nothing was deleted. Try again; if the message comes back, tell your Admin. The details are
   recorded for your organisation's BMMS support.
 
 Notes: a meeting can be added for a committee only after members are tagged to it.
@@ -1147,14 +1149,16 @@ the save.
 
 Messages and what to do:
 
-- "Successfully Saved": the meeting was saved and its mail was sent (an address that is not valid is skipped
+- "Meeting [Meeting No] was saved." (Add) or "Meeting [Meeting No] was updated." (Edit): the meeting was saved and its
+  mail was sent (an address that is not valid is skipped
   without a message).
 - In green: "The meeting was saved. No mail was sent because there were no recipients.": the meeting is saved; no other
   user has a mail address, so no mail was sent, also not to you.
-- "The meeting was saved, but the mail could not be sent. The error is in the error log.": the meeting is saved, but
-  its mail was not sent. The mail settings are on SMTP Configuration (an Admin screen). The details are kept in the
-  error log, which your organisation's BMMS support can read.
-- "Committee Name is required Field": you pressed Add before you chose a committee. Choose the committee first.
+- "The meeting was saved, but the mail could not be sent. If it happens again, tell your Admin.": the meeting is
+  saved, but its mail was not sent. The mail settings are on SMTP Configuration (an Admin screen). If it happens
+  again, tell your Admin.
+- "Choose a Committee Name, then press Add.": you pressed Add before you chose a committee. Choose the committee first.
+- "Nothing was saved. Choose a Committee Name.": you pressed Save without a committee. Choose the committee.
 - "Member not tagged for this committee.": the committee has no member yet. Tag its members on Committee Member Tag /
   UnTag first.
 - "Place is required field", "Venue is required field", "Meeting Date is required field", "Meeting Time is required
@@ -1172,10 +1176,10 @@ Messages and what to do:
 - "Attendance is recorded for this meeting, so its date and committee cannot be changed. Venue, time and the other
   details can still be changed.": BMMS shows it when you open such a meeting with Edit.
 - "The meeting date has passed, so this meeting can no longer be edited or deleted.": the meeting is closed for change.
-- "Record deleted successfully.": the meeting was deleted.
+- "Meeting [Meeting No] was deleted.": the meeting was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
-- "The meeting could not be deleted. The error is in the error log.": nothing was deleted. The details are kept in the
-  error log, which your organisation's BMMS support can read.
+- "Nothing was deleted. The meeting could not be deleted because of an error. Try again. If it happens again, tell
+  your Admin.": nothing was deleted. Try again; if the message comes back, tell your Admin.
 - "The meeting or member no longer exists. Reload the page.": reload the page.
 
 ![Meeting Master, the meeting form opened with Edit](images/controller-meeting-master-form.png)
@@ -1221,14 +1225,14 @@ Steps:
 
 Messages and what to do:
 
-- "Committee Name is required field" and "Meeting No is required field": you pressed Add before you chose them. Choose
-  the committee and the meeting first.
+- "Choose a Committee Name." and "Choose a Meeting No.": you pressed Add before you chose them. Choose the committee and
+  the meeting first.
 - "No UnTagged Members Available for this Meeting": no member is left to invite. The committee's own members, the members
   already tagged and every Chairman, Director or Managing Director are never offered. Add the person on Member Master
   with a designation other than Chairman, Director or Managing Director, then press Add again.
 - "Member Name is required field" and "Member Type is required field": fill in the box that the message names. The form
   stays open.
-- "Successfully Saved": the row was saved. The list is shown again.
+- "Meeting member [member name] was saved." (Add) or "... was updated." (Edit): the row was saved. The list is shown again.
 - When BMMS refuses a save, nothing is saved and the form stays open with what you typed, under the message: correct what the message names and save again, or press Cancel. If the row no longer exists, the list is shown again instead.
 - "The minutes of this meeting are finalized. The members and agenda items of the meeting can no longer be changed.": BMMS shows
   it when you choose such a meeting. Add is greyed, and Edit and Delete are greyed on every row. Nothing can be changed.
@@ -1238,7 +1242,7 @@ Messages and what to do:
   page and choose another type.": choose another Member Type.
 - "The meeting or member no longer exists. Reload the page.": reload the page.
 - "Record Not Saved": the row was not saved. Try again.
-- "Record deleted successfully.": the row was deleted.
+- "Meeting member [name] was deleted.": the row was deleted.
 - "You cannot delete this record, because it has references.": nothing was deleted; the row became in use after the list was shown, so BMMS still refused the delete.
 
 ![Meeting Member Tagging, a committee and a meeting chosen](images/controller-meeting-member-tag-list.png)
@@ -1295,7 +1299,8 @@ The sitting fee of a member is stored with the attendance:
 
 Messages and what to do:
 
-- "Attendance Successfully Updated": the attendance and the chairman were saved.
+- "The attendance of [Committee Name] meeting [Meeting No] was updated.": the attendance and the chairman were saved
+  (green).
 - "Please select Chairman Name": choose the chairman, then press Update again.
 - "Attendance cannot be marked for a meeting that has not yet taken place.": the meeting date is still to come. Come
   back on the day of the meeting.
@@ -1329,7 +1334,7 @@ Fields and buttons, in the list screen:
   and the list under it shows every item of that meeting. Choose another meeting to see its items.
 - Add: starts a new item.
 - The card "Agenda items in this meeting" shows every item of the meeting, from every department. The columns are S.No.,
-  MeetingNo, Agenda No, Subject No, Department Name, Subject Type Name, Entered by, Short Text and Agenda Status, and at
+  Meeting No, Agenda No, Subject No, Department Name, Subject Type Name, Entered by, Short Text and Agenda Status, and at
   the end of each row the pencil icon (Edit) and the Delete icon. Click the heading of Agenda No, Subject No, Department
   Name, Subject Type Name, Entered by, Short Text or Agenda Status to sort the list by that column. The words in Agenda
   Status are explained in the Overall manual. An item without a subject number shows Subject No empty. When nothing is
@@ -1395,8 +1400,8 @@ Who is told about the move, by alert and by mail, is in "Alerts and mails you re
 Steps, to delete an item:
 
 1. Click the Delete icon in the row of the item.
-2. Answer OK to "Are you sure you want to delete this Record?". The list is read again with the message "Record Deleted
-   Successfully".
+2. Answer OK to "Are you sure you want to delete this Record?". The list is read again with the message "Agenda item
+   [Agenda No] was deleted.".
 
 What the dates and the finalised agenda mean for you:
 
@@ -1409,7 +1414,7 @@ What the dates and the finalised agenda mean for you:
 
 Messages and what to do:
 
-- "Please Select Committee Name": you pressed Add before you chose a committee. Choose the committee, then the meeting.
+- "Choose a Committee Name, then press Add.": you pressed Add before you chose a committee. Choose the committee, then the meeting.
 - "No new meeting available for this Committee": the committee has no meeting you can add an item to. Choose another
   committee.
 - "The meeting date has passed, so agenda items can no longer be added to this meeting.": you cannot add an item after
@@ -1434,17 +1439,19 @@ Messages and what to do:
 - "Only a PDF file can be uploaded as agenda text.": the file you chose in "Agenda text file" is not a PDF. Choose a
   PDF.
 - "Record Not Saved": nothing was saved. Try again, and tell your Admin if it comes back.
-- "Successfully Saved": the item is saved (green). The mails of the items are described in "Alerts and mails you
+- "The agenda item was saved." (a new item) or "Agenda item [Agenda No] was updated." (a change): the item is saved
+  (green). The mails of the items are described in "Alerts and mails you
   receive".
-- "Successfully Saved. This item was added after the Agenda Submission Date ([date]).": the item is saved. The Agenda
+- "The agenda item was saved. This item was added after the Agenda Submission Date ([date]).": the item is saved. The Agenda
   Submission Date of the meeting had passed when you saved it.
-- "The agenda item was saved, but the mail could not be sent. The error is in the error log.": the item is saved and is in
-  the list. Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your
-  organisation's BMMS support can read. The sentence about the Agenda Submission Date can follow this message.
-- "The agenda item was updated, but the mail could not be sent. The error is in the error log.": your change is saved.
-  Only the mail did not go out. Tell your Admin; the details are kept in the error log, which your organisation's BMMS
-  support can read.
-- "Record Deleted Successfully": the item was deleted (green).
+- "The agenda item was saved, but the mail could not be sent. If it happens again, tell your Admin.": the item is saved
+  and is in the list. Only the mail did not go out. If it happens again, tell your Admin. The sentence about the Agenda
+  Submission Date can come between the first sentence and "If it happens again, tell your Admin.".
+- "The agenda item was updated, but the mail could not be sent. If it happens again, tell your Admin.": your change is
+  saved. Only the mail did not go out. If it happens again, tell your Admin.
+- "Agenda item [Agenda No] was deleted.": the item was deleted (green).
+- "Nothing was deleted. The agenda item could not be deleted because of an error. Try again. If it happens again, tell
+  your Admin.": nothing was deleted. Try again; if the message comes back, tell your Admin.
 - "You cannot delete this record, because it has references.": BMMS could not delete the item. Nothing was deleted.
 
 Notes:
@@ -1495,15 +1502,16 @@ Messages and what to do:
   and the text you typed stays. Shorten it.
 - "The attachment is no longer on the server. Attach the file again.": choose the file again, then press Send Mail.
 - "The mail was sent.": the mail went out (green).
-- "The mail could not be sent. The error is in the error log.": nothing was sent; the attachment is kept for a new try.
-  The mail settings are on SMTP Configuration (an Admin screen). The details are kept in the error log, which your
-  organisation's BMMS support can read.
+- "The mail was not sent, or it reached only some of the addresses. Check the addresses in To before you send it again.
+  The attachment is kept. If it happens again, tell your Admin.": the mail server refused the mail, or some of its
+  addresses; BMMS cannot tell whether the others got it. Check the addresses in To, then send again. "The attachment is
+  kept." shows only when the mail had an attachment. The mail settings are on SMTP Configuration (an Admin screen).
 - "The file is empty or was not received. Choose the file again.": choose the file again.
 - "The file was not attached: only these file types can be attached: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, JPG, PNG. Choose another file.":
   the file you chose is of another type, or its name has no type ending, and was not attached; a file you attached
   before stays. Choose a file of one of the types named, for example save the document as PDF first.
-- "The file could not be attached. The error is in the error log.": the file was not attached; an earlier attachment
-  stays.
+- "The file was not attached. The file attached before is kept. Try again. If it happens again, tell your Admin.": the
+  file was not attached; "The file attached before is kept." shows only when an earlier attachment stays. Try again.
 
 ![Send Mail, the empty form with no meeting chosen](images/controller-send-mail-form.png)
 
@@ -1556,11 +1564,12 @@ Messages and what to do:
 - "No notice was sent: [f] mail(s) could not be sent. Ask your BMMS Admin to check SMTP Configuration, or check the
   members' e-mail addresses in Member Master, then press Send Mail again.": red. No mail went out, for the same causes
   as above. Do the same.
-- "No notice was sent. The notice could not be sent. The error is in the error log. Try again; if it fails again, ask
-  your BMMS support to check the mail settings.": red. BMMS could not prepare the notice (for example, it could not read
-  the meeting or its members), so no mail went out. Try once more; if it fails again, tell your organisation's BMMS
-  support. Should such a failure ever come after some mails went out, the first sentence says instead how many members
-  with an e-mail address already have the notice, and that a new Send Mail sends it to every member again.
+- "No notice was sent. Try again. If it happens again, tell your Admin.": red. BMMS could not prepare the notice (for
+  example, it could not read the meeting or its members), so no mail went out. Try once more; if it fails again, tell
+  your Admin. Should such a failure ever come after some mails went out, the first sentence says instead how many
+  members with an e-mail address already have the notice, and that a new Send Mail sends it to every member again; the
+  message then ends "Check with the members which of them have the notice before you press Send Mail again. If it
+  happens again, tell your Admin.", so do that before you send again.
 - "This meeting no longer exists, so no notice was made or sent. Choose the committee and the meeting again.": the
   meeting was deleted after you chose it. Choose the committee and the meeting again.
 - The pop-up "No Committee-Member or Meeting-Members Available": the meeting has no member, so no letter was made and no
@@ -1608,7 +1617,8 @@ Fields and buttons, in the box "Filter":
   (chosen each time the page opens), Subject No, Department or Subject Type. Department and Subject Type follow the
   Display Order the Admin keeps on Department Master and Subject Type; items of the same department or subject type
   stand in Agenda No order. BMMS does not remember your choice: the next time you open the page it is Agenda No again.
-  When you change Sort by, a list already shown disappears: press View again to see it in the new order.
+  When you change Sort by, a list already shown disappears and the yellow line "Sort order changed. Press View to list
+  the items." appears: press View again to see it in the new order.
 - View shows the list on the screen. Generate makes the report in a new window.
 
 The list that View shows stands in a second box, headed "Items", under the box "Filter"; the box appears when you press
@@ -1938,7 +1948,7 @@ A member who is not in the Member Name list yet is added on "Member Master" firs
 
 1. Open "Meeting Master" in the Master menu. Choose the committee in "Committee Name".
 2. Press Add. BMMS fills in the Meeting No. Fill in Place, Venue, Meeting Date, Meeting Time and Agenda Submission Date.
-3. Press Save. BMMS says "Successfully Saved" and sends the mail of the new meeting. The Dashboard shows the meeting as "Open for submission".
+3. Press Save. BMMS says "Meeting [Meeting No] was saved." and sends the mail of the new meeting. The Dashboard shows the meeting as "Open for submission".
 
 You can change or delete a meeting for the whole of its Meeting Date; after that Edit is refused and Delete is greyed. A meeting with members, agenda items or attendance cannot be deleted either. See "Meeting Master" under "Screens" for the fields and the messages.
 
@@ -1970,7 +1980,7 @@ See "Agenda Entry" under "Screens" for the fields, the messages and the dates af
 
 1. Open "Agenda Entry" in the Agenda menu. Choose the Committee Name and the Meeting No. The list shows every item of the meeting.
 2. Click the Delete icon in the row of the item.
-3. Answer OK to "Are you sure you want to delete this Record?". The list is read again with the message "Record Deleted Successfully".
+3. Answer OK to "Are you sure you want to delete this Record?". The list is read again with the message "Agenda item [Agenda No] was deleted.".
 
 You are the only role that deletes items. You cannot delete an item of a meeting whose date has passed. See "Agenda Entry" under "Screens".
 
@@ -2003,7 +2013,8 @@ The notice does not wait for the agenda and changes no status. It can be created
 1. Open "Attendance" in the Master menu. Choose the committee and the meeting.
 2. Choose the chairman.
 3. Tick every member who was present, in both lists. A member you leave unticked is saved as absent.
-4. Press Update, below both lists, and answer OK to "Do you want to Update Attendance?". BMMS says "Attendance Successfully Updated".
+4. Press Update, below both lists, and answer OK to "Do you want to Update Attendance?". BMMS says "The attendance of [Committee Name]
+   meeting [Meeting No] was updated.".
 
 A list that has nobody says so: "This committee has no members on the meeting date." or "No members are tagged to this meeting.". Attendance is saved only for a meeting that is dated today or earlier, and only after the agenda of the meeting is finalized. See "Attendance" under "Screens".
 
@@ -2011,7 +2022,8 @@ A list that has nobody says so: "This committee has no members on the meeting da
 
 1. Open "Update Minutes" in the Minutes menu. Choose Committee Name and Meeting No, and press Update Minutes.
 2. Set the Decision (and, for a Followup, the Due Date) of each row, and change the Short Text where you need to.
-3. Press Save minutes. BMMS saves all the rows or none of them. On success it shows "Successfully Saved".
+3. Press Save minutes. BMMS saves all the rows or none of them. On success it shows "The minutes of [Committee Name]
+   meeting [Meeting No] were saved.".
 
 See "Update Minutes" under "Screens", also for a followup that is already confirmed.
 
@@ -2124,13 +2136,14 @@ Alerts:
   "Creation" or "Updated" and its link reads "Meeting ([committee code]-[meeting no])" or "Committee ([code])". You get
   such an alert when another Controller saves a meeting or a committee.
 - After you save a meeting or a committee, the screen can say:
-  - "Successfully Saved": the item is saved and the mail was sent.
+  - "Meeting [Meeting No] was saved." or "Committee [name] was saved." ("... was updated." after an Edit): the item is
+    saved and the mail was sent.
   - "The meeting was saved. No mail was sent because there were no recipients." (for a committee: "The committee was
     saved. No mail was sent because there were no recipients."): the item is saved, in green. No other user had a mail
     address, so no mail was sent at all, not even to you.
-  - "The meeting was saved, but the mail could not be sent. The error is in the error log." (for a committee: "The
-    committee was saved, but the mail could not be sent. The error is in the error log."): the item is saved. The
-    mail was not sent.
+  - "The meeting was saved, but the mail could not be sent. If it happens again, tell your Admin." (for a committee:
+    "The committee was saved, but the mail could not be sent. If it happens again, tell your Admin."): the item is
+    saved. The mail was not sent.
 - When you save the minutes of a meeting (Update Minutes, Save minutes), the alerts about the agenda items of that
   meeting leave the Alerts card of every person, also under All. Finalising the agenda does not remove them.
 
@@ -2181,11 +2194,11 @@ exists."
 | "The meeting date should be greater than the previous meeting date for the same committee" | The Meeting Date you chose is not later than the date of the previous meeting of the committee. | Choose a later Meeting Date on Meeting Master. |
 | "Attendance cannot be marked for a meeting that has not yet taken place." | The meeting date is still to come. | Come back on the day of the meeting. |
 | In green: "The meeting was saved. No mail was sent because there were no recipients." (for a committee: "The committee was saved. No mail was sent because there were no recipients.") | The meeting or committee is saved. No other user has a mail address, so no mail was sent, also not to you. | Nothing is lost: the meeting or committee is saved. |
-| "The meeting was saved, but the mail could not be sent. The error is in the error log." (for a committee: "The committee was saved, but the mail could not be sent. The error is in the error log.") | The meeting or committee is saved. Only the mail was not sent. | Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. The mail settings are on SMTP Configuration, an Admin screen. |
+| "The meeting was saved, but the mail could not be sent. If it happens again, tell your Admin." (for a committee: "The committee was saved, but the mail could not be sent. If it happens again, tell your Admin.") | The meeting or committee is saved. Only the mail was not sent. | If it happens again, tell your Admin. The mail settings are on SMTP Configuration, an Admin screen. |
 | You pressed Save or Update on Agenda Entry, the list screen opened again and what you typed is gone | After Save or Update the list screen opens again with the message, also when nothing was saved: the form is closed and what you typed in it is not kept. | Read the message above the list. If the item was not saved, press Add and enter it again, or open it again with Edit. |
 | "The meeting date has passed, so agenda items can no longer be added to this meeting." or "The meeting date has passed, so agenda items can no longer be edited or deleted." | The date of the meeting has passed. | You cannot add an item after the meeting date, and you cannot open, update or delete an item of a meeting whose date has passed. |
 | "The agenda for this meeting is finalized, so agenda items can no longer be added, changed or deleted. Controller changes after finalization are switched off in System Settings." | The Admin has switched off the setting that lets you change the agenda after it is finalized. Nothing was changed. | Ask your Admin, who keeps this setting on System Settings. |
-| "The agenda item was saved, but the mail could not be sent. The error is in the error log." (or "The agenda item was updated, but ...") | The item is saved and is in the list. Only the mail did not go out. | Tell your Admin; the details are kept in the error log, which your organisation's BMMS support can read. |
+| "The agenda item was saved, but the mail could not be sent. If it happens again, tell your Admin." (or "The agenda item was updated, but ...") | The item is saved and is in the list. Only the mail did not go out. | If it happens again, tell your Admin. |
 | "Nothing was saved: your role does not allow this change. Sign in again; if this message comes back, ask the Admin to check your role." (on a delete: "Nothing was deleted: your role does not allow this change. ...") | On Agenda Entry, Agenda Finalize, Update Minutes, Finalize Minutes, Minutes Confirmation, Meeting Master, Meeting - Member Tag / UnTag, Attendance, Member Master, Committee Master or Committee Member Tag / UnTag: your role was changed while you were signed in, or your account no longer has the role that this screen needs. Nothing was changed. | Sign in again. If the message comes back, ask your Admin to check your role. |
 | "Your session is no longer valid. Please log in again." after Save, Update or Delete on Member Master, Committee Master or Committee Member Tag / UnTag | Your session ended, or your account was made inactive while you were signed in. Nothing was changed. | Sign in again. If your account is inactive, ask your Admin. |
 | "The notice was not sent: the meeting date ([date]) has passed. ..." or "The notice was not created: ..." | The date of the meeting is before today. | Nothing more to do: a notice can be created and sent up to and on the meeting date only, and a meeting whose date has passed can no longer be changed. |

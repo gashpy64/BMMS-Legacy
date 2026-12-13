@@ -5336,7 +5336,113 @@ Tester: the baseline was brought to step 73 on the owner's approval (Update-Base
 
 Owner's tests (2026-12-13): passed. SQL on BMMS_Test: the Check, Test 73 39 PASS 0 FAIL 1 INFO (0), Test 41 44 PASS, Test 54 42 PASS, the Check again; browser tests 1 to 6 (with the G3 example, Secretarial Standards 00001 to 00002); no new line in the error log. Documents: the Overall, Manager and Controller manuals, Data-Flow 03-Program-to-Program/10-Reports, System Manual 03, 04, 08 and 10, Documents/README.md (register, shot list) and the CHANGELOG.
 
+## Step SX10: wording batch (code only, no database step)
+
+Tag: sx10 (set by the owner at the commit).
+
+Requirement: the owner's SX10 brief (base 7dd5b74, tag sx9; decisions W-D1 and W-D2, items W1 to W9) and the plan review (answers D1 to D3, conditions C1 to C8). W-D1: an error message ends "Try again. If it happens again, tell your Admin."; for the Admin (an Admin-only page, or a shared message read by the Admin) "Try again. If it happens again, contact BMMS support."; no on-screen text names the error log; a message says first what was or was not saved. Where the role is not known (no session) the "tell your Admin" ending. D1: a "saved, but the mail could not be sent" text ends "If it happens again, tell your Admin." without "Try again". W-D2: changing Sort by says "Sort order changed. Press View to list the items.".
+
+What changes (no procedure, rule, role, access or logging change; every error is still written to the error log with its detail):
+
+- BMMSBAL/Common.cs: new ErrorEnding (TellAdmin, ContactSupport, Ending(), TryAgain()). The reader is the Admin only when the session can be read and holds RoleCode admin; any failure gives "tell your Admin" (owner C3). GridDelete.FailedMessage: "Nothing was deleted. The <noun> could not be deleted because of an error. Try again. If it happens again, ..." by the acting user's role (W1: Admin pages "contact BMMS support", Controller pages "tell your Admin").
+- The texts that named the error log (W2): the Dashboard approve and reject mail texts, Agenda Entry save and update mail texts, Committee and Meeting mail texts, the Meeting delete text, Reset Database, Notice, Send Mail (send and attach), the User Master delete text, the partial-postback text (Utilities.AsyncPostBackErrorMessage, now a property), the message bar (JScript/AsyncPostBackError.js; the master pages hand it the role's text with JavaScriptStringEncode, the sign-in page keeps the "tell your Admin" text), the Application_Error page (Global.asax.cs) and Error/ErrorPage.aspx (the label set in the code, HTML-encoded; on any failure the markup text, which ends "tell your Admin"). The System Settings help line of the card "Log files" says "The log files on the server (errors and page access)".
+- Owner C2: Notice says "Try again" only when no notice went out; when some members have it, the text says to check which members have it before Send Mail again. Send Mail is one mail to all the addresses, and a mail server that refuses some addresses still takes the mail for the others (the page cannot tell), so its text says "The mail was not sent, or it reached only some of the addresses. Check the addresses in To before you send it again." with no "Try again"; "The attachment is kept." only when the mail had one (it stays in ViewState and on the server). An attach failure keeps the earlier attachment and says so.
+- "the administrator" (W1, D2): the Member upload text, the sign-in text for an inactive account ("Contact your Admin."), the two Agenda Entry route refusals ("Ask your Admin ..."; the no-Controller one begins "Nothing was saved."). "database administrator" and "server administrator" (Backup Database, System Settings) name the server's administrator and stay.
+- W3 Agenda Entry Delete (Controller only): "Agenda item <Agenda No> was deleted." (the success colour; the Agenda No read before the delete, HTML-encoded; "The agenda item was deleted." when it cannot be read). Owner C1: spr_DeleteAgendaByAgendaId deletes the item's alerts, action items and minutes itself and the rest cascades, so no "in use" conflict reaches the catch today; a 547 still gets the "in use" text (delete_reference), as on the masters; every other error GridDelete.FailedMessage("agenda item").
+- W4 (owner C4): a Manager's new item refused for its department (the page's check or Reason 30) reads the Manager's own departments again (spr_GetManagerDepartments, active or not); one of them that is inactive gives "Nothing was saved. The department <name> is inactive, so no new agenda item can be entered for it. Ask your Admin to activate it."; otherwise the old text.
+- W5: Meeting Master Add "Choose a Committee Name, then press Add.", Save "Nothing was saved. Choose a Committee Name."; "Please Select Meeting No" on six pages: Update Minutes (open the list) "Choose a Meeting No.", Update Minutes Submit "Nothing was saved. Choose a Meeting No.", Agenda Finalisation and Minutes Finalisation "Nothing was finalized. Choose a Meeting No.", Minutes Confirmation "Nothing was confirmed. Choose a Meeting No.", Meeting Member Add "Choose a Meeting No."; the browser check of Meeting Member (Validation.js) "Choose a Committee Name." and "Choose a Meeting No.". (The plan named Validation.js:99 as Meeting Master's check; it is Meeting Member's.)
+- W6: the two Applicable Fee texts begin "Nothing was saved." (the check returns before the save).
+- W7: GridMove.ClampPage and ClearSortArrows (Department, Subject Type, Member Type: when the list is read again in Display Order, and after a refused move on Department); aria-label "Move <name> up" / "down" in GridMove.SetButtons; Member Type Add greys Save with the tooltip "No code is left (MT001 to MT999 are used)" when no code is left (Edit and Cancel make it live; the procedure still refuses a posted Save); GovernanceMgr.SettingValueText: an empty Backup folder is "(not set)" (owner C5).
+- W8 (owner C6): Reports, Sort by changed: the list hidden as before and the Warning message "Sort order changed. Press View to list the items.". Gate B (G3): only when a list was shown before the change; with no list shown nothing on the page changes.
+- Gate B (G1): "Please Select Committee Name" on six pages: Agenda Entry and Committee Member Tagging Add "Choose a Committee Name, then press Add.", Agenda Finalisation and Minutes Finalisation "Nothing was finalized. Choose a Committee Name.", Minutes Confirmation "Nothing was confirmed. Choose a Committee Name.", Update Minutes (open the list) "Choose a Committee Name.".
+- Gate B (G2): the message bar's timeout text "The server did not answer in time. Reload the page and check what was saved, then try again. " with the role ending (Utilities.TimeoutBarText, window.bmmsTimeoutText set in the master pages' script block with the server error text; without it "tell your Admin").
+- W9: K1 (the SMTP help text), K2 ("greater then"), K3 (the "Meeting Time" headings) and "suppport" were already closed by step SF3; nothing left in the code.
+- Tests (expected texts only, owner rule): Tests/packs/manager-new-item (savedMessage, deletedMessage "Agenda item QA1-00001-007 was deleted.", the pack.js comment, README) and Tests/packs/session-check (INACTIVE_TEXT, README).
+
+Owner test scripts for D3 (outside the repository, not committed; one batch each, XACT_ABORT ON, BMMS_Test only): SX10-Deny-DeleteProcs.sql (DENY EXECUTE on spr_DeleteDesignationByDesignationId and spr_DeleteCommitteeMemberByCommitteeMemberId to bmms_app, after checking that the designation "Chief Operating Officer" and the member of "Test1 for Committee Master Deletion" are there and unreferenced), SX10-Revoke-DeleteProcs.sql and SX10-Check-DeleteProcs.sql (read-only: no object-level permission row left, HAS_PERMS_BY_NAME 1 for both as bmms_app). Each Delete during the DENY writes one error log entry (Class Name Designation or CommitteeMember, Method Name Delete, the SqlException 229 "The EXECUTE permission was denied on the object ...").
+
+Build checks (2026-12-13): the working tree built into the scratchpad (Build, Debug; 0 errors, the 10 old warnings, none in a changed line; bin and obj unchanged, 198 files); the site precompiled (exit 0, the 3 old warnings); both again after the security fix. No SQL step: no NOEXEC parse of a step script and no Test script. The three owner scripts parse (NOEXEC) and the check script was run (read-only): no permission row, CanExecute 1 for both.
+
+Reviewers (2026-12-13): security Pass with notes (2 Lows: W4 named any inactive department from the posted id, now only one of the Manager's own; the check script had no database guard, now refuses outside BMMS_Test; re-check Pass, no findings; one wording note in Known items); ux Pass with notes (4 Lows, Known items; the Up and Down buttons show "Up" and "Down", so the aria-label keeps the visible word); ui Pass with notes (2 Lows, Known items; C6: the Warning look is the yellow note, not the error look). No High or Medium finding. Gate B (G1 to G3): build checks again (0 errors, bin and obj unchanged, precompile exit 0), ux-reviewer re-check on the changed lines Pass, no findings; no pack quotes a G1 to G3 text, so the tester was not run again.
+
+Tester (2026-12-13, Tests\_results\2026-12-13_140759): PASSED, 968 of 968 checks (selftest 8, access-matrix 481 with 448 cells ok, page-assets 18, dashboard 397, manager-scope 17, manager-new-item 11, session-check 20), the self-test caught its 3 planted failures, the standing proof held; error log 0 new lines (the declared mail entry of manager-new-item accepted); working tree unchanged. Baseline unchanged (step 73; no database step).
+
+Owner's tests on BMMS_Test (2026-12-13 15:04 onwards): passed, steps 1 to 11 of the final list. Step 1 (mail catcher closed): the two "saved, but the mail could not be sent" texts and the approve text, 3 Mail_Mgr lines; step 2 "Agenda item C08-00003-004 was deleted."; step 3 the DENY (the Admin text with "contact BMMS support", the Controller text with "tell your Admin", 2 error log lines with SqlException 229), REVOKE and the check (no permission row, CanExecute 1 for both); step 4 (W4) shows two lines for mgruser, whose only department is HRD: the W4 text and the page note "You have no active department, so you cannot add agenda items. Ask the Admin to set your department in User Master." (NoActiveDepartmentNote, BMMS/Master/Agenda.aspx.cs:49), correct by the owner, no code change; step 6: -5 cannot be typed (the Applicable Fee box takes no "-"), so the "0 or more" text is reached only by a changed post; step 10 "Agenda item C08-00003-005 was deleted."; steps 5, 7, 8, 9 and 11 as listed. Error log: only the 5 expected lines. After the tests: the code comment of Agenda.aspx.cs DeletedMessage corrected (comment only).
+
+Gate C (owner, before the commit): G5 the page note of Agenda Entry for a Manager with no active department "You have no active department, so you cannot add agenda items. Ask your Admin to activate your department, or to give you another one in User Master." (NoActiveDepartmentNote) and the Agenda Entry list heading "Meeting No" (was "MeetingNo"; the only visible heading without the space: DashBoard's "CommiteeId" column is hidden, and "AddFile" and "AddAttachment" are hidden buttons); G6 the masters' delete success text names the item like W3, GridDelete.DeletedMessage and RowLabelText (the name from the label of the pressed button's row, decoded and HTML-encoded again; "The [item] was deleted." when it cannot be read): Committee "Committee [name] was deleted.", Committee Member Tag "Committee member [name] ...", Meeting - Member Tag "Meeting member [name] ...", Decision Type, Department, Designation, Member, Member Type, Subject Type, User by name, Meeting "Meeting [Meeting No] was deleted."; the key delete_msg is no longer read (kept in AppSettings.xml). Gate C checks: compile 0 errors (10 old warnings), bin and obj
+unchanged (198 files), precompile exit 0 (3 old warnings); ux-reviewer re-check Pass with notes (2 Lows, both in one
+Known item), ui-reviewer re-check Pass with notes (1 Low: the Agenda Entry grid width at 1280 and
+1366 px, owner by eye); tester PASSED, 920 of 920 checks (run Tests\_results\2026-12-13_155533, packs access-matrix,
+page-assets, dashboard). Documentation reviewers (security, ux, ui) on the documentation diff: four findings fixed
+(a stale Agenda Entry delete quote, the Sort by line, the shot list for the Meeting No heading, the approve mail text and
+its no-Controller note), re-checks Pass.
+
+Gate D (owner, 2026-12-13 16:21): G7 the Agenda Entry note "You have no active department ..." was decided when the
+page opened and kept in ViewState on every postback (owner tests 16:16-16:18: HRD made active at 16:14:25 while
+mgruser's page was open; the note stayed after Add and Save). It is not a sign-in value: the departments are read from
+the database (spr_GetManagerDepartments). Since G7 the page reads them again on every postback (RefreshManagerNote):
+the note is shown or cleared by that read and the "(inactive)" marks of the list filter follow it; the Reports
+Department filter marks likewise (DepartmentMgr.RefreshManagerDepartmentTexts). A read that throws goes to the error
+log and leaves the page as it was; a refusal note of page open stays while Add is disabled. Values kept from sign-in:
+the role and the user's department set (the session ends on the next click when either changes, PageAccessModule),
+the name, login name and role name of the header (a rename shows at the next sign-in), the system account flag, the
+"no records" text; DesignName is set but never read. G8 the save success texts name what was saved
+(SaveText.Saved): "<Item> <name> was saved." for a new record, "... was updated." for an Update; Agenda Entry "The
+agenda item was saved." (new) and "Agenda item <Agenda No> was updated."; Meeting by its Meeting No; Committee
+Member and Meeting Member by the member; Member Type and the Department and Subject Type Add keep their code and
+"new row" sentences; User Master's role-change and released-department sentences follow the saved text. Also
+Attendance "The attendance of <Committee Name> meeting <Meeting No> was updated.", Minutes Update "The minutes of
+<Committee Name> meeting <Meeting No> were saved.", SMTP Configuration "SMTP settings were updated.", System Settings
+'The setting "Controller can add, edit and delete agenda items after the agenda is finalized" was updated (now
+on|off).' The colour comes from flags, no longer from the text: saved = green; saved with a mail, a file or a
+Controller note to read, or partly saved (Attendance) = yellow; nothing saved = red (before: yellow for most
+refusals). The same flags replace the text tests of Minutes Confirmation and Minutes Finalization (a refused confirm or
+finalize now red too, ui-reviewer)
+and the "Error: " tests of Agenda Entry and Meeting Master (no such text reached them). The session-check pack expects
+"User QA Executive was updated." and "User QA Manager Two was updated." (owner's word, Gate D). Gate D checks:
+compile 0 errors (10 old warnings), bin and obj unchanged (198 files), precompile exit 0 (3 old warnings);
+security-reviewer Pass (G7 list: Pass with notes, 2 Lows fixed, re-check Pass); ui-reviewer Pass with notes (2
+Mediums fixed: a refused confirm or finalize red; 1 Low to Known items), re-check Pass; ux-reviewer Pass with notes (2
+Mediums open with their reason and 4 Lows, Known items); tester PASSED, 951 of 951 checks (run
+Tests\_results\2026-12-13_183840, packs manager-new-item, session-check, dashboard, access-matrix, page-assets). Owner's tests of Gate D on BMMS_Test
+(2026-12-13): steps 1 to 7 passed (the note shown with HRD inactive and gone at the next Add after HRD was made active,
+without signing out; the saved and updated texts in green; the refusal of an inactive department in red with the note
+under it; a master Save and Update; Attendance; System Settings now off and now on); no new line in the error log.
+
+Owner decision (2026-12-13, after Gate D), the colour rule of the message line: green = saved; yellow = a prompt
+("Choose ...", the form checks before a save) or a "saved, but ..." note; red = a refused save or a failure. The two
+Known items of Gate D about the prompt colour (ui-reviewer Low, ux-reviewer Medium) are settled by it and removed.
+
 ## Known items for later steps
+
+
+- Step SX10 ui-reviewer (Low): GridMove.ClearSortArrows empties the whole header class of every column; today the only class there is "ascending" or "descending" (Utilities.GridViewDataTableSorting). Option: remove only those two words if a header class is ever added to the Department, Subject Type or Member Type grid.
+- Step SX10 ux-reviewer and ui-reviewer (Low): Member Type Save greyed for want of a code has its reason as a tooltip, which a keyboard or screen-reader user does not reach; the visible note under the code box gives the same reason. Option: aria-describedby on Save pointing to the note.
+- Step SX10 security-reviewer (outside its area, wording): Global.asax's safe answer is also given by PageAccessModule when the session check fails; a stale Session["RoleCode"] can then give the "contact BMMS support" ending to a user whose role has just changed.
+- Step SX10 owner tests (User Master, 2026-12-13 14:42): Edit on a user whose home department is inactive fails with
+  the error page (ArgumentOutOfRangeException at User.aspx.cs grvUser_RowCommand, ddlDepartment.Text set to a department
+  that LoadDDLlist does not list: GetDepartmentList(1) holds active departments only); the same for an inactive
+  designation (ddlDesignation). There since the recovered baseline 990b26d. Seen when HRD was set inactive in owner test 4
+  (mgruser's home department); reproducible by Edit on zzsx3mgr (home department D010, inactive) on BMMS_Test (read from the code and the data, not run). Proposal for a
+  separate step: add the user's own inactive department (and designation) to the list, marked " (inactive)", as Agenda
+  Entry and the Manager list already do, and refuse Save while it is still chosen.
+- Step SX10 ux-reviewer (Low, Gate C): the Meeting delete text names the bare Meeting No ("Meeting 3 was deleted." when
+  the number is short); the Committee Member and Meeting Member texts do not name the committee or meeting.
+- Step SX10 (Gate D, owner): the Agenda No of a new item is not returned by the save procedures
+  (spr_AddEditAgenda, spr_AddEditAgendaByManager, spr_AddEditAgendaByController give it under the meeting lock); the
+  page's saved text says "The agenda item was saved." and the "Created" mail subject uses the number shown at Add. A
+  later database step returns the real number and both use it.
+- Step SX10 ux-reviewer (Medium, open, Gate D): RefreshManagerNote does not read again while Add is disabled by a
+  refusal at page open (security-reviewer's fix: the refusal note stays); the session normally ends first.
+- Step SX10 ux-reviewer (Low, Gate D): User Master's saved texts with a role-change or released-department sentence
+  and a new user's next-sign-in sentence are green (unchanged); "No mail was sent because there were no recipients" is
+  green by an earlier decision; the "saved, but the mail could not be sent" texts of Committee and Meeting Master do
+  not name the record; Minutes Update with no rows at Submit shows an empty yellow bar (older behaviour).
+- Step SX10 (owner, 2026-12-13, against the colour rule of the owner decision above): two colours in the code do not yet
+  follow the rule. (1) The delete refusals and delete failures of the master pages and User Master ("You cannot delete
+  this record ...", the refusal texts, the delete-failed text) are yellow; by the rule they are red. (2) The Committee and
+  Meeting text "... saved. No mail was sent because there were no recipients" is green; by the rule it is a
+  "saved, but ..." note and yellow. Colour-only changes for a later step, with the user-manual colour quotes.
 
 - Step SX7 security-reviewer (Low): the guards of Fix 71 and Rollback 71 know a step 71 text by its marker, not by a SHA-1; a procedure changed by hand after step 71 that keeps the marker is overwritten by a re-run of the Fix or by the Rollback without a refusal. Option (owner 2026-12-12): the step 71 SHA-1 of each of the 10 in both guards, done with the audit of the older scripts' guards before the fresh install.
 - Step SX7 security-reviewer (Low, re-review 2026-12-12): Rollback 71 finds the CREATE of each stored text with a search that follows the database collation; on a case-sensitive database it would not find the small-letter "create" of spr_GetTotAmtByMemberId, would refuse and undo everything (nothing lost). BMMS and BMMS_Test are case-insensitive. Option: UPPER() in the search.

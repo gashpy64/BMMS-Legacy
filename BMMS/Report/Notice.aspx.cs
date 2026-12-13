@@ -24,8 +24,12 @@ namespace BMMS.Report
         private MessageKind noticeKind = MessageKind.Warning;
 
         // Step SP2: a failure of Send Mail shows this fixed text; the detail is in the error log
-        private const string NoticeFailedMessage = "The notice could not be sent. The error is in the error log. Try again; "
-            + "if it fails again, ask your BMMS support to check the mail settings.";
+        // Step SX10 (W2, owner C2): no word of the error log. The failure text follows SentBeforeFailureText: when no
+        // notice went out the Controller may try again; when some members already have it, "Try again" is not said
+        // (a new Send Mail mails every member again), only what to check. The Admin keeps SMTP Configuration.
+        private const string NoticeNoneSentEnding = "Try again. If it happens again, tell your Admin.";
+        private const string NoticeSomeSentEnding = "Check with the members which of them have the notice before you press "
+            + "Send Mail again. If it happens again, tell your Admin.";
 
         // Step SP3b2 (owner decision D6): no notice for a meeting whose date is before today (business date); on the
         // meeting date and before it, allowed. The meeting is read again by its id at the click.
@@ -95,7 +99,7 @@ namespace BMMS.Report
                 BMMSBAL.Utilities.WriteErrorLog(className, "btnSendMail_Click", ex.ToString());
                 // Step SP2: fixed text only; the exception text stays in the error log (line above). Step SX4 (R1): a
                 // first sentence says what was and was not sent; the SP2 text follows unchanged.
-                MsgDisplay(SentBeforeFailureText() + " " + NoticeFailedMessage, MessageKind.Error);
+                MsgDisplay(SentBeforeFailureText() + " " + (noticeSent <= 0 ? NoticeNoneSentEnding : NoticeSomeSentEnding), MessageKind.Error);
             }
         }
         #endregion

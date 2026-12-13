@@ -76,6 +76,8 @@ namespace BMMS.Master
                 dtDept = DepartmentMgr.GetDepartmentList(-1);
 
                 ViewState["dtDepartment"] = dtDept;
+                GridMove.ClearSortArrows(grvDepartment);   // step SX10 (W7): the list is in Display Order again
+                GridMove.ClampPage(grvDepartment, dtDept);
                 BindGridView();
             }
             catch (Exception ex)
@@ -196,6 +198,7 @@ namespace BMMS.Master
                 DepartmentBAL myDept = new DepartmentBAL();
                 string sMsg = string.Empty;
                 bool isNew = btnSave.Text == "Save";   // step SX8: an Add says where the new row went
+                bool saved = false;                    // step SX10 (G8): the colour and the flow from this flag
 
                 try
                 {
@@ -222,7 +225,10 @@ namespace BMMS.Master
                     int result = myDeptMgr.AddEditDepartment(myDept, Common.SessionUserId(), out refusal);
 
                     if (result == 1)
-                        sMsg = "Successfully Saved";
+                    {
+                        saved = true;
+                        sMsg = SaveText.Saved("Department", txtDeptName.Text, isNew);   // step SX10 (G8)
+                    }
                     else
                         sMsg = refusal ?? "Record Not Saved";
                 }
@@ -237,11 +243,11 @@ namespace BMMS.Master
                     myDept = null;
                 }
 
-                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+                MsgDisplay(sMsg, saved ? MessageKind.Success : MessageKind.Error);   // step SX10 (G8): nothing saved = red
 
                 // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
                 // was saved. (This save has no "no longer exists" reason of its own: every refusal keeps it open.)
-                if (sMsg != "Successfully Saved")
+                if (!saved)
                     return;
 
                 pnlViewDept.Visible = true;
@@ -255,7 +261,7 @@ namespace BMMS.Master
                     DataTable list = (DataTable)ViewState["dtDepartment"];
                     GridMove.ShowLastPage(grvDepartment, list);
                     BindGridView();
-                    MsgDisplay("Successfully Saved." + GridMove.NewRowText("department", list), MessageKind.Success);
+                    MsgDisplay(sMsg + GridMove.NewRowText("department", list), MessageKind.Success);
                 }
             }
         }
@@ -341,7 +347,7 @@ namespace BMMS.Master
                         string refusal = DepartmentMgr.DeleteDepartment(DeptId, Common.SessionUserId());
 
                         if (refusal == null)
-                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
+                            MsgDisplay(GridDelete.DeletedMessage("Department", GridDelete.RowLabelText(e.CommandSource, "lblEmployeName")), MessageKind.Success);   // step SX10 (G6): names the item
                         else
                             MsgDisplay(refusal);
                     }
@@ -392,8 +398,11 @@ namespace BMMS.Master
 
             DataTable dtDept = DepartmentMgr.GetDepartmentList(-1);
             ViewState["dtDepartment"] = dtDept;
+            GridMove.ClearSortArrows(grvDepartment);   // step SX10 (W7)
             if (result.Result == 1)
                 GridMove.ShowPageOf(grvDepartment, dtDept.DefaultView, "DepartmentId", deptId);
+            else
+                GridMove.ClampPage(grvDepartment, dtDept);   // step SX10 (W7): a refused move
             BindGridView();
 
             if (result.Result != 1)

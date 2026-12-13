@@ -125,7 +125,7 @@ namespace BMMSBAL
                     return UserChangeReason.LoginNameTakenMessage;
                 case UserChangeReason.Other:
                     Utilities.WriteErrorLog(ClassName, "UserChange", "Refused by the database: " + ReasonDetail);
-                    return "This user cannot be deleted because other data still refers to them. The details were written to the error log.";
+                    return "Nothing was deleted. Other data still refers to this user. Deactivate the user instead.";   // step SX10 (W2, D2): no word of the error log
                 default:
                     return Common.GetAppSetting("delete_reference");
             }

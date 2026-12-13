@@ -76,6 +76,8 @@ namespace BMMS.Master
                 dtSubjectType = SubjectTypeMgr.GetSubjectTypeList();
 
                 ViewState["dtSubjectType"] = dtSubjectType;
+                GridMove.ClearSortArrows(grvSubjectType);   // step SX10 (W7): the list is in Display Order again
+                GridMove.ClampPage(grvSubjectType, dtSubjectType);
                 BindGridView();
             }
             catch (Exception ex)
@@ -187,6 +189,7 @@ namespace BMMS.Master
                 SubjectTypeBAL mySubjectType = new SubjectTypeBAL();
                 string sMsg = string.Empty;
                 bool keepOpen = false;   // step SX2 (M13)
+                bool saved = false;      // step SX10 (G8): the colour from this flag, not from the text
                 bool isNew = btnSave.Text == "Save";   // step SX8: an Add says where the new row went
 
                 try
@@ -212,7 +215,10 @@ namespace BMMS.Master
                     MeetingChangeResult result = mySubjectTypeMgr.AddEditSubjectType(mySubjectType);
 
                     if (result.Result == 1)
-                        sMsg = "Successfully Saved";
+                    {
+                        saved = true;
+                        sMsg = SaveText.Saved("Subject type", txtSubjectTypeName.Text, btnSave.Text == "Save");   // step SX10 (G8)
+                    }
                     else
                     {
                         sMsg = result.RefusalMessage(false);
@@ -230,7 +236,7 @@ namespace BMMS.Master
                     mySubjectType = null;
                 }
 
-                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : sMsg == "Record Not Saved" ? MessageKind.Error : MessageKind.Warning);
+                MsgDisplay(sMsg, saved ? MessageKind.Success : MessageKind.Error);   // step SX10 (G8): nothing saved = red
 
                 // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
                 // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
@@ -242,8 +248,8 @@ namespace BMMS.Master
                 LoadSubjectType();
 
                 // Step SX8 (ux-reviewer): a new subject type goes to the end of the list; the message says so
-                if (isNew && sMsg == "Successfully Saved")
-                    MsgDisplay("Successfully Saved." + GridMove.NewRowText("subject type", (DataTable)ViewState["dtSubjectType"]), MessageKind.Success);
+                if (isNew && saved)   // step SX10 (G8): from the flag
+                    MsgDisplay(sMsg + GridMove.NewRowText("subject type", (DataTable)ViewState["dtSubjectType"]), MessageKind.Success);
             }
         }
         #endregion
@@ -327,7 +333,7 @@ namespace BMMS.Master
                         MeetingChangeResult Result = SubjectTypeMgr.DeleteSubjectTypeBySubjectTypeId(SubjectTypeId, Common.SessionUserId());
 
                         if (Result.Result == 1)
-                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
+                            MsgDisplay(GridDelete.DeletedMessage("Subject type", GridDelete.RowLabelText(e.CommandSource, "lblEmployeName")), MessageKind.Success);   // step SX10 (G6): names the item
                         else
                             MsgDisplay(Result.RefusalMessage(true));
                     }

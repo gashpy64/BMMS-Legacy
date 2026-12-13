@@ -428,14 +428,16 @@ namespace BMMS.Master
 
                 MeetingChangeResult result = Utilities.SetAppSetting(Utilities.AgendaControllerBypass, value, ActingUserId);
 
+                // Step SX10 (G8): the setting of the card named, with its new value; nothing saved = red
                 if (result.Result == 1)
-                    MsgDisplay("Successfully updated.", MessageKind.Success);
+                    MsgDisplay("The setting \"" + HttpUtility.HtmlEncode(chkAgendaControllerBypass.Text) + "\" was updated (now "
+                               + (chkAgendaControllerBypass.Checked ? "on" : "off") + ").", MessageKind.Success);
                 else if (result.Reason == MeetingChangeReason.ActingUserInvalid)
-                    MsgDisplay(result.RefusalMessage());
+                    MsgDisplay(result.RefusalMessage(), MessageKind.Error);
                 else if (result.Reason == MeetingChangeReason.NotFound)
-                    MsgDisplay("Only an Admin can change system settings.");
+                    MsgDisplay("Only an Admin can change system settings.", MessageKind.Error);
                 else
-                    MsgDisplay("The value is not valid.");
+                    MsgDisplay("The value is not valid.", MessageKind.Error);
 
                 LoadSettings();
             }

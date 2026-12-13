@@ -482,13 +482,13 @@ namespace BMMS.Master
 
             if (ddlCommittee.Text == "0")
             {
-                MsgDisplay("Please Select Committee Name");
+                MsgDisplay("Nothing was finalized. Choose a Committee Name.");   // step SX10 (G1)
                 ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                 result = false;
             }
             else if (ddlMeeting.Text == "0")
             {
-                MsgDisplay("Please Select Meeting No");
+                MsgDisplay("Nothing was finalized. Choose a Meeting No.");   // step SX10 (W5, D2)
                 ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
                 result = false;
             }

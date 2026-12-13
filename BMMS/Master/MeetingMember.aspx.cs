@@ -344,7 +344,7 @@ namespace BMMS.Master
             }
             else
             {
-                MsgDisplay("Please Select Meeting No");
+                MsgDisplay("Choose a Meeting No.");   // step SX10 (W5, D2)
             }
         }
         #endregion
@@ -371,6 +371,7 @@ namespace BMMS.Master
                 MeetingMemberBAL myMeetingMember = new MeetingMemberBAL();
                 string sMsg = string.Empty;
                 bool keepOpen = false;   // step SX2 (M13)
+                bool saved = false;      // step SX10 (G8): the colour from this flag, not from the text
 
                 try
                 {
@@ -393,7 +394,12 @@ namespace BMMS.Master
                     MeetingChangeResult result = myMeetingMemberMgr.AddEditMeetingMember(myMeetingMember);
 
                     if (result.Result == 1)
-                        sMsg = "Successfully Saved";
+                    {
+                        saved = true;
+                        // Step SX10 (G8): the member chosen in the list (Add) or shown in the box (Edit)
+                        sMsg = SaveText.Saved("Meeting member", ddlMemberName.Visible && ddlMemberName.SelectedItem != null
+                                                    ? ddlMemberName.SelectedItem.Text : txtMemberName.Text, btnSave.Text == "Save");
+                    }
                     else
                     {
                         sMsg = result.RefusalMessage();
@@ -415,7 +421,7 @@ namespace BMMS.Master
                 // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
                 if (keepOpen)
                 {
-                    MsgDisplay(sMsg, MessageKind.Warning);
+                    MsgDisplay(sMsg, MessageKind.Error);   // step SX10 (G8): nothing saved = red
                     return;
                 }
 
@@ -425,7 +431,7 @@ namespace BMMS.Master
                 ddlMeeting_SelectedIndexChanged(this,e);
 
                 // After the list refresh, which hides the message
-                MsgDisplay(sMsg, sMsg == "Successfully Saved" ? MessageKind.Success : MessageKind.Warning);
+                MsgDisplay(sMsg, saved ? MessageKind.Success : MessageKind.Error);   // step SX10 (G8)
             }
         }
         #endregion
@@ -539,7 +545,7 @@ namespace BMMS.Master
                         MeetingChangeResult result = MeetingMemberMgr.DeleteMeetingMemberByMeetingMemberId(MeetingMemberId, ActingUserId());   // step SP3b2
 
                         if (result.Result == 1)
-                            MsgDisplay(Common.GetAppSetting("delete_msg"), MessageKind.Success);   // step SX1 (M10): one success text
+                            MsgDisplay(GridDelete.DeletedMessage("Meeting member", GridDelete.RowLabelText(e.CommandSource, "lblMemberName")), MessageKind.Success);   // step SX10 (G6): names the item
                         else
                             MsgDisplay(result.RefusalMessage(true));   // step SP3b2: Reason 38 says "Nothing was deleted"
                     }

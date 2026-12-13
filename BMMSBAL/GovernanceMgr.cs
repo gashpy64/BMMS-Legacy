@@ -186,6 +186,9 @@ namespace BMMSBAL
         {
             if (SettingCode == "DeptNoManagerAction") return DeptRuleText(Value);
             if (SettingCode == "AgendaControllerBypass") return BypassText(Value);
+            // Step SX10 (W7, owner C5): an empty backup folder is "(not set)" (it falls back to Web.config, then SQL
+            // Server's default); a folder stays as it was saved
+            if (SettingCode == "BackupFolder" && string.IsNullOrEmpty(Value)) return "(not set)";
             return Value;
         }
         #endregion

@@ -296,14 +296,14 @@ namespace BMMS.Master
                     // again under a lock, Reason 43)
                     if (MeetingMgr.IsMinutesConfirmed(MeetingId))
                     {
-                        MsgDisplay(MeetingChangeReason.AttendanceAfterConfirmationSaveMessage);
+                        MsgDisplay(MeetingChangeReason.AttendanceAfterConfirmationSaveMessage, MessageKind.Error);   // step SX10 (G8): nothing saved = red
                         return;
                     }
 
                     // Attendance only for a meeting dated today or earlier (database server date)
                     if (!AttendanceMgr.IsMeetingHeld(MeetingId))
                     {
-                        MsgDisplay(MeetingNotHeldMsg);
+                        MsgDisplay(MeetingNotHeldMsg, MessageKind.Error);   // step SX10 (G8)
                         return;
                     }
 
@@ -311,7 +311,7 @@ namespace BMMS.Master
                     MeetingChangeResult chairman = MeetingMgr.UpdateMeetingChairman(MeetingId, CommitteeId, ChairmanNameId, Common.SessionUserId());   // step SP3b2
                     if (chairman.Result != 1)
                     {
-                        MsgDisplay(chairman.RefusalMessage());
+                        MsgDisplay(chairman.RefusalMessage(), MessageKind.Error);   // step SX10 (G8)
                         return;
                     }
 
@@ -319,8 +319,11 @@ namespace BMMS.Master
 
                     bool meetingSaved = UpdateMeetingMember();
 
-                    if (committeeSaved && meetingSaved)
-                        sMsg = "Attendance Successfully Updated";
+                    bool allSaved = committeeSaved && meetingSaved;   // step SX10 (G8): the colour from this flag
+                    if (allSaved)
+                        // Step SX10 (G8): "The attendance of <Committee Name> meeting <Meeting No> was updated." (encoded)
+                        sMsg = "The attendance of " + HttpUtility.HtmlEncode(ddlCommittee.SelectedItem.Text) + " meeting "
+                             + HttpUtility.HtmlEncode(ddlMeeting.SelectedItem.Text) + " was updated.";
                     else if (actingUserRefusal != null)
                         // Step SP3b2: the procedure refused the acting user (Reason 8 or 38); the chairman is normally refused first
                         sMsg = actingUserRefusal.RefusalMessage();
@@ -336,7 +339,8 @@ namespace BMMS.Master
                     else
                         sMsg = MeetingNotHeldMsg;
 
-                    MsgDisplay(sMsg, sMsg == "Attendance Successfully Updated" ? MessageKind.Success : MessageKind.Warning);
+                    // Step SX10 (G8): all saved = green; otherwise yellow (the chairman and some rows may have been saved)
+                    MsgDisplay(sMsg, allSaved ? MessageKind.Success : MessageKind.Warning);
                 }
                 catch (Exception ex)
                 {
