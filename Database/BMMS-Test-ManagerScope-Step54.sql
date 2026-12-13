@@ -49,6 +49,12 @@
          database, the same rows as the query the page built (agenda reports)
          and as spr_GetMinutesReport / spr_GetMinutesByMeetingId, in the order
          of the report
+   Step SX9 (owner G1): with step 73 (ReportSort-Step73 in spr_GetAgendaReport)
+   installed, spr_GetAgendaReport has 14 parameters (@SortBy) and lists only
+   items with a Subject No in the step 73 order: the Controller's agenda report
+   rows are then compared with the query as a set only (Test 73 checks the
+   order). Without step 73 the old expectation stands: 13 parameters and the
+   order committee (or department), meeting, subject number.
    Afterwards: Users, User_Role, User_Department, Agenda, Minutes and
    Alert_User_Map as before, no ZZ54 row left, every identity counter put
    back.
@@ -197,8 +203,9 @@ SELECT 'The 3 replaced texts keep the markers of their earlier steps (33; 37 and
              WHERE OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.n)) LIKE '%' + o.mk + '%') AS VARCHAR(4));
 
 INSERT INTO #T
-SELECT 'Parameters: fn_ManagerDepartments 1, fn_ReportingPersonAllowed 2, spr_GetManagerDepartments 3, spr_GetReportingPersonList 6, spr_GetAgendaReport 13, spr_GetMinutesReportByUser 12, spr_GetReportSubjectNos 5, spr_GetAgendaByMeetingIdDeptId 3, spr_AddEditAgendaByManager 23, spr_AddEditUser 17',
-       '1 2 3 6 13 12 5 3 23 17',
+SELECT 'Parameters: fn_ManagerDepartments 1, fn_ReportingPersonAllowed 2, spr_GetManagerDepartments 3, spr_GetReportingPersonList 6, spr_GetAgendaReport 13 (14 with step 73), spr_GetMinutesReportByUser 12, spr_GetReportSubjectNos 5, spr_GetAgendaByMeetingIdDeptId 3, spr_AddEditAgendaByManager 23, spr_AddEditUser 17',
+       CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetAgendaReport')), '') LIKE '%ReportSort-Step73%'
+            THEN '1 2 3 6 14 12 5 3 23 17' ELSE '1 2 3 6 13 12 5 3 23 17' END,
        CAST((SELECT COUNT(*) FROM sys.parameters WHERE object_id = OBJECT_ID('dbo.fn_ManagerDepartments') AND parameter_id > 0) AS VARCHAR(4)) + ' '
      + CAST((SELECT COUNT(*) FROM sys.parameters WHERE object_id = OBJECT_ID('dbo.fn_ReportingPersonAllowed') AND parameter_id > 0) AS VARCHAR(4)) + ' '
      + CAST((SELECT COUNT(*) FROM sys.parameters WHERE object_id = OBJECT_ID('dbo.spr_GetManagerDepartments')) AS VARCHAR(4)) + ' '
@@ -248,6 +255,8 @@ GO
 -------------------------------------------------------------------------------
 -- Part 1b: the Controller's reports against the queries they replace, over every committee, department and meeting
 -------------------------------------------------------------------------------
+-- Step 73 (ReportSort-Step73, step SX9, owner G1): rows as a set only, and only items with a Subject No
+DECLARE @S73 INT = CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetAgendaReport')), '') LIKE '%ReportSort-Step73%' THEN 1 ELSE 0 END;
 DECLARE @Ctl INT = (SELECT TOP 1 u.UserId FROM Users u JOIN Roles r ON r.RoleId = u.RoleId
                     WHERE r.RoleCode = 'controller' AND u.AccountStatus = 1 AND u.IsSystem = 0 ORDER BY u.UserId);
 DECLARE @ColsA NVARCHAR(MAX) = STUFF((SELECT ', ' + QUOTENAME(name) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.View_Agenda') ORDER BY column_id FOR XML PATH('')), 1, 2, '');
@@ -289,6 +298,7 @@ BEGIN
         INSERT INTO #VO
         SELECT v.* FROM View_Agenda v
         WHERE v.AgendaStatusCode = 'ACA' AND v.CommitteeId = @c
+        AND (@S73 = 0 OR ISNULL(v.SubjectNo, 0) > 0)
         AND (@d <= 0 OR v.DepartmentId = @d)
         AND (@ms <> 0 OR @m <= 0 OR v.MeetingId = @m)
         AND (@ms <> 1 OR v.MeetingId BETWEEN @f AND @tt);
@@ -298,21 +308,21 @@ BEGIN
         SET @DiffA = @DiffA + (SELECT COUNT(*) FROM #VA a WHERE NOT EXISTS (SELECT 1 FROM #VO b WHERE b.AgendaId = a.AgendaId))
                             + (SELECT COUNT(*) FROM #VO b WHERE NOT EXISTS (SELECT 1 FROM #VA a WHERE a.AgendaId = b.AgendaId))
                             + (SELECT COUNT(*) FROM #VA a WHERE (SELECT COUNT(*) FROM #VA a2 WHERE a2.AgendaId = a.AgendaId) > 1);
-        -- The order of the report: committee (or department), meeting, subject number
+        -- The order of the report: committee (or department), meeting, subject number (not with step 73: Test 73)
         SET @OrderA = @OrderA + (SELECT COUNT(*) FROM #VA a JOIN #VA p ON p.Seq = a.Seq - 1
-                                 WHERE (CASE WHEN @o = 2 THEN ISNULL(p.DepartmentId, -2147483647) ELSE p.CommitteeId END
+                                 WHERE @S73 = 0 AND ((CASE WHEN @o = 2 THEN ISNULL(p.DepartmentId, -2147483647) ELSE p.CommitteeId END
                                         > CASE WHEN @o = 2 THEN ISNULL(a.DepartmentId, -2147483647) ELSE a.CommitteeId END)
                                     OR ((CASE WHEN @o = 2 THEN ISNULL(p.DepartmentId, -2147483647) ELSE p.CommitteeId END
                                          = CASE WHEN @o = 2 THEN ISNULL(a.DepartmentId, -2147483647) ELSE a.CommitteeId END)
                                         AND (p.MeetingId > a.MeetingId
-                                             OR (p.MeetingId = a.MeetingId AND ISNULL(p.SubjectNo, -2147483647) > ISNULL(a.SubjectNo, -2147483647)))));
+                                             OR (p.MeetingId = a.MeetingId AND ISNULL(p.SubjectNo, -2147483647) > ISNULL(a.SubjectNo, -2147483647))))));
         FETCH NEXT FROM CaseCursor INTO @c, @d, @ms, @m, @f, @tt, @o;
     END
     CLOSE CaseCursor;
     DEALLOCATE CaseCursor;
 
     INSERT INTO #T
-    SELECT 'R5 Controller, Agenda Summary / Details: spr_GetAgendaReport gives the rows of the query the page built, in the report''s order ('
+    SELECT 'R5 Controller, Agenda Summary / Details: spr_GetAgendaReport gives the rows of the query the page built, in the report''s order (with step 73: as a set, items with a Subject No; '
            + CAST(@CasesA AS VARCHAR(12)) + ' cases, ' + CAST(@RowsA AS VARCHAR(12)) + ' rows); rows that differ, rows out of order',
            '0 0', CAST(@DiffA AS VARCHAR(12)) + ' ' + CAST(@OrderA AS VARCHAR(12));
 

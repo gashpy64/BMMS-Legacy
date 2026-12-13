@@ -41,6 +41,14 @@ BEGIN
     RAISERROR('Current database is "%s". Select the BMMS database (or its test copy) and run again. Nothing was changed.', 16, 1, @CurrentDatabase);
     SET NOEXEC ON;
 END
+-- ReportSort-Step73 (step SX9): step 73 replaced spr_GetAgendaReport and spr_GetMinutesReportByUser after this step;
+-- this script would put an older text back without a word
+ELSE IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetAgendaReport')), '') LIKE '%ReportSort-Step73%'
+         OR ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetMinutesReportByUser')), '') LIKE '%ReportSort-Step73%')
+BEGIN
+    RAISERROR('Step 73 (BMMS-Fix-ReportSort-Step73.sql) is installed in "%s" and replaced spr_GetAgendaReport and spr_GetMinutesReportByUser after this step: this script would put an older text back. Roll back step 73 first (BMMS-Rollback-ReportSort-Step73.sql). Nothing was changed.', 16, 1, @CurrentDatabase);
+    SET NOEXEC ON;
+END
 -- GovernanceLog-Step56 (step GM1a): step 56 replaced spr_AddEditUser after this step; this script would put an older text back
 ELSE IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_WriteGovernanceChange')), '') LIKE '%GovernanceLog-Step56%')
 BEGIN

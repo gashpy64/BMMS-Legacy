@@ -107,6 +107,22 @@
                                         </asp:DropDownList>
                                     </div>
                                 </div>
+                                <%-- Step SX9 (D2): the order of the items inside each meeting, for View and Generate alike;
+                                     Agenda Summary and Agenda Details only (shown in Page_Load). Agenda No is selected every
+                                     time the page opens; the values are checked on the server (ReportsMgr.TryGetReportSort). --%>
+                                <asp:Panel ID="pnlSortBy" runat="server" CssClass="wb-row" Visible="false">
+                                    <label class="wb-label" for="ctl00_ContentPlaceHolder1_ddlSortBy">
+                                        Sort by</label>
+                                    <div class="wb-field">
+                                        <asp:DropDownList ID="ddlSortBy" runat="server" CssClass="wb-filter-select" AutoPostBack="true"
+                                            OnSelectedIndexChanged="ddlSortBy_SelectedIndexChanged">
+                                            <asp:ListItem Text="Agenda No" Value="AgendaNo" Selected="True"></asp:ListItem>
+                                            <asp:ListItem Text="Subject No" Value="SubjectNo"></asp:ListItem>
+                                            <asp:ListItem Text="Department" Value="Department"></asp:ListItem>
+                                            <asp:ListItem Text="Subject Type" Value="SubjectType"></asp:ListItem>
+                                        </asp:DropDownList>
+                                    </div>
+                                </asp:Panel>
                                 <div class="wb-actions">
                                     <asp:Button ID="btnView" runat="server" Text="View" OnClick="btnView_Click" CssClass="wb-btn" />
                                     <asp:Button ID="btnGenerateReport" runat="server" Text="Generate" OnClick="btnGenerateReport_Click"
@@ -118,12 +134,14 @@
                 <asp:Panel ID="pnlViewReport" runat="server">
                     <%-- Step UI3d: the list card inside .wb-page (wb-card-list takes no room while the grid is not
                          rendered); the panel still hides it before View. "Items": each of the four reports lists agenda
-                         or minutes items (Agenda No, Sub.No., Agenda Short Text) --%>
+                         or minutes items (Agenda No, Sub.No., Agenda Short Text). Step SX9: no sort by the column
+                         headings (step SF2 had one); the list is in the order the report prints (Sort by, or Subject No
+                         for Minutes and Minutes Extract) --%>
                     <div class="wb-card wb-card-list">
                         <div class="wb-card-header">
                             Items</div>
                         <div class="wb-table-scroll">
-                                <asp:GridView ID="grvMinutes" runat="server" AutoGenerateColumns="false" CssClass="wb-table wb-table-wrap-head" AllowSorting="true" DataKeyNames="MeetingId" GridLines="None" OnSorting="grvRecord_Sorting">
+                                <asp:GridView ID="grvMinutes" runat="server" AutoGenerateColumns="false" CssClass="wb-table wb-table-wrap-head" AllowSorting="false" DataKeyNames="MeetingId" GridLines="None">
                                     <Columns>
                                         <asp:TemplateField>
                                             <%-- Step SX4 (R9): the heading centred over its centred cells (wb-th-center) --%>
@@ -133,18 +151,18 @@
                                             </ItemTemplate>
                                             <ItemStyle CssClass="wb-col-action wb-col-center" />
                                         </asp:TemplateField>
-                                        <asp:TemplateField SortExpression="MeetingNo">
+                                        <asp:TemplateField>
                                             <HeaderTemplate>
-                                                <asp:LinkButton ID="LinkButton1" runat="server" Text="Meeting No" CommandName="Sort" CommandArgument="MeetingNo"></asp:LinkButton>
+                                                Meeting No
                                             </HeaderTemplate>
                                             <ItemTemplate>
                                                 <asp:Label ID="lblMeetingNoe" SkinID="lblSkinGen" Text='<%# HttpUtility.HtmlEncode(Eval("MeetingNo")) %>' runat="server" />
                                                 <asp:HiddenField ID="hdnMeetingNo" runat="server" />
                                             </ItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:TemplateField SortExpression="MeetingDate">
+                                        <asp:TemplateField>
                                             <HeaderTemplate>
-                                                <asp:LinkButton ID="LinkButton2" runat="server" Text="Meeting Date" CommandName="Sort" CommandArgument="MeetingDate"></asp:LinkButton>
+                                                Meeting Date
                                             </HeaderTemplate>
                                             <ItemTemplate>
                                                 <asp:Label ID="lblMeetingDate" runat="server" SkinID="lblskingen" Text='<%#Eval("MeetingDate", "{0:dd-MMM-yyyy}")%>'></asp:Label>
@@ -153,34 +171,33 @@
                                                 Hrs.--%>
                                             </ItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:TemplateField SortExpression="AgendaNo">
+                                        <asp:TemplateField>
                                             <HeaderTemplate>
-                                                <asp:LinkButton ID="LinkButton3" runat="server" Text="Agenda No" CommandName="Sort" CommandArgument="AgendaNo"></asp:LinkButton>
+                                                Agenda No
                                             </HeaderTemplate>
                                             <ItemTemplate>
                                                 <asp:Label ID="lblAgendaNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("AgendaNo")) %>'></asp:Label>
                                             </ItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:TemplateField SortExpression="SubjectNo">
+                                        <asp:TemplateField>
                                             <HeaderTemplate>
-                                                <asp:LinkButton ID="LinkButton4" runat="server" Text="Sub.No." CommandName="Sort" CommandArgument="SubjectNo"></asp:LinkButton>
+                                                Sub.No.
                                             </HeaderTemplate>
                                             <ItemTemplate>
                                                 <asp:Label ID="lblSubjectNo" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(BMMSBAL.AgendaMgr.SubjectNoText(Eval("SubjectNo"))) %>'></asp:Label>
                                             </ItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:TemplateField SortExpression="DepartmentName">
+                                        <asp:TemplateField>
                                             <HeaderTemplate>
-                                                <asp:LinkButton ID="LinkButton5" runat="server" CommandArgument="DepartmentName"
-                                                    CommandName="Sort" Text="Department Name"></asp:LinkButton>
+                                                Department Name
                                             </HeaderTemplate>
                                             <ItemTemplate>
                                                 <asp:Label ID="lblDepartmentName" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("DepartmentName")) %>'></asp:Label>
                                             </ItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:TemplateField SortExpression="ShortText">
+                                        <asp:TemplateField>
                                             <HeaderTemplate>
-                                                <asp:LinkButton ID="LinkButton6" runat="server" CommandArgument="ShortText" CommandName="Sort" Text="Agenda Short Text"></asp:LinkButton>
+                                                Agenda Short Text
                                             </HeaderTemplate>
                                             <ItemTemplate>
                                                 <asp:Label ID="lblShortText" runat="server" SkinID="lblskingen" Text='<%# HttpUtility.HtmlEncode(Eval("ShortText")) %>'></asp:Label>

@@ -20,6 +20,8 @@ namespace BMMSBAL
         {
             if (Reason == 8)
                 return "Your session is no longer valid. Please log in again.";
+            if (Reason == ReportSortRefusedReason)
+                return ReportSortRefusedMessage;
             return "You are not allowed to see this report.";
         }
 
@@ -62,33 +64,61 @@ namespace BMMSBAL
         #endregion
 
 
+        #region Report sort (step SX9, BMMS-Fix-ReportSort-Step73.sql)
+        // The "Sort by" list of Agenda Summary and Agenda Details. The value posted by the page is looked up in this fixed
+        // map; any other value is refused on the server (no rows, ReportSortRefusedMessage), and spr_GetAgendaReport checks
+        // the number 1 to 4 again (Reason 47). The order is applied inside each meeting; meetings keep their order.
+        public const int ReportSortRefusedReason = 47;
+        public const string ReportSortRefusedMessage = "This sort order is not available. Choose one from the Sort by list and try again.";
+
+        private static readonly Dictionary<string, int> reportSortMap = new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            { "AgendaNo", 1 },
+            { "SubjectNo", 2 },
+            { "Department", 3 },
+            { "SubjectType", 4 }
+        };
+
+        // True and the procedure's number for a value of the list; false (SortBy 0) for anything else
+        public static bool TryGetReportSort(string PostedValue, out int SortBy)
+        {
+            SortBy = 0;
+            return PostedValue != null && reportSortMap.TryGetValue(PostedValue, out SortBy);
+        }
+        #endregion
+
+
         #region Agenda and minutes reports by the acting user (step UD1c, BMMS-Fix-ManagerScope-Step54.sql)
         // Agenda Summary, Agenda Details, Minutes and Minutes Extract read procedures with the acting user; no SQL text is
         // built here any more. The procedure reads the role and, for a Manager, his departments (fn_ManagerDepartments) in
         // the database: the Controller every department, a Manager his departments only (DepartmentId 0 or less = all of
         // them; another department is refused). Reason 0 when allowed; 8 (acting user missing or inactive) or 4 (another
         // role, or a department that is not his), then no rows: ReportRefusedMessage gives the page's text.
-        // Agenda Summary of one meeting and Agenda Details: committee, meeting, subject number (OrderBy 1).
+        // Step SX9 (BMMS-Fix-ReportSort-Step73.sql): every one of the four lists only the items approved by the Controller
+        // that have a Subject No. Agenda Summary and Agenda Details take SortBy (TryGetReportSort; Reason 47 for another
+        // value); Minutes and Minutes Extract are in Subject No order inside each meeting, ties by Agenda No.
+        // Agenda Summary of one meeting and Agenda Details: committee, meeting, then the sort (OrderBy 1).
         public static DataTable GetAgendaSummaryReport(int ActingUserId, int CommitteeId, int DepartmentId, int MeetingNoSearch, int MeetingId,
-            int FromMeetingId, int ToMeetingId, int SubjectNoSearch, int FromSubjectNo, int ToSubjectNo, out int Reason)
+            int FromMeetingId, int ToMeetingId, int SubjectNoSearch, int FromSubjectNo, int ToSubjectNo, int SortBy, out int Reason)
         {
             return AgendaDB.GetAgendaReport(ActingUserId, CommitteeId, DepartmentId, MeetingNoSearch, MeetingId, FromMeetingId, ToMeetingId,
-                SubjectNoSearch, FromSubjectNo, ToSubjectNo, 1, out Reason);
+                SubjectNoSearch, FromSubjectNo, ToSubjectNo, 1, SortBy, out Reason);
         }
 
-        // Agenda Summary of every meeting or of a range: department, meeting, subject number (OrderBy 2)
+        // Agenda Summary of every meeting or of a range: department (Department.OrderNo; one PDF page each), meeting, then
+        // the sort (OrderBy 2)
         public static DataTable GetAgendaSummaryFullReport(int ActingUserId, int CommitteeId, int DepartmentId, int MeetingNoSearch, int MeetingId,
-            int FromMeetingId, int ToMeetingId, int SubjectNoSearch, int FromSubjectNo, int ToSubjectNo, out int Reason)
+            int FromMeetingId, int ToMeetingId, int SubjectNoSearch, int FromSubjectNo, int ToSubjectNo, int SortBy, out int Reason)
         {
             return AgendaDB.GetAgendaReport(ActingUserId, CommitteeId, DepartmentId, MeetingNoSearch, MeetingId, FromMeetingId, ToMeetingId,
-                SubjectNoSearch, FromSubjectNo, ToSubjectNo, 2, out Reason);
+                SubjectNoSearch, FromSubjectNo, ToSubjectNo, 2, SortBy, out Reason);
         }
 
         public static DataTable GetAgendaDetailsReport(int ActingUserId, int CommitteeId, int DepartmentId, int MeetingNoSearch, int MeetingId,
-            int FromMeetingId, int ToMeetingId, int SubjectNoSearch, int FromSubjectNo, int ToSubjectNo, out int Reason)
+            int FromMeetingId, int ToMeetingId, int SubjectNoSearch, int FromSubjectNo, int ToSubjectNo, int SortBy, out int Reason)
         {
             return AgendaDB.GetAgendaReport(ActingUserId, CommitteeId, DepartmentId, MeetingNoSearch, MeetingId, FromMeetingId, ToMeetingId,
-                SubjectNoSearch, FromSubjectNo, ToSubjectNo, 1, out Reason);
+                SubjectNoSearch, FromSubjectNo, ToSubjectNo, 1, SortBy, out Reason);
         }
 
         // Minutes and Minutes Extract: only meetings with finalized or confirmed minutes (step 22); the extract reads the same rows

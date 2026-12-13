@@ -337,7 +337,9 @@ View and Generate both ask for the committee first, and the filter has no meetin
 other rows.
 
 After View the list stands in a second box under the box "Filter": headed "Followups" on Followup and Followup
-Summary, and "Items" on Minutes. Click a column heading to sort the list.
+Summary, and "Items" on Minutes. On Followup and Followup Summary click a column heading to sort the list. The Minutes
+list cannot be sorted by a heading: it shows only the items approved by the Controller, meeting by meeting in Subject No
+order, the same order as the report you generate.
 
 The Confirmed Status choice on the Followup report has three options: Both, Confirmed and Pending. In
 the list on screen (View) each item has a "Followup status" column. It shows "Pending" or "Confirmed",
@@ -568,6 +570,23 @@ The Minutes report prints "Minutes status: [status]" under each meeting, and its
 
 The Controller and Management see the Minutes report in every status. The Manager and the other roles see finalised and
 confirmed minutes only.
+
+**Agenda Summary, Agenda Details, Minutes and Minutes Extract: what they list, and in what order**
+
+These four reports list only the items approved by the Controller, which have a Subject No. Items that wait for a
+decision, items approved by the Manager only and rejected items are not listed and not printed. The list on the screen
+cannot be sorted by clicking a column heading; it is in the order of the report you generate:
+
+- Agenda Summary and Agenda Details have a "Sort by" row in the box "Filter", under Subject No.: Agenda No (chosen each
+  time the page opens), Subject No, Department or Subject Type. It sets the order of the items inside each meeting, for
+  the list and the report alike. Department and Subject Type follow the Display Order the Admin keeps on Department
+  Master and Subject Type; items of the same department or subject type stand in Agenda No order. BMMS does not
+  remember the choice. Changing Sort by hides a list already shown: press View again.
+- Agenda Summary over more than one meeting prints one page for each department, the departments in their Display
+  Order; on each page the meetings follow one another, each in the Sort by order.
+- Minutes and Minutes Extract have no Sort by: the items of each meeting are in Subject No order.
+- Agenda No order follows the number at the end of the Agenda No (an item ending -9 comes before one ending -10).
+  Items with the same Subject No, department or subject type stand in Agenda No order.
 
 **Followup: the column "Status" on the Followup page and "Followup status" in the Followup reports**
 

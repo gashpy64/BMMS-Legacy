@@ -216,15 +216,17 @@ namespace BMMSDAL
         // 2: department, meeting, subject number. The procedure reads the role and the Manager's departments in the
         // database: Reason 8 (acting user missing or inactive) or 4 (another role, or a department that is not his),
         // then no rows; 0 when allowed.
+        // Step SX9 (BMMS-Fix-ReportSort-Step73.sql): only Controller-approved items with a Subject No; SortBy, inside each
+        // meeting: 1 Agenda No, 2 Subject No, 3 Department, 4 Subject Type. Another value: Reason 47, no rows.
         public static DataTable GetAgendaReport(int ActingUserId, int CommitteeId, int DepartmentId, int MeetingNoSearch, int MeetingId,
-            int FromMeetingId, int ToMeetingId, int SubjectNoSearch, int FromSubjectNo, int ToSubjectNo, int OrderBy, out int Reason)
+            int FromMeetingId, int ToMeetingId, int SubjectNoSearch, int FromSubjectNo, int ToSubjectNo, int OrderBy, int SortBy, out int Reason)
         {
             SqlParameter result = new SqlParameter("@Result", SqlDbType.Int);
             result.Direction = ParameterDirection.Output;
             SqlParameter reason = new SqlParameter("@Reason", SqlDbType.Int);
             reason.Direction = ParameterDirection.Output;
 
-            SqlParameter[] parameter = new SqlParameter[13];
+            SqlParameter[] parameter = new SqlParameter[14];
             parameter[0] = new SqlParameter("@ActingUserId", ActingUserId);
             parameter[1] = new SqlParameter("@CommitteeId", CommitteeId);
             parameter[2] = new SqlParameter("@DepartmentId", DepartmentId);
@@ -236,8 +238,9 @@ namespace BMMSDAL
             parameter[8] = new SqlParameter("@FromSubjectNo", FromSubjectNo);
             parameter[9] = new SqlParameter("@ToSubjectNo", ToSubjectNo);
             parameter[10] = new SqlParameter("@OrderBy", OrderBy);
-            parameter[11] = result;
-            parameter[12] = reason;
+            parameter[11] = new SqlParameter("@SortBy", SortBy);
+            parameter[12] = result;
+            parameter[13] = reason;
 
             DataTable dt = CommonDB.GetDataTable("spr_GetAgendaReport", parameter);
             Reason = MinutesDB.RefusalReason(result, reason);

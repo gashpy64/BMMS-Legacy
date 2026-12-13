@@ -68,6 +68,10 @@ namespace BMMS.Report
 
             }
 
+            // Step SX9 (D2): "Sort by" for Agenda Summary and Agenda Details only; Agenda No is selected every time the page
+            // opens (the markup default; the choice is not kept between visits)
+            pnlSortBy.Visible = IsAgendaReport();
+
             if (!IsPostBack)
             {
                 LoadCommittee();
@@ -210,6 +214,12 @@ namespace BMMS.Report
         {
             return reportCode == "minutes" || reportCode == "minutes_extract";
         }
+
+        // Step SX9: Agenda Summary and Agenda Details, the two reports with "Sort by"
+        private bool IsAgendaReport()
+        {
+            return reportCode == "agenda_summary" || reportCode == "agenda_details";
+        }
         #endregion
 
         #region GetReportMeetings
@@ -331,6 +341,17 @@ namespace BMMS.Report
         }
         #endregion
 
+        #region ddlSortBy_SelectedIndexChanged
+        // Step SX9: a list already shown is in the old order; it is hidden, so the page never shows an order other than the
+        // one Generate prints (View shows it again). The focus stays on Sort by.
+        protected void ddlSortBy_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            MsgHide();
+            pnlViewReport.Visible = false;
+            ScriptManager.GetCurrent(this).SetFocus(ddlSortBy.ClientID);
+        }
+        #endregion
+
 
         #region CheckValidataion
         private bool CheckValidataion()
@@ -379,8 +400,6 @@ namespace BMMS.Report
         {
             MsgHide();
             pnlViewReport.Visible = false;
-            // Step SF2: the rows shown, kept for the header sort; none until a grid is shown
-            ViewState["dtMinutes"] = null;
 
             if (CheckValidataion())
             {
@@ -399,46 +418,11 @@ namespace BMMS.Report
 
                 // Step RA1b: the Minutes status column (last) only in the every-status report
                 grvMinutes.Columns[grvMinutes.Columns.Count - 1].Visible = allStatus;
+                // Step SX9: in the order of the report (the grid has no header sort since step SX9; step SF2 kept the rows
+                // in ViewState for that sort, which is no longer needed)
                 grvMinutes.DataSource = dtReportDetails;
                 grvMinutes.DataBind();
-                ViewState["dtMinutes"] = dtReportDetails;
             }
-        }
-        #endregion
-
-
-
-        #region grvRecord_Sorting
-        protected void grvRecord_Sorting(object sender, GridViewSortEventArgs e)
-        {
-            try
-            {
-                // Step SF2: sorts the rows View showed (ViewState["dtMinutes"]); nothing is read again
-                if (ViewState["dtMinutes"] == null)
-                {
-                    e.Cancel = true;
-                    return;
-                }
-
-                ViewState["dtMinutes"] = BMMSBAL.Utilities.GridViewDataTableSorting(sender, e, (DataTable)ViewState["dtMinutes"]);
-
-                BindGridView();
-            }
-            catch (Exception ex)
-            {
-                BMMSBAL.Utilities.GoToErrPage(reportCode, "grvRecord_Sorting", ex);
-            }
-        }
-        #endregion
-
-        #region BindGridView
-        private void BindGridView()
-        {
-            DataTable dtMinutes = (DataTable)ViewState["dtMinutes"];
-
-            grvMinutes.DataSource = dtMinutes;
-            grvMinutes.DataBind();
-
         }
         #endregion
 
@@ -540,6 +524,15 @@ namespace BMMS.Report
             int actingUserId = int.Parse(Session["UserId"].ToString());
             reportReason = 0;
 
+            // Step SX9 (D2, D5): the sort of Agenda Summary and Agenda Details, from the fixed list of ReportsMgr; a value
+            // not in it is refused here (Reason 47, no rows) and the procedure checks the number again
+            int sortBy = 0;
+            if (IsAgendaReport() && !ReportsMgr.TryGetReportSort(ddlSortBy.SelectedValue, out sortBy))
+            {
+                reportReason = ReportsMgr.ReportSortRefusedReason;
+                return dtReportsDetails;
+            }
+
             switch (reportCode)
             {
                 case "minutes":
@@ -562,14 +555,14 @@ namespace BMMS.Report
 
                     if (MeetingNoSearch == 1 || (MeetingNoSearch == 0 && MeetingId <= 0))
                         dtReportsDetails = ReportsMgr.GetAgendaSummaryFullReport(actingUserId, CommitteeId, DepartmentId, MeetingNoSearch, MeetingId, FromMeetingId, ToMeetingId,
-                            SubjectNoSearch, FromSubjectNo, ToSubjectNo, out reportReason);
+                            SubjectNoSearch, FromSubjectNo, ToSubjectNo, sortBy, out reportReason);
                     else
                         dtReportsDetails = ReportsMgr.GetAgendaSummaryReport(actingUserId, CommitteeId, DepartmentId, MeetingNoSearch, MeetingId, FromMeetingId, ToMeetingId,
-                            SubjectNoSearch, FromSubjectNo, ToSubjectNo, out reportReason);
+                            SubjectNoSearch, FromSubjectNo, ToSubjectNo, sortBy, out reportReason);
                     break;
                 case "agenda_details":
                     dtReportsDetails = ReportsMgr.GetAgendaDetailsReport(actingUserId, CommitteeId, DepartmentId, MeetingNoSearch, MeetingId, FromMeetingId, ToMeetingId,
-                        SubjectNoSearch, FromSubjectNo, ToSubjectNo, out reportReason);
+                        SubjectNoSearch, FromSubjectNo, ToSubjectNo, sortBy, out reportReason);
                     break;
             }
 
@@ -1344,6 +1337,8 @@ namespace BMMS.Report
         private byte[] CreateAgendaSummaryFullPDF(DataTable dtAgenda, string fromMNO, string toMNO)
         {
 
+            // One page per department, in the order the rows come (step SX9: Department.OrderNo, then the meeting, then the
+            // chosen sort, all from spr_GetAgendaReport); ToTable keeps the first appearance of each department
             DataTable dtDepartment = new DataTable();
             DataView dv = new DataView(dtAgenda);
             dtDepartment = dv.ToTable("dtAgenda", true, "DepartmentId", "DepartmentName");

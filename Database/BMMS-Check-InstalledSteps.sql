@@ -346,6 +346,16 @@
    script that holds one of the eight) brings back a text that writes a
    typed Display Order: step 72 reads Partly; run step 72 again (after
    step 71). After BMMS-Rollback-MasterOrder-Step72.sql it reads Missing.
+   Step 73 (step SX9) lists only the Controller-approved items that have a
+   Subject No in Agenda Summary, Agenda Details, Minutes and Minutes
+   Extract, in the new report order: 3 markers (the marker ReportSort-Step73
+   in spr_GetAgendaReport, spr_GetMinutesReportByUser and
+   spr_GetMinutesReportAllStatus; the markers of steps 54 and 41 stay in
+   them). The Fix and Rollback scripts of steps 41 and 54 stop while step 73
+   is installed; an older script that holds one of the three texts brings
+   back a text without the step: step 73 reads Partly; run step 73 again
+   (after step 72). After BMMS-Rollback-ReportSort-Step73.sql it reads
+   Missing.
    Step 32 is reserved and not built; it has no row.
    Step D1 (shown as step 100) replaces spr_DeleteMeetingByMeetingId, which
    no numbered script contains: it reads Missing only on a database restored
@@ -946,6 +956,12 @@ INSERT INTO @M VALUES
 (72, 'table Step72_Order_Keep (the order before step 72, for the Rollback)', CASE WHEN OBJECT_ID('dbo.Step72_Order_Keep', 'U') IS NOT NULL THEN 1 ELSE 0 END),
 (72, 'App_Setting row BackupFolder', CASE WHEN EXISTS (SELECT 1 FROM dbo.App_Setting WHERE SettingCode = 'BackupFolder') THEN 1 ELSE 0 END);
 
+-- 73. BMMS-Fix-ReportSort-Step73.sql, installed after step 72 (report order and Controller-approved items only):
+--     3 procedures replaced
+INSERT INTO @M
+SELECT 73, o.Name + ' (ReportSort-Step73)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.' + o.Name)), '') LIKE '%ReportSort-Step73%' THEN 1 ELSE 0 END
+FROM (VALUES ('spr_GetAgendaReport'), ('spr_GetMinutesReportByUser'), ('spr_GetMinutesReportAllStatus')) o(Name);
+
 -- D1 (shown as step 100). BMMS-Fix-MeetingDelete-D1.sql; no numbered script contains spr_DeleteMeetingByMeetingId
 INSERT INTO @M VALUES
 (100, 'spr_DeleteMeetingByMeetingId (MeetingDelete-D1)', CASE WHEN ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_DeleteMeetingByMeetingId')), '') LIKE '%MeetingDelete-D1%' THEN 1 ELSE 0 END);
@@ -1019,6 +1035,7 @@ INSERT INTO @Steps VALUES
 (70, 'BMMS-Fix-AppRights-Step70.sql', 'a role or grant was given to bmms_app, a DENY was removed by hand, or the marker is missing: run step 70 again (after step 69); it names what to take away first'),
 (71, 'BMMS-Fix-ProcedureFixes-Step71.sql', 'step 48, 53, 62, 65, 67 or 69 (or an older script that holds one of its 11 procedures) was re-run after step 71 and put back an old text: run step 71 again (after step 70)'),
 (72, 'BMMS-Fix-MasterOrder-Step72.sql', 'step 21, 39, 40, 56, 57 or 66 (or an older script that holds one of its 8 replaced procedures) was re-run after step 72 and put back an old text: run step 72 again (after step 71)'),
+(73, 'BMMS-Fix-ReportSort-Step73.sql', 'an older script that holds spr_GetAgendaReport, spr_GetMinutesReportByUser or spr_GetMinutesReportAllStatus put back an old text: run step 73 again (after step 72)'),
 (100, 'BMMS-Fix-MeetingDelete-D1.sql (step D1)', '');
 
 SELECT s.Step, s.Script,

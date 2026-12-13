@@ -32,6 +32,9 @@ Export to Word. In the list on screen (View), the last column is "Minutes status
 whose agenda is not finalised yet has no minutes and is not listed; if the committee has no such
 meeting you see "No meetings with minutes for this committee."
 
+Minutes and Minutes Extract list only the items approved by the Controller, meeting by meeting in Subject No order;
+the list cannot be sorted by clicking a column heading.
+
 Minutes Extract is different: it shows finalised and confirmed minutes only, as before. Followup
 and Followup Summary show no minutes status for you, but they show the followup status of each item:
 
@@ -1601,24 +1604,42 @@ Fields and buttons, in the box "Filter":
   Minutes Extract offers the meetings whose minutes are finalised or confirmed only.
 - Subject No.: choose All, or Between and then the first and the last subject number, with "To" between them. The
   subject numbers are offered after you have chosen one meeting under Particular.
+- Sort by: on Agenda Summary and Agenda Details only. It sets the order of the items inside each meeting: Agenda No
+  (chosen each time the page opens), Subject No, Department or Subject Type. Department and Subject Type follow the
+  Display Order the Admin keeps on Department Master and Subject Type; items of the same department or subject type
+  stand in Agenda No order. BMMS does not remember your choice: the next time you open the page it is Agenda No again.
+  When you change Sort by, a list already shown disappears: press View again to see it in the new order.
 - View shows the list on the screen. Generate makes the report in a new window.
 
 The list that View shows stands in a second box, headed "Items", under the box "Filter"; the box appears when you press
 View. The list has the columns S.No., Meeting No, Meeting Date, Agenda No, Sub.No., Department Name and Agenda Short Text.
-In the Minutes report it has a last column, "Minutes status". Click a column heading to sort the list. When no row fits,
-the list says "No such records found".
+In the Minutes report it has a last column, "Minutes status". When no row fits, the list says "No such records found".
+The list cannot be sorted by clicking a column heading: it shows the items in the order of the report you generate.
+Agenda Summary and Agenda Details list them meeting by meeting, in the order chosen under Sort by. Minutes and Minutes
+Extract have no Sort by: they list the items meeting by meeting in Subject No order. Agenda No order follows the number
+at the end of the Agenda No (an item ending -9 comes before one ending -10). Items with the same Subject No, department or
+subject type stand in Agenda No order.
+All four reports list only the items approved by the Controller, which have a Subject No. Items that wait for a
+decision, items approved by the Manager only and rejected items are not listed and not printed.
+When Agenda Summary covers more than one meeting ("- All -" or Between), Generate prints one page for each department,
+the departments in their Display Order; on each page the meetings follow one another, and the items of each meeting
+stand in the Sort by order. The list on the screen is in the same order.
 
 Steps:
 
 1. Choose the Committee Name.
 2. Choose the Department, "- All -" or one department.
 3. Choose the meeting under Meeting No. (Particular or Between). Limit the subjects under Subject No. if you want to.
-4. Press View to read the list, or Generate to make the report.
+4. In Agenda Summary and Agenda Details, choose the order under Sort by if you want another order than Agenda No.
+5. Press View to read the list, or Generate to make the report.
 
 Messages and what to do:
 
 - "Select committee name.": you pressed View or Generate before you chose a committee. Choose the committee.
-- "No such records found": no row fits your choice. Generate shows this message and makes no report.
+- "No such records found": no row fits your choice. Generate shows this message and makes no report. An item you have
+  not approved yet, or have rejected, is never listed.
+- "This sort order is not available. Choose one from the Sort by list and try again.": the page sent an order that is
+  not in the Sort by list. Reload the page, choose an order in Sort by and press View again.
 - "No meetings with minutes for this committee.": in Minutes, the committee has no meeting with minutes.
 - "No meeting of this committee has finalized minutes yet, so there are no minutes or minutes extracts to view or
   generate.": in Minutes Extract, the committee has no meeting with finalised or confirmed minutes. Finalize the minutes
@@ -1637,6 +1658,8 @@ Messages and what to do:
   place in the PDF says so." Attach the file again on Agenda Entry, or ask your organisation's BMMS support.
 - "You are not allowed to see this report." and "Your session is no longer valid. Please log in again.": as described in
   "What you can and cannot do". Sign in again if your session has ended.
+
+[Screenshot: Reports, Agenda Summary as the Controller, the Filter box with Sort by (file controller-report-agenda-summary-sort-by.png) - supplied by Gashpy Software]
 
 ### Committee Master (Reports menu)
 

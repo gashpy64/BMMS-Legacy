@@ -34,6 +34,12 @@ BEGIN
     RAISERROR('Current database is "%s". Select the BMMS database (or its test copy) and run again. Nothing was changed.', 16, 1, @CurrentDatabase);
     SET NOEXEC ON;
 END
+-- ReportSort-Step73 (step SX9): step 73 replaced spr_GetMinutesReportAllStatus after this step
+ELSE IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_GetMinutesReportAllStatus')), '') LIKE '%ReportSort-Step73%')
+BEGIN
+    RAISERROR('Step 73 (BMMS-Fix-ReportSort-Step73.sql) is installed in "%s" and replaced spr_GetMinutesReportAllStatus after this step. Roll back step 73 first (BMMS-Rollback-ReportSort-Step73.sql). Nothing was changed.', 16, 1, @CurrentDatabase);
+    SET NOEXEC ON;
+END
 ELSE IF (OBJECT_ID('dbo.spr_GetMinutesReportMeetingsAllStatus', 'P') IS NULL
          AND OBJECT_ID('dbo.spr_GetMinutesReportAllStatus', 'P') IS NULL
          AND OBJECT_ID('dbo.spr_GetFollowupReportForManagement', 'P') IS NULL)
