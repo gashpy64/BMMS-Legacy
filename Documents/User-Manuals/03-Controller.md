@@ -396,7 +396,7 @@ labels sit above the fields. On a window 1240 pixels wide or narrower the cards 
 
 ![Dashboard as the Controller, My approvals card with items waiting and the Waiting for me column](images/controller-dashboard-my-approvals-waiting.png)
 
-![Agenda Alert panel as the Controller, item of a meeting whose date has passed, message above the buttons](images/controller-agenda-alert-panel-date-passed.png)
+![Agenda Alert panel as the Controller, item of a meeting whose date has passed, message above the buttons and the tooltip of a greyed box](images/controller-agenda-alert-panel-date-passed.png)
 
 ### Followup
 
@@ -592,11 +592,11 @@ after Show, the browser may ask whether to send the form again; a fresh visit st
 
 ![Governance Matrix as the Controller (Reports menu), the Matrix view for today (part 1 of 4)](images/controller-governance-matrix-today-1.png)
 
-![Governance Matrix as the Controller (Reports menu), the Matrix view for today (part 2 of 4; columns as in part 1: Transaction, Department, Who enters, Who approves, Controller(s), Rule note)](images/controller-governance-matrix-today-2.png)
+![Governance Matrix as the Controller (Reports menu), the Matrix view for today (part 2 of 4; the table starts here, with the columns Transaction, Department, Who enters, Who approves, Controller(s), Rule note)](images/controller-governance-matrix-today-2.png)
 
-![Governance Matrix as the Controller (Reports menu), the Matrix view for today (part 3 of 4; columns as in part 1: Transaction, Department, Who enters, Who approves, Controller(s), Rule note)](images/controller-governance-matrix-today-3.png)
+![Governance Matrix as the Controller (Reports menu), the Matrix view for today (part 3 of 4; columns as in part 2: Transaction, Department, Who enters, Who approves, Controller(s), Rule note)](images/controller-governance-matrix-today-3.png)
 
-![Governance Matrix as the Controller (Reports menu), the Matrix view for today (part 4 of 4; columns as in part 1: Transaction, Department, Who enters, Who approves, Controller(s), Rule note)](images/controller-governance-matrix-today-4.png)
+![Governance Matrix as the Controller (Reports menu), the Matrix view for today (part 4 of 4; columns as in part 2: Transaction, Department, Who enters, Who approves, Controller(s), Rule note)](images/controller-governance-matrix-today-4.png)
 
 ![Governance Matrix, an earlier date with its notes](images/controller-governance-matrix-earlier-date.png)
 
@@ -1023,7 +1023,7 @@ Messages and what to do:
 
 ![Committee Master, the list of the committees](images/controller-committee-master-list.png)
 
-[Screenshot: Committee Master, Delete greyed on a committee in use, with its tooltip (file controller-committee-master-in-use.png) - supplied by Gashpy Software]
+![Committee Master, Delete greyed on a committee in use, with its tooltip](images/controller-committee-master-in-use.png)
 
 ### Committee Member Tag / UnTag
 
@@ -1676,7 +1676,7 @@ Messages and what to do:
 - "You are not allowed to see this report." and "Your session is no longer valid. Please log in again.": as described in
   "What you can and cannot do". Sign in again if your session has ended.
 
-[Screenshot: Reports, Agenda Summary as the Controller, the Filter box with Sort by (file controller-report-agenda-summary-sort-by.png) - supplied by Gashpy Software]
+![Reports, Agenda Summary as the Controller, the Filter box with Sort by](images/controller-report-agenda-summary-sort-by.png)
 
 ### Committee Master (Reports menu)
 

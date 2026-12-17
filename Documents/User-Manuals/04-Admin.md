@@ -45,7 +45,7 @@ Your menu has no Home item. The Dashboard is still the first screen after you si
 Your Master menu has six items: Department Master, Designation Master, Member Type, Subject Type, Decision Type and User
 Master.
 
-[Screenshot: The Master menu as the Admin, with its six items (file admin-menu-master.png) - supplied by Gashpy Software]
+![The Master menu as the Admin, with its six items](images/admin-menu-master.png)
 
 ## Signing in and your password
 
@@ -381,7 +381,7 @@ Messages and what to do:
 
 ![User Master, the message after a Manager's department was removed, alerts closed](images/admin-user-master-department-removed.png)
 
-![User Master, the Reporting Person list with an entry marked (not allowed now) and the refusal message](images/admin-user-master-reporting-person.png)
+![User Master, the Reporting Person box with an entry marked (not allowed now) and the refusal message](images/admin-user-master-reporting-person.png)
 
 ### System Settings
 
@@ -477,7 +477,7 @@ Notes: BMMS deletes the old files once a day, the first time it writes to the lo
 all of its days are older than the number you set. If your organisation's BMMS support needs the logs of a longer
 period, for example for a problem that is still open, ask them before you lower the number.
 
-[Screenshot: System Settings, the card Log files (file admin-system-settings-log-files.png) - supplied by Gashpy Software]
+![System Settings, the card Log files](images/admin-system-settings-log-files.png)
 
 #### Backup folder
 
@@ -558,7 +558,7 @@ or save the box empty.
 Notes: a change of the folder is recorded in the audit trail and in the change log of the Governance Matrix. The
 folder applies from the next backup on; the backups already made stay where they are.
 
-[Screenshot: System Settings, the card Backup folder after Check folder, with "Folder found" (file admin-system-settings-backup-folder.png) - supplied by Gashpy Software]
+![System Settings, the card Backup folder after Check folder, with "Folder found"](images/admin-system-settings-backup-folder.png)
 
 #### Organisation details
 
@@ -760,9 +760,9 @@ their departments managed.
 
 ![Department Master, the list of the departments](images/admin-department-master-list.png)
 
-[Screenshot: Department Master, Delete greyed on a department in use, with its tooltip (file admin-department-master-in-use.png) - supplied by Gashpy Software]
+![Department Master, Delete greyed on a department in use, with its tooltip](images/admin-department-master-in-use.png)
 
-[Screenshot: Department Master, the form after Add, with no Display Order box and its note (file admin-department-master-form.png) - supplied by Gashpy Software]
+![Department Master, the form after Add, with no Display Order box and its note](images/admin-department-master-form.png)
 
 #### Saving a department
 
@@ -1059,7 +1059,7 @@ Messages and what to do:
 
 ![Member Type Master, the list of the member types](images/admin-member-type-list.png)
 
-[Screenshot: Member Type, the form after Add, with the Member Type Code filled in and greyed and its note (file admin-member-type-form.png) - supplied by Gashpy Software]
+![Member Type, the form after Add, with the Member Type Code filled in and greyed and its note](images/admin-member-type-form.png)
 
 ### Subject Type
 
@@ -1135,7 +1135,7 @@ Messages and what to do:
 
 ![Subject Type Master, the list of the subject types](images/admin-subject-type-list.png)
 
-[Screenshot: Subject Type, the form after Add, with no Display Order box and its note (file admin-subject-type-form.png) - supplied by Gashpy Software]
+![Subject Type, the form after Add, with no Display Order box and its note](images/admin-subject-type-form.png)
 
 ### Decision Type
 
@@ -1262,7 +1262,7 @@ Regular backups: your organisation owns the regular backups of BMMS. Make one ev
 organisation's BMMS support can set up a daily backup on the server that runs by itself; this screen is for a backup
 made by hand, for example before a big change.
 
-[Screenshot: Backup Database, the note naming System Settings and the list of the backups (file admin-backup-database.png) - supplied by Gashpy Software]
+![Backup Database, the note naming System Settings and the card Backups with its list](images/admin-backup-database.png)
 
 ### SMTP Configuration
 
