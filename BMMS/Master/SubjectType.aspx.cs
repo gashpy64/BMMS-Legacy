@@ -18,6 +18,9 @@ namespace BMMS.Master
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step RA1a: Admin only (role read from the database; ends the request otherwise)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -34,8 +37,7 @@ namespace BMMS.Master
         {
             btnSave.Attributes.Add("onclick", "return SubjectTypeValidation()");
             txtSubjectTypeCode.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + txtSubjectTypeName.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
-            txtSubjectTypeName.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + txtOrderNo.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
-            txtOrderNo.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + ddlStatus.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
+            txtSubjectTypeName.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + ddlStatus.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
             ddlStatus.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + ddlStatus.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
            
         }
@@ -74,6 +76,8 @@ namespace BMMS.Master
                 dtSubjectType = SubjectTypeMgr.GetSubjectTypeList();
 
                 ViewState["dtSubjectType"] = dtSubjectType;
+                GridMove.ClearSortArrows(grvSubjectType);   // step SX10 (W7): the list is in Display Order again
+                GridMove.ClampPage(grvSubjectType, dtSubjectType);
                 BindGridView();
             }
             catch (Exception ex)
@@ -88,9 +92,14 @@ namespace BMMS.Master
         #endregion
 
         #region BindGridView
+        // Step SX8: true while the list, as it is bound, is in Display Order (Up and Down are greyed out otherwise)
+        private bool listInDisplayOrder;
+
         private void BindGridView()
         {
-            grvSubjectType.DataSource = (DataTable)ViewState["dtSubjectType"];
+            DataTable dtSubjectType = (DataTable)ViewState["dtSubjectType"];
+            listInDisplayOrder = dtSubjectType != null && GridMove.InDisplayOrder(dtSubjectType.DefaultView, "OrderNo");
+            grvSubjectType.DataSource = dtSubjectType;
             grvSubjectType.DataBind();
         }
         #endregion
@@ -102,6 +111,20 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step MD1: a subject type in use shows Delete greyed out with the reason (spr_GetSubjectType, step 68);
+                    // visual only, spr_DeleteSubjectTypeBySubjectTypeId still refuses (Reason 21)
+                    DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.DeleteText("subject type", GridDelete.Text(drv, "SubjectTypeName")));
+                    if (GridDelete.InUse(drv))
+                        GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
+                            GridDelete.Reason(drv, "AgendaUseCount", "agenda item"));
+
+                    // Step SX8: Up and Down, by the row's place in the whole list; greyed out on the first / last row
+                    // and while the list is sorted by another heading. Visual only: spr_MoveSubjectType checks again.
+                    GridMove.SetButtons((Button)e.Row.FindControl("btnUp"), (Button)e.Row.FindControl("btnDown"),
+                        e.Row.DataItemIndex, drv.DataView.Count, listInDisplayOrder, GridDelete.Text(drv, "SubjectTypeName"));
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
 
@@ -154,9 +177,20 @@ namespace BMMS.Master
         {
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and status read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnSubjectTypeId.Value, out int postedId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 SubjectTypeMgr mySubjectTypeMgr = new SubjectTypeMgr();
                 SubjectTypeBAL mySubjectType = new SubjectTypeBAL();
                 string sMsg = string.Empty;
+                bool keepOpen = false;   // step SX2 (M13)
+                bool saved = false;      // step SX10 (G8): the colour from this flag, not from the text
+                bool isNew = btnSave.Text == "Save";   // step SX8: an Add says where the new row went
 
                 try
                 {
@@ -165,29 +199,36 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         mySubjectType.Code = "Update";
 
-                    mySubjectType.SubjectTypeId = Convert.ToInt16(hdnSubjectTypeId.Value);
+                    mySubjectType.SubjectTypeId = postedId;
                     mySubjectType.SubjectTypeCode = txtSubjectTypeCode.Text.Trim();
                     mySubjectType.SubjectTypeName = txtSubjectTypeName.Text.Trim();
-                    if (txtOrderNo.Text.Trim() == string.Empty)
-                        mySubjectType.OrderNo = 0;
-                    else
-                        mySubjectType.OrderNo = Convert.ToInt16(txtOrderNo.Text.Trim());
-                    mySubjectType.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    // Step SX8 (database step 72): the Display Order is not typed; spr_AddEditSubjectType puts a new
+                    // subject type at the end and does not write the order on an Update (the parameter is ignored)
+                    mySubjectType.OrderNo = 0;
+                    mySubjectType.StatusId = postedStatusId;
                     mySubjectType.CreatedOn = System.DateTime.Now;
-                    mySubjectType.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    mySubjectType.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     mySubjectType.UpdatedOn = System.DateTime.Now;
-                    mySubjectType.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    mySubjectType.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
-                    int result = mySubjectTypeMgr.AddEditSubjectType(mySubjectType);
+                    // Step SP3b3: the procedure checks the session user (Reason 8 or 38: nothing saved, its own message)
+                    MeetingChangeResult result = mySubjectTypeMgr.AddEditSubjectType(mySubjectType);
 
-                    if (result == 1)
-                        sMsg = "Successfully Saved";
+                    if (result.Result == 1)
+                    {
+                        saved = true;
+                        sMsg = SaveText.Saved("Subject type", txtSubjectTypeName.Text, btnSave.Text == "Save");   // step SX10 (G8)
+                    }
                     else
-                        sMsg = "Record Not Saved";
+                    {
+                        sMsg = result.RefusalMessage(false);
+                        keepOpen = result.Reason != MeetingChangeReason.NotFound;
+                    }
                 }
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -195,11 +236,20 @@ namespace BMMS.Master
                     mySubjectType = null;
                 }
 
-                MsgDisplay(sMsg);
+                MsgDisplay(sMsg, saved ? MessageKind.Success : MessageKind.Error);   // step SX10 (G8): nothing saved = red
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. Only an Update of a row that no longer exists (Reason 4) closes it and reloads the list.
+                if (keepOpen)
+                    return;
 
                 pnlViewSubjectType.Visible = true;
                 pnlEditSubjectType.Visible = false;
                 LoadSubjectType();
+
+                // Step SX8 (ux-reviewer): a new subject type goes to the end of the list; the message says so
+                if (isNew && saved)   // step SX10 (G8): from the flag
+                    MsgDisplay(sMsg + GridMove.NewRowText("subject type", (DataTable)ViewState["dtSubjectType"]), MessageKind.Success);
             }
         }
         #endregion
@@ -207,7 +257,6 @@ namespace BMMS.Master
         #region PageValidation
         private bool PageValidation()
         {
-
             DataTable dtSubjectType = (DataTable)ViewState["dtSubjectType"];
 
             DataView dv = new DataView(dtSubjectType);
@@ -215,9 +264,9 @@ namespace BMMS.Master
             dtSubjectType.CaseSensitive = false;
 
             if (btnSave.Text == "Save")
-                dv.RowFilter = " SubjectTypeName = '" + txtSubjectTypeName.Text.Trim().ToLower() + "'";
+                dv.RowFilter = " SubjectTypeName = '" + txtSubjectTypeName.Text.Trim().ToLower().Replace("'", "''") + "'";
             if (btnSave.Text == "Update")
-                dv.RowFilter = " SubjectTypeName = '" + txtSubjectTypeName.Text.Trim().ToLower() + "' and SubjectTypeId <> " + hdnSubjectTypeId.Value;
+                dv.RowFilter = " SubjectTypeName = '" + txtSubjectTypeName.Text.Trim().ToLower().Replace("'", "''") + "' and SubjectTypeId <> " + hdnSubjectTypeId.Value;
 
 
             DataTable dtFilter = dv.ToTable("dtSubjectType");
@@ -248,6 +297,12 @@ namespace BMMS.Master
         {
             try
             {
+                // Step SX8: Up / Down
+                if (e.CommandName == GridMove.UpCommand || e.CommandName == GridMove.DownCommand)
+                {
+                    MoveRow(Convert.ToInt32(e.CommandArgument), e.CommandName == GridMove.UpCommand);
+                    return;
+                }
                 if (e.CommandName == "EditRec")
                 {
                     int SubjectTypeId = Convert.ToInt32(e.CommandArgument);
@@ -261,7 +316,6 @@ namespace BMMS.Master
                     hdnSubjectTypeId.Value = mySubjectType.SubjectTypeId.ToString();
                     txtSubjectTypeCode.Text = mySubjectType.SubjectTypeCode;
                     txtSubjectTypeName.Text = mySubjectType.SubjectTypeName;
-                    txtOrderNo.Text = mySubjectType.OrderNo.ToString();
                     ddlStatus.Enabled = true;
                     ddlStatus.Text = mySubjectType.StatusId.ToString();
                     
@@ -275,14 +329,25 @@ namespace BMMS.Master
                     
                     try
                     {
-                        SubjectTypeMgr.DeleteSubjectTypeBySubjectTypeId(SubjectTypeId);
+                        // Step SP3b3: the procedure checks the session user (Reason 8 or 38), then the references (21)
+                        MeetingChangeResult Result = SubjectTypeMgr.DeleteSubjectTypeBySubjectTypeId(SubjectTypeId, Common.SessionUserId());
 
-                        MsgDisplay("Record Deleted Successfully");
+                        if (Result.Result == 1)
+                            MsgDisplay(GridDelete.DeletedMessage("Subject type", GridDelete.RowLabelText(e.CommandSource, "lblEmployeName")), MessageKind.Success);   // step SX10 (G6): names the item
+                        else
+                            MsgDisplay(Result.RefusalMessage(true));
+                    }
+                    // Step SX1 (M9): "in use" is the refusal above; only a foreign-key conflict (547) that the procedure's
+                    // check did not foresee is still "in use" here. Every error is logged; no exception text is shown.
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                    {
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(Common.GetAppSetting("delete_reference"));
                     }
                     catch (Exception ex)
                     {
-                        string _ErrMsg = Common.GetAppSetting("delete_reference");
-                        MsgDisplay(_ErrMsg);
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(GridDelete.FailedMessage("subject type"));
                     }
                     LoadSubjectType();
                 }
@@ -294,20 +359,54 @@ namespace BMMS.Master
         }
         #endregion
 
+        #region MoveRow
+        // Step SX8 (database step 72): one subject type one place up or down. The neighbour is the row next to it in
+        // the list this page showed, and spr_MoveSubjectType moves nothing when the neighbour is another row by then.
+        // Moved: no message, the list is read again and the focus goes to the same button of that row. Refused: the
+        // reason, and the list is read again.
+        private void MoveRow(int subjectTypeId, bool up)
+        {
+            MsgHide();
+
+            DataTable shown = (DataTable)ViewState["dtSubjectType"];
+            if (shown == null || !GridMove.InDisplayOrder(shown.DefaultView, "OrderNo"))
+            {
+                // A posted Up / Down although the buttons were greyed out
+                LoadSubjectType();
+                MsgDisplay(GridMove.SortFirstMessage);
+                return;
+            }
+
+            MeetingChangeResult result = SubjectTypeMgr.MoveSubjectType(subjectTypeId,
+                GridMove.NeighbourId(shown.DefaultView, "SubjectTypeId", subjectTypeId, up), up, Common.SessionUserId());
+
+            LoadSubjectType();
+
+            if (result.Result != 1)
+            {
+                MsgDisplay(GridMove.RefusalMessage(result, "subject type", up));
+                return;
+            }
+
+            Button focus = GridMove.ButtonToFocus(grvSubjectType, subjectTypeId, up, "btnUp", "btnDown");
+            if (focus != null)
+                ScriptManager.GetCurrent(this).SetFocus(focus);
+        }
+        #endregion
+
         #region ClearText
         private void ClearText()
         {
             txtSubjectTypeCode.Text = string.Empty;
             txtSubjectTypeName.Text = string.Empty;
-            txtOrderNo.Text = string.Empty;
             ddlStatus.Text = "1";
         }
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

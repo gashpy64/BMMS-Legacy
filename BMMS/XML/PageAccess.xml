@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  BMMS page-access policy, read by BMMS.Security.PageAccessModule.
+
+  mode="Enforce" is required: a refused request gets the "Access denied" page (HTTP 403) and a
+  DENIED line in App_Data\PageAccessLog-yyyy-MM.txt. Step SP3a: there is no other mode. If this
+  file is missing, cannot be read, is not valid XML or has another mode, only the sign-in page,
+  Logout and the error page open; every other page shows "Access denied" (fail closed).
+  Being logged in is required for every page not listed under <public>.
+
+  roles="*" means any logged-in user. Otherwise list role codes separated by commas:
+  admin, controller, manager, user, mgmt, executive   (Roles.RoleCode in the database).
+  A page that is not listed at all is treated as not allowed.
+
+  Step SP3a: every page with a role list also calls PageAccessModule.RequireRole with the same
+  roles written in its code. A change here must be made in the page code too (the access-matrix
+  test pack compares the two); the access matrix (Tests\packs\access-matrix\expected.csv) is
+  the owner's rule for both.
+-->
+<pageAccess mode="Enforce">
+  <public>
+    <page path="Default.aspx"/>
+    <page path="Logout.aspx"/>
+    <page path="Error/ErrorPage.aspx"/>
+  </public>
+  <pages>
+    <!-- every role lands here after login, admin and executive included -->
+    <page path="DashBoard/DashBoard.aspx" roles="*"/>
+    <page path="ChangePasswordFirst.aspx" roles="*"/>
+    <page path="Master/ChangePassword.aspx" roles="*"/>
+
+    <!-- admin only -->
+    <page path="Master/ResetDatabase.aspx" roles="admin"/>
+    <page path="Master/SMTPServerConfig.aspx" roles="admin"/>
+    <page path="Master/SystemSettings.aspx" roles="admin"/>
+
+    <!-- admin only since step RA1a: the code and user masters, Reset Password, Backup Database, Audit Trail -->
+    <page path="Master/Department.aspx" roles="admin"/>
+    <page path="Master/Designation.aspx" roles="admin"/>
+    <page path="Master/MemberType.aspx" roles="admin"/>
+    <page path="Master/SubjectType.aspx" roles="admin"/>
+    <page path="Master/DecisionType.aspx" roles="admin"/>
+    <page path="Master/User.aspx" roles="admin"/>
+    <page path="Master/ResetPassword.aspx" roles="admin"/>
+    <page path="Master/BackupDatabase.aspx" roles="admin"/>
+    <page path="Report/AuditTrail.aspx" roles="admin"/>
+
+    <!-- controller only since step RA2 (owner 2026-12-10): the committee and meeting masters -->
+    <page path="Master/Member.aspx" roles="controller"/>
+    <page path="Master/Committee.aspx" roles="controller"/>
+    <page path="Master/CommitteeMember.aspx" roles="controller"/>
+    <page path="Master/Meeting.aspx" roles="controller"/>
+    <page path="Master/MeetingMember.aspx" roles="controller"/>
+    <page path="Master/Attendance.aspx" roles="controller"/>
+
+    <!-- Step GM1a: the Governance Matrix and the governance change log, read only (also checked in the page) -->
+    <page path="Report/GovernanceMatrix.aspx" roles="admin,controller"/>
+
+    <!-- agenda entry -->
+    <page path="Master/Agenda.aspx" roles="controller,manager,user"/>
+
+    <!-- followup -->
+    <page path="Master/Followup.aspx" roles="controller,executive"/>
+    <page path="Report/FollowupActionTaken.aspx" roles="controller"/>  <!-- Step RA1c2: Followup by Department, Controller's Reports menu; Controller only (also checked in the page) -->
+
+    <!-- reports -->
+    <!-- Step RA1b: mgmt opens Reports.aspx for rc=minutes only and ViewReport.aspx for its own report kinds only (both checked in the page) -->
+    <page path="Report/Reports.aspx" roles="controller,manager,mgmt"/>
+    <page path="Report/ViewReport.aspx" roles="controller,manager,mgmt"/>  <!-- report pop-ups -->
+
+    <!-- controller only: agenda/minutes workflow and the report menu -->
+    <page path="Master/AgendaFinalization.aspx" roles="controller"/>
+    <page path="Master/MinutesUpdate.aspx" roles="controller"/>
+    <page path="Master/MinutesFinalization.aspx" roles="controller"/>
+    <page path="Master/MinutesConfirmation.aspx" roles="controller"/>
+    <page path="Report/AgendaApproval.aspx" roles="controller"/>
+    <page path="Report/AttendanceDetails.aspx" roles="controller"/>
+    <page path="Report/CommitteeMaster.aspx" roles="controller"/>
+    <page path="Report/CommitteeMember.aspx" roles="controller"/>
+    <page path="Report/Followup.aspx" roles="controller,mgmt"/>  <!-- Step RA1b: Followup and Followup Summary for Management too -->
+    <page path="Report/MeetingCalendar.aspx" roles="controller"/>
+    <page path="Report/MeetingMaster.aspx" roles="controller"/>
+    <page path="Report/Notice.aspx" roles="controller"/>
+    <page path="Report/SendMail.aspx" roles="controller"/>
+    <page path="Report/SittingFees.aspx" roles="controller"/>
+    <page path="Report/SittingFeesApplicable.aspx" roles="controller"/>
+  </pages>
+</pageAccess>

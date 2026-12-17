@@ -250,7 +250,8 @@ namespace BMMSBAL
         #endregion
 
         #region AddEditMember
-        public int AddEditMember(MemberBAL MemberBAL)
+        // Step SP3b3 (database step 66): Result 1 when saved; Reason 8 or 38 when the session user is refused
+        public MeetingChangeResult AddEditMember(MemberBAL MemberBAL)
         {
             MemberDAL MemberDAL = new MemberDAL();
             MemberDAL.Code = MemberBAL.Code;
@@ -278,14 +279,15 @@ namespace BMMSBAL
             MemberDAL.UpdatedOn = MemberBAL.UpdatedOn;
             MemberDAL.UpdatedBy = MemberBAL.UpdatedBy;
 
-            return MemberDB.AddEditMember(MemberDAL);
+            return MeetingChangeResult.FromTable(MemberDB.AddEditMember(MemberDAL), "spr_AddEditMember", "BMMS-Fix-MastersActingUser-Step66.sql");
         }
         #endregion
 
         #region DeleteMemberByMemberId
-        public static int DeleteMemberByMemberId(int MemberId)
+        // Step SP3b3 (database step 66): ActingUserId is the session user; Reason 8 or 38 refused, 21 in use
+        public static MeetingChangeResult DeleteMemberByMemberId(int MemberId, int ActingUserId)
         {
-            return MemberDB.DeleteMemberByMemberId(MemberId);
+            return MeetingChangeResult.FromTable(MemberDB.DeleteMemberByMemberId(MemberId, ActingUserId), "spr_DeleteMemberByMemberId", "BMMS-Fix-MastersActingUser-Step66.sql");
         }
         #endregion
 

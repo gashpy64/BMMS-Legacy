@@ -17,7 +17,24 @@ namespace BMMS.Master {
     /// <remarks>
     /// Auto-generated class.
     /// </remarks>
-    public partial class BackupDatabase {
+    public partial class BackupDatabase {        
+        /// <summary>
+        /// divErrLogin control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divErrLogin;
+        
+        /// <summary>
+        /// spanErrLogin control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl spanErrLogin;
         
         /// <summary>
         /// btnBackupDatabase control.

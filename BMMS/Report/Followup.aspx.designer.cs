@@ -83,6 +83,15 @@ namespace BMMS.Report {
         protected global::System.Web.UI.WebControls.Panel pnlFollowupFilter;
         
         /// <summary>
+        /// pnlMeetingDates control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlMeetingDates;
+        
+        /// <summary>
         /// txtFromDate control.
         /// </summary>
         /// <remarks>

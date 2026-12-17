@@ -18,6 +18,10 @@ namespace BMMS.Master
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -32,7 +36,8 @@ namespace BMMS.Master
         #region InitCtrlAttributes
         private void InitCtrlAttributes()
         {
-            btnFinalize.Attributes.Add("onclick", "return AgendaFinalizeValidation()");
+            // Step UI3a: the onclick "return AgendaFinalizeValidation()" is gone: the function was defined nowhere and
+            // was never reached (the confirm of OnClientClick is written first and returns). Finalize is unchanged.
             //ddlMemberName.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + ddlMemberName.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
 
         }
@@ -45,16 +50,13 @@ namespace BMMS.Master
             {
                 MsgHide();
 
-                int _intCommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
-                DataTable dtMeeting = new DataTable();
-                dtMeeting = MeetingMgr.GetMeetingByCommitteeId(_intCommitteeId);
-
-                ViewState["dtMeeting"] = dtMeeting;
-                Common.LoadDropdownlist(ddlMeeting, dtMeeting, "MeetingNo", "MeetingId", true);
+                LoadMeetings(true);
 
                 LoadAgenda();
 
                 BindGridView();
+
+                SetFinalizeConfirm();
             }
             catch (Exception ex)
             {
@@ -77,6 +79,8 @@ namespace BMMS.Master
                 LoadAgenda();
 
                 BindGridView();
+
+                SetFinalizeConfirm();
             }
             catch (Exception ex)
             {
@@ -89,12 +93,160 @@ namespace BMMS.Master
         }
         #endregion
 
+        #region LoadMeetings
+        // Step AF1 (R1, R6): only the meetings whose agenda is still Open (MeetingMgr.GetMeetingsToActOn). A committee
+        // with none keeps "- Select -" alone and, when showEmpty, the message says so. Not shown after a Finalize
+        // (R4: the success message stays).
+        private void LoadMeetings(bool showEmpty)
+        {
+            // Step SX5 (C1): a committee value that is not a whole number is read as no committee chosen (0)
+            int _intCommitteeId;
+            if (!Common.TryParseId(ddlCommittee.SelectedValue, out _intCommitteeId))
+                _intCommitteeId = 0;
+            DataTable dtMeeting = MeetingMgr.GetMeetingsToActOn(_intCommitteeId, MeetingAction.AgendaFinalize);
+
+            ViewState["dtMeeting"] = dtMeeting;
+            Common.LoadDropdownlist(ddlMeeting, dtMeeting, "MeetingNo", "MeetingId", true);
+
+            if (showEmpty && _intCommitteeId > 0 && dtMeeting.Rows.Count == 0)
+                MsgDisplay(NoMeetingMessage);
+        }
+
+        private const string NoMeetingMessage = "This committee has no meeting with its agenda still to finalize.";
+        #endregion
+
+        #region SetFinalizeConfirm
+        // Step AF1 (R5): the Finalize confirm, built on the server from the counts of the rows the server acts on:
+        // approved = the meeting's Agenda rows (AgendaMgr.CheckAgendaByMeetingId, as btnFinalize_Click reads them)
+        // with ControllerApprovedStatus 'Approved' (the rows spr_AgendaFinalizeByMeetingId copies to the minutes);
+        // to be rejected = the list btnFinalize_Click rejects, each with a mail (ViewState dtAgenda, from
+        // spr_CheckAgendaApprovedByMeetingId). Fixed text, the committee name, the meeting number and the counts,
+        // through JavaScriptStringEncode. The markup's text when the committee or the meeting is "- Select -".
+        private void SetFinalizeConfirm()
+        {
+            if (ddlCommittee.SelectedValue == "0" || string.IsNullOrEmpty(ddlMeeting.SelectedValue) || ddlMeeting.SelectedValue == "0")
+            {
+                btnFinalize.OnClientClick = ConfirmScript(DefaultConfirmText);
+                return;
+            }
+
+            int MeetingId = int.Parse(ddlMeeting.SelectedValue);
+            DataTable dtAll = AgendaMgr.CheckAgendaByMeetingId(MeetingId);
+            DataTable dtToReject = (DataTable)ViewState["dtAgenda"];
+
+            int approved = 0;
+            System.Text.StringBuilder approvedIds = new System.Text.StringBuilder();
+            foreach (DataRow row in dtAll.Rows)
+            {
+                if (row["ControllerApprovedStatus"] != DBNull.Value
+                    && string.Equals(row["ControllerApprovedStatus"].ToString().Trim(), "Approved", StringComparison.OrdinalIgnoreCase))
+                {
+                    approved += 1;
+                    approvedIds.Append(approvedIds.Length == 0 ? "" : ",").Append(Convert.ToInt32(row["AgendaId"]));
+                }
+            }
+            int toReject = dtToReject == null ? 0 : dtToReject.Rows.Count;
+
+            // Step SX7 (A7, A6): the approved items the confirm counts, by id; btnFinalize_Click passes them and the
+            // list to be rejected to spr_AgendaFinalizeByMeetingId, which compares both with the items it reads under its locks
+            ViewState[ConfirmApprovedIdsKey] = approvedIds.ToString();
+
+            string text = "Finalize the agenda of " + ddlCommittee.SelectedItem.Text + ", Meeting No " + ddlMeeting.SelectedItem.Text + "?";
+
+            if (dtAll.Rows.Count == 0)
+                text += " This meeting has no agenda items, so it will have no minutes.";
+            else
+            {
+                if (approved > 0)
+                    text += " Approved items that go to the minutes: " + approved + ".";
+                else
+                    text += " No item is approved, so no item goes to the minutes.";
+
+                if (toReject > 0)
+                    text += " Items not yet approved that will be rejected, with a mail for each: " + toReject + ".";
+                else
+                    text += " No item will be rejected.";
+            }
+
+            btnFinalize.OnClientClick = ConfirmScript(text);
+        }
+
+        // Step SX7 (A7, A6): the ids of the approved items the confirm counted (ViewState; "" when none)
+        private const string ConfirmApprovedIdsKey = "ConfirmApprovedIds";
+
+        // Step SX7: nothing is written by a refused Finalize (spr_AgendaFinalizeByMeetingId, step 71)
+        private const string NothingDoneText = "Nothing was rejected and the agenda was not finalized. ";
+        private const string DeadlockMessage = NothingDoneText + "Press Finalize again.";
+
+        // Step SX7 (owner test 4, a second Finalize in another tab): the agenda is no longer Open (the page's own check
+        // in PageValidation, or the procedure's Reason 3), or the meeting is gone (no meeting row in the page's check, or
+        // the procedure's Reason 4). These two have their own first words (owner 2026-12-12); every other refusal keeps
+        // NothingDoneText
+        private const string AlreadyFinalizedMessage = "Nothing was rejected or changed: this agenda was already finalized.";
+        private const string MeetingGoneMessage = "Nothing was rejected or changed: this meeting no longer exists.";
+
+        // Step SX7: after that refusal the meeting is not left selected with its old pending list: the meetings of the
+        // committee are read again (the finalized one is no longer among them), Meeting No is "- Select -", the pending
+        // list is hidden and the confirm is the markup's; then the message
+        private void ShowAlreadyFinalized(bool meetingGone)
+        {
+            ReloadAfterFinalize();
+            MsgDisplay(meetingGone ? MeetingGoneMessage : AlreadyFinalizedMessage);
+            ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
+        }
+
+        // Step SX7: the ids of a list's rows, with commas ("" for no rows), as spr_AgendaFinalizeByMeetingId takes them
+        private static string IdList(DataTable Items)
+        {
+            System.Text.StringBuilder ids = new System.Text.StringBuilder();
+            foreach (DataRow row in Items.Rows)
+                ids.Append(ids.Length == 0 ? "" : ",").Append(Convert.ToInt32(row["AgendaId"]));
+            return ids.ToString();
+        }
+
+        private static DataRow RowOf(DataTable Items, int AgendaId)
+        {
+            if (Items != null)
+                foreach (DataRow row in Items.Rows)
+                    if (Convert.ToInt32(row["AgendaId"]) == AgendaId)
+                        return row;
+            return null;
+        }
+
+        // Step SX7: the list and the confirm as they are now (after a refused Finalize)
+        private void ShowListAgain()
+        {
+            LoadAgenda();
+            BindGridView();
+            SetFinalizeConfirm();
+        }
+
+        // The text of the markup's confirm (OnClientClick of btnFinalize)
+        private const string DefaultConfirmText = "Do you want to Finalize this Meeting Agenda?";
+
+        private static string ConfirmScript(string text)
+        {
+            return "return confirm('" + HttpUtility.JavaScriptStringEncode(text) + "');";
+        }
+
+        // Step AF1 (R4): after a successful Finalize the meeting is no longer Open: the list of the committee is read
+        // again, Meeting No is "- Select -", the pending list is hidden and the confirm is the markup's; the message stays
+        private void ReloadAfterFinalize()
+        {
+            LoadMeetings(false);
+            LoadAgenda();
+            BindGridView();
+            SetFinalizeConfirm();
+        }
+        #endregion
+
         #region LoadAgenda
         private void LoadAgenda()
         {
-            int CommitteeId = Convert.ToInt16(ddlCommittee.SelectedValue);
-
-            int MeetingId = Convert.ToInt16(ddlMeeting.SelectedValue); ;
+            // Step SX5 (C1): a meeting value that is not a whole number is read as no meeting chosen (0)
+            int MeetingId;
+            if (!Common.TryParseId(ddlMeeting.SelectedValue, out MeetingId))
+                MeetingId = 0;
 
             int UserId = int.Parse(Session["UserId"].ToString());
 
@@ -171,46 +323,95 @@ namespace BMMS.Master
         #endregion
 
         #region btnFinalize_Click
+        // Step SX7 (A7, database step 71): ALL OR NOTHING, one call. spr_AgendaFinalizeByMeetingId gets the items this
+        // page showed (the list to be rejected and the approved items of the confirm, by id), compares them under its
+        // locks with the items of the meeting, rejects the pending items and finalises in one transaction, or refuses
+        // and writes nothing (Reason 41 when the items changed). The rejection mails go out only after that, for the
+        // items the procedure says it rejected; a mail that cannot be sent undoes nothing and is named in the message.
         protected void btnFinalize_Click(object sender, EventArgs e)
         {
-
-            string sMsg = string.Empty;
             if (PageValidation())
             {
                 try
                 {
                     int MeetingId = int.Parse(ddlMeeting.SelectedValue.ToString());
 
-                    DataTable dtAgenda = new DataTable();
-                    dtAgenda = AgendaMgr.CheckAgendaByMeetingId(MeetingId);
-
-                    if (dtAgenda.Rows.Count <= 0)
+                    DataTable dtShown = ViewState["dtAgenda"] as DataTable;
+                    string approvedShown = ViewState[ConfirmApprovedIdsKey] as string;
+                    if (dtShown == null || approvedShown == null)
                     {
-                        sMsg = "No Agenda For the selected Committee/Meeting";
-                        MsgDisplay(sMsg);
+                        ShowListAgain();
+                        MsgDisplay(MeetingChangeReason.AgendaItemsChangedMessage);
+                        return;
                     }
+
+                    // The items as they are just before the call: the "before" rows of the mails' comment row (step ML2b)
+                    DataTable dtBefore = AgendaMgr.CheckAgendaApprovedByMeetingId(MeetingId);
+
+                    string rejectedIds;
+                    MeetingChangeResult result;
+                    try
+                    {
+                        result = AgendaMgr.AgendaFinalizeByMeetingId(MeetingId, Common.SessionUserId(), IdList(dtShown), approvedShown, out rejectedIds);
+                    }
+                    catch (System.Data.SqlClient.SqlException sqlEx)
+                    {
+                        // Chosen as the deadlock victim: the transaction was rolled back, nothing is written
+                        if (sqlEx.Number != 1205)
+                            throw;
+                        ShowListAgain();
+                        MsgDisplay(DeadlockMessage);
+                        return;
+                    }
+
+                    if (result.Result != 1
+                        && (result.Reason == MeetingChangeReason.WrongState || result.Reason == MeetingChangeReason.NotFound))
+                    {
+                        // finalized (or deleted) between the page's check and the procedure's lock
+                        ShowAlreadyFinalized(result.Reason == MeetingChangeReason.NotFound);
+                        return;
+                    }
+
+                    if (result.Result != 1)
+                    {
+                        ShowListAgain();
+                        MsgDisplay(result.Reason == MeetingChangeReason.AgendaItemsChanged
+                            ? result.RefusalMessage()
+                            : NothingDoneText + result.RefusalMessage());
+                        return;
+                    }
+
+                    // Finalized and committed. The mails of the rejected items, one by one
+                    int rejected = 0;
+                    string mailsFailed = string.Empty;
+                    foreach (string id in rejectedIds.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        int AgendaId = int.Parse(id);
+                        rejected += 1;
+
+                        DataRow listRow = RowOf(dtBefore, AgendaId) ?? RowOf(dtShown, AgendaId);
+                        string mailResult = GenerateMail("rejected by Controller on agenda finalized", "ACR", AgendaId, listRow, RowOf(dtBefore, AgendaId));
+                        if (mailResult != "Success")
+                            mailsFailed += (mailsFailed == string.Empty ? "" : ", ")
+                                // each agenda number stays on one line (no break inside "C08-00003-002")
+                                + "<span style=\"white-space: nowrap;\">"
+                                + (listRow != null ? HttpUtility.HtmlEncode(listRow["AgendaNo"].ToString()) : "item " + AgendaId)
+                                + "</span>";
+                    }
+
+                    string sMsg;
+                    if (rejected == 0)
+                        sMsg = AgendaMgr.CheckAgendaByMeetingId(MeetingId).Rows.Count == 0 ? "Agenda Finalized (no agenda items)." : "Agenda Finalized";
                     else
-                    {
-                        dtAgenda = new DataTable();
-                        dtAgenda = (DataTable)ViewState["dtAgenda"];
+                        sMsg = "Agenda Finalized. " + (rejected == 1 ? "1 item not yet approved was rejected." : rejected + " items not yet approved were rejected.");
 
-                        if (dtAgenda.Rows.Count > 0)
-                        {
-                            for(int i=0; i<= dtAgenda.Rows.Count-1;i++)
-                            {
-                                int AgendaId = int.Parse(dtAgenda.Rows[i]["AgendaId"].ToString());
-                                RejectAgenda(AgendaId, dtAgenda, i);
-                            }
-                        }
+                    if (mailsFailed != string.Empty)
+                        MsgDisplay(sMsg + " The agenda and the rejections are saved. The rejection mail could not be sent for: " + mailsFailed
+                            + ". Tell the people concerned, or ask your BMMS Admin to check SMTP Configuration.", MessageKind.Warning);
+                    else
+                        MsgDisplay(sMsg, MessageKind.Success);
 
-                        int result = AgendaMgr.AgendaFinalizeByMeetingId(MeetingId);
-
-                        sMsg = "Agenda Finalized";
-
-                        MsgDisplay(sMsg);
-
-                    }
-
+                    ReloadAfterFinalize();      // step AF1 (R4)
                 }
                 catch (Exception ex)
                 {
@@ -221,89 +422,56 @@ namespace BMMS.Master
         }
         #endregion
 
-        #region RejectAgenda
-        private void RejectAgenda(int AgendaId, DataTable dtAgenda, int CurrentRow)
-        {
-
-            AgendaBAL agendaBal = new AgendaBAL();
-
-            agendaBal.AgendaId = AgendaId;
-            agendaBal.ShortText = "";
-            agendaBal.ProposedResolution = "";
-            agendaBal.MgrComments = "";
-            agendaBal.ControllerComments = "Agenda rejected by Controller on agenda finalized.";
-            agendaBal.MgrApprovedStatus = "";
-            agendaBal.ControllerApprovedStatus = "";
-
-            agendaBal.ControllerApprovedStatus = "Rejected";
-            GenerateMail("rejected by Controller on agenda finalized", "ACR", dtAgenda, CurrentRow);
-            
-            agendaBal.UpdatedBy = Convert.ToInt16(Session["UserId"].ToString());
-
-            AgendaMgr.UpdateAgendaByAgendaId(agendaBal);
-        }
-        #endregion
-
         #region GenerateMail
-        private string GenerateMail(string AgendaStatus, string MailCode, DataTable dtAgenda, int CurrentRow)
+        // Step ML2b: the item is read again after the rejection for the details (Meeting Date dd-MMM-yyyy, Subject No
+        // only when it has a value) and the Controller's comment row (AgendaMail.DecisionCommentRow, with Before,
+        // the item read before the save). If that read fails, the mail still goes out from the page's list row,
+        // without the comment row, and the error is logged; the rejection is saved either way.
+        // Step SX7: called after the finalize is committed; listRow is the item's row of the list (it may be null:
+        // then a failed read after the save means no mail, and the page names the item).
+        private string GenerateMail(string AgendaStatus, string MailCode, int AgendaId, DataRow listRow, DataRow Before)
         {
-            string ToMailId = string.Empty;
-            string Bcc = string.Empty;
-            int AgendaId = int.Parse(dtAgenda.Rows[CurrentRow]["AgendaId"].ToString());
-            int UserId = int.Parse(Session["UserId"].ToString());
+            try
+            {
+                string ToMailId = string.Empty;
+                string Bcc = string.Empty;
+                int UserId = int.Parse(Session["UserId"].ToString());
 
-            UserBAL userBal = UserMgr.GetUserByUserId(UserId);
-            ToMailId = userBal.EmailId.ToString();
+                UserBAL userBal = UserMgr.GetUserByUserId(UserId);
+                ToMailId = userBal.EmailId.ToString();
 
-            Bcc = AlertMgr.GetAlertMailId(MailCode, UserId, AgendaId);
+                Bcc = AlertMgr.GetAlertMailId(MailCode, UserId, AgendaId);
 
-            string Subject = "Agenda (" + dtAgenda.Rows[CurrentRow]["AgendaNo"].ToString() + ") has been " + AgendaStatus.ToString();
-            string BodyText = string.Empty;
-            BodyText += "<table>";
+                // Step ML2c: the item as saved now, or null (logged as before; the mail then goes without the comment row)
+                DataRow itemAfter = AgendaMail.ReadItemAfterSave(AgendaId, className, "the rejection");
+                if (itemAfter == null && listRow == null)
+                    return "Error";
 
-            BodyText += "<tr>";
-            BodyText += "<td style='text-align:left; font-weight:bold; width:150px;'>";
-            BodyText += "Agenda No <br /><br />";
-            BodyText += "Committee Name <br /><br />";
-            BodyText += "Meeting No <br /><br />";
-            BodyText += "Meeting Date <br /><br />";
-            BodyText += "Department <br /><br />";
-            BodyText += "Subject Type <br /><br />";
-            //BodyText += " <br /><br />";
-            BodyText += "</td>";
+                string AgendaNo = (itemAfter ?? listRow)["AgendaNo"].ToString();
 
-            BodyText += "<td style='text-align:left; font-weight:normal;'>";
-            BodyText += ": " + dtAgenda.Rows[CurrentRow]["AgendaNo"].ToString() + "<br /><br />";
-            BodyText += ": " + dtAgenda.Rows[CurrentRow]["CommitteeName"].ToString() + "<br /><br />";
-            BodyText += ": " + dtAgenda.Rows[CurrentRow]["MeetingNo"].ToString() + "<br /><br />";
-            BodyText += ": " + dtAgenda.Rows[CurrentRow]["MeetingDate"].ToString() + "<br /><br />";
-            BodyText += ": " + dtAgenda.Rows[CurrentRow]["DepartmentName"].ToString() + "<br /><br />";
-            BodyText += ": " + dtAgenda.Rows[CurrentRow]["SubjectTypeName"].ToString() + "<br /><br />";
-            //BodyText += ": " + txt.Text.Trim() + "<br /><br />";
-            BodyText += "</td>";
+                string Subject = "Agenda (" + AgendaNo + ") has been " + AgendaStatus.ToString();
+                string BodyText = string.Empty;
+                BodyText += "<table>";
+                if (itemAfter != null)
+                {
+                    BodyText += AgendaMail.DetailRows(itemAfter);
+                    BodyText += AgendaMail.DecisionCommentRow("controller", Before, itemAfter);
+                }
+                else
+                    BodyText += AgendaMail.DetailRows(listRow["AgendaNo"].ToString(),
+                        listRow.Table.Columns.Contains("SubjectNo") ? listRow["SubjectNo"].ToString() : string.Empty,
+                        listRow["CommitteeName"].ToString(), listRow["MeetingNo"].ToString(), listRow["MeetingDate"],
+                        listRow["DepartmentName"].ToString(), listRow["SubjectTypeName"].ToString(), listRow["ShortText"].ToString());
+                BodyText += "</table>";
 
-            BodyText += "</tr>";
-
-            BodyText += "<tr>";
-            BodyText += "<td style='text-align:left; font-weight:bold; width:150px;'>";
-            BodyText += "Short Text <br /><br />";
-            //BodyText += " <br /><br />";
-            BodyText += "</td>";
-
-            BodyText += "<td style='text-align:left; font-weight:normal;'>";
-            BodyText += ": " + dtAgenda.Rows[CurrentRow]["ShortText"].ToString() + "<br /><br />";
-            //BodyText += ": " + txt.Text.Trim() + "<br /><br />";
-            BodyText += "</td>";
-
-            BodyText += "</tr>";
-
-            BodyText += "</table>";
-
-            string result = Mail_Mgr.SendWebEmail(ToMailId, Subject, BodyText, null, Bcc);
-
-            
-
-            return result;
+                return Mail_Mgr.SendWebEmail(ToMailId, Subject, BodyText, null, Bcc);
+            }
+            catch (Exception ex)
+            {
+                // The rejection is already saved: log, and let the page say the mail was not sent
+                Utilities.WriteErrorLog(className, "GenerateMail", ex.ToString());
+                return "Error";
+            }
         }
         #endregion
 
@@ -314,13 +482,13 @@ namespace BMMS.Master
 
             if (ddlCommittee.Text == "0")
             {
-                MsgDisplay("Please Select Committee Name");
+                MsgDisplay("Nothing was finalized. Choose a Committee Name.");   // step SX10 (G1)
                 ScriptManager.GetCurrent(this).SetFocus(ddlCommittee.ClientID);
                 result = false;
             }
             else if (ddlMeeting.Text == "0")
             {
-                MsgDisplay("Please Select Meeting No");
+                MsgDisplay("Nothing was finalized. Choose a Meeting No.");   // step SX10 (W5, D2)
                 ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
                 result = false;
             }
@@ -328,13 +496,13 @@ namespace BMMS.Master
             {
                 int MeetingId = int.Parse(ddlMeeting.SelectedValue.ToString());
 
-                DataTable dtMeeting = new DataTable();
-                dtMeeting = AgendaMgr.CheckAgendaFinalizeByMeetingId(MeetingId);
+                // Step SX3 (A8, owner decision): the meeting's agenda is Open or NULL, as spr_AgendaFinalizeByMeetingId
+                // reads it (before SX3: spr_CheckAgendaFinalizeByMeetingId, 'Open' only, refused NULL)
+                DataTable dtMeeting = MeetingMgr.GetMeetingByMeetingId(MeetingId);
 
-                if (dtMeeting.Rows.Count <= 0)
+                if (dtMeeting.Rows.Count <= 0 || !MeetingMgr.IsAgendaOpen(dtMeeting.Rows[0]))
                 {
-                    MsgDisplay("Agenda already finalized");
-                    ScriptManager.GetCurrent(this).SetFocus(ddlMeeting.ClientID);
+                    ShowAlreadyFinalized(dtMeeting.Rows.Count <= 0);   // step SX7: the text, and the lists are read again
                     result = false;
                 }
             }
@@ -390,9 +558,9 @@ namespace BMMS.Master
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

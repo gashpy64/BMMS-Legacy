@@ -18,6 +18,9 @@ namespace BMMS.Master
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Step RA1a: Admin only (role read from the database; ends the request otherwise)
+            BMMS.Security.PageAccessModule.RequireRole("admin");
+
             Common.InitSetup(className);
 
             if (!IsPostBack)
@@ -34,8 +37,7 @@ namespace BMMS.Master
         {
             btnSave.Attributes.Add("onclick", "return DeptValidation()");
             txtDeptCode.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + txtDeptName.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
-            txtDeptName.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + txtOrderNo.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
-            txtOrderNo.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + ddlStatus.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
+            txtDeptName.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + ddlStatus.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
             ddlStatus.Attributes.Add("onkeydown", "javascript:ClearErrMsg('" + divErrLogin.ClientID + "','" + btnSave.ClientID + "');GoToNxtTxtBox(event,'" + btnSave.ClientID + "')");
 
         }
@@ -74,6 +76,8 @@ namespace BMMS.Master
                 dtDept = DepartmentMgr.GetDepartmentList(-1);
 
                 ViewState["dtDepartment"] = dtDept;
+                GridMove.ClearSortArrows(grvDepartment);   // step SX10 (W7): the list is in Display Order again
+                GridMove.ClampPage(grvDepartment, dtDept);
                 BindGridView();
             }
             catch (Exception ex)
@@ -88,9 +92,14 @@ namespace BMMS.Master
         #endregion
 
         #region BindGridView
+        // Step SX8: true while the list, as it is bound, is in Display Order (Up and Down are greyed out otherwise)
+        private bool listInDisplayOrder;
+
         private void BindGridView()
         {
-            grvDepartment.DataSource = (DataTable)ViewState["dtDepartment"];
+            DataTable dtDept = (DataTable)ViewState["dtDepartment"];
+            listInDisplayOrder = dtDept != null && GridMove.InDisplayOrder(dtDept.DefaultView, "OrderNo");
+            grvDepartment.DataSource = dtDept;
             grvDepartment.DataBind();
         }
         #endregion
@@ -102,6 +111,21 @@ namespace BMMS.Master
             {
                 if (e.Row.RowType == DataControlRowType.DataRow)
                 {
+                    // Step MD1: a department in use shows Delete greyed out with the reason (spr_GetDepartment, step 68);
+                    // visual only, spr_DeleteDepartmentByDeptId still refuses (Reason 5 or 25)
+                    DataRowView drv = (DataRowView)e.Row.DataItem;
+                    // Step SX2 (M11): the confirm names the row
+                    GridDelete.SetConfirm((Button)e.Row.FindControl("btnDelete"), GridDelete.DeleteText("department", GridDelete.Text(drv, "DepartmentName")));
+                    if (GridDelete.InUse(drv))
+                        GridDelete.Disable((Button)e.Row.FindControl("btnDelete"),
+                            GridDelete.Reason(drv, "AgendaUseCount", "agenda item", "UserUseCount", "user", "MappingUseCount", "department mapping"));
+
+                    // Step SX8: Up and Down, by the row's place in the whole list (not in the page of the grid); greyed
+                    // out on the first / last row and while the list is sorted by another heading. Visual only:
+                    // spr_MoveDepartment checks again.
+                    GridMove.SetButtons((Button)e.Row.FindControl("btnUp"), (Button)e.Row.FindControl("btnDown"),
+                        e.Row.DataItemIndex, drv.DataView.Count, listInDisplayOrder, GridDelete.Text(drv, "DepartmentName"));
+
                     //e.Row.Attributes.Add("onmouseover", "MouseEvents(this, event)");
                     //e.Row.Attributes.Add("onmouseout", "MouseEvents(this, event)");
 
@@ -137,10 +161,8 @@ namespace BMMS.Master
         #region OnPaging
         protected void OnPaging(object sender, GridViewPageEventArgs e)
         {
-            DataTable dtDepartment = (DataTable)ViewState["dtDepartment"];
-            grvDepartment.DataSource = dtDepartment;
             grvDepartment.PageIndex = e.NewPageIndex;
-            grvDepartment.DataBind();
+            BindGridView();   // step SX8: one bind for every case (it also sets the Up / Down state)
         }
         #endregion
 
@@ -164,9 +186,19 @@ namespace BMMS.Master
         {
             if (PageValidation())
             {
+                // Step SX5 (C1): the posted id and status read as whole numbers before the save; a bad one saves nothing
+                if (!Common.TryParseId(hdnDeptId.Value, out int postedId)
+                    || !Common.TryParseId(ddlStatus.SelectedValue, out int postedStatusId))
+                {
+                    MsgDisplay(Common.FormNotValidMessage);
+                    return;
+                }
+
                 DepartmentMgr myDeptMgr = new DepartmentMgr();
                 DepartmentBAL myDept = new DepartmentBAL();
                 string sMsg = string.Empty;
+                bool isNew = btnSave.Text == "Save";   // step SX8: an Add says where the new row went
+                bool saved = false;                    // step SX10 (G8): the colour and the flow from this flag
 
                 try
                 {
@@ -175,29 +207,35 @@ namespace BMMS.Master
                     if (btnSave.Text == "Update")
                         myDept.Code = "Update";
 
-                    myDept.DepartmentId = Convert.ToInt16(hdnDeptId.Value);
+                    myDept.DepartmentId = postedId;
                     myDept.DepartmentCode = txtDeptCode.Text.Trim();
                     myDept.DepartmentName = txtDeptName.Text.Trim();
-                    if (txtOrderNo.Text.Trim() == string.Empty)
-                        myDept.OrderNo = 0;
-                    else
-                        myDept.OrderNo = Convert.ToInt16(txtOrderNo.Text.Trim());
-                    myDept.StatusId = Convert.ToInt16(ddlStatus.SelectedValue);
+                    // Step SX8 (database step 72): the Display Order is not typed; spr_AddEditDepartment puts a new
+                    // department at the end and does not write the order on an Update (the parameter is ignored)
+                    myDept.OrderNo = 0;
+                    myDept.StatusId = postedStatusId;
                     myDept.CreatedOn = System.DateTime.Now;
-                    myDept.CreatedBy = int.Parse(Session["UserId"].ToString());
+                    myDept.CreatedBy = Common.SessionUserId();   // step SP3b3: the acting user of a Save, from the session only
                     myDept.UpdatedOn = System.DateTime.Now;
-                    myDept.UpdatedBy = int.Parse(Session["UserId"].ToString());
+                    myDept.UpdatedBy = Common.SessionUserId();   // step SP3b3: the acting user of an Update, from the session only
 
-                    int result = myDeptMgr.AddEditDepartment(myDept);
+                    // Step GM1a: the signed-in user is the acting user; the procedure refuses any role but Admin (Reason 4)
+                    // and an inactive account (Reason 8) before anything is changed
+                    string refusal;
+                    int result = myDeptMgr.AddEditDepartment(myDept, Common.SessionUserId(), out refusal);
 
                     if (result == 1)
-                        sMsg = "Successfully Saved";
+                    {
+                        saved = true;
+                        sMsg = SaveText.Saved("Department", txtDeptName.Text, isNew);   // step SX10 (G8)
+                    }
                     else
-                        sMsg = "Record Not Saved";
+                        sMsg = refusal ?? "Record Not Saved";
                 }
                 catch (Exception ex)
                 {
                     Utilities.GoToErrPage(className, "btnSave_Click", ex);
+                    return;   // Step SX5 (C1, K2): after the error-page redirect nothing below runs
                 }
                 finally
                 {
@@ -205,11 +243,26 @@ namespace BMMS.Master
                     myDept = null;
                 }
 
-                MsgDisplay(sMsg);
+                MsgDisplay(sMsg, saved ? MessageKind.Success : MessageKind.Error);   // step SX10 (G8): nothing saved = red
+
+                // Step SX2 (M13): a refused save keeps the form open with the values typed and the message; nothing
+                // was saved. (This save has no "no longer exists" reason of its own: every refusal keeps it open.)
+                if (!saved)
+                    return;
 
                 pnlViewDept.Visible = true;
                 pnlEditDept.Visible = false;
                 LoadDepartment();
+
+                // Step SX8 (ux-reviewer): a new department goes to the end of the list; the message says so and the
+                // list shows the page that holds it
+                if (isNew)
+                {
+                    DataTable list = (DataTable)ViewState["dtDepartment"];
+                    GridMove.ShowLastPage(grvDepartment, list);
+                    BindGridView();
+                    MsgDisplay(sMsg + GridMove.NewRowText("department", list), MessageKind.Success);
+                }
             }
         }
         #endregion
@@ -217,7 +270,6 @@ namespace BMMS.Master
         #region PageValidation
         private bool PageValidation()
         {
-
             DataTable dtDepartment = (DataTable)ViewState["dtDepartment"];
 
             DataView dv = new DataView(dtDepartment);
@@ -225,9 +277,9 @@ namespace BMMS.Master
             dtDepartment.CaseSensitive = false;
 
             if (btnSave.Text == "Save")
-                dv.RowFilter = " DepartmentName = '" + txtDeptName.Text.Trim().ToLower() + "'";
+                dv.RowFilter = " DepartmentName = '" + txtDeptName.Text.Trim().ToLower().Replace("'", "''") + "'";
             if (btnSave.Text == "Update")
-                dv.RowFilter = " DepartmentName = '" + txtDeptName.Text.Trim().ToLower() + "' and DepartmentId <> " + hdnDeptId.Value;
+                dv.RowFilter = " DepartmentName = '" + txtDeptName.Text.Trim().ToLower().Replace("'", "''") + "' and DepartmentId <> " + hdnDeptId.Value;
 
 
             DataTable dtFilter = dv.ToTable("dtDepartment");
@@ -258,6 +310,12 @@ namespace BMMS.Master
         {
             try
             {
+                // Step SX8: Up / Down
+                if (e.CommandName == GridMove.UpCommand || e.CommandName == GridMove.DownCommand)
+                {
+                    MoveRow(Convert.ToInt32(e.CommandArgument), e.CommandName == GridMove.UpCommand);
+                    return;
+                }
                 if (e.CommandName == "EditRec")
                 {
                     int DeptId = Convert.ToInt32(e.CommandArgument);
@@ -271,7 +329,6 @@ namespace BMMS.Master
                     hdnDeptId.Value = myDept.DepartmentId.ToString();
                     txtDeptCode.Text = myDept.DepartmentCode;
                     txtDeptName.Text = myDept.DepartmentName;
-                    txtOrderNo.Text = myDept.OrderNo.ToString();
                     ddlStatus.Enabled = true;
                     ddlStatus.Text = myDept.StatusId.ToString();
 
@@ -285,14 +342,26 @@ namespace BMMS.Master
 
                     try
                     {
-                        DepartmentMgr.DeleteDepartmentByDeptId(DeptId);
+                        // Step UD1a: a department mapped to users, or in their history, gets its own message
+                        // Step SP3b3: the procedure checks the session user first (Reason 8 or 38)
+                        string refusal = DepartmentMgr.DeleteDepartment(DeptId, Common.SessionUserId());
 
-                        MsgDisplay("Record Deleted Successfully");
+                        if (refusal == null)
+                            MsgDisplay(GridDelete.DeletedMessage("Department", GridDelete.RowLabelText(e.CommandSource, "lblEmployeName")), MessageKind.Success);   // step SX10 (G6): names the item
+                        else
+                            MsgDisplay(refusal);
+                    }
+                    // Step SX1 (M9): "in use" is the refusal above; only a foreign-key conflict (547) that the procedure's
+                    // check did not foresee is still "in use" here. Every error is logged; no exception text is shown.
+                    catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                    {
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(Common.GetAppSetting("delete_reference"));
                     }
                     catch (Exception ex)
                     {
-                        string _ErrMsg = Common.GetAppSetting("delete_reference");
-                        MsgDisplay(_ErrMsg);
+                        Utilities.WriteErrorLog(className, "Delete", ex.ToString());
+                        MsgDisplay(GridDelete.FailedMessage("department"));
                     }
                     
                     LoadDepartment();
@@ -305,20 +374,62 @@ namespace BMMS.Master
         }
         #endregion
 
+        #region MoveRow
+        // Step SX8 (database step 72): one department one place up or down. The neighbour is the row next to it in the
+        // whole list this page showed (not in the page of the grid), and spr_MoveDepartment moves nothing when the
+        // neighbour is another row by then. Moved: no message, the list is read again, the grid shows the page that
+        // holds the row and the focus goes to the same button of that row. Refused: the reason, and the list is read
+        // again.
+        private void MoveRow(int deptId, bool up)
+        {
+            MsgHide();
+
+            DataTable shown = (DataTable)ViewState["dtDepartment"];
+            if (shown == null || !GridMove.InDisplayOrder(shown.DefaultView, "OrderNo"))
+            {
+                // A posted Up / Down although the buttons were greyed out
+                LoadDepartment();
+                MsgDisplay(GridMove.SortFirstMessage);
+                return;
+            }
+
+            MeetingChangeResult result = DepartmentMgr.MoveDepartment(deptId,
+                GridMove.NeighbourId(shown.DefaultView, "DepartmentId", deptId, up), up, Common.SessionUserId());
+
+            DataTable dtDept = DepartmentMgr.GetDepartmentList(-1);
+            ViewState["dtDepartment"] = dtDept;
+            GridMove.ClearSortArrows(grvDepartment);   // step SX10 (W7)
+            if (result.Result == 1)
+                GridMove.ShowPageOf(grvDepartment, dtDept.DefaultView, "DepartmentId", deptId);
+            else
+                GridMove.ClampPage(grvDepartment, dtDept);   // step SX10 (W7): a refused move
+            BindGridView();
+
+            if (result.Result != 1)
+            {
+                MsgDisplay(GridMove.RefusalMessage(result, "department", up));
+                return;
+            }
+
+            Button focus = GridMove.ButtonToFocus(grvDepartment, deptId, up, "btnUp", "btnDown");
+            if (focus != null)
+                ScriptManager.GetCurrent(this).SetFocus(focus);
+        }
+        #endregion
+
         #region ClearText
         private void ClearText()
         {
             txtDeptCode.Text = string.Empty;
             txtDeptName.Text = string.Empty;
-            txtOrderNo.Text = string.Empty;
             ddlStatus.Text = "1";
         }
         #endregion
 
         #region MsgDisplay
-        private void MsgDisplay(string errMsg)
+        private void MsgDisplay(string errMsg, MessageKind kind = MessageKind.Warning)
         {
-            divErrLogin.Attributes.Add("class", "divError");
+            divErrLogin.Attributes.Add("class", Common.MessageCss(kind));
             spanErrLogin.InnerHtml = errMsg;
         }
         #endregion

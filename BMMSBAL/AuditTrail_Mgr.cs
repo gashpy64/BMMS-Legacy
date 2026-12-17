@@ -13,9 +13,11 @@ namespace BMMSBAL
     {
 
         #region AddEditAuditTrailSqlBackup
-        public static int AddEditAuditTrailSqlBackup(string Backup_File_Name, int User_Id, string User_IP_Address, string Server_Url)
+        // Step PS1: the audit row of a backup, written as the acting user; Result 0 with Reason 8 or 38 when refused
+        public static MeetingChangeResult AddEditAuditTrailSqlBackup(string Backup_File_Name, string User_IP_Address, string Server_Url, int ActingUserId)
         {
-            return AuditTrail_DB.AddEditAuditTrailSqlBackup(Backup_File_Name, User_Id, User_IP_Address, Server_Url);
+            return MeetingChangeResult.FromTable(AuditTrail_DB.AddEditAuditTrailSqlBackup(Backup_File_Name, User_IP_Address, Server_Url, ActingUserId),
+                "spr_AddEditAuditTrailSqlBackup", "BMMS-Fix-ProcedureSweep-Step69.sql");
         }
         #endregion
 
@@ -27,9 +29,9 @@ namespace BMMSBAL
         #endregion
 
         #region GetAuditTrailMasterByUserId
-        public static DataTable GetAuditTrailMasterByUserId(int UserId, DateTime From_Date, DateTime To_Date)
+        public static DataTable GetAuditTrailMasterByUserId(int UserId, DateTime From_Date, DateTime To_Date, int ActingUserId)
         {
-            return AuditTrail_DB.GetAuditTrailMasterByUserId(UserId, From_Date, To_Date);
+            return AuditTrail_DB.GetAuditTrailMasterByUserId(UserId, From_Date, To_Date, ActingUserId);
         }
         #endregion
     }

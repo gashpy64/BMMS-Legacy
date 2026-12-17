@@ -107,67 +107,6 @@ namespace BMMSDAL
         }
         #endregion
 
-        #region GetNextRoleCode
-        public static string GetNextRoleCode()
-        {
-            DataTable dt = new DataTable();
-            dt = CommonDB.GetDataTable("spr_GetNextRoleCode", null);
-
-            return dt.Rows[0]["NextRoleCode"].ToString();
-        }
-        #endregion
-
-        #region GetRoleByRoleId
-        public static RoleDAL GetRoleByRoleId(int RoleId)
-        {
-            DataTable dt = new DataTable();
-            
-            SqlParameter[] parameter = new SqlParameter[1];
-            parameter[0] = new SqlParameter("@RoleId", RoleId);
-
-            dt = CommonDB.GetDataTable("spr_GetRoleByRoleId", parameter);
-
-            RoleDAL RoleDAL = new RoleDAL();
-            RoleDAL.RoleId = Convert.ToInt16(dt.Rows[0]["RoleId"].ToString());
-            RoleDAL.RoleCode = dt.Rows[0]["RoleCode"].ToString();
-            RoleDAL.RoleName = dt.Rows[0]["RoleName"].ToString();
-            RoleDAL.RoleDescription = dt.Rows[0]["RoleDescription"].ToString();
-            RoleDAL.OrderNo = Convert.ToInt16(dt.Rows[0]["OrderNo"].ToString());
-            RoleDAL.StatusId = Convert.ToInt16(dt.Rows[0]["StatusId"].ToString());
-
-            return RoleDAL;
-        }
-        #endregion
-
-        #region AddEditRole
-        public static int AddEditRole(RoleDAL RoleDAL)
-        {
-            SqlParameter[] parameter = new SqlParameter[11];
-            parameter[0] = new SqlParameter("@Code", RoleDAL.Code);
-            parameter[1] = new SqlParameter("@RoleId", RoleDAL.RoleId);
-            parameter[2] = new SqlParameter("@RoleCode", RoleDAL.RoleCode);
-            parameter[3] = new SqlParameter("@RoleName", RoleDAL.RoleName);
-            parameter[4] = new SqlParameter("@RoleDescription", RoleDAL.RoleDescription);
-            parameter[5] = new SqlParameter("@OrderNo", RoleDAL.OrderNo);
-            parameter[6] = new SqlParameter("@StatusId", RoleDAL.StatusId);
-            parameter[7] = new SqlParameter("@CreatedOn", RoleDAL.CreatedOn);
-            parameter[8] = new SqlParameter("@CreatedBy", RoleDAL.CreatedBy);
-            parameter[9] = new SqlParameter("@UpdatedOn", RoleDAL.UpdatedOn);
-            parameter[10] = new SqlParameter("@UpdatedBy", RoleDAL.UpdatedBy);
-
-            return CommonDB.ExecuteProcedure("spr_AddEditRole", parameter);           
-        }
-        #endregion
-
-        #region DeleteRoleByRoleId
-        public static int DeleteRoleByRoleId(int RoleId)
-        {
-            SqlParameter[] parameter = new SqlParameter[1];
-            parameter[0] = new SqlParameter("@RoleId", RoleId);
-
-            return CommonDB.ExecuteProcedure("spr_DeleteRoleByRoleId", parameter); ;
-        }
-        #endregion
     }
     #endregion
     

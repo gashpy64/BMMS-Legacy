@@ -119,16 +119,6 @@ namespace BMMSDAL
         }
         #endregion
 
-        #region GetNextCommitteeMemberCode
-        public static string GetNextCommitteeMemberCode()
-        {
-            DataTable dt = new DataTable();
-            dt = CommonDB.GetDataTable("spr_GetNextCommitteeMemberCode", null);
-
-            return dt.Rows[0]["NextCommitteeMemberCode"].ToString();
-        }
-        #endregion
-
         #region GetCommitteeMemberByCommitteeId
         public static DataTable GetCommitteeMemberByCommitteeId(int CommitteeId, int MeetingId)
         {
@@ -137,6 +127,18 @@ namespace BMMSDAL
             parameter[1] = new SqlParameter("@MeetingId", MeetingId);
 
             return CommonDB.GetDataTable("spr_GetCommitteeMemberByCommitteeId", parameter);
+        }
+        #endregion
+
+        #region GetCommitteeMemberForUnTag
+        // Step MD1: all members of a committee for Committee Member Tag / UnTag, with AttendanceUseCount and CanDelete
+        // (spr_GetCommitteeMemberForUnTag, database step 68)
+        public static DataTable GetCommitteeMemberForUnTag(int CommitteeId)
+        {
+            SqlParameter[] parameter = new SqlParameter[1];
+            parameter[0] = new SqlParameter("@CommitteeId", CommitteeId);
+
+            return CommonDB.GetDataTable("spr_GetCommitteeMemberForUnTag", parameter);
         }
         #endregion
 
@@ -187,7 +189,7 @@ namespace BMMSDAL
         #endregion
 
         #region AddEditCommitteeMember
-        public static int AddEditCommitteeMember(CommitteeMemberDAL CommitteeMemberDAL)
+        public static DataTable AddEditCommitteeMember(CommitteeMemberDAL CommitteeMemberDAL)
         {
             SqlParameter[] parameter = new SqlParameter[13];
             parameter[0] = new SqlParameter("@Code", CommitteeMemberDAL.Code);
@@ -204,17 +206,21 @@ namespace BMMSDAL
             parameter[11] = new SqlParameter("@UpdatedOn", CommitteeMemberDAL.UpdatedOn);
             parameter[12] = new SqlParameter("@UpdatedBy", CommitteeMemberDAL.UpdatedBy);
 
-            return CommonDB.ExecuteProcedure("spr_AddEditCommitteeMember", parameter);
+            // One row Result, Reason, ReasonDetail (BMMS-Fix-MemberTypes-Step21.sql)
+            return CommonDB.GetDataTable("spr_AddEditCommitteeMember", parameter);
         }
         #endregion
 
         #region DeleteCommitteeMemberByCommitteeMemberId
-        public static int DeleteCommitteeMemberByCommitteeMemberId(int CommitteeMemberId)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): @ActingUserId, the session user; one row Result, Reason,
+        // ReasonDetail (Reason 8 or 38: refused, 21: in use; nothing deleted).
+        public static DataTable DeleteCommitteeMemberByCommitteeMemberId(int CommitteeMemberId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@CommitteeMemberId", CommitteeMemberId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
-            return CommonDB.ExecuteProcedure("spr_DeleteCommitteeMemberByCommitteeMemberId", parameter); ;
+            return CommonDB.GetDataTable("spr_DeleteCommitteeMemberByCommitteeMemberId", parameter);
         }
         #endregion
     }

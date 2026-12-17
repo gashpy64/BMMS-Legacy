@@ -1,13 +1,5 @@
 using System;
-using System.Data;
-using System.Configuration;
-using System.Collections;
 using System.Web;
-using System.Web.Security;
-using System.Web.UI;
-using System.Web.UI.WebControls;
-using System.Web.UI.WebControls.WebParts;
-using System.Web.UI.HtmlControls;
 using BMMSBAL;
 
 namespace BMMS
@@ -16,17 +8,24 @@ namespace BMMS
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (Session["UserId"] != null)
+            try
             {
-                int UserId = Convert.ToInt16(Session["UserId"].ToString());
-                Utilities.AddEditAuditTrialLogin(UserId);
+                // Step SP1: Common.SessionUserId in place of Convert.ToInt16 (0 when there is no valid id)
+                int UserId = Common.SessionUserId();
+                if (UserId > 0)
+                    Utilities.AddEditAuditTrialLogin(UserId);
             }
-            
+            catch (Exception ex)
+            {
+                // never let the audit write stop a logout; step SP1: the failure goes to the error log
+                Utilities.WriteErrorLog("Logout", "Page_Load", "Recording the logout failed: " + ex);
+            }
+
+            Session.Clear();
             Session.Abandon();
-            Response.Cache.SetCacheability(HttpCacheability.Private);
             Response.Cache.SetCacheability(HttpCacheability.NoCache);
-            
-            Response.Redirect(@"~/Default.aspx", false);
+
+            Response.Redirect("~/Default.aspx", true);
         }
     }
 }

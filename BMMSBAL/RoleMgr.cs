@@ -106,57 +106,6 @@ namespace BMMSBAL
         }
         #endregion
 
-        #region GetNextRoleCode
-        public static string GetNextRoleCode()
-        {
-            return RoleDB.GetNextRoleCode();
-        }
-        #endregion
-
-        #region GetRoleByRoleId
-        public static RoleBAL GetRoleByRoleId(int RoleId)
-        {
-            RoleDAL RoleDAL = new RoleDAL();
-            RoleDAL = RoleDB.GetRoleByRoleId(RoleId);
-
-            RoleBAL RoleBAL = new RoleBAL();
-            RoleBAL.RoleId = RoleDAL.RoleId;
-            RoleBAL.RoleCode = RoleDAL.RoleCode;
-            RoleBAL.RoleName = RoleDAL.RoleName;
-            RoleBAL.RoleDescription = RoleDAL.RoleDescription;
-            RoleBAL.OrderNo = RoleDAL.OrderNo;
-            RoleBAL.StatusId = RoleDAL.StatusId;
-
-            return RoleBAL;
-        }
-        #endregion
-
-        #region AddEditRole
-        public int AddEditRole(RoleBAL RoleBAL)
-        {
-            RoleDAL RoleDAL = new RoleDAL();
-            RoleDAL.Code = RoleBAL.Code;
-            RoleDAL.RoleId = RoleBAL.RoleId;
-            RoleDAL.RoleCode = RoleBAL.RoleCode;
-            RoleDAL.RoleName = RoleBAL.RoleName;
-            RoleDAL.RoleDescription = RoleBAL.RoleDescription;
-            RoleDAL.OrderNo = RoleBAL.OrderNo;
-            RoleDAL.StatusId = RoleBAL.StatusId;
-            RoleDAL.CreatedOn = RoleBAL.CreatedOn;
-            RoleDAL.CreatedBy = RoleBAL.CreatedBy;
-            RoleDAL.UpdatedOn = RoleBAL.UpdatedOn;
-            RoleDAL.UpdatedBy = RoleBAL.UpdatedBy;
-
-            return RoleDB.AddEditRole(RoleDAL);
-        }
-        #endregion
-
-        #region DeleteRoleByRoleId
-        public static int DeleteRoleByRoleId(int RoleId)
-        {
-            return RoleDB.DeleteRoleByRoleId(RoleId);
-        }
-        #endregion
         
     }
     #endregion

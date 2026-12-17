@@ -18,11 +18,18 @@ namespace BMMS.Report
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            Common.InitSetup(className);
+            // Step SP3a: the roles of PageAccess.xml, written here (role read from the database; ends the request
+            // otherwise), so the page does not rely on PageAccess.xml alone
+            BMMS.Security.PageAccessModule.RequireRole("controller");
+
+            // Step SX4 (R14): the report's own PageSettings entry (it used "CommitteeMember", the Master page's entry);
+            // className stays the name in the error log
+            Common.InitSetup("CommitteeMemberReport");
 
             if (!IsPostBack)
             {
                 LoadCommittee();
+                LoadCommitteeMember();
                 BindCommitteeMember();
             }
            
@@ -39,8 +46,9 @@ namespace BMMS.Report
 
         #endregion
 
-        #region BindCommitteeMember
-        private void BindCommitteeMember()
+        #region LoadCommitteeMember
+        // Step SF2: reads and filters the list and keeps it for the header sort; BindCommitteeMember shows it
+        private void LoadCommitteeMember()
         {
             try
             {
@@ -63,13 +71,10 @@ namespace BMMS.Report
                 dtCommitteeMember = dv.ToTable("dtCommitteeMember");
 
                 ViewState["dtCommitteeMember"] = dtCommitteeMember;
-
-                grvCommitteeMember.DataSource = dtCommitteeMember;
-                grvCommitteeMember.DataBind();
             }
             catch (Exception ex)
             {
-                Utilities.GoToErrPage(className, "BindGridView", ex);
+                Utilities.GoToErrPage(className, "LoadCommitteeMember", ex);
             }
             finally
             {
@@ -78,6 +83,14 @@ namespace BMMS.Report
         }
         #endregion
         
+        #region BindCommitteeMember
+        private void BindCommitteeMember()
+        {
+            grvCommitteeMember.DataSource = (DataTable)ViewState["dtCommitteeMember"];
+            grvCommitteeMember.DataBind();
+        }
+        #endregion
+
         #region ddlCommittee_SelectedIndexChanged
         protected void ddlCommittee_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -105,6 +118,7 @@ namespace BMMS.Report
         protected void btnSubmit_Click(object sender, EventArgs e)
         {
             grvCommitteeMember.Visible = true;
+            LoadCommitteeMember();
             BindCommitteeMember();
         }
         #endregion

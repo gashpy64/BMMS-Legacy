@@ -93,13 +93,6 @@ namespace BMMSBAL
     public class MeetingMemberMgr
     {
 
-        #region GetNextMeetingMemberCode
-        public static string GetNextMeetingMemberCode()
-        {
-            return MeetingMemberDB.GetNextMeetingMemberCode();
-        }
-        #endregion
-
         #region GetMeetingMemberByMeetingId
         public static DataTable GetMeetingMemberByMeetingId(int MeetingId)
         {
@@ -122,7 +115,7 @@ namespace BMMSBAL
         #endregion
 
         #region AddEditMeetingMember
-        public int AddEditMeetingMember(MeetingMemberBAL MeetingMemberBAL)
+        public MeetingChangeResult AddEditMeetingMember(MeetingMemberBAL MeetingMemberBAL)
         {
             MeetingMemberDAL MeetingMemberDAL = new MeetingMemberDAL();
             MeetingMemberDAL.Code = MeetingMemberBAL.Code;
@@ -136,14 +129,15 @@ namespace BMMSBAL
             MeetingMemberDAL.UpdatedOn = MeetingMemberBAL.UpdatedOn;
             MeetingMemberDAL.UpdatedBy = MeetingMemberBAL.UpdatedBy;
 
-            return MeetingMemberDB.AddEditMeetingMember(MeetingMemberDAL);
+            return MeetingChangeResult.FromTable(MeetingMemberDB.AddEditMeetingMember(MeetingMemberDAL));
         }
         #endregion
 
         #region DeleteMeetingMemberByMeetingMemberId
-        public static int DeleteMeetingMemberByMeetingMemberId(int MeetingMemberId)
+        // Step SP3b2: ActingUserId, the session user (an active Controller only since step 67; Reason 8 or 38 otherwise)
+        public static MeetingChangeResult DeleteMeetingMemberByMeetingMemberId(int MeetingMemberId, int ActingUserId)
         {
-            return MeetingMemberDB.DeleteMeetingMemberByMeetingMemberId(MeetingMemberId);
+            return MeetingChangeResult.FromTable(MeetingMemberDB.DeleteMeetingMemberByMeetingMemberId(MeetingMemberId, ActingUserId));
         }
         #endregion
 

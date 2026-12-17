@@ -119,17 +119,19 @@ namespace BMMSDAL
             dt = CommonDB.GetDataTable("spr_GetDesignationByDesignationId", parameter);
 
             DesignationDAL DesignationDAL = new DesignationDAL();
-            DesignationDAL.DesignationId = Convert.ToInt16(dt.Rows[0]["DesignationId"].ToString());
+            DesignationDAL.DesignationId = Convert.ToInt32(dt.Rows[0]["DesignationId"].ToString());
             DesignationDAL.DesignationCode = dt.Rows[0]["DesignationCode"].ToString();
             DesignationDAL.DesignationName = dt.Rows[0]["DesignationName"].ToString();
-            DesignationDAL.StatusId = Convert.ToInt16(dt.Rows[0]["StatusId"].ToString());
+            DesignationDAL.StatusId = Convert.ToInt32(dt.Rows[0]["StatusId"].ToString());
 
             return DesignationDAL;
         }
         #endregion
 
         #region AddEditDesignation
-        public static int AddEditDesignation(DesignationDAL DesignationDAL)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): one row Result, Reason, ReasonDetail. The acting user is
+        // @CreatedBy (Save) / @UpdatedBy (Update), the session user; Reason 8 or 38 when refused, nothing saved.
+        public static DataTable AddEditDesignation(DesignationDAL DesignationDAL)
         {
             SqlParameter[] parameter = new SqlParameter[9];
             parameter[0] = new SqlParameter("@Code", DesignationDAL.Code);
@@ -142,17 +144,20 @@ namespace BMMSDAL
             parameter[7] = new SqlParameter("@UpdatedOn", DesignationDAL.UpdatedOn);
             parameter[8] = new SqlParameter("@UpdatedBy", DesignationDAL.UpdatedBy);
 
-            return CommonDB.ExecuteProcedure("spr_AddEditDesignation", parameter);           
+            return CommonDB.GetDataTable("spr_AddEditDesignation", parameter);
         }
         #endregion
 
         #region DeleteDesignationByDesignationId
-        public static int DeleteDesignationByDesignationId(int DesignationId)
+        // Step SP3b3 (BMMS-Fix-MastersActingUser-Step66.sql): @ActingUserId, the session user; one row Result, Reason,
+        // ReasonDetail (Reason 8 or 38: refused, 21: in use; nothing deleted).
+        public static DataTable DeleteDesignationByDesignationId(int DesignationId, int ActingUserId)
         {
-            SqlParameter[] parameter = new SqlParameter[1];
+            SqlParameter[] parameter = new SqlParameter[2];
             parameter[0] = new SqlParameter("@DesignationId", DesignationId);
+            parameter[1] = new SqlParameter("@ActingUserId", ActingUserId);
 
-            return CommonDB.ExecuteProcedure("spr_DeleteDesignationByDesignationId", parameter); ;
+            return CommonDB.GetDataTable("spr_DeleteDesignationByDesignationId", parameter);
         }
         #endregion
     }

@@ -92,6 +92,15 @@ namespace BMMS.Master {
         protected global::System.Web.UI.WebControls.HiddenField hdnMemberTypeId;
         
         /// <summary>
+        /// lblCodeNote control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblCodeNote;
+        
+        /// <summary>
         /// txtMemberTypeName control.
         /// </summary>
         /// <remarks>
@@ -99,7 +108,25 @@ namespace BMMS.Master {
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtMemberTypeName;
-        
+
+        /// <summary>
+        /// ddlMemberScope control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlMemberScope;
+
+        /// <summary>
+        /// lblScopeNote control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblScopeNote;
+
         /// <summary>
         /// ddlStatus control.
         /// </summary>
