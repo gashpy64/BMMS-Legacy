@@ -12,8 +12,8 @@
    Guard: refused (nothing changed) unless DB_NAME() is exactly BMMS_Demo and the database is exactly
    as the reset left it (step 61: the six seeded accounts, one per role, one department and one committee,
    no meeting, agenda item or member,
-   the reset's audit row, step 59 installed). A second run is refused: to rebuild, restore and reset
-   again.
+   the reset's audit row; steps 59, 61 and 74 installed). A second run is refused: to rebuild, restore and
+   reset again.
 
    Everything is created through BMMS's own procedures, with an acting user of the right role, in the
    order the application uses. One transaction: any refusal or error rolls everything back.
@@ -33,6 +33,10 @@
    3. The audit rows that spr_SetOrganisationSettings writes in this run get an empty Old_Value: the reset
       keeps App_Setting, so the old value is the organisation of the BMMS_Test copy (a real name, address,
       phone and mail), which would show in the Audit Trail report.
+   4. The User ID (login) of the five seeded accounts, users 2 to 6, is set to the demo login (controller
+      becomes anitaramesh, and so on): since step 63 no procedure writes a login on an Update (the User page
+      does not change it either). Only users 2 to 6, only while each still has its seeded login, and exactly
+      5 rows, each new login checked against the sign-in rule (1 to 12 characters, no space, "." or ";").
 
    Dates are relative to the run date D (the database server's date); the summary at the end prints
    the calendar dates. SQL Server compatibility level 100. Plain ASCII, LF.
@@ -72,6 +76,9 @@ DECLARE @Org INT;
 DECLARE @i INT;
 DECLARE @n INT;
 DECLARE @Items NVARCHAR(MAX);
+DECLARE @Ren INT;          -- direct change 4: logins renamed
+DECLARE @Moves INT;        -- department moves (step 72)
+DECLARE @Nb INT;
 
 SET @D = CAST(GETDATE() AS DATE);
 SET @Now = GETDATE();
@@ -116,9 +123,10 @@ BEGIN
 END
 
 IF (ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_AddEditAgendaByManager')), N'') NOT LIKE N'%ManagerNewItem-Step59%'
-    OR ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_sys_ResetDatabase')), N'') NOT LIKE N'%DefaultLogins-Step61%')
+    OR ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_sys_ResetDatabase')), N'') NOT LIKE N'%DefaultLogins-Step61%'
+    OR ISNULL(OBJECT_DEFINITION(OBJECT_ID('dbo.spr_AddEditUser')), N'') NOT LIKE N'%InactiveInUse-Step74%')
 BEGIN
-	RAISERROR('REFUSED: step 59 or step 61 is not installed in BMMS_Demo (install steps 60 and 61 before the reset). Nothing was changed.', 16, 1);
+	RAISERROR('REFUSED: step 59, 61 or 74 is not installed in BMMS_Demo (the data script needs at least steps 59, 61 and 74; install every step up to 74 before the reset). Nothing was changed.', 16, 1);
 	RETURN;
 END
 
@@ -136,7 +144,6 @@ SET @Admin = 1;
 -- Work tables
 -------------------------------------------------------------------------------
 CREATE TABLE #r (Result INT NULL, Reason INT NULL, ReasonDetail NVARCHAR(2000) NULL);
-CREATE TABLE #r1 (Result INT NULL);
 CREATE TABLE #code (Code VARCHAR(50) NULL);
 
 CREATE TABLE #Dept (DepartmentId INT PRIMARY KEY, DepartmentName VARCHAR(50), OrderNo INT);
@@ -361,7 +368,7 @@ END
 CLOSE cNewDept;
 DEALLOCATE cNewDept;
 
--- Departments: renamed, with their order
+-- Departments: renamed (since step 72 @OrderNo is ignored; the order is set with Move Up below)
 DECLARE cDept CURSOR LOCAL FAST_FORWARD FOR SELECT DepartmentId FROM #Dept ORDER BY OrderNo;
 OPEN cDept;
 FETCH NEXT FROM cDept INTO @DeptId;
@@ -380,7 +387,50 @@ END
 CLOSE cDept;
 DEALLOCATE cDept;
 
--- Users: the five seeded accounts renamed (step 61: role, home department and departments as #U says), then the new users
+-- Step 72: a save ignores the Display Order (a new department is added last); the order of #Dept is set with
+-- Move Up, as on Department Master, each move with the row the list shows above it
+SET @Moves = 0;
+DECLARE cOrd CURSOR LOCAL FAST_FORWARD FOR SELECT DepartmentId, OrderNo FROM #Dept ORDER BY OrderNo;
+OPEN cOrd;
+FETCH NEXT FROM cOrd INTO @DeptId, @i;
+WHILE (@@FETCH_STATUS = 0)
+BEGIN
+	WHILE ((SELECT OrderNo FROM dbo.Department WHERE DepartmentId = @DeptId) > @i)
+	BEGIN
+		SET @Nb = (SELECT TOP 1 d.DepartmentId FROM dbo.Department d
+		           WHERE d.OrderNo < (SELECT x.OrderNo FROM dbo.Department x WHERE x.DepartmentId = @DeptId)
+		           ORDER BY d.OrderNo DESC, d.DepartmentId DESC);
+		DELETE FROM #r;
+		INSERT INTO #r EXEC dbo.spr_MoveDepartment @DepartmentId = @DeptId, @NeighbourId = @Nb, @Direction = 'U', @ActingUserId = @Admin;
+		SET @Moves = @Moves + 1;
+		IF (ISNULL((SELECT TOP 1 Result FROM #r), 0) <> 1 OR @Moves > 20)
+		BEGIN SET @Err = N'Department order: move of department ' + CAST(@DeptId AS NVARCHAR(12)) + N' refused, Reason ' + ISNULL((SELECT TOP 1 CAST(Reason AS NVARCHAR(12)) FROM #r), N'?'); GOTO Failed; END
+	END
+	FETCH NEXT FROM cOrd INTO @DeptId, @i;
+END
+CLOSE cOrd;
+DEALLOCATE cOrd;
+IF EXISTS (SELECT 1 FROM #Dept x JOIN dbo.Department d ON d.DepartmentId = x.DepartmentId WHERE d.OrderNo <> x.OrderNo)
+BEGIN SET @Err = N'Department order is not Finance, Human Resources, Legal and Secretarial, Operations'; GOTO Failed; END
+
+-- Direct change 4: the User ID of the five seeded accounts (no procedure writes a login on an Update since step 63)
+IF (DB_NAME() <> N'BMMS_Demo')
+BEGIN SET @Err = N'Direct change 4: not BMMS_Demo'; GOTO Failed; END
+IF EXISTS (SELECT 1 FROM #U WHERE SeedUserId IS NOT NULL
+           AND (LEN(LoginName) < 1 OR LEN(LoginName) > 12 OR LoginName LIKE '%[ .;]%'))
+BEGIN SET @Err = N'Direct change 4: a demo login breaks the sign-in rule (1 to 12 characters, no space, "." or ";")'; GOTO Failed; END
+UPDATE s SET LoginName = u.LoginName
+FROM dbo.Users s
+JOIN #U u ON u.SeedUserId = s.UserId
+WHERE s.UserId BETWEEN 2 AND 6
+  AND s.LoginName = CASE s.UserId WHEN 2 THEN 'controller' WHEN 3 THEN 'manager' WHEN 4 THEN 'user'
+                                  WHEN 5 THEN 'management' WHEN 6 THEN 'executive' END;
+SET @Ren = @@ROWCOUNT;
+IF (@Ren <> 5)
+BEGIN SET @Err = N'Direct change 4 renamed ' + CAST(@Ren AS NVARCHAR(12)) + N' logins, not 5'; GOTO Failed; END
+
+-- Users: the five seeded accounts renamed (step 61: role, home department and departments as #U says; their login was
+-- set by direct change 4 above, the procedure keeps it), then the new users
 SET @StateId = NULL;
 DECLARE cUser CURSOR LOCAL FAST_FORWARD FOR SELECT Seq FROM #U ORDER BY Seq;
 OPEN cUser;
@@ -477,7 +527,8 @@ BEGIN
 	IF (@CId IS NOT NULL)
 	BEGIN
 		SET @CCode = (SELECT CommitteeCode FROM dbo.Committee WHERE CommitteeId = @CId);
-		EXEC dbo.spr_AddEditCommittee @Code = 'Update', @CommitteeId = @CId, @CommitteeCode = @CCode,
+		DELETE FROM #r;
+		INSERT INTO #r EXEC dbo.spr_AddEditCommittee @Code = 'Update', @CommitteeId = @CId, @CommitteeCode = @CCode,
 			@CommitteeName = @CName, @Board = @Board, @IncorporationDate = @IncDate, @MeetingStartNo = 1,
 			@CommitteeColorCode = '#FFFFFF', @CessationDate = '', @StatusId = 1,
 			@CreatedOn = @Now, @CreatedBy = @Anita, @UpdatedOn = @Now, @UpdatedBy = @Anita;
@@ -487,14 +538,15 @@ BEGIN
 		DELETE FROM #code;
 		INSERT INTO #code EXEC dbo.spr_GetNextCommitteeCode;
 		SET @CCode = (SELECT TOP 1 Code FROM #code);
-		EXEC dbo.spr_AddEditCommittee @Code = 'Save', @CommitteeId = 0, @CommitteeCode = @CCode,
+		DELETE FROM #r;
+		INSERT INTO #r EXEC dbo.spr_AddEditCommittee @Code = 'Save', @CommitteeId = 0, @CommitteeCode = @CCode,
 			@CommitteeName = @CName, @Board = @Board, @IncorporationDate = @IncDate, @MeetingStartNo = 1,
 			@CommitteeColorCode = '#FFFFFF', @CessationDate = '', @StatusId = 1,
 			@CreatedOn = @Now, @CreatedBy = @Anita, @UpdatedOn = NULL, @UpdatedBy = NULL;
 	END
 	SET @CId = (SELECT CommitteeId FROM dbo.Committee WHERE CommitteeName = @CName AND CommitteeCode = @CCode);
-	IF (@CId IS NULL)
-	BEGIN SET @Err = N'Committee ' + @CName + N' not saved'; GOTO Failed; END
+	IF (@CId IS NULL OR ISNULL((SELECT TOP 1 Result FROM #r), 0) <> 1)
+	BEGIN SET @Err = N'Committee ' + @CName + N' not saved, Reason ' + ISNULL((SELECT TOP 1 CAST(Reason AS NVARCHAR(12)) FROM #r), N'?'); GOTO Failed; END
 	UPDATE #C SET CommitteeId = @CId, CommitteeCode = @CCode WHERE Seq = @Seq;
 	FETCH NEXT FROM cComm INTO @Seq;
 END
@@ -512,14 +564,15 @@ BEGIN
 	DELETE FROM #code;
 	INSERT INTO #code EXEC dbo.spr_GetNextMemberCode;
 	SET @CCode = (SELECT TOP 1 Code FROM #code);
-	EXEC dbo.spr_AddEditMember @Code = 'Save', @MemberId = 0, @MemberCode = @CCode, @MemberName = @MName,
+	DELETE FROM #r;
+	INSERT INTO #r EXEC dbo.spr_AddEditMember @Code = 'Save', @MemberId = 0, @MemberCode = @CCode, @MemberName = @MName,
 		@SexId = @Sex, @DesignationId = @DesigId, @DOB = '', @Address1 = '', @Address2 = '', @Address3 = '',
 		@CityName = 'Chennai', @State_Id = @StateId, @PinCode = '',
 		@DOJ = '', @EmailId = @Mail, @DinNo = '', @PhotoPath = '', @ResumePath = '', @RelievingDate = '',
 		@StatusId = 1, @CreatedOn = @Now, @CreatedBy = @Anita, @UpdatedOn = NULL, @UpdatedBy = NULL;
 	SET @MId = (SELECT MemberId FROM dbo.Member WHERE MemberCode = @CCode AND MemberName = @MName);
-	IF (@MId IS NULL)
-	BEGIN SET @Err = N'Member ' + @MName + N' not saved'; GOTO Failed; END
+	IF (@MId IS NULL OR ISNULL((SELECT TOP 1 Result FROM #r), 0) <> 1)
+	BEGIN SET @Err = N'Member ' + @MName + N' not saved, Reason ' + ISNULL((SELECT TOP 1 CAST(Reason AS NVARCHAR(12)) FROM #r), N'?'); GOTO Failed; END
 	UPDATE #Mb SET MemberId = @MId, MemberCode = @CCode WHERE Seq = @Seq;
 	FETCH NEXT FROM cMem INTO @Seq;
 END
@@ -704,7 +757,7 @@ BEGIN
 
 	-- Agenda Finalize (every item is approved: nothing is rejected)
 	DELETE FROM #r;
-	INSERT INTO #r EXEC dbo.spr_AgendaFinalizeByMeetingId @MeetingId = @MeetingId;
+	INSERT INTO #r EXEC dbo.spr_AgendaFinalizeByMeetingId @MeetingId = @MeetingId, @ActingUserId = @Anita;
 	IF (ISNULL((SELECT TOP 1 Result FROM #r), 0) <> 1)
 	BEGIN SET @Err = N'Agenda Finalize of ' + @MtKey + N' refused'; GOTO Failed; END
 
@@ -712,7 +765,7 @@ BEGIN
 	SET @Chair = (SELECT b.MemberId FROM #CM x JOIN #Mb b ON b.Seq = x.MSeq JOIN #C c ON c.Seq = x.CSeq
 	              WHERE c.CommitteeId = @CId AND x.TypeCode = 'Chairman');
 	DELETE FROM #r;
-	INSERT INTO #r EXEC dbo.spr_UpdateMeetingChairman @MeetingId = @MeetingId, @CommitteeId = @CId, @ChairmanNameId = @Chair;
+	INSERT INTO #r EXEC dbo.spr_UpdateMeetingChairman @MeetingId = @MeetingId, @CommitteeId = @CId, @ChairmanNameId = @Chair, @ActingUserId = @Anita;
 	IF (ISNULL((SELECT TOP 1 Result FROM #r), 0) <> 1)
 	BEGIN SET @Err = N'Chairman of ' + @MtKey + N' refused, Reason ' + ISNULL((SELECT TOP 1 CAST(Reason AS NVARCHAR(12)) FROM #r), N'?'); GOTO Failed; END
 
@@ -724,11 +777,11 @@ BEGIN
 	FETCH NEXT FROM cAtt INTO @MId, @Target;
 	WHILE (@@FETCH_STATUS = 0)
 	BEGIN
-		DELETE FROM #r1;
-		INSERT INTO #r1 EXEC dbo.spr_UpdateAttendance @CommitteeId = @CId, @MeetingId = @MeetingId, @MemberOf = 'C',
+		DELETE FROM #r;
+		INSERT INTO #r EXEC dbo.spr_UpdateAttendance @CommitteeId = @CId, @MeetingId = @MeetingId, @MemberOf = 'C',
 			@MemberId = @MId, @Attendance = @Target, @UpdatedBy = @Anita;
-		IF (ISNULL((SELECT TOP 1 Result FROM #r1), 0) <> 1)
-		BEGIN SET @Err = N'Attendance of ' + @MtKey + N' refused'; GOTO Failed; END
+		IF (ISNULL((SELECT TOP 1 Result FROM #r), 0) <> 1)
+		BEGIN SET @Err = N'Attendance of ' + @MtKey + N' refused, Reason ' + ISNULL((SELECT TOP 1 CAST(Reason AS NVARCHAR(12)) FROM #r), N'?'); GOTO Failed; END
 		FETCH NEXT FROM cAtt INTO @MId, @Target;
 	END
 	CLOSE cAtt;
@@ -768,7 +821,10 @@ BEGIN
 	DEALLOCATE cMin;
 
 	-- As Update Minutes does after a Submit: the agenda alerts of the meeting leave the lists
-	EXEC dbo.spr_UpdateAlertByMeetingId @MeetingId = @MeetingId;
+	DELETE FROM #r;
+	INSERT INTO #r EXEC dbo.spr_UpdateAlertByMeetingId @MeetingId = @MeetingId, @ActingUserId = @Anita;
+	IF (ISNULL((SELECT TOP 1 Result FROM #r), 0) <> 1)
+	BEGIN SET @Err = N'Alerts of ' + @MtKey + N' not cleared, Reason ' + ISNULL((SELECT TOP 1 CAST(Reason AS NVARCHAR(12)) FROM #r), N'?'); GOTO Failed; END
 
 	IF (@State IN ('CONF', 'FIN'))
 	BEGIN
@@ -855,6 +911,7 @@ DECLARE cRead CURSOR LOCAL FAST_FORWARD FOR
 	SELECT m.UserId, m.AlertId
 	FROM dbo.Alert_User_Map m
 	JOIN dbo.Alert_Master a ON a.AlertId = m.AlertId
+	JOIN dbo.Users u ON u.UserId = m.UserId AND u.AccountStatus = 1   -- step 69: an inactive user gets Reason 8
 	LEFT JOIN dbo.Meeting mt ON a.SourceType = 'Meeting' AND mt.MeetingId = a.SourceTypeId
 	WHERE ISNULL(m.ReadStatus, 0) = 0
 	  AND ((m.UserId <> (SELECT UserId FROM #U WHERE LoginName = 'priyababu')
@@ -865,7 +922,10 @@ OPEN cRead;
 FETCH NEXT FROM cRead INTO @UserId, @AlertId;
 WHILE (@@FETCH_STATUS = 0)
 BEGIN
-	EXEC dbo.spr_UpdateAlertByUserId @UserId = @UserId, @AlertId = @AlertId;
+	DELETE FROM #r;
+	INSERT INTO #r EXEC dbo.spr_UpdateAlertByUserId @AlertId = @AlertId, @ActingUserId = @UserId;   -- step 69: the user's own rows
+	IF (ISNULL((SELECT TOP 1 Result FROM #r), 0) <> 1)
+	BEGIN SET @Err = N'Alert ' + CAST(@AlertId AS NVARCHAR(12)) + N' not marked read for user ' + CAST(@UserId AS NVARCHAR(12)) + N', Reason ' + ISNULL((SELECT TOP 1 CAST(Reason AS NVARCHAR(12)) FROM #r), N'?'); GOTO Failed; END
 	FETCH NEXT FROM cRead INTO @UserId, @AlertId;
 END
 CLOSE cRead;
@@ -996,8 +1056,10 @@ SET @Err = CAST((SELECT COUNT(*) FROM dbo.Users) AS VARCHAR(10)) + ' users (1 in
 	+ CAST((SELECT COUNT(*) FROM dbo.Action_Item) AS VARCHAR(10)) + ' action items.';
 PRINT 'Counts: ' + @Err;
 PRINT 'Direct changes: 8 meetings moved back (change 1); ' + CAST(@i AS VARCHAR(10)) + ' history rows dated back (change 2); '
-	+ CAST(@Org AS VARCHAR(10)) + ' organisation audit rows cleared of their old value (change 3).';
-PRINT 'Sign-in: every demo login is firstname+lastname with no separator (see Tools/Demo/README.md, section 4); the first sign-in asks for a new password.';
+	+ CAST(@Org AS VARCHAR(10)) + ' organisation audit rows cleared of their old value (change 3); '
+	+ CAST(@Ren AS VARCHAR(10)) + ' seeded logins (users 2 to 6) renamed to the demo logins (change 4).';
+PRINT 'Department order (step 72, Move Up): ' + CAST(@Moves AS VARCHAR(10)) + ' moves; Finance, Human Resources, Legal and Secretarial, Operations.';
+PRINT 'Sign-in: the demo logins are in Tools/Demo/README.md, section 4 (firstname+lastname, or the first letter and the last name when longer than 12); the first sign-in asks for a new password.';
 PRINT '=== Done ===';
 RETURN;
 

@@ -73,20 +73,22 @@ After a successful restore, delete the backup file `BMMS_Test-for-Demo.bak` from
 default backup folder (`SELECT SERVERPROPERTY('InstanceDefaultBackupPath')` names it). It is a
 full copy of BMMS_Test, with its real organisation details. The next rebuild writes a new one.
 
-### 2.2 Steps 60 and 61 (database `BMMS_Demo`)
+### 2.2 The installed steps (database `BMMS_Demo`)
 
-If the restored copy does not have them yet (BMMS-Check-InstalledSteps.sql shows step 60 or 61
-Missing), install them on BMMS_Demo before the reset, in this order:
-
-```powershell
-sqlcmd -S .\SQLEXPRESS -E -C -I -d BMMS_Demo -b -i Database\BMMS-Fix-LogRetention-Step60.sql
-sqlcmd -S .\SQLEXPRESS -E -C -I -d BMMS_Demo -b -i Database\BMMS-Fix-DefaultLogins-Step61.sql
-```
+The data script needs every step up to 74 (step RT1a). The restored copy has the steps of BMMS_Test:
+run `Database\BMMS-Check-InstalledSteps.sql` on BMMS_Demo before the reset. If a step is Missing,
+install its Fix script on BMMS_Test first (the step's own README section), then make the copy again
+(section 2.1).
+The data script refuses a database without steps 59, 61 and 74.
 
 Since step 61 (RD1) the reset seeds one login per role, one department and one committee; the
 data script renames the five seeded logins into Anita Ramesh, Meena Krishnan, Priya Babu, Rajesh
 Kumar and Vikram Kumar (the last two with a new role), adds the departments 2 to 4 and the Audit
 Committee itself, and so builds the same demo world, with the same user ids, as before step 61.
+Since step 63 no procedure changes a login, so the script sets the five logins itself (direct
+change 4 in its header: users 2 to 6 only, while each still has its seeded login, exactly 5 rows).
+Since step 72 a department's Display Order is set with Move Up, as on Department Master; the script
+does so (Finance, Human Resources, Legal and Secretarial, Operations).
 
 ### 2.3 Reset (database `BMMS_Demo`)
 
@@ -100,7 +102,7 @@ EXEC dbo.spr_sys_ResetDatabase @ActingUserId = @admin, @ConfirmDatabaseName = N'
 ```
 
 The reset must end with Result 1. Then run `Database\BMMS-Check-InstalledSteps.sql` on
-BMMS_Demo: it must show steps 59, 60 and 61 Installed.
+BMMS_Demo: it must show every step up to 74 Installed.
 
 ### 2.4 The demo data
 
@@ -158,6 +160,23 @@ running site restarts by itself after the switch.
 
 Start **smtp4dev** (listening on localhost, port 25) before the photo session. If a page sends a
 mail by mistake, it lands there and the page shows no mail error.
+
+**The report logo (since step SX12 every print, PDF and Word output shows it).** The logo is one
+file for the site, `BMMS\Files\Branding\report-logo.png`, not a database value: whatever is there
+also prints on BMMS_Test. Before the session, set the current file aside:
+
+```powershell
+New-Item -ItemType Directory -Force C:\Temp\BMMS-RT1\logo-before
+Copy-Item BMMS\Files\Branding\report-logo.png C:\Temp\BMMS-RT1\logo-before\
+(Get-Item C:\Temp\BMMS-RT1\logo-before\report-logo.png).Length
+Get-FileHash C:\Temp\BMMS-RT1\logo-before\report-logo.png -Algorithm SHA256
+```
+
+Write down the size and the hash. If there is no logo file, the copy fails with a red error: note
+"none" instead. Then sign in as admin and, on
+System Settings, upload `Design\bmms-brand\sample\sample-company-logo.png` (PNG, 600 x 180). Open
+one print (Governance Matrix, Print) and check that the header shows the logo. The upload writes one
+audit row in BMMS_Demo, by admin.
 
 ## 4. Sign in per role
 
@@ -223,8 +242,8 @@ are agenda numbers, for example C01-00003-004 (committee C01, meeting 00003, ite
 - 5 C01-00002-002 "Renewal of the insurance cover for plant and machinery": Overdue and Reopened.
 - 6 open C01-00002-002: the grey "Reopened by Vikram Kumar (vikramkumar)" line under the action
   text.
-- 15 open C02-00001-003 "Review of the vigil mechanism complaints": Submit and Cancel, then
-  **Cancel**.
+- 15 open C01-00002-001 "Capital expenditure plan for the new warehouse": Submit and Cancel,
+  then **Cancel** (the shot list, controller-dashboard-action-item-submit.png).
 - 38 Agenda Alert panel from the alert of C02-00002-002 "Status of the pending legal cases"
   (Audit Committee meeting 00002, date passed, D-2): no Approve or Reject, the date message.
 - 39 Followup: the box "Find followups" (Board of Directors).
@@ -326,9 +345,10 @@ are agenda numbers, for example C01-00003-004 (committee C01, meeting 00003, ite
   it to Confirmed and Submit. Back in the first window press Submit: "This followup is confirmed
   and can no longer be changed. Nothing was saved." If the confirm on the Followup page is
   refused, rebuild and report it.
-- **55** (admin) User Master, Rajesh Kumar: Edit, untick Finance, Save. Take the message "Saved. 3
-  waiting approval alert(s) of Finance were closed; ..." (C01-00003-001, C02-00002-001 and
-  C02-00003-001). This removes Finance from Rajesh Kumar.
+- **55** (admin) User Master, Rajesh Kumar: Edit, untick Finance, Save. Take the message "User Rajesh
+  Kumar was updated. 3 waiting approval alerts of Finance were closed; the other Managers of the
+  department still have them." (C01-00003-001, C02-00002-001 and C02-00003-001). This removes
+  Finance from Rajesh Kumar.
 
 After row 55, **any retake needs a rebuild** (section 2).
 
@@ -402,6 +422,16 @@ Human Resources. **Rebuild BMMS_Demo (section 2) before any retake.**
 
 ## 6. Switch back
 
+First put the logo back: copy `C:\Temp\BMMS-RT1\logo-before\report-logo.png` over
+`BMMS\Files\Branding\report-logo.png` (or delete the file if there was none) and check it:
+
+```powershell
+Get-FileHash BMMS\Files\Branding\report-logo.png -Algorithm SHA256
+```
+
+The hash must be the one noted before the session. If there was none, check instead that
+`Test-Path BMMS\Files\Branding\report-logo.png` gives False. Do not use Remove Logo on BMMS_Test.
+
 ```powershell
 pwsh -File Tools\Switch-Db.ps1 -Target Local
 ```
@@ -415,5 +445,5 @@ switch. The site then works on BMMS_Test as before.
 
 ## 7. Rebuild
 
-Run section 2 again: backup and restore, steps 60 and 61 if missing, reset, the demo data. Running the demo data on a
+Run section 2 again: backup and restore, the installed steps, reset, the demo data. Running the demo data on a
 BMMS_Demo that already has it is refused ("demo data is already present"), and nothing is changed.
